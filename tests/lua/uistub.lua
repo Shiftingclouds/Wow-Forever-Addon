@@ -475,3 +475,45 @@ C_Item = {
     GetItemIconByID = function(id) return UIStub.icons[id] end,
     RequestLoadItemDataByID = function(id) UIStub.requested[#UIStub.requested + 1] = id end,
 }
+
+-- Map pins: each call is recorded in UIStub.mapCalls as one string of its name
+-- and arguments; UIStub.fail[name] = true makes that call raise.
+UIStub.mapCalls, UIStub.fail, UIStub.canWaypoint, UIStub.inCombat = {}, {}, true, false
+
+local function recordMap(name, ...)
+    local parts = { name }
+    for i = 1, select("#", ...) do parts[#parts + 1] = tostring((select(i, ...))) end
+    UIStub.mapCalls[#UIStub.mapCalls + 1] = table.concat(parts, " ")
+    if UIStub.fail[name] then error(name .. " failed") end
+end
+
+function InCombatLockdown() return UIStub.inCombat end
+function OpenWorldMap(map) recordMap("OpenWorldMap", map) end
+C_Map = {
+    CanSetUserWaypointOnMap = function(map)
+        recordMap("CanSetUserWaypointOnMap", map)
+        return UIStub.canWaypoint
+    end,
+    SetUserWaypoint = function(point)
+        recordMap("SetUserWaypoint", point.uiMapID, point.position.x, point.position.y)
+    end,
+}
+UiMapPoint = {
+    CreateFromCoordinates = function(map, x, y)
+        recordMap("UiMapPoint.CreateFromCoordinates", map, x, y)
+        return { uiMapID = map, position = { x = x, y = y } }
+    end,
+}
+C_SuperTrack = {
+    SetSuperTrackedUserWaypoint = function(on) recordMap("SetSuperTrackedUserWaypoint", on) end,
+}
+
+-- TomTom is optional: absent unless a test installs it.
+function UIStub.InstallTomTom()
+    TomTom = {}
+    function TomTom:AddWaypoint(map, x, y, opts)
+        if self ~= TomTom then error("AddWaypoint called without self") end
+        recordMap("TomTom:AddWaypoint", map, x, y, "title=" .. tostring(opts.title), "from=" .. tostring(opts.from))
+        return { map, x, y }
+    end
+end

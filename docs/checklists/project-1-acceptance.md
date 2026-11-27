@@ -41,3 +41,11 @@ Note: `/fc` now opens and closes the window instead of printing the version (Tas
 ## Task 12: profession page
 
 - [ ] Open your profession's page: skill and maximum match the game; the first step names a recipe you can actually make and that is orange or yellow in the profession window; `Full path` scrolls to 300 or ends at a plain trainer line; `Trainers` lists a trainer you recognise. On a character with a gathering profession, the list shows nodes with zones.
+
+## Task 13: "You are here" strip, suggested row, show on map
+
+- [ ] The strip shows your zone, level, and professions; walk into another subzone and it updates within a second; open your profession window and the first suggestion becomes that profession; pin a recipe you lack materials for and the strip gains a `Need:` entry that opens the recipe; `Show on map` on a vendor opens the map on the right zone with a pin, and TomTom's arrow points at it. Disable TomTom and Auctionator, `/reload`: everything still works, with a map pin and no prices.
+- [ ] Clicking your zone on the strip opens the zone page, and a profession opens its page; a long subzone name is cut with an ellipsis on one line, never wrapped. The `Suggested` page shows the same suggestions as large cards above Favourites and Recent.
+- [ ] `Show on map` on a creature page, a trainer (profession page, Trainers), a material's vendor (recipe page), and a zone page (pins the zone's centre; the button does not cover the header text). In combat, `Show on map` still sets the pin and says `Open your map to see the pin for <name>.`
+- [ ] `/fc minimap` hides the minimap button and says `Minimap button is hidden.`; `/reload` and it stays hidden; `/fc minimap` again shows it and says `Minimap button is shown.`
+- [ ] The Fishing page shows `Fishing areas are not covered yet.` without the `from Classic, not rechecked` label.

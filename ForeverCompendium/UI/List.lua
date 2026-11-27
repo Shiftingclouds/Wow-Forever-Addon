@@ -133,12 +133,13 @@ end
 
 -- The list of an entity page (item, creature, zone). Items:
 --   { kind = "heading", text = ... }
---   { kind = "links", parts = Links parts, note = ... | nil, map, x, y = a place | nil }
+--   { kind = "links", parts = Links parts, note = ... | nil, map, x, y, label = a place | nil }
 --   { kind = "item", item = itemID, note = ... | nil }
 --   { kind = "text", text = ... }
 --   { kind = "material", need = n, item = itemID, haveText = ..., enough = bool,
---     parts = Links parts of where to get it, map, x, y = a place | nil }
--- Every row has a hidden Show on map button (row.mapButton) holding its place.
+--     parts = Links parts of where to get it, map, x, y, label = a place | nil }
+-- Every row has a Show on map button (row.mapButton), shown when the item has
+-- a place; label names what is there (a vendor, a trainer, a creature).
 local function buildEntryRow(list)
     local W, space = ns.Widgets, ns.Theme.space
     local row = CreateFrame("Frame", nil, list)
@@ -190,7 +191,14 @@ local function fillEntryRow(row, item)
     row.matItem:SetShown(material)
     row.haveText:SetShown(material)
     row.where:SetShown(material)
-    row.mapButton:SetPlace(item.map, item.x, item.y)
+    row.mapButton:SetPlace(item.map, item.x, item.y, item.label)
+    -- the note (and the links ending at it) stop short of a shown map button
+    row.note:ClearAllPoints()
+    if row.mapButton:IsShown() then
+        row.note:SetPoint("RIGHT", row.mapButton, "LEFT", -ns.Theme.space.s, 0)
+    else
+        row.note:SetPoint("RIGHT", row, "RIGHT", -ns.Theme.space.s, 0)
+    end
     row.note:SetText(item.note or "")
     if kind == "heading" then
         row.heading:SetText(item.text or "")

@@ -352,9 +352,17 @@ local function build()
     UI.footer:SetPoint("LEFT", footer, "LEFT", 0, 0)
     UI.footer:SetPoint("RIGHT", UI.wowheadButton, "LEFT", -S.s, 0)
 
+    -- "You are here" strip and the suggested row, above the open page
+    UI.strip = UI.Strip.Create(frame)
+    UI.strip:SetPoint("TOPLEFT", header, "BOTTOMLEFT", 0, -S.xs)
+    UI.strip:SetPoint("TOPRIGHT", header, "BOTTOMRIGHT", 0, -S.xs)
+    UI.suggestRow = UI.SuggestRow.Create(frame)
+    UI.suggestRow:SetPoint("TOPLEFT", UI.strip, "BOTTOMLEFT", 0, -S.xs)
+    UI.suggestRow:SetPoint("TOPRIGHT", UI.strip, "BOTTOMRIGHT", 0, -S.xs)
+
     -- page area
     content = CreateFrame("Frame", nil, frame)
-    content:SetPoint("TOPLEFT", header, "BOTTOMLEFT", 0, -S.s)
+    content:SetPoint("TOPLEFT", UI.suggestRow, "BOTTOMLEFT", 0, -S.s)
     content:SetPoint("BOTTOMRIGHT", footer, "TOPRIGHT", 0, S.s)
     UI.content = content
     UI.message = W.Text(content, "")
@@ -370,11 +378,30 @@ local function build()
     if ns.Nav.Current() == nil then ns.Nav.Push("home") end
 end
 
--- Build on first use, load the data addon if it is not loaded, show the window.
+-- Draw the strip and the suggested row from the character's state; hidden
+-- while the data addon is missing.
+local function drawAwareness()
+    local usable = not dataMissing()
+    UI.strip:SetShown(usable)
+    UI.suggestRow:SetShown(usable)
+    if not usable then return end
+    for _, part in ipairs({ UI.strip, UI.suggestRow }) do
+        local ok, err = pcall(part.Refresh, part)
+        if not ok then
+            ns.ReportOnce("awareness|" .. tostring(err),
+                "Forever Compendium: error drawing the strip: " .. tostring(err))
+        end
+    end
+end
+
+-- Build on first use, load the data addon if it is not loaded, show the
+-- window; the strip and suggested row are drawn when it opens.
 local function ensureWindow()
     if not frame then build() end
     loadData()
+    local opening = not frame:IsShown()
     frame:Show()
+    if opening then drawAwareness() end
 end
 
 -- Public -------------------------------------------------------------------------
@@ -403,9 +430,11 @@ function UI.Back()
     if page ~= nil then render(page, id) end
 end
 
--- Re-show the current page (the character changed while the window is open).
+-- Redraw the strip, the suggested row and the current page (the character
+-- changed while the window is open). Nothing is drawn while it is closed.
 function UI.Refresh()
     if not (frame and frame:IsShown()) then return end
+    drawAwareness()
     render(ns.Nav.Current())
 end
 

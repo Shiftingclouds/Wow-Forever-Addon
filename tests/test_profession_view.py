@@ -101,6 +101,8 @@ def test_skinning_and_fishing(fc_gather, state):
     assert v.label == "from Classic, not rechecked"
     v = fc_gather.ns.ProfessionView.Build(356, state(professions=[(356, "Fishing", 1, 75)]))
     assert v.gatherNote == "Fishing areas are not covered yet." and len(v.gather) == 0
+    # no Classic data is shown on the Fishing page, so it carries no Classic label
+    assert v.label is None and v.fullLabel is None
 
 
 def test_cost_mode(fc, state):

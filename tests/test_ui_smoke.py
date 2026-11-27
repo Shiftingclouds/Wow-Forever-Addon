@@ -596,7 +596,7 @@ def test_item_page_contents(wiki):
     assert "MADE BY" in shown and "Test Bolt" in shown and "Tailoring" in shown
 
 
-def test_source_rows_keep_a_hidden_map_button(wiki):
+def test_source_rows_keep_their_place_on_the_map_button(wiki):
     UI = wiki.ns.UI
     UI.Open("item", 10)
     rows = [r for r in UI.PageFrame("item").list.rows.values() if r.IsShown(r)]
@@ -604,7 +604,6 @@ def test_source_rows_keep_a_hidden_map_button(wiki):
     assert len(vendor) == 1
     b = vendor[0].mapButton
     assert (b.map, b.x, b.y) == (1429, 0.2, 0.2)
-    assert b.IsShown(b) is False
 
 
 def test_npc_page_contents(wiki):
@@ -637,7 +636,6 @@ def test_zone_page_contents(wiki):
         assert t in shown, (t, shown)
     f = UI.PageFrame("zone")
     assert (f.mapButton.map, f.mapButton.x, f.mapButton.y) == (1431, 0.5, 0.5)
-    assert f.mapButton.IsShown(f.mapButton) is False
     assert UI.wowheadButton.IsShown(UI.wowheadButton) is False
 
 
@@ -1215,3 +1213,292 @@ def test_refresh_after_a_bag_change_reuses_the_path_and_frames(prof):
     assert prof.ns.ProfessionView._builds == builds
     assert len(g(prof).WowStub.frames) == frames
     assert "have 40 / need 50" in texts(prof)
+
+
+# You are here strip, suggested row, show on map (Task 13) ------------------------------------
+
+@pytest.fixture
+def here(fc):
+    fc.load_all()
+    fc.where = {"map": 1429, "name": "Elwynn Forest", "subzone": "Goldshire"}
+    fc.level = 12
+    fc.game(Level=lambda: fc.level,
+            Zone=lambda: fc.lua.table_from(fc.where),
+            BagCount=lambda i: 0, TotalCount=lambda i: 0, KnowsSpell=lambda s: False,
+            Professions=lambda: fc.lua.table(fc.lua.table(skillLine=197, name="Tailoring", skill=30, max=75)))
+    fc.ns.UI.Toggle()
+    yield fc
+    assert list(fc.lua.globals().WowStub.printed.values()) == []
+
+
+# The font-string texts, buttons or dividers shown under root, on screen or
+# not (the window may be closed).
+SHOWN = """
+local root, what = ...
+local out = {}
+local function walk(w)
+    for _, c in ipairs(w.stubChildren or {}) do
+        if c:IsShown() then
+            if what == "text" and c.kind == "FontString" and (c.text or "") ~= "" then out[#out + 1] = c.text end
+            if what == "button" and c.kind == "Button" then out[#out + 1] = c end
+            if what == "divider" and c.isDivider then out[#out + 1] = c end
+            walk(c)
+        end
+    end
+end
+walk(root)
+return out
+"""
+
+
+def shown(fc, root, what="text"):
+    return list(fc.lua.execute(SHOWN, root, what).values())
+
+
+def strip_texts(fc):
+    return shown(fc, fc.ns.UI.strip)
+
+
+def piece(fc, root, text):
+    for b in shown(fc, root, "button"):
+        lbl = b.label or b.name
+        if lbl is not None and lbl.GetText(lbl) == text:
+            return b
+    raise AssertionError((text, shown(fc, root)))
+
+
+def test_strip_shows_place_level_and_professions(here):
+    assert strip_texts(here) == ["Elwynn Forest · Goldshire", "Level 12", "Tailoring 30"]
+    assert len(shown(here, here.ns.UI.strip, "divider")) == 2
+
+
+def test_strip_updates_while_open_and_not_while_closed(here):
+    UI = here.ns.UI
+    here.level = 13
+    here.where = {"map": 1429, "name": "Elwynn Forest", "subzone": "Northshire"}
+    here.ns.State.Refresh()
+    assert strip_texts(here)[:2] == ["Elwynn Forest · Northshire", "Level 13"]
+    UI.Toggle()                                   # closed
+    here.lua.execute("""
+        local ns = ...
+        StripDraws = 0
+        local refresh = ns.UI.strip.Refresh
+        ns.UI.strip.Refresh = function(...) StripDraws = StripDraws + 1; return refresh(...) end
+    """, here.ns)
+    here.level = 14
+    here.ns.State.Refresh()
+    assert g(here).StripDraws == 0
+    assert strip_texts(here)[1] == "Level 13"
+    UI.Toggle()                                   # opened again: drawn once
+    assert g(here).StripDraws == 1
+    assert strip_texts(here)[1] == "Level 14"
+    UI.Open("crafting")                           # moving between pages does not redraw it
+    assert g(here).StripDraws == 1
+
+
+def test_strip_place_and_profession_open_their_pages(here):
+    UI = here.ns.UI
+    p = piece(here, UI.strip, "Elwynn Forest · Goldshire")
+    p.Click(p)
+    assert current(here) == ("zone", 1429)
+    p = piece(here, UI.strip, "Tailoring 30")
+    p.Click(p)
+    assert current(here) == ("profession", 197)
+    level = piece(here, UI.strip, "Level 12")
+    assert level.IsMouseEnabled(level) is False
+
+
+def test_strip_need_entry_links_the_recipe_item_and_source(here):
+    here.ns.DB().pinnedRecipe = 2387
+    here.ns.State.Refresh()
+    texts_ = strip_texts(here)
+    assert "Need: 1" in texts_ and "Bolt of Linen Cloth" in texts_, texts_
+    p = piece(here, here.ns.UI.strip, "Need: 1")
+    p.Click(p)
+    assert current(here) == ("recipe", 2387)
+    item = piece(here, here.ns.UI.strip, "Bolt of Linen Cloth")
+    assert item.itemID == 2996
+    item.Click(item)
+    assert current(here) == ("item", 2996)
+
+
+def test_strip_is_one_line_cut_at_its_width(here):
+    here.where = {"map": 1429, "name": "Elwynn Forest", "subzone": "A very long subzone name " * 8}
+    here.ns.State.Refresh()
+    strip = here.ns.UI.strip
+    assert strip.GetWidth(strip) > 0
+    segments = [s for s in strip.segments.values() if s.IsShown(s)]
+    assert max(s.GetRight(s) for s in segments) <= strip.GetRight(strip) + 0.01
+    for b in shown(here, strip, "button"):
+        lbl = b.label or b.name
+        assert lbl.wordWrap is False
+
+
+def test_suggested_row_shows_chips_that_open_their_pages(here):
+    UI = here.ns.UI
+    here.ns.DB().pinnedRecipe = 2387
+    here.ns.State.Refresh()
+    row = UI.suggestRow
+    assert shown(here, row) == ["Linen Cloak · 2 materials short", "Tailoring 30 · next steps"]
+    chip = piece(here, row, "Tailoring 30 · next steps")
+    chip.Click(chip)
+    assert current(here) == ("profession", 197)
+    chip = piece(here, row, "Linen Cloak · 2 materials short")
+    chip.Click(chip)
+    assert current(here) == ("recipe", 2387)
+
+
+def test_home_page_shows_the_suggestions_as_cards(here):
+    UI = here.ns.UI
+    UI.Open("home")
+    home = UI.PageFrame("home")
+    cards = [c for c in home.cards.values() if c.IsShown(c)]
+    assert [c.label.GetText(c.label) for c in cards] == ["Tailoring 30 · next steps"]
+    assert all(c.GetBottom(c) >= home.favourites.GetTop(home.favourites) for c in cards)
+    cards[0].Click(cards[0])
+    assert current(here) == ("profession", 197)
+
+
+def test_strip_and_row_hidden_without_the_data_addon(fc):
+    fc.load_all(data_addon=False)
+    fc.ns.UI.Toggle()
+    UI = fc.ns.UI
+    assert UI.strip.IsShown(UI.strip) is False and UI.suggestRow.IsShown(UI.suggestRow) is False
+
+
+def test_strip_and_row_reuse_their_frames(here):
+    UI = here.ns.UI
+    here.ns.DB().pinnedRecipe = 2387
+    here.ns.State.Refresh()
+    UI.Open("home")
+    before = len(g(here).WowStub.frames)
+    for level in (20, 21, 22):
+        here.level = level
+        here.ns.State.Refresh()
+        UI.Refresh()
+        UI.Toggle()
+        UI.Toggle()
+    assert len(g(here).WowStub.frames) == before
+
+
+SPY_SHOW = """
+local ns = ...
+MapShown = {}
+ns.Waypoint.Show = function(map, x, y, label)
+    MapShown[#MapShown + 1] = table.concat({ tostring(map), tostring(x), tostring(y), tostring(label) }, " ")
+end
+"""
+
+
+def map_shown(fc):
+    return list(g(fc).MapShown.values())
+
+
+def test_vendor_show_on_map_calls_waypoint_with_the_vendor(wiki):
+    wiki.lua.execute(SPY_SHOW, wiki.ns)
+    UI = wiki.ns.UI
+    UI.Open("item", 10)
+    rows = [r for r in UI.PageFrame("item").list.rows.values() if r.IsShown(r)]
+    with_place = [r for r in rows if r.mapButton.map is not None]
+    without = [r for r in rows if r.mapButton.map is None]
+    b = with_place[0].mapButton
+    assert b.IsShown(b) is True
+    assert without and all(r.mapButton.IsShown(r.mapButton) is False for r in without)
+    b.Click(b)
+    assert map_shown(wiki) == ["1429 0.2 0.2 Vendor One"]
+    # the source line is not covered by the button
+    links = with_place[0].links
+    assert links.GetRight(links) <= b.GetLeft(b)
+
+
+def test_zone_show_on_map_pins_the_centre_and_clears_the_text(wiki):
+    wiki.lua.execute(SPY_SHOW, wiki.ns)
+    UI = wiki.ns.UI
+    UI.Open("zone", 1431)
+    f = UI.PageFrame("zone")
+    b = f.mapButton
+    assert b.IsShown(b) is True
+    for line in (f.lines[1], f.lines[2]):
+        assert line.GetRight(line) <= b.GetLeft(b), (line.GetRight(line), b.GetLeft(b))
+    b.Click(b)
+    assert map_shown(wiki) == ["1431 0.5 0.5 Duskwood"]
+    UI.Open("zone", 999999)
+    assert b.IsShown(b) is False
+
+
+def test_npc_place_show_on_map(wiki):
+    wiki.lua.execute(SPY_SHOW, wiki.ns)
+    UI = wiki.ns.UI
+    UI.Open("npc", 7)
+    rows = [r for r in UI.PageFrame("npc").list.rows.values() if r.IsShown(r) and r.mapButton.IsShown(r.mapButton)]
+    assert len(rows) == 1
+    rows[0].mapButton.Click(rows[0].mapButton)
+    assert map_shown(wiki) == ["1431 0.4 0.6 Fel Interloper"]
+
+
+def test_recipe_material_and_trainer_show_on_map(prof):
+    prof.lua.execute(SPY_SHOW, prof.ns)
+    UI = prof.ns.UI
+    UI.Open("recipe", 2387)
+    rows = [r for r in UI.PageFrame("recipe").list.rows.values()
+            if r.IsShown(r) and r.mapButton.IsShown(r.mapButton)]
+    assert rows, texts(prof)
+    m = rows[0].mapButton
+    m.Click(m)
+    npc = prof.ns.Sources.For(rows[0].matItem.itemID, prof.ns.State.Get().zone)[1].npc
+    assert map_shown(prof) == [f"{m.map} {m.x} {m.y} {prof.ns.Data.npcs[npc].name}"]
+    UI.Open("profession", 197)
+    b = button(prof, "Trainers")
+    b.Click(b)
+    first = prof.ns.ProfessionView.Build(197, prof.ns.State.Get()).trainers[1]
+    rows = [r for r in UI.PageFrame("profession").list.rows.values()
+            if r.IsShown(r) and r.mapButton.IsShown(r.mapButton)]
+    rows[0].mapButton.Click(rows[0].mapButton)
+    assert map_shown(prof)[-1] == f"{first.map} {first.x} {first.y} {first.name}"
+
+
+def test_slash_minimap_hides_and_shows_the_button(fc):
+    fc.load_all()
+    G = g(fc)
+    G.WowStub.Fire("PLAYER_LOGIN")
+    button_ = G.ForeverCompendiumMinimapButton
+    assert button_.IsShown(button_) is True
+    G.SlashCmdList.FOREVERCOMPENDIUM("minimap")
+    assert button_.IsShown(button_) is False and fc.ns.DB().minimapHidden is True
+    G.SlashCmdList.FOREVERCOMPENDIUM(" minimap ")
+    assert button_.IsShown(button_) is True and not fc.ns.DB().minimapHidden
+    assert list(G.WowStub.printed.values()) == ["Minimap button is hidden.", "Minimap button is shown."]
+    assert fc.ns.UI.frame is None or fc.ns.UI.frame.IsShown(fc.ns.UI.frame) is False
+
+
+def test_hidden_minimap_button_stays_hidden_at_login(fc):
+    fc.load_all()
+    fc.lua.execute("ForeverCompendiumDB = { version = 1, favourites = {}, recents = {}, window = {},"
+                   " minimapHidden = true }")
+    G = g(fc)
+    G.WowStub.Fire("PLAYER_LOGIN")
+    button_ = G.ForeverCompendiumMinimapButton
+    assert button_.IsShown(button_) is False
+
+
+def test_unknown_profession_after_a_known_one_clears_the_header(prof):
+    UI = prof.ns.UI
+    UI.Open("profession", 197)
+    assert "your skill: 1 / 75" in texts(prof)
+    UI.Open("profession", 999999)
+    shown_ = texts(prof)
+    assert shown_ == ["Nothing recorded for this profession yet."], shown_
+    for label in ("Full path 1-300", "All recipes", "Trainers"):
+        assert g(prof).UIStub.FindButton(UI.content, label) is None, label
+    UI.Open("profession", 197)
+    assert "your skill: 1 / 75" in texts(prof)
+
+
+def test_fishing_page_has_no_classic_label(prof):
+    prof.game(Professions=lambda: prof.lua.table(
+        prof.lua.table(skillLine=356, name="Fishing", skill=1, max=75)))
+    prof.ns.State.Refresh()
+    prof.ns.UI.Open("profession", 356)
+    shown_ = texts(prof)
+    assert "Fishing areas are not covered yet." in shown_
+    assert "from Classic, not rechecked" not in shown_

@@ -13,13 +13,14 @@ local function known(id)
     return data and data.npcs and id ~= nil and data.npcs[id] ~= nil
 end
 
-local function placeRows(places)
+-- label: the creature's name, for the Show on map buttons
+local function placeRows(places, label)
     local rows = {}
     for i = 1, #places do
         local p = places[i]
         local link = ns.Links.To("zone", p.map)
         local part = link.page and link or { text = p.name }
-        rows[i] = { kind = "links", parts = { part }, map = p.map, x = p.x, y = p.y }
+        rows[i] = { kind = "links", parts = { part }, map = p.map, x = p.x, y = p.y, label = label }
     end
     return rows
 end
@@ -52,7 +53,7 @@ UI.RegisterPage("npc", {
         f.lines[1]:SetText(view.sub)
         f.lines[2]:SetText("")
         local items = {}
-        ns.List.Section(items, "WHERE", placeRows(view.places))
+        ns.List.Section(items, "WHERE", placeRows(view.places, view.title))
         ns.List.Section(items, "DROPS", itemRows(view.drops, chance))
         ns.List.Section(items, "SKINNING", itemRows(view.skins, chance))
         ns.List.Section(items, "SELLS", itemRows(view.sells, price))

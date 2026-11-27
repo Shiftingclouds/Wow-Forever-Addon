@@ -61,3 +61,33 @@ def test_no_data_gives_valid_output(fc, state):
     assert out[0].title == "Tailoring 30 · next steps"
     assert [e.key for e in fc.ns.Suggest.Strip(s).values()] == ["place", "level", "prof"]
     assert [x.page for x in fc.ns.Suggest.For(state(professions=[])).values()] == ["crafting"]
+
+
+def test_one_material_short_is_singular(fc, state):
+    # Linen Cloak needs Bolt of Linen Cloth and Coarse Thread: with thread in bags only one is short
+    fc.game(BagCount=lambda i: 5 if i == 2320 else 0, TotalCount=lambda i: 5 if i == 2320 else 0)
+    s = state(professions=[(197, "Tailoring", 30, 75)], pinned=2387)
+    assert fc.ns.Suggest.For(s)[1].title == "Linen Cloak · 1 material short"
+
+
+def test_strip_place_links_to_the_zone_page(fc, state):
+    s = state(zone=("Elwynn Forest", "Goldshire"), zone_map=1429)
+    place = fc.ns.Suggest.Strip(s)[1]
+    assert (place.key, place.text, place.page, place.id) == ("place", "Elwynn Forest · Goldshire", "zone", 1429)
+
+
+def test_strip_place_is_plain_in_an_instance_or_an_unknown_map(fc, state):
+    s = state(instance="The Deadmines", zone_map=1429)
+    assert fc.ns.Suggest.Strip(s)[1].page is None
+    s = state(zone=("Somewhere", ""), zone_map=999999)
+    assert fc.ns.Suggest.Strip(s)[1].page is None
+    s = state(zone=("Somewhere", ""))
+    assert fc.ns.Suggest.Strip(s)[1].page is None
+
+
+def test_strip_need_entry_carries_the_item_and_its_source(fc, state):
+    fc.game(BagCount=lambda i: 0, TotalCount=lambda i: 0)
+    s = state(professions=[], pinned=2387)
+    need = list(fc.ns.Suggest.Strip(s).values())[-1]
+    assert (need.key, need.page, need.id, need.item, need.count) == ("need", "recipe", 2387, 2996, 1)
+    assert need.source.kind == "craft" and need.source.recipe == 2963

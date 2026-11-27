@@ -31,21 +31,28 @@ UI.RegisterPage("zone", {
         return rec and rec.name or ("Map " .. tostring(id))
     end,
     build = function(parent)
+        local S, L = ns.Theme.space, ns.Theme.layout
         local f = ns.List.Page(parent)
         f.mapButton = ns.Widgets.MapButton(f.header)
-        f.mapButton:SetPoint("TOPRIGHT", f.header, "TOPRIGHT", -ns.Theme.space.s, 0)
+        f.mapButton:SetPoint("TOPRIGHT", f.header, "TOPRIGHT", -S.s, 0)
+        -- the header lines end where the button begins, so it never covers them
+        for i, fs in ipairs(f.lines) do
+            fs:ClearAllPoints()
+            fs:SetPoint("TOPLEFT", f.header, "TOPLEFT", S.s, -(i - 1) * L.line)
+            fs:SetPoint("RIGHT", f.mapButton, "LEFT", -S.s, 0)
+        end
         return f
     end,
     show = function(f, id)
         local view = ns.EntityView.Zone(id, ns.State.Get())
         if not view then
-            f.mapButton:SetPlace(nil, nil, nil)
+            f.mapButton:SetPlace(nil, nil, nil, nil)
             f:Fill(id, nil, NOT_RECORDED)
             return
         end
         f.lines[1]:SetText(view.sub)
         f.lines[2]:SetText(view.directions)
-        f.mapButton:SetPlace(id, view.center.x, view.center.y)
+        f.mapButton:SetPlace(id, view.center.x, view.center.y, view.title)
         local items = {}
         ns.List.Section(items, "GATHERING HERE", gatherRows(view.gather))
         ns.List.Section(items, "PEOPLE AND CREATURES", npcRows(view.npcs))

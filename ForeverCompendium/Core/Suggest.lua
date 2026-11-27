@@ -48,7 +48,7 @@ function Suggest.For(state)
   if pinned then
     local n = shortCount(pinned)
     if n > 0 then
-      add("recipe", pinned.spell, pinned.name .. " \194\183 " .. n .. " materials short")
+      add("recipe", pinned.spell, pinned.name .. " \194\183 " .. n .. (n == 1 and " material short" or " materials short"))
     end
   end
 
@@ -69,17 +69,29 @@ function Suggest.For(state)
   return out
 end
 
+local function knownMap(map)
+  local data = ns.Data
+  return map ~= nil and data and data.maps and data.maps[map] ~= nil
+end
+
+-- Entries { key, text, page|nil, id|nil }; text is the whole entry as one line.
+-- The place links to the zone page outside instances when the pack knows the
+-- map. The need entry also carries item, count and source (the record from
+-- Sources.For) so the strip can draw the item and source names as links.
 function Suggest.Strip(state)
   local out = {}
   local z = state.zone or {}
-  local place
+  local place, map
   if z.inInstance then
     place = z.instanceName
   elseif z.name and z.name ~= "" then
     place = z.name
     if z.subzone and z.subzone ~= "" then place = place .. " \194\183 " .. z.subzone end
+    if knownMap(z.map) then map = z.map end
   end
-  if place and place ~= "" then out[#out + 1] = { key = "place", text = place } end
+  if place and place ~= "" then
+    out[#out + 1] = { key = "place", text = place, page = map and "zone" or nil, id = map }
+  end
   out[#out + 1] = { key = "level", text = "Level " .. (state.level or 0) }
   for _, p in ipairs(state.professions or {}) do
     out[#out + 1] = { key = "prof", text = p.name .. " " .. p.skill, page = "profession", id = p.skillLine }
@@ -94,7 +106,8 @@ function Suggest.Strip(state)
         local text = "Need: " .. row.short .. " " .. ns.Recipes.ItemName(row.item)
         local source = ns.Sources.For(row.item, state.zone)[1]
         if source and source.text then text = text .. " \194\183 " .. source.text end
-        out[#out + 1] = { key = "need", text = text, page = "recipe", id = pinned.spell }
+        out[#out + 1] = { key = "need", text = text, page = "recipe", id = pinned.spell,
+          item = row.item, count = row.short, source = source }
         break
       end
     end

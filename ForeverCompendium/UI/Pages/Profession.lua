@@ -59,7 +59,7 @@ local function trainerRows(view)
             parts[2] = { text = ", " }
             parts[3] = { text = t.where, page = "zone", id = t.map }
         end
-        rows[i] = { kind = "links", parts = parts, map = t.map, x = t.x, y = t.y }
+        rows[i] = { kind = "links", parts = parts, map = t.map, x = t.x, y = t.y, label = t.name }
     end
     if #rows == 0 then rows[1] = { kind = "text", text = NO_TRAINERS } end
     return rows

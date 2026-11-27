@@ -65,7 +65,8 @@ for _, event in ipairs({
 end
 
 SLASH_FOREVERCOMPENDIUM1 = "/fc"
--- /fc opens or closes the window; /fc <text> opens the search results for text.
+-- /fc opens or closes the window; /fc minimap hides or shows the minimap
+-- button; /fc <text> opens the search results for text.
 -- Without the UI (it failed to load) /fc still answers with the version.
 SlashCmdList["FOREVERCOMPENDIUM"] = function(msg)
     local text = (msg or ""):match("^%s*(.-)%s*$")
@@ -73,6 +74,9 @@ SlashCmdList["FOREVERCOMPENDIUM"] = function(msg)
         ns.Print("Forever Compendium " .. ns.VERSION)
     elseif text == "" then
         ns.UI.Toggle()
+    elseif text:lower() == "minimap" and ns.UI.ToggleMinimapButton then
+        local hidden = ns.UI.ToggleMinimapButton()
+        ns.Print(hidden and "Minimap button is hidden." or "Minimap button is shown.")
     else
         ns.UI.Search(text)
     end

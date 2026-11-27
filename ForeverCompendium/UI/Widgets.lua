@@ -233,13 +233,21 @@ local function setParts(self, parts)
     layoutPieces(self)
 end
 
+-- The width all pieces need, uncut.
+local function naturalWidth(self)
+    local w = 0
+    for i = 1, self.count do w = w + fitWidth(self.pieces[i].label) end
+    return w
+end
+
 -- One line of text pieces (Links.Parts); a piece with a page is a link.
--- Methods: SetParts(parts). Pieces are kept and reused.
+-- Methods: SetParts(parts), NaturalWidth(). Pieces are kept and reused.
 function Widgets.LinkText(parent, parts)
     local frame = CreateFrame("Frame", nil, parent)
     frame:SetHeight(ns.Theme.layout.line)
     frame.pieces, frame.count = {}, 0
     frame.SetParts = setParts
+    frame.NaturalWidth = naturalWidth
     frame:SetScript("OnSizeChanged", layoutPieces)
     frame:SetParts(parts)
     return frame
@@ -310,11 +318,17 @@ function Widgets.ItemButton(parent, itemID)
     return b
 end
 
--- "Show on map": hidden until showing a place on the map is built (Task 13).
--- The place is kept on the button: map, x, y.
+-- "Show on map": shown only while it holds a place. Methods: SetPlace(map, x,
+-- y, label), with label the name of what is there; a click pins it
+-- (Waypoint.Show). The place is kept on the button: map, x, y, label.
 function Widgets.MapButton(parent)
-    local b = Widgets.Chip(parent, "Show on map", nil)
+    local b = Widgets.Chip(parent, "Show on map", function(self)
+        if self.map ~= nil then ns.Waypoint.Show(self.map, self.x, self.y, self.label) end
+    end)
     b:Hide()
-    function b:SetPlace(map, x, y) self.map, self.x, self.y = map, x, y end
+    function b:SetPlace(map, x, y, placeLabel)
+        self.map, self.x, self.y, self.label = map, x, y, placeLabel
+        self:SetShown(map ~= nil and x ~= nil and y ~= nil)
+    end
     return b
 end

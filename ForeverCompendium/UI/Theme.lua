@@ -33,6 +33,7 @@ ns.Theme = {
         minimapButton = 31, minimapIcon = 18, minimapBack = 24, minimapRing = 50, minimapOutside = 5,
         line = 18, pageHeader = 48, hoverCard = 320,
         needCol = 36, itemCol = 200, haveCol = 140, numbersCol = 130, professionCol = 110, numberCell = 36,
+        strip = 20, divider = 1, card = 52,
     },
     texture = {
         flat = "Interface\\Buttons\\WHITE8x8",

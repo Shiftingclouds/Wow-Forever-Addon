@@ -27,7 +27,7 @@ local function materialRows(mats)
             kind = "material", need = m.need, item = m.item,
             haveText = haveText(m), enough = m.short == 0,
             parts = m.source and ns.Links.Parts(m.source) or { { text = m.where } },
-            map = m.map, x = m.x, y = m.y,
+            map = m.map, x = m.x, y = m.y, label = m.npc and ns.Links.To("npc", m.npc).text,
         }
     end
     return rows

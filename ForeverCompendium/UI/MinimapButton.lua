@@ -70,11 +70,21 @@ local function build()
 end
 
 -- PLAYER_LOGIN comes after every addon has loaded and the minimap has its size.
+-- A button hidden with /fc minimap stays hidden.
 ns.On("PLAYER_LOGIN", function()
     if button or not Minimap then return end
     build()
     place()
+    button:SetShown(not ns.DB().minimapHidden)
 end)
+
+-- /fc minimap: hide the button, or show it again. Returns true when hidden.
+function ns.UI.ToggleMinimapButton()
+    local db = ns.DB()
+    db.minimapHidden = not db.minimapHidden
+    if button then button:SetShown(not db.minimapHidden) end
+    return db.minimapHidden
+end
 
 -- The AddOns compartment (## AddonCompartmentFunc in the .toc) calls this.
 function ForeverCompendium_OnCompartmentClick()

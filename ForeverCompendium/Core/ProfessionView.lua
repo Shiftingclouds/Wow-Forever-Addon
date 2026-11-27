@@ -243,6 +243,8 @@ function ProfessionView.Build(skillLine, state)
     if skillLine == SKINNING then
       view.gatherNote = "Skin beasts up to level " .. math.floor(mine.skill / 5)
     elseif skillLine == FISHING then
+      -- nothing from Classic is shown here, so no Classic label
+      view.label, view.fullLabel = nil, nil
       view.gatherNote = "Fishing areas are not covered yet."
     else
       view.gather = gatherRows(skillLine, mine.skill)
