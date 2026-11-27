@@ -574,7 +574,7 @@ def test_prices_with_auctionator_and_when_it_errors(fc):
     fc.lua.execute('Auctionator = { API = { v1 = { GetAuctionPriceByItemID = function(id, item) '
                    'if item == 2589 then return 150 end error("boom") end } } }')
     assert fc.ns.Prices.Cost(2589) == (150, "auction")
-    assert fc.ns.Prices.Cost(765) == (None, None)             # Auctionator raised: no error escapes
+    assert fc.ns.Prices.Cost(2996) == (None, None)            # no vendor sells it and Auctionator raised: no error escapes
 
 def test_format(fc):
     f = fc.ns.Prices.Format
@@ -670,7 +670,7 @@ def test_event_burst_refreshes_once(fc):
 - `Path.Build` algorithm. Walk `s` from `from` up to `to - 1`:
   1. Rank caps `75` Journeyman, `150` Expert, `225` Artisan: when `s` equals a cap, emit one `{kind = "rank", at = s, name = <name>}` and continue. (Classic values; the page labels them "from Classic, not rechecked".)
   2. An override in `ns.Data.pathOverrides[skillLine]` with `from <= s < to` picks its spell.
-  3. Otherwise the candidates are recipes of the profession that are learnable (`known[spell]`, or `learn ~= nil and learn <= s`) and orange or yellow at `s`. Pick the lowest `craftCost / Recipes.Chance(recipe, s)`, where `craftCost` is the sum over materials of `count * (costOf(item) or 1)`. Ties: fewer distinct materials, then lower spell ID.
+  3. Otherwise the candidates are recipes of the profession that are learnable (`known[spell]`, or `learn ~= nil and learn <= s`) and orange or yellow at `s`. Pick the lowest `craftCost / Recipes.Chance(recipe, s)`, where `craftCost` is the sum over materials of `count * cost`; a material for which `costOf` returns nil is charged the dearest unit cost among all materials of all candidates at that skill point, or 1 if none has a cost. Ties: fewer distinct materials, then lower spell ID.
   4. No candidate: emit `{kind = "trainer", at = s}` and stop.
   5. Add `1 / Chance` expected crafts to the current craft step; start a new step when the spell changes. On closing a step, `crafts = ceil(sum - 1e-9)`.
 - `Suggest.For` rules, in order, skipping duplicates: (1) `state.openProfession` -> `{page = "profession", id, title = "<Name> <skill> · next steps"}`; (2) `state.pinned` with any material short -> `{page = "recipe", id, title = "<Recipe> · <n> materials short"}`; (3) each crafting profession the character has -> its profession page, same title form; (4) each gathering profession -> `{page = "profession", id, title = "<Name> <skill> · where to gather"}`. No professions -> `{ {page = "crafting", title = "Browse all recipes"} }`.
@@ -880,7 +880,7 @@ def test_can_make(fc, state):
   - craft: `<from> → <to>   Make <crafts> × <recipe name>`
   - rank: `<at>   Visit a trainer for <name>`
   - trainer: `<at>   Visit a trainer: nothing you know gives skill here` with `sub` = `1 recipe has no recorded learning skill yet` or `<n> recipes have no recorded learning skill yet` when `unknownLearn > 0`, else nil
-- The cost function passed to `Path` is `Prices.Cost` (first return value), so the path uses vendor and Auctionator prices when present and "fewest materials" otherwise. The page says which: `Cheapest by price` or `Cheapest by number of materials`.
+- The cost function passed to `Path` is `Prices.Cost` (first return value) only when `Prices.Available()` is true; otherwise it is a function returning 1 for every item ("fewest materials"). The page says which: `Cheapest by price` or `Cheapest by number of materials`.
 - Gathering view: `gather` rows from `ns.Data.gather[skillLine]`, each with the zones of its node object (from `ns.Data.sources` of the gathered item or the object's own zone counts in `Places`), `colour` by the usual four bands taking `yellow = skill + 25`, `grey = skill + 100` (Classic gathering rule; covered by the label). Skinning shows `Skin beasts up to level <floor(skill / 5)>` (Classic rule, labelled) and no node list. Fishing shows `Fishing areas are not covered yet.`
 - Page layout (from the spec sketch): header; `NEXT STEPS` (first three steps) with the shopping list under the first craft step; buttons `Full path 1-300`, `All recipes` (opens the crafting page filtered to this profession), `Trainers`. Footer Wowhead address: none.
 
