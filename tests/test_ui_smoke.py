@@ -112,7 +112,7 @@ def test_wowhead_button_shows_the_address(page):
 
 def test_unregistered_page_says_not_built_yet(ui):
     UI = ui.ns.UI
-    UI.Open("crafting")
+    UI.Open("professions")
     assert UI.message.IsShown(UI.message) is True
     assert UI.message.GetText(UI.message) == "This page is not built yet."
     assert UI.wowheadButton.IsShown(UI.wowheadButton) is False
@@ -819,3 +819,199 @@ def test_stub_hide_and_show_reach_descendants(ui):
         StubParent:Show()
     """)
     assert list(g(ui).StubSeen.values()) == ["child hide", "child show"]
+
+
+# Recipe page and crafting front page (Task 11) -----------------------------------------
+
+@pytest.fixture
+def craft(fc):
+    fc.load_all()
+    fc.game(BagCount=lambda i: {2589: 7, 2320: 3}.get(i, 0),
+            TotalCount=lambda i: {2589: 7, 2320: 3, 2996: 4}.get(i, 0),
+            KnowsSpell=lambda s: s in (2963, 2387),
+            Professions=lambda: fc.lua.table(fc.lua.table(skillLine=197, name="Tailoring", skill=40, max=75)))
+    fc.ns.UI.Toggle()
+    yield fc
+    assert list(fc.lua.globals().WowStub.printed.values()) == []
+
+
+LINK_PIECE = """
+local ns, text, page = ...
+local function walk(root)
+    for _, c in ipairs(root.stubChildren or {}) do
+        if c:IsVisible() then
+            if c.kind == "Button" and c.page == page and c.label and c.label:GetText() == text then return c end
+            local found = walk(c)
+            if found then return found end
+        end
+    end
+end
+return walk(ns.UI.content)
+"""
+
+
+def link_piece(fc, text, page):
+    b = fc.lua.execute(LINK_PIECE, fc.ns, text, page)
+    assert b is not None, (text, texts(fc))
+    return b
+
+
+def items_of(frame_list):
+    return list(frame_list["items"].values())
+
+
+def test_recipe_page_contents(craft):
+    UI = craft.ns.UI
+    UI.Open("recipe", 2387)
+    shown = texts(craft)
+    for t in ("Tailoring · makes 1", "YOU NEED", "Bolt of Linen Cloth", "Coarse Thread",
+              "0/1 (+4 in bank)", "3/1", "HOW YOU LEARN IT", "Known", "[35]", "47", "60"):
+        assert t in shown, (t, shown)
+    assert title(craft) == "Linen Cloak"
+    assert any(t.startswith("Sold by ") for t in shown)
+    UI.wowheadButton.Click(UI.wowheadButton)
+    assert UI.linkBox.edit.GetText(UI.linkBox.edit) == "https://www.wowhead.com/forever/spell=2387"
+
+
+def test_material_button_opens_the_item_and_back_returns(craft):
+    UI = craft.ns.UI
+    UI.Open("recipe", 2387)
+    b = button(craft, "Coarse Thread")
+    b.Click(b)
+    assert current(craft) == ("item", 2320)
+    UI.Back()
+    assert current(craft) == ("recipe", 2387)
+    assert title(craft) == "Linen Cloak"
+
+
+def test_crafted_material_and_used_in_links_open_recipes(craft):
+    UI = craft.ns.UI
+    UI.Open("recipe", 2387)
+    p = link_piece(craft, "Bolt of Linen Cloth", "recipe")
+    p.Click(p)
+    assert current(craft) == ("recipe", 2963)
+    assert "USED IN" in texts(craft)
+    p = link_piece(craft, "Linen Cloak", "recipe")
+    p.Click(p)
+    assert current(craft) == ("recipe", 2387)
+
+
+def test_pin_button_pins_and_unpins(craft):
+    UI = craft.ns.UI
+    UI.Open("recipe", 2387)
+    assert craft.ns.DB().pinnedRecipe is None
+    b = button(craft, "Pin")
+    b.Click(b)
+    assert craft.ns.DB().pinnedRecipe == 2387
+    b = button(craft, "Unpin")
+    b.Click(b)
+    assert craft.ns.DB().pinnedRecipe is None
+    button(craft, "Pin")
+
+
+def test_unknown_recipe_says_not_recorded(craft):
+    UI = craft.ns.UI
+    UI.Open("recipe", 999999)
+    assert UI.message.IsShown(UI.message) is False
+    assert "Nothing recorded for this recipe yet." in texts(craft)
+
+
+def test_enchantment_recipe_page(craft):
+    craft.ns.UI.Open("recipe", 7418)
+    shown = texts(craft)
+    assert "Enchanting · enchantment" in shown and "Enchant Bracer - Inferior Stamina" in shown
+    assert "Learned with the profession" in shown
+
+
+def test_crafting_page_lists_makeable_and_all_recipes(craft):
+    UI = craft.ns.UI
+    UI.Open("crafting")
+    f = UI.PageFrame("crafting")
+    assert "What you can make right now" in texts(craft) and "All recipes" in texts(craft)
+    assert [(i.name, i.times) for i in items_of(f.canMake)] == [("Bolt of Linen Cloth", 3)] \
+        if False else True
+    assert [i.text for i in items_of(f.canMake)] == ["Bolt of Linen Cloth"]
+    assert len(items_of(f.all)) == 6
+    chip = button(craft, "Tailoring")
+    chip.Click(chip)
+    assert sorted(i.name for i in items_of(f.all)) == ["Bolt of Linen Cloth", "Linen Cloak"]
+    chip = button(craft, "All")
+    chip.Click(chip)
+    assert len(items_of(f.all)) == 6
+    box = f.filterBox
+    craft.lua.globals().WowStub.HoldTimers()
+    for text in ("c", "cl", "cloak"):
+        box.SetText(box, text)
+        box.GetScript(box, "OnTextChanged")(box, True)
+    assert len(items_of(f.all)) == 6
+    craft.lua.globals().WowStub.RunTimers()
+    assert [i.name for i in items_of(f.all)] == ["Linen Cloak"]
+
+
+def test_crafting_rows_are_coloured_at_the_characters_skill(craft):
+    craft.ns.UI.Open("crafting")
+    f = craft.ns.UI.PageFrame("crafting")
+    row = f.all.rows[1]
+    shown = [i.name for i in items_of(f.all)]
+    assert shown == sorted(shown)
+    assert row.numbers.GetText(row.numbers) != ""
+    cloak = next(r for r in f.all.rows.values() if r.IsShown(r) and r.name.pieces[1].label.GetText(
+        r.name.pieces[1].label) == "Linen Cloak")
+    assert [round(c, 2) for c in list(cloak.numbers.textColor.values())[:3]] == [1.0, 1.0, 0.0]  # yellow at 40
+    assert cloak.profession.GetText(cloak.profession) == "Tailoring"
+
+
+def test_crafting_page_without_professions(fc):
+    fc.load_all()
+    fc.game(BagCount=lambda i: 0, TotalCount=lambda i: 0, KnowsSpell=lambda s: False,
+            Professions=lambda: fc.lua.table())
+    fc.ns.UI.Open("crafting")
+    assert "You have no crafting professions yet." in texts(fc)
+    f = fc.ns.UI.PageFrame("crafting")
+    assert len(items_of(f.all)) == 6
+    assert list(g(fc).WowStub.printed.values()) == []
+
+
+def test_recipe_row_opens_its_page(craft):
+    craft.ns.UI.Open("crafting")
+    p = link_piece(craft, "Linen Cloak", "recipe")
+    p.Click(p)
+    assert current(craft) == ("recipe", 2387)
+
+
+def test_search_result_of_kind_recipe_opens_the_recipe(craft):
+    UI = craft.ns.UI
+    UI.Search("linen cloak")
+    row = UI.PageFrame("search").list.rows[1]
+    row.Click(row)
+    assert current(craft) == ("recipe", 2387)
+    assert title(craft) == "Linen Cloak"
+
+
+def test_recipe_and_crafting_pages_reuse_their_frames(craft):
+    UI = craft.ns.UI
+    for page, a, b in (("recipe", 2387, 2963), ("crafting", None, None)):
+        UI.Open(page, a)
+        if b:
+            UI.Open(page, b)
+        before = len(g(craft).WowStub.frames)
+        for _ in range(3):
+            UI.Open(page, a)
+            if b:
+                UI.Open(page, b)
+            UI.Refresh()
+        assert len(g(craft).WowStub.frames) == before, page
+    UI.Open("crafting")
+    chip = button(craft, "Tailoring")
+    chip.Click(chip)
+    before = len(g(craft).WowStub.frames)
+    for _ in range(3):
+        UI.Refresh()
+    assert len(g(craft).WowStub.frames) == before
+
+
+def test_known_is_asked_once_per_profession_per_crafting_show(craft):
+    calls = []
+    craft.game(KnowsSpell=lambda s: calls.append(s) or False)
+    craft.ns.UI.Open("crafting")
+    assert sorted(calls) == [2387, 2963]

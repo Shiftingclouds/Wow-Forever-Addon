@@ -18,6 +18,7 @@ Core\Path.lua
 Core\Suggest.lua
 Core\Links.lua
 Core\EntityView.lua
+Core\RecipeView.lua
 Core\Search.lua
 Core\Nav.lua
 UI\Theme.lua
@@ -31,3 +32,5 @@ UI\Pages\Home.lua
 UI\Pages\Item.lua
 UI\Pages\Npc.lua
 UI\Pages\Zone.lua
+UI\Pages\Recipe.lua
+UI\Pages\Crafting.lua

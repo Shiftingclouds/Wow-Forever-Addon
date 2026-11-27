@@ -136,6 +136,8 @@ end
 --   { kind = "links", parts = Links parts, note = ... | nil, map, x, y = a place | nil }
 --   { kind = "item", item = itemID, note = ... | nil }
 --   { kind = "text", text = ... }
+--   { kind = "material", need = n, item = itemID, haveText = ..., enough = bool,
+--     parts = Links parts of where to get it, map, x, y = a place | nil }
 -- Every row has a hidden Show on map button (row.mapButton) holding its place.
 local function buildEntryRow(list)
     local W, space = ns.Widgets, ns.Theme.space
@@ -158,6 +160,22 @@ local function buildEntryRow(list)
     row.links:SetPoint("RIGHT", row.note, "LEFT", -space.s, 0)
     row.itemButton = W.ItemButton(row, nil)
     row.itemButton:SetPoint("LEFT", row, "LEFT", space.s, 0)
+    -- material row: need, item, have, where to get it (the place button is at the right edge)
+    local L = ns.Theme.layout
+    row.needText = W.Text(row, "")
+    row.needText:SetPoint("LEFT", row, "LEFT", space.s, 0)
+    row.needText:SetWidth(L.needCol)
+    row.needText:SetWordWrap(false)
+    row.matItem = W.ItemButton(row, nil)
+    row.matItem:SetPoint("LEFT", row, "LEFT", space.s + L.needCol, 0)
+    row.matItem:SetMaxWidth(L.itemCol)
+    row.haveText = W.Text(row, "")
+    row.haveText:SetPoint("LEFT", row, "LEFT", space.s + L.needCol + L.itemCol + space.s, 0)
+    row.haveText:SetWidth(L.haveCol)
+    row.haveText:SetWordWrap(false)
+    row.where = W.LinkText(row, nil)
+    row.where:SetPoint("LEFT", row.haveText, "RIGHT", space.s, 0)
+    row.where:SetPoint("RIGHT", row.mapButton, "LEFT", -space.s, 0)
     return row
 end
 
@@ -167,6 +185,11 @@ local function fillEntryRow(row, item)
     row.text:SetShown(kind == "text")
     row.links:SetShown(kind == "links")
     row.itemButton:SetShown(kind == "item")
+    local material = kind == "material"
+    row.needText:SetShown(material)
+    row.matItem:SetShown(material)
+    row.haveText:SetShown(material)
+    row.where:SetShown(material)
     row.mapButton:SetPlace(item.map, item.x, item.y)
     row.note:SetText(item.note or "")
     if kind == "heading" then
@@ -179,6 +202,12 @@ local function fillEntryRow(row, item)
         row.itemButton:SetItem(item.item)
         local room = row:GetWidth() - 3 * ns.Theme.space.s - ns.Widgets.TextWidth(row.note)
         row.itemButton:SetMaxWidth(math.max(0, room))
+    elseif material then
+        row.needText:SetText(tostring(item.need) .. "x")
+        row.matItem:SetItem(item.item)
+        row.haveText:SetText(item.haveText or "")
+        row.haveText:SetTextColor(ns.Widgets.Color(item.enough and "good" or "text"))
+        row.where:SetParts(item.parts)
     end
 end
 

@@ -33,3 +33,7 @@ Note: `/fc` now opens and closes the window instead of printing the version (Tas
 - [ ] Item, creature, zone, Back, Back: you end where you started. The Back button is hidden on the first page you open.
 - [ ] The Wowhead button on a creature page gives `https://www.wowhead.com/forever/npc=<id>`; open it in a browser and check it is that creature. Zone pages have no Wowhead button.
 - [ ] Long names in source lines are cut at the edge of the window, never wrapped onto a second line. No error window anywhere.
+
+## Task 11: recipe page and crafting front page
+
+- [ ] On a character with a crafting profession: open `/fc`, Crafting. "What you can make right now" matches the profession window's craftable recipes. Open three recipes you know well and compare materials and counts with the game's own profession window, and the four skill numbers with the recipe's Wowhead page (use the Wowhead button). Report any mismatch with the recipe name.

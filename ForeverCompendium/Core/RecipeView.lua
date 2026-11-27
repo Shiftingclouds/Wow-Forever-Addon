@@ -1,0 +1,157 @@
+local ADDON, ns = ...
+
+-- Content of the recipe page and of "what you can make right now".
+-- Game-free; reads ns.Data and ns.Game at call time and never raises when
+-- either is missing or the spell is unknown.
+local RecipeView = {}
+ns.RecipeView = RecipeView
+
+local DOT = " \194\183 "
+local NO_SOURCE = "No source recorded yet"
+
+local function professionName(skillLine)
+  local data = ns.Data
+  local p = data and data.professions and data.professions[skillLine]
+  return p and p.name or nil
+end
+
+local function knowsSpell(spellID)
+  local game = ns.Game
+  local fn = game and game.KnowsSpell
+  if fn == nil then return false end
+  local ok, known = pcall(fn, spellID)
+  return ok and known and true or false
+end
+
+local function has(list, kind)
+  for i = 1, list and #list or 0 do
+    if list[i] == kind then return true end
+  end
+  return false
+end
+
+local HOW = {
+  { "trainer", "Trainer" },
+  { "vendor", "Recipe sold by a vendor" },
+  { "drop", "Recipe drops from enemies" },
+  { "quest", "Recipe from a quest" },
+}
+
+local function learnLine(r, known)
+  if known then return "Known" end
+  local phrases = {}
+  for i = 1, #HOW do
+    if has(r.how, HOW[i][1]) then phrases[#phrases + 1] = HOW[i][2] end
+  end
+  if #phrases > 0 then
+    local text = table.concat(phrases, " or ")
+    if r.learn then text = text .. ", skill " .. r.learn end
+    if has(r.how, "trainer") and r.trainCost then
+      text = text .. DOT .. "costs " .. ns.Prices.Format(r.trainCost)
+    end
+    return text
+  end
+  if has(r.how, "auto") then return "Learned with the profession" end
+  if r.learnSrc == "item" and r.recipeItems and r.recipeItems[1] then
+    local text = "Taught by " .. ns.Recipes.ItemName(r.recipeItems[1])
+    if r.learn then text = text .. ", skill " .. r.learn end
+    return text
+  end
+  if r.learn then return "Skill " .. r.learn end
+  return "Skill needed to learn: not recorded yet"
+end
+
+local function skillOf(state, skillLine)
+  local list = state and state.professions
+  for i = 1, list and #list or 0 do
+    if list[i].skillLine == skillLine then return list[i].skill or 0 end
+  end
+  return nil
+end
+
+local function matRows(r, state)
+  local rows = {}
+  local zone = state and state.zone
+  local mats = r.mats or {}
+  for i = 1, #mats, 2 do
+    local item, need = mats[i], mats[i + 1] or 1
+    local have = ns.Counts.Have(item)
+    local source = ns.Sources.For(item, zone)[1]
+    local row = {
+      item = item, name = ns.Recipes.ItemName(item), need = need,
+      bags = have.bags, bank = have.bank, short = math.max(0, need - have.bags),
+      source = source, where = source and source.text or NO_SOURCE,
+    }
+    if source then
+      row.whereKind, row.npc, row.recipe = source.kind, source.npc, source.recipe
+      row.map, row.x, row.y = source.map, source.x, source.y
+    end
+    local cost = ns.Prices.Cost(item)
+    if cost then row.price = ns.Prices.Format(cost) end
+    rows[#rows + 1] = row
+  end
+  return rows
+end
+
+function RecipeView.Build(spellID, state)
+  local r = ns.Recipes.Get(spellID)
+  if not r then return nil end
+  local prof = professionName(r.skillLine)
+  local view = { spell = spellID, title = r.name or ("Recipe " .. tostring(spellID)),
+    skillLine = r.skillLine, profession = prof, enchant = r.enchant and true or false,
+    makes = r.makes, makesCount = r.makesCount or 1 }
+  view.sub = (prof or "Profession") .. DOT
+    .. (r.enchant and "enchantment" or ("makes " .. view.makesCount))
+  view.colours = { orange = r.learn, yellow = r.yellow, green = r.green, grey = r.grey }
+  local skill = skillOf(state, r.skillLine)
+  view.yourColour = skill and ns.Recipes.Colour(r, skill) or nil
+  view.known = knowsSpell(spellID)
+  view.mats = matRows(r, state)
+  view.learn = learnLine(r, view.known)
+  view.usedIn = {}
+  if r.makes then
+    local used = ns.Recipes.UsedIn(r.makes)
+    for i = 1, #used do
+      view.usedIn[i] = { spell = used[i].spell, name = used[i].name or ("Recipe " .. tostring(used[i].spell)) }
+    end
+  end
+  local total, complete = ns.Prices.RecipeCost(r)
+  if total then
+    view.cost = ns.Prices.Format(total)
+    view.costNote = complete and "Vendor and Auctionator prices" or "Some materials have no price"
+  end
+  return view
+end
+
+-- Recipes the character knows and has every material for in bags, most
+-- crafts first. Asks the game about each recipe of the character's own
+-- professions once.
+function RecipeView.CanMake(state)
+  local out = {}
+  local profs = state and state.professions
+  for p = 1, profs and #profs or 0 do
+    local skillLine = profs[p].skillLine
+    local known = ns.State.Known(skillLine)
+    for spell in pairs(known) do
+      local r = ns.Recipes.Get(spell)
+      local mats = r and r.mats
+      if mats and #mats > 0 then
+        local times
+        for i = 1, #mats, 2 do
+          local crafts = math.floor(ns.Counts.Have(mats[i]).bags / (mats[i + 1] or 1))
+          if times == nil or crafts < times then times = crafts end
+        end
+        if times and times >= 1 then
+          out[#out + 1] = { spell = spell, name = r.name or ("Recipe " .. tostring(spell)),
+            times = times, skillLine = skillLine }
+        end
+      end
+    end
+  end
+  table.sort(out, function(a, b)
+    if a.times ~= b.times then return a.times > b.times end
+    if a.name ~= b.name then return a.name < b.name end
+    return a.spell < b.spell
+  end)
+  return out
+end
