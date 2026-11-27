@@ -8,7 +8,7 @@ Licence: GPL-3.0.
 
 ```
 uv venv --python 3.14 .venv
-uv pip install --python .venv\Scripts\python.exe lupa pytest
+uv pip install --python .venv\Scripts\python.exe -e . pytest
 .venv\Scripts\python.exe -m pytest -q
 .venv\Scripts\python.exe -m fc_tools.deploy
 ```

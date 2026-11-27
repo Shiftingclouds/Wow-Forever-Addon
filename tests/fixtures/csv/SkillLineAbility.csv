@@ -1,0 +1,8 @@
+AbilityVerb_lang,AbilityAllVerb_lang,ID,SkillLine,Spell,MinSkillLineRank,ClassMask,SupercedesSpell,AcquireMethod,TrivialSkillLineRankHigh,TrivialSkillLineRankLow,Flags,NumSkillUps,UniqueBit,TradeSkillCategoryID,SkillupSkillLineID,Field_5_5_4_67090_014_0,Field_5_5_4_67090_014_1,RaceMasks_0,RaceMasks_1
+,,1378,171,2329,1,0,0,0,95,55,0,1,1047,2450,2937,0,0,0,0
+,,1379,171,2331,1,0,0,0,105,65,0,1,1048,2621,2937,0,0,0,0
+,,1838,129,3275,1,0,0,1,60,30,0,1,0,2530,2942,0,0,0,0
+,,2359,197,2963,1,0,0,1,50,25,0,1,0,2576,2948,0,0,0,0
+,,2360,197,2387,1,0,0,1,60,35,0,1,0,2580,2948,0,0,0,0
+,,4289,333,7418,1,0,0,1,25,20,0,1,0,2496,2940,0,0,0,0
+,,59524,197,44950,1,0,0,0,255,250,0,1,0,2583,2948,0,0,0,0
