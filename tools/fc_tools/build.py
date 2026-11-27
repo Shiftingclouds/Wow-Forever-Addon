@@ -9,6 +9,7 @@ import datetime
 import json
 import shutil
 import sys
+from collections import Counter
 from pathlib import Path
 
 from fc_tools import foreverdb, luaout, wago, whatstraining
@@ -29,7 +30,8 @@ FILES = {
     "Recipes.lua": ("recipes", "byProfession", "byProduct", "usedIn"),
     "Items.lua": ("items",),
     "Sources.lua": ("sources",),
-    "Places.lua": ("npcs", "objs", "maps", "trainers"),
+    "Places.lua": ("npcs", "objs", "maps", "trainers", "npcDrops", "npcSkins", "npcSells",
+                   "npcTrains", "mapGather", "mapNpcs"),
 }
 
 
@@ -119,7 +121,8 @@ def assemble(inputs: dict, records: dict[int, Recipe]) -> dict:
 
     buy_prices = {i: (int(r["BuyPrice"] or 0), int(r["VendorStackCount"] or 0))
                   for i, r in sparse.items()}
-    places = build_sources(db, mats | recipe_items, buy_prices, _node_names(inputs["gathering"]))
+    places = build_sources(db, mats | recipe_items, buy_prices, _node_names(inputs["gathering"]),
+                           {i: v["name"] for i, v in items.items()})
     gather, _ = _gather(inputs["gathering"], db)
     overrides = {int(k): v for k, v in inputs["path_overrides"].items()}
     meta = {"build": inputs["build"], "built": datetime.date.today().isoformat(),
@@ -222,6 +225,16 @@ def write_report(pack: dict, recipe_report: list[str], inputs: dict, sizes: dict
     _, gone = _gather(inputs["gathering"], inputs["db"])
     lines += ["", f"## Gathering nodes dropped ({len(gone)})", ""] + ([f"- {g}" for g in gone]
                                                                       or ["- none"])
+    new = ("npcDrops", "npcSkins", "npcSells", "npcTrains", "mapGather", "mapNpcs")
+    ranks = Counter(n.get("rank", 0) for n in npcs.values())
+    lines += ["", "## Creature and zone tables", ""]
+    lines += [f"- {t}: {len(pack[t])}" for t in new]
+    lines += [f"- npcs with a level range: {sum(1 for n in npcs.values() if 'min' in n)} "
+              f"of {len(npcs)}", f"- npcs with a subtitle: {sum(1 for n in npcs.values() if 'sub' in n)}",
+              f"- maps with a rect: {sum(1 for m in pack['maps'].values() if 'rect' in m)} "
+              f"of {len(pack['maps'])}",
+              "- npc rank counts (0 = normal, not written): "
+              + ", ".join(f"{r}: {c}" for r, c in sorted(ranks.items()))]
     lines += ["", "## Files", ""] + [f"- {n}: {b:,} bytes" for n, b in sizes.items()]
     path.parent.mkdir(parents=True, exist_ok=True)
     text = "\n".join(lines) + "\n"

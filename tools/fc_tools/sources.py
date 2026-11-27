@@ -169,13 +169,50 @@ def unlisted_nodes(db: dict, node_names: set[str], min_pct: float = 50) -> list[
     return [(o, _obj_name(db, o), sorted(items)) for o, items in sorted(found.items())]
 
 
+def _field_at(row: list, i: int):
+    return row[i] if len(row) > i else None
+
+
+def _npc_entry(row: list | None) -> dict:
+    """Name, level range, rank, and subtitle from a ForeverDB npc row. A level of 0 or none is
+    "not recorded" and left out; so is rank 0 (normal) and a missing subtitle."""
+    if not row:
+        return {}
+    return {"name": row[0], "sub": _field_at(row, 1) or None, "min": _field_at(row, 2) or None,
+            "max": _field_at(row, 3) or None, "rank": _field_at(row, 4) or None}
+
+
+def _reverse_tables(sources: dict, trainers: dict, item_names: dict) -> dict:
+    """Creature-to-item tables from the entries already kept in `sources`."""
+    pairs: dict[str, dict[int, list[tuple[int, float]]]] = {"drops": {}, "skins": {}}
+    sells: dict[int, list[int]] = {}
+    for item, src in sources.items():
+        for field, by_npc in pairs.items():
+            for e in src.get(field, []):
+                by_npc.setdefault(e["npc"], []).append((item, e["pct"]))
+        for e in src.get("vendors", []):
+            sells.setdefault(e["npc"], []).append(item)
+
+    def flat(rows):
+        rows.sort(key=lambda r: (r[1] == 0, -r[1], r[0]))   # best chance first, unknown last
+        return [v for r in rows for v in r]
+
+    return {"npcDrops": {n: flat(r) for n, r in pairs["drops"].items()},
+            "npcSkins": {n: flat(r) for n, r in pairs["skins"].items()},
+            "npcSells": {n: sorted(items, key=lambda i: ((item_names.get(i) or "").lower(), i))
+                         for n, items in sells.items()},
+            "npcTrains": {npc: line for line, npcs in trainers.items() for npc in npcs}}
+
+
 def build_sources(db: dict, item_ids: set[int],
                   buy_prices: dict[int, tuple[int, int]] | None = None,
-                  node_names: set[str] | None = None) -> dict:
+                  node_names: set[str] | None = None,
+                  item_names: dict[int, str] | None = None) -> dict:
     """`buy_prices`: item -> (BuyPrice, VendorStackCount) from the game's ItemSparse table; an item
     with vendors and a BuyPrice above 0 gets `vendorPrice`, the copper price of one unit.
     `node_names`: object names that are gathering nodes (content/gathering.json); only those
-    objects become `nodes` and feed `zones`. Chests, crates and other objects are left out."""
+    objects become `nodes` and feed `zones`. Chests, crates and other objects are left out.
+    `item_names`: item -> name, to order what a creature sells (default: ForeverDB's item names)."""
     places = Places(db)
     buy_prices = buy_prices or {}
     node_names = node_names or set()
@@ -227,17 +264,31 @@ def build_sources(db: dict, item_ids: set[int],
     npcs: dict[int, dict] = {}
     for npc in sorted(npc_ids):
         row = db.get("npc", {}).get(npc)
-        entry = {"name": row[0] if row else None, "spots": _spots(places, f"c{npc}")}
+        entry = {**_npc_entry(row), "spots": _spots(places, f"c{npc}")}
         npcs[npc] = {k: v for k, v in entry.items() if v}
     objs = {}
     for o in sorted(obj_ids):
         row = db.get("obj", {}).get(o)
         objs[o] = {"name": row[0]} if row and row[0] else {}
 
-    used_maps = {s[0] for n in npcs.values() for s in n.get("spots", [])} | \
-                {z["map"] for s in sources.values() for z in s.get("zones", [])}
+    names = item_names or {i: r[0] for i, r in db.get("item", {}).items() if r}
+    gather: dict[int, list[tuple[int, int]]] = {}
+    for item, src in sources.items():
+        for z in src.get("zones", []):
+            gather.setdefault(z["map"], []).append((item, z["n"]))
+    map_gather = {m: [v for p in sorted(rows, key=lambda p: (-p[1], p[0])) for v in p]
+                  for m, rows in gather.items()}
+    on_map: dict[int, list[int]] = {}
+    for npc, n in npcs.items():
+        for m in {s[0] for s in n.get("spots", [])}:
+            on_map.setdefault(m, []).append(npc)
+    map_npcs = {m: sorted(ids, key=lambda i: ((npcs[i].get("name") or "").lower(), i))
+                for m, ids in on_map.items()}
+
     return {"sources": sources, "npcs": npcs, "objs": objs, "trainers": trainers,
-            "maps": build_maps(db, used_maps)}
+            **_reverse_tables(sources, trainers, names),
+            "mapGather": map_gather, "mapNpcs": map_npcs,
+            "maps": build_maps(db, set(map_gather) | set(map_npcs))}
 
 
 def build_maps(db: dict, ui_maps: set[int]) -> dict[int, dict]:
@@ -252,7 +303,9 @@ def build_maps(db: dict, ui_maps: set[int]) -> dict[int, dict]:
         row, zone = umap.get(m), zones.get(m, {})
         entry = {"name": row[0] if row else None,
                  "parent": row[1] if row and len(row) > 1 and row[1] else None,
-                 "low": zone.get("low") or None, "high": zone.get("high") or None}
+                 "low": zone.get("low") or None, "high": zone.get("high") or None,
+                 "rect": [zone[k] for k in ("minX", "maxX", "minY", "maxY")]
+                 if all(k in zone for k in ("minX", "maxX", "minY", "maxY")) else None}
         out[m] = {k: v for k, v in entry.items() if v is not None}
         if entry["parent"] is not None and entry["parent"] in umap:
             todo.append(entry["parent"])

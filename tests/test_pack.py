@@ -69,3 +69,23 @@ def test_real_pack_loads_in_lua_5_1():
     peacebloom = d.sources[2447]
     assert [d.objs[n.obj].name for n in peacebloom.nodes.values()] ==         ["Peacebloom"] * len(peacebloom.nodes)
     assert len(peacebloom.zones) > 0
+
+
+@pytest.mark.skipif(not PACK.is_dir(), reason="ForeverCompendium_Data has not been built")
+def test_real_pack_creature_and_zone_tables_are_consistent():
+    lua = lupa51.LuaRuntime(unpack_returned_tuples=True)
+    loadstring = lua.eval("loadstring")
+    for name in ("Meta.lua", "Recipes.lua", "Items.lua", "Sources.lua", "Places.lua"):
+        loadstring((PACK / name).read_text(encoding="utf-8"), "@" + name)("x", lua.table())
+    d = lua.globals().FCData
+    for table in ("npcDrops", "npcSkins", "npcSells", "npcTrains"):
+        assert all(d.npcs[k] is not None for k in d[table].keys()), table
+    for table, step in (("npcDrops", 2), ("npcSkins", 2), ("npcSells", 1), ("mapGather", 2)):
+        for _, row in d[table].items():
+            assert all(d["items"][row[i]] is not None for i in range(1, len(row) + 1, step))
+    for table in ("mapNpcs", "mapGather"):
+        assert all(d.maps[k] is not None for k in d[table].keys()), table
+    gathered = d.mapGather[1413]
+    assert 2447 in [gathered[i] for i in range(1, len(gathered) + 1, 2)]
+    ranged = [m for _, m in d.maps.items() if m.low and m.high]
+    assert sum(1 for m in ranged if m.rect) >= 0.9 * len(ranged)

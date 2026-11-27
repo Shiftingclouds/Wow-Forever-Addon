@@ -14,7 +14,7 @@ def db():
     return {
         "item": {3371: ["Empty Vial", 1, 0], 2589: ["Linen Cloth", 1, 0], 2770: ["Copper Ore", 1, 0],
                  2318: ["Light Leather", 1, 0], 2320: ["Coarse Thread", 1, 0]},
-        "npc": {100: ["Gruff Swiftbite", None, 12, 12, 4], 101: ["Seller", "Trade Goods", 5, 5, 0],
+        "npc": {100: ["Test Vendor", "General Goods", 5, 6, 0], 101: ["Seller", "Trade Goods", 5, 5, 0],
                 **{n: [f"Mob {n}", None, 5, 6, 0] for n in range(201, 208)},
                 300: ["Trainer", "Tailoring Trainer", 30, 30, 0], 999: ["Unused", None, 1, 1, 0]},
         "obj": {1731: ["Copper Vein"], 1732: ["Tin Vein"]},
@@ -29,7 +29,9 @@ def db():
         "spw": {"o1731": [[0, -9800.0, 0.0, -9700.0, 100.0, -8000.0, 1000.0]],
                 "o1732": [[0, -8000.0, 1000.0]],
                 "c300": [[0, -8000.0, 1000.0], [0, -9800.0, 0.0]]},
-        "spf": {"Zones": ZONES, "ProfessionTrainers": {300: 197, 301: 9999}},
+        "spf": {"Zones": {**ZONES, 1454: dict(map=1, minX=1000.0, maxX=2000.0, minY=-500.0,
+                                              maxY=500.0, low=1, high=12)},
+                "ProfessionTrainers": {300: 197, 301: 9999}},
         "umap": {1454: ["Orgrimmar", 1414, 3, 0], 1414: ["Kalimdor", 947, 2, 0],
                  1431: ["Duskwood", 1415, 3, 2], 1429: ["Elwynn Forest", 1415, 3, 2],
                  1415: ["Eastern Kingdoms", 947, 2, 0], 947: ["Azeroth", 946, 1, 0]},
@@ -85,7 +87,9 @@ def test_nodes_and_zones_counted_from_spawn_points(db):
     assert src["zones"] == [{"map": 1429, "n": 2}, {"map": 1431, "n": 2}]
     assert out["objs"] == {1731: {"name": "Copper Vein"}, 1732: {"name": "Tin Vein"}}
     assert {1429, 1431, 1415, 947} <= set(out["maps"])
-    assert out["maps"][1431] == {"name": "Duskwood", "parent": 1415, "low": 18, "high": 30}
+    duskwood = dict(out["maps"][1431])
+    assert duskwood.pop("rect") and duskwood == {"name": "Duskwood", "parent": 1415, "low": 18,
+                                                  "high": 30}
 
 
 def test_skins(db):
@@ -176,3 +180,56 @@ def test_unlisted_objects_with_high_chance_are_reported(db):
     db["obj"].update({500: ["Battered Chest"], 501: ["Odd Bush"]})
     db["odrop"].update({2447: [500, 9000, 501, 4999], 2589: [500, 5000]})
     assert unlisted_nodes(db, NODES) == [(500, "Battered Chest", [2447, 2589])]
+
+
+MIN_X, MAX_X, MIN_Y, MAX_Y = 1000.0, 2000.0, -500.0, 500.0
+
+
+def test_npc_levels_rank_and_subtitle(db):
+    out = build_sources(db, {3371}, node_names=set())
+    npc = out["npcs"][100]
+    assert (npc["min"], npc["max"], npc["sub"]) == (5, 6, "General Goods") and "rank" not in npc
+
+
+def test_rank_is_kept_and_unrecorded_levels_are_left_out(db):
+    db["npc"][204] = ["Elite Mob", None, 0, 0, 1]
+    db["npc"][206] = ["Short Row"]
+    out = build_sources(db, {2589}, node_names=set())
+    assert out["npcs"][204]["rank"] == 1
+    assert "min" not in out["npcs"][204] and "max" not in out["npcs"][204]
+    assert "sub" not in out["npcs"][206] and "rank" not in out["npcs"][206]
+
+
+def test_reverse_tables_only_hold_kept_entries(db):
+    out = build_sources(db, {2589, 3371}, node_names=set())
+    kept = {d["npc"] for d in out["sources"][2589]["drops"]}
+    assert set(out["npcDrops"].keys()) == kept
+    assert all(flat[0] == 2589 for flat in out["npcDrops"].values())
+    assert out["npcSells"][100] == [3371]
+    assert 205 not in out["npcDrops"]                       # sixth-best and below are not kept
+
+
+def test_drops_and_skins_reverse_best_chance_first(db):
+    db["drop"][2320] = [201, 2500]
+    out = build_sources(db, {2589, 2320, 2318}, node_names=set())
+    assert out["npcDrops"][201] == [2589, 50, 2320, 25]
+    assert out["npcSkins"][201] == [2318, 80]
+
+
+def test_sells_ordered_by_item_name_and_trains(db):
+    out = build_sources(db, {3371, 2320}, node_names=set())
+    assert out["npcSells"][100] == [2320, 3371]             # Coarse Thread, Empty Vial
+    assert out["npcTrains"] == {300: 197}
+
+
+def test_map_tables(db):
+    out = build_sources(db, {3371}, node_names=set())
+    assert out["mapNpcs"][1454] == [100]
+    assert out["maps"][1454]["rect"] == [MIN_X, MAX_X, MIN_Y, MAX_Y]
+
+
+def test_map_gather_most_nodes_first_and_maps_cover_every_key(db):
+    out = build_sources(db, {2770}, node_names=NODES)
+    assert out["mapGather"] == {1429: [2770, 2], 1431: [2770, 2]}
+    assert set(out["mapGather"]) | set(out["mapNpcs"]) <= set(out["maps"])
+    assert "rect" in out["maps"][1431]
