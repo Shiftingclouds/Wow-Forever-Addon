@@ -1,0 +1,128 @@
+import pytest
+
+from fc_tools.sources import build_sources, self_check, world_to_map, zone_grid
+
+ZONES = {1431: dict(map=0, minX=-11400.0, maxX=-9600.0, minY=-1900.0, maxY=800.0, low=18, high=30),
+         1429: dict(map=0, minX=-10000.0, maxX=-7700.0, minY=-2000.0, maxY=1500.0, low=1, high=10)}
+
+
+@pytest.fixture
+def db():
+    return {
+        "item": {3371: ["Empty Vial", 1, 0], 2589: ["Linen Cloth", 1, 0], 2770: ["Copper Ore", 1, 0],
+                 2318: ["Light Leather", 1, 0], 2320: ["Coarse Thread", 1, 0]},
+        "npc": {100: ["Gruff Swiftbite", None, 12, 12, 4], 101: ["Seller", "Trade Goods", 5, 5, 0],
+                **{n: [f"Mob {n}", None, 5, 6, 0] for n in range(201, 208)},
+                300: ["Trainer", "Tailoring Trainer", 30, 30, 0], 999: ["Unused", None, 1, 1, 0]},
+        "obj": {1731: ["Copper Vein"], 1732: ["Tin Vein"]},
+        "vend": {3371: [100], 2320: [101, 100]},
+        "vp": {101: {2320: [10, 1]}, 100: {3371: [999, 1]}},
+        "vendx": {100: {3371: {"p": 18, "s": 5}}},
+        "drop": {2589: [201, 5000, 202, 0, 203, 2500, 204, 10000, 205, 100, 206, 700, 207, 300]},
+        "skin": {2318: [201, 8000]},
+        "odrop": {2770: [1731, 10000, 1732, 2500]},
+        "world": {2589: 7},
+        "spm": {"c100": {1454: [500, 250]}},
+        "spw": {"o1731": [[0, -9800.0, 0.0, -9700.0, 100.0, -8000.0, 1000.0]],
+                "o1732": [[0, -8000.0, 1000.0]],
+                "c300": [[0, -8000.0, 1000.0], [0, -9800.0, 0.0]]},
+        "spf": {"Zones": ZONES, "ProfessionTrainers": {300: 197, 301: 9999}},
+        "umap": {1454: ["Orgrimmar", 1414, 3, 0], 1414: ["Kalimdor", 947, 2, 0],
+                 1431: ["Duskwood", 1415, 3, 2], 1429: ["Elwynn Forest", 1415, 3, 2],
+                 1415: ["Eastern Kingdoms", 947, 2, 0], 947: ["Azeroth", 946, 1, 0]},
+    }
+
+
+def test_world_to_map_picks_smallest_containing_zone():
+    m, x, y = world_to_map(ZONES, 0, -9800.0, 0.0)          # inside both rectangles
+    assert m == 1431
+    assert abs(x - (800.0 - 0.0) / 2700.0) < 1e-6 and abs(y - (-9600.0 + 9800.0) / 1800.0) < 1e-6
+
+
+def test_world_to_map_outside_everything():
+    assert world_to_map(ZONES, 1, 0.0, 0.0) is None
+
+
+def test_vendor_price_per_unit_and_spot(db):
+    out = build_sources(db, {3371})
+    v = out["sources"][3371]["vendors"][0]
+    assert v["price"] == 4                                   # vendx p=18, s=5 -> ceil(18 / 5)
+    assert out["npcs"][v["npc"]]["spots"][0] == [1454, 0.5, 0.25]
+
+
+def test_vendor_price_falls_back_to_vp_then_none(db):
+    db["vp"] = {101: {2320: [10, 1]}}
+    vendors = build_sources(db, {2320})["sources"][2320]["vendors"]
+    assert vendors == [{"npc": 101, "price": 10}, {"npc": 100}]
+
+
+def test_drops_sorted_best_first_unknown_last_capped_at_five(db):
+    pcts = [d["pct"] for d in build_sources(db, {2589})["sources"][2589]["drops"]]
+    assert len(pcts) == 5 and pcts == sorted(pcts, reverse=True) and 0 not in pcts[:4]
+
+
+def test_drop_percent_and_world_level(db):
+    src = build_sources(db, {2589})["sources"][2589]
+    assert src["drops"][0] == {"npc": 204, "pct": 100}
+    assert src["drops"][1] == {"npc": 201, "pct": 50}
+    assert src["world"] == 7
+
+
+def test_unknown_chance_sorts_last():
+    db = {"drop": {5: [1, 0, 2, 300]}, "npc": {1: ["A"], 2: ["B"]}}
+    drops = build_sources(db, {5})["sources"][5]["drops"]
+    assert drops == [{"npc": 2, "pct": 3}, {"npc": 1, "pct": 0}]
+
+
+def test_nodes_and_zones_counted_from_spawn_points(db):
+    out = build_sources(db, {2770})
+    src = out["sources"][2770]
+    assert src["nodes"] == [{"obj": 1731, "pct": 100}, {"obj": 1732, "pct": 25}]
+    # -9800,0 and -9700,100 lie in Duskwood (smallest); -8000,1000 twice in Elwynn
+    assert src["zones"] == [{"map": 1429, "n": 2}, {"map": 1431, "n": 2}]
+    assert out["objs"] == {1731: {"name": "Copper Vein"}, 1732: {"name": "Tin Vein"}}
+    assert {1429, 1431, 1415, 947} <= set(out["maps"])
+    assert out["maps"][1431] == {"name": "Duskwood", "parent": 1415, "low": 18, "high": 30}
+
+
+def test_skins(db):
+    assert build_sources(db, {2318})["sources"][2318]["skins"] == [{"npc": 201, "pct": 80}]
+
+
+def test_npcs_only_when_referenced_and_trainers_kept(db):
+    out = build_sources(db, {3371})
+    assert set(out["npcs"]) == {100, 300}
+    assert out["trainers"] == {197: [300]}
+    assert out["npcs"][300]["name"] == "Trainer"
+
+
+def test_spots_prefer_distinct_maps_and_cap_at_three():
+    db = {"npc": {7: ["A"]},
+          "vend": {1: [7]},
+          "spm": {"c7": {10: [100, 100, 900, 900, 500, 500], 20: [200, 200]}},
+          "spw": {"c7": [[0, -9800.0, 0.0]]},
+          "spf": {"Zones": ZONES, "ProfessionTrainers": {}},
+          "umap": {}}
+    spots = build_sources(db, {1})["npcs"][7]["spots"]
+    assert spots == [[10, 0.1, 0.1], [20, 0.2, 0.2], [1431, 0.296, 0.111]]
+
+
+def test_items_without_sources_are_left_out(db):
+    assert build_sources(db, {424242})["sources"] == {}
+
+
+def test_zone_grid_names_the_zone_where_rectangles_overlap():
+    # one column (key 1 = floor(wx / 64) - i0) whose rows name Elwynn, then Duskwood
+    grid = zone_grid({0: {"i0": -155, "j0": -1, "columns": {1: "1429 1 1431 1"}}})
+    assert grid[0][2][1] == [1429, 1431]
+    m, x, y = world_to_map(ZONES, 0, -9800.0, -10.0, grid)   # row 0 -> Elwynn
+    assert m == 1429 and abs(x - (1500.0 + 10.0) / 3500.0) < 1e-6
+    assert world_to_map(ZONES, 0, -9800.0, 10.0, grid)[0] == 1431
+    assert world_to_map(ZONES, 0, -9800.0, 500.0, grid)[0] == 1431  # no grid row: smallest box
+
+
+def test_self_check_counts_npcs_whose_converted_spawn_matches_the_map_spot():
+    db = {"spm": {"c1": {1431: [296, 111]}, "c2": {1429: [100, 100]}, "c3": {1429: [1, 1]}},
+          "spw": {"c1": [[0, -9800.0, 0.0]], "c2": [[0, -9800.0, 0.0]]},
+          "spf": {"Zones": ZONES}}
+    assert self_check(db) == (1, 2)

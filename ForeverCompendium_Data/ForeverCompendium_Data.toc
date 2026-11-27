@@ -1,0 +1,12 @@
+## Interface: 16001
+## Title: Forever Compendium Data
+## Notes: Recipe and where-to-get-it data for Forever Compendium. Loaded on demand.
+## Version: 1.60.1.71139
+## LoadOnDemand: 1
+## X-License: GPL-3.0; data sources and their licences in the LICENSE-*.txt files
+
+Meta.lua
+Recipes.lua
+Items.lua
+Sources.lua
+Places.lua

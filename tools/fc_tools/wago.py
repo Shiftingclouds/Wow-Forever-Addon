@@ -1,6 +1,7 @@
 """Download and read the game's data tables from wago.tools."""
 import csv
 import json
+import os
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -28,7 +29,9 @@ def fetch_table(name: str, build: str, cache_dir) -> Path:
     if not path.exists():
         data = _get(f"https://wago.tools/db2/{name}/csv?build={build}")
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(data)
+        part = path.with_name(path.name + ".part")
+        part.write_bytes(data)
+        os.replace(part, path)
     return path
 
 

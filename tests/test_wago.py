@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 
 from fc_tools import wago
@@ -43,3 +45,24 @@ def test_get_reports_refusal_with_status(monkeypatch):
     monkeypatch.setattr(urllib.request, "urlopen", refuse)
     with pytest.raises(RuntimeError, match="403"):
         wago._get("https://wago.tools/api/builds")
+
+
+def test_fetch_table_writes_atomically(tmp_path, monkeypatch):
+    def fail_midway(url):
+        raise RuntimeError("connection dropped")
+
+    monkeypatch.setattr(wago, "_get", lambda url: b"ID\n1\n")
+    renames = []
+    real_replace = wago.os.replace
+    monkeypatch.setattr(wago.os, "replace",
+                        lambda src, dst: renames.append((Path(src).name, Path(dst).name))
+                        or real_replace(src, dst))
+    path = wago.fetch_table("SkillLine", "1.60.1.71139", tmp_path)
+    assert path.read_bytes() == b"ID\n1\n"
+    assert renames == [("SkillLine.csv.part", "SkillLine.csv")]
+    assert [p.name for p in path.parent.iterdir()] == ["SkillLine.csv"]
+
+    monkeypatch.setattr(wago, "_get", fail_midway)
+    with pytest.raises(RuntimeError):
+        wago.fetch_table("SpellName", "1.60.1.71139", tmp_path)
+    assert not (path.parent / "SpellName.csv").exists()

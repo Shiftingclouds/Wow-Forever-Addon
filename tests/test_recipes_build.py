@@ -64,3 +64,11 @@ def test_known_items_keep_a_recipe(tables):
 def test_whatstraining_skill_above_grey_is_reported(tables):
     recs, report = build_recipes(tables, {2331: {"skill": 200, "how": [], "cost": None}}, {}, set())
     assert any("2331" in line and "200" in line for line in report)
+
+
+def test_unreleased_recipe_with_two_ability_rows_is_reported_once(tables):
+    tables["ItemSparse"] = [r for r in tables["ItemSparse"] if r["ID"] != "2455"]
+    row = next(r for r in tables["SkillLineAbility"] if r["Spell"] == "2331")
+    tables["SkillLineAbility"].append(dict(row, ID="999999"))
+    _, report = build_recipes(tables, {}, {}, set())
+    assert sum(line.startswith("unreleased: 2331 ") for line in report) == 1

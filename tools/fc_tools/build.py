@@ -1,0 +1,251 @@
+"""Build the ForeverCompendium_Data addon (or the small test fixture) from the game tables,
+ForeverDB and What's Training.
+
+    python -m fc_tools.build [--build <version>] [--offline]
+    python -m fc_tools.build --fixture tests/fixtures/data_small.lua --spells 2331,2329,...
+"""
+import argparse
+import datetime
+import json
+import shutil
+import sys
+from pathlib import Path
+
+from fc_tools import foreverdb, luaout, wago, whatstraining
+from fc_tools.recipes import PROFESSIONS, Recipe, build_recipes
+from fc_tools.sources import build_sources, self_check
+
+ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_BUILD = "1.60.1.71139"
+INTERFACE = "16001"
+WAGO_CACHE = ROOT / ".cache" / "wago"
+FDB_CACHE = ROOT / ".cache" / "foreverdb"
+OUT_DIR = ROOT / "ForeverCompendium_Data"
+CONTENT = ROOT / "content"
+WT_LICENSE = ROOT / "vendor" / "whats-training" / "LICENSE"
+# file -> the FCData tables it holds, in load order
+FILES = {
+    "Meta.lua": ("meta", "professions", "gather", "pathOverrides"),
+    "Recipes.lua": ("recipes", "byProfession", "byProduct", "usedIn"),
+    "Items.lua": ("items",),
+    "Sources.lua": ("sources",),
+    "Places.lua": ("npcs", "objs", "maps", "trainers"),
+}
+
+
+def _json(path: Path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _date_of(path: Path) -> str:
+    return datetime.date.fromtimestamp(path.stat().st_mtime).isoformat()
+
+
+def load_inputs(build: str, offline: bool) -> dict:
+    tables = {}
+    for name in wago.TABLES:
+        path = WAGO_CACHE / build / f"{name}.csv"
+        if not path.exists():
+            if offline:
+                raise SystemExit(f"--offline: {path} is not cached")
+            path = wago.fetch_table(name, build, WAGO_CACHE)
+        tables[name] = wago.read_table(path)
+    if offline:
+        missing = [n for n in foreverdb.FILES if not (FDB_CACHE / n).exists()]
+        if missing or not foreverdb.licence_files(FDB_CACHE):
+            raise SystemExit(f"--offline: ForeverDB is not fully cached in {FDB_CACHE}")
+        fdb_dir = FDB_CACHE
+    else:
+        fdb_dir = foreverdb.fetch(FDB_CACHE)
+    fixes = {int(k): int(v) for k, v in _json(CONTENT / "learn_ranks.json").items()}
+    return {"build": build, "tables": tables, "db": foreverdb.load(fdb_dir), "fdb_dir": fdb_dir,
+            "wt": whatstraining.load(), "fixes": fixes,
+            "gathering": _json(CONTENT / "gathering.json"),
+            "path_overrides": _json(CONTENT / "path_overrides.json")}
+
+
+def _recipe_record(r: Recipe) -> dict:
+    return {"name": r.name, "skillLine": r.skill_line, "yellow": r.yellow, "grey": r.grey,
+            "learn": r.learn, "learnSrc": r.learn_src, "how": r.how, "trainCost": r.train_cost,
+            "makes": r.makes, "makesCount": r.makes_count, "enchant": True if r.enchant else None,
+            "mats": [v for pair in r.mats for v in pair], "recipeItems": r.recipe_items or None}
+
+
+def _gather(gathering: dict, db: dict) -> tuple[dict, list[str]]:
+    known = {row[0] for row in db.get("obj", {}).values() if row}
+    out, dropped = {}, []
+    for line, nodes in gathering.items():
+        if not line.isdigit():
+            continue  # the "label" entry
+        kept = [{"name": n["name"], "skill": n["skill"]} for n in nodes if n["name"] in known]
+        dropped += [f"{line}: {n['name']}" for n in nodes if n["name"] not in known]
+        out[int(line)] = kept
+    return out, dropped
+
+
+def assemble(inputs: dict, records: dict[int, Recipe]) -> dict:
+    """The whole pack, as {table name: value}, for the given recipes."""
+    db, tables = inputs["db"], inputs["tables"]
+    sparse = {int(r["ID"]): r for r in tables["ItemSparse"]}
+
+    by_profession: dict[int, list[int]] = {}
+    by_product: dict[int, list[int]] = {}
+    used_in: dict[int, list[int]] = {}
+    for spell, r in sorted(records.items()):
+        by_profession.setdefault(r.skill_line, []).append(spell)
+        if r.makes:
+            by_product.setdefault(r.makes, []).append(spell)
+        for item, _ in r.mats:
+            if spell not in used_in.setdefault(item, []):
+                used_in[item].append(spell)
+    for spells in by_profession.values():
+        spells.sort(key=lambda s: (records[s].yellow, records[s].name, s))
+
+    mats = {item for r in records.values() for item, _ in r.mats}
+    recipe_items = {i for r in records.values() for i in r.recipe_items}
+    products = {r.makes for r in records.values() if r.makes}
+    items = {}
+    for item in sorted(mats | recipe_items | products):
+        row, fdb = sparse.get(item), db.get("item", {}).get(item)
+        name = (row["Display_lang"] if row and row["Display_lang"] else None) or \
+            (fdb[0] if fdb else None)
+        quality = int(row["OverallQualityID"]) if row and row["OverallQualityID"] != "" else \
+            (fdb[1] if fdb and len(fdb) > 1 else None)
+        items[item] = {"name": name, "quality": quality}
+
+    places = build_sources(db, mats | recipe_items)
+    gather, _ = _gather(inputs["gathering"], db)
+    overrides = {int(k): v for k, v in inputs["path_overrides"].items()}
+    meta = {"build": inputs["build"], "built": datetime.date.today().isoformat(),
+            "foreverdb": db.get("meta", {}).get("hash")}
+    return {"meta": meta,
+            "professions": {line: {"name": n, "kind": k} for line, (n, k) in PROFESSIONS.items()},
+            "recipes": {s: _recipe_record(r) for s, r in records.items()},
+            "byProfession": by_profession, "byProduct": by_product, "usedIn": used_in,
+            "items": items, "gather": gather, "pathOverrides": overrides, **places}
+
+
+def write_addon(pack: dict, inputs: dict, out_dir: Path = OUT_DIR) -> dict[str, int]:
+    if out_dir.exists():
+        shutil.rmtree(out_dir)
+    out_dir.mkdir(parents=True)
+    build = inputs["build"]
+    for name, keys in FILES.items():
+        luaout.write_pack(out_dir / name, build, {k: pack[k] for k in keys})
+    toc = [f"## Interface: {INTERFACE}", "## Title: Forever Compendium Data",
+           "## Notes: Recipe and where-to-get-it data for Forever Compendium. Loaded on demand.",
+           f"## Version: {build}", "## LoadOnDemand: 1",
+           "## X-License: GPL-3.0; data sources and their licences in the LICENSE-*.txt files",
+           "", *FILES]
+    (out_dir / "ForeverCompendium_Data.toc").write_text("\n".join(toc) + "\n", encoding="utf-8",
+                                                        newline="\n")
+    for lic in foreverdb.licence_files(inputs["fdb_dir"]):
+        shutil.copyfile(lic, out_dir / lic.name)
+    shutil.copyfile(WT_LICENSE, out_dir / "LICENSE-WhatsTraining.txt")
+    return {p.name: p.stat().st_size for p in sorted(out_dir.iterdir())}
+
+
+def write_sources_json(inputs: dict, path: Path = CONTENT / "sources.json") -> None:
+    build, meta = inputs["build"], inputs["db"].get("meta", {})
+    wago_files = [WAGO_CACHE / build / f"{n}.csv" for n in wago.TABLES]
+    wt_files = sorted((ROOT / whatstraining.DEFAULT_DIR).glob("*.lua"))
+    entries = [
+        {"name": "wago.tools game tables", "address": "https://wago.tools/db2",
+         "licence": "Blizzard Entertainment game data (World of Warcraft: Forever client tables)",
+         "feeds": "recipes, skill thresholds, reagents, products, recipe items, item names "
+                  "and quality", "build": build, "tables": wago.TABLES,
+         "fetched": min(_date_of(p) for p in wago_files)},
+        {"name": "ForeverDB", "address": "https://github.com/foreverfraddons/forever-db",
+         "licence": "GPL-3.0; its data sources and their licences are listed in "
+                    "LICENSE-DATA.txt (shipped in ForeverCompendium_Data)",
+         "feeds": "vendors and prices, drops, skinning, gathering nodes, world drops, NPC and "
+                  "object names and places, profession trainers, maps and level ranges, item "
+                  "names and quality where the game tables lack them",
+         "version": meta.get("build"), "hash": meta.get("hash"),
+         "fetched": _date_of(inputs["fdb_dir"] / foreverdb.FILES[0])},
+        {"name": "What's Training", "address": "vendor/whats-training (copied from the installed "
+         "addon, Interface\\AddOns\\WhatsTraining\\Crafting\\Recipes\\Camelot)",
+         "licence": "MIT (vendor/whats-training/LICENSE, shipped as LICENSE-WhatsTraining.txt)",
+         "feeds": "skill needed to learn a recipe, how it is learned, trainer cost",
+         "version": "11.4.9", "fetched": min(_date_of(p) for p in wt_files)},
+    ]
+    path.write_text(json.dumps(entries, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+
+def write_report(pack: dict, recipe_report: list[str], inputs: dict, sizes: dict[str, int],
+                 path: Path = ROOT / "build" / "report.md") -> str:
+    recipes, npcs = pack["recipes"], pack["npcs"]
+    lines = ["# Data build report", "", f"Game build {inputs['build']}, ForeverDB "
+             f"{pack['meta']['foreverdb']}, built {pack['meta']['built']}.", "",
+             f"## Recipes per profession ({len(recipes)} in all)", ""]
+    for line, (name, _) in PROFESSIONS.items():
+        lines.append(f"- {name} ({line}): {len(pack['byProfession'].get(line, []))}")
+    dropped = [r for r in recipe_report if r.startswith("unreleased:")]
+    lines += ["", f"## Dropped recipes ({len(dropped)})", "",
+              "Dropped because a reagent or the product is in neither ItemSparse nor ForeverDB:", ""]
+    lines += [f"- {r}" for r in dropped] or ["- none"]
+    others = [r for r in recipe_report if not r.startswith("unreleased:")]
+    lines += ["", f"## Other recipe notes ({len(others)})", ""] + ([f"- {r}" for r in others]
+                                                                   or ["- none"])
+    no_learn = {line: sorted(s for s in pack["byProfession"].get(line, [])
+                             if recipes[s]["learn"] is None) for line in PROFESSIONS}
+    lines += ["", f"## Recipes with no learning skill ({sum(map(len, no_learn.values()))})", ""]
+    for line, spells in no_learn.items():
+        lines.append(f"- {PROFESSIONS[line][0]}: {len(spells)}"
+                     + (f" ({', '.join(f'{s} {recipes[s]['name']}' for s in spells)})"
+                        if spells else ""))
+    vendor_ids = sorted({v["npc"] for s in pack["sources"].values() for v in s.get("vendors", [])})
+    spotless = [n for n in vendor_ids if not npcs.get(n, {}).get("spots")]
+    lines += ["", f"## Vendors with no map spot ({len(spotless)} of {len(vendor_ids)})", ""]
+    lines += [f"- {n} {npcs.get(n, {}).get('name') or '(no name)'}" for n in spotless] or ["- none"]
+    passed, total = self_check(inputs["db"])
+    lines += ["", "## Conversion self-check", "",
+              f"{passed} of {total} NPCs with both spm and spw ({100 * passed / total:.1f}%) have "
+              f"a converted spw point on the same map within 0.03 of an spm point."]
+    _, gone = _gather(inputs["gathering"], inputs["db"])
+    lines += ["", f"## Gathering nodes dropped ({len(gone)})", ""] + ([f"- {g}" for g in gone]
+                                                                      or ["- none"])
+    lines += ["", "## Files", ""] + [f"- {n}: {b:,} bytes" for n, b in sizes.items()]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text = "\n".join(lines) + "\n"
+    path.write_text(text, encoding="utf-8", newline="\n")
+    return text
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(prog="python -m fc_tools.build")
+    ap.add_argument("--build", default=DEFAULT_BUILD, help="game build of the tables")
+    ap.add_argument("--offline", action="store_true", help="use cached downloads only")
+    ap.add_argument("--fixture", help="write a small pack to this path instead of the addon")
+    ap.add_argument("--spells", help="comma-separated recipe spell IDs for --fixture")
+    args = ap.parse_args(argv)
+    if bool(args.fixture) != bool(args.spells):
+        ap.error("--fixture and --spells go together")
+
+    inputs = load_inputs(args.build, args.offline)
+    records, recipe_report = build_recipes(inputs["tables"], inputs["wt"], inputs["fixes"],
+                                           set(inputs["db"].get("item", {})))
+    if args.fixture:
+        spells = [int(s) for s in args.spells.split(",")]
+        missing = [s for s in spells if s not in records]
+        if missing:
+            print(f"not in the built recipes: {missing}", file=sys.stderr)
+            return 1
+        pack = assemble(inputs, {s: records[s] for s in spells})
+        out = Path(args.fixture)
+        out = out if out.is_absolute() else ROOT / out
+        luaout.write_pack(out, args.build, pack, note=" (test fixture: spells " + args.spells + ")")
+        print(f"Wrote {out} ({out.stat().st_size:,} bytes)")
+        return 0
+
+    pack = assemble(inputs, records)
+    sizes = write_addon(pack, inputs)
+    write_sources_json(inputs)
+    report = write_report(pack, recipe_report, inputs, sizes)
+    print(report.split("## Dropped")[0].rstrip())
+    print(f"Wrote {OUT_DIR}, content/sources.json and build/report.md")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

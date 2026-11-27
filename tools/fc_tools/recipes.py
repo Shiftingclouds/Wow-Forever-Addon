@@ -58,11 +58,12 @@ def build_recipes(tables: dict[str, list[dict]], wt: dict[int, dict], fixes: dic
             items_of_spell.setdefault(spell, set()).add(_int(r["ItemID"]))
 
     records: dict[int, Recipe] = {}
+    seen: set[int] = set()
     report: list[str] = []
     for row in tables["SkillLineAbility"]:
         line, spell = _int(row["SkillLine"]), _int(row["Spell"])
         grey = _int(row["TrivialSkillLineRankHigh"])
-        if line not in PROFESSIONS or grey <= 0 or spell in records:
+        if line not in PROFESSIONS or grey <= 0 or spell in seen:
             continue
         reagent_row = reagents.get(spell)
         if reagent_row is None:
@@ -71,6 +72,7 @@ def build_recipes(tables: dict[str, list[dict]], wt: dict[int, dict], fixes: dic
                 for i in range(8) if _int(reagent_row[f"Reagent_{i}"]) != 0]
         if not mats:
             continue
+        seen.add(spell)
 
         rec = Recipe(spell=spell, name=names.get(spell, ""), skill_line=line,
                      yellow=_int(row["TrivialSkillLineRankLow"]), grey=grey, mats=mats)

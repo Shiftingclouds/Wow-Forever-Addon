@@ -1,0 +1,37 @@
+[
+  {
+    "name": "wago.tools game tables",
+    "address": "https://wago.tools/db2",
+    "licence": "Blizzard Entertainment game data (World of Warcraft: Forever client tables)",
+    "feeds": "recipes, skill thresholds, reagents, products, recipe items, item names and quality",
+    "build": "1.60.1.71139",
+    "tables": [
+      "SkillLineAbility",
+      "SkillLine",
+      "SpellReagents",
+      "SpellName",
+      "SpellEffect",
+      "ItemSparse",
+      "ItemEffect",
+      "ItemXItemEffect"
+    ],
+    "fetched": "2026-11-26"
+  },
+  {
+    "name": "ForeverDB",
+    "address": "https://github.com/foreverfraddons/forever-db",
+    "licence": "GPL-3.0; its data sources and their licences are listed in LICENSE-DATA.txt (shipped in ForeverCompendium_Data)",
+    "feeds": "vendors and prices, drops, skinning, gathering nodes, world drops, NPC and object names and places, profession trainers, maps and level ranges, item names and quality where the game tables lack them",
+    "version": "2026-11-26",
+    "hash": "20e125359d02111d",
+    "fetched": "2026-11-26"
+  },
+  {
+    "name": "What's Training",
+    "address": "vendor/whats-training (copied from the installed addon, Interface\\AddOns\\WhatsTraining\\Crafting\\Recipes\\Camelot)",
+    "licence": "MIT (vendor/whats-training/LICENSE, shipped as LICENSE-WhatsTraining.txt)",
+    "feeds": "skill needed to learn a recipe, how it is learned, trainer cost",
+    "version": "11.4.9",
+    "fetched": "2026-11-26"
+  }
+]
