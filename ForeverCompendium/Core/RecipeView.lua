@@ -37,8 +37,9 @@ local HOW = {
   { "quest", "Recipe from a quest" },
 }
 
-local function learnLine(r, known)
-  if known then return "Known" end
+-- The learn line as pieces {text, page, id}; the pieces joined are the line.
+local function learnParts(r, known)
+  if known then return { { text = "Known" } } end
   local phrases = {}
   for i = 1, #HOW do
     if has(r.how, HOW[i][1]) then phrases[#phrases + 1] = HOW[i][2] end
@@ -49,16 +50,24 @@ local function learnLine(r, known)
     if has(r.how, "trainer") and r.trainCost then
       text = text .. DOT .. "costs " .. ns.Prices.Format(r.trainCost)
     end
-    return text
+    return { { text = text } }
   end
-  if has(r.how, "auto") then return "Learned with the profession" end
+  if has(r.how, "auto") then return { { text = "Learned with the profession" } } end
   if r.learnSrc == "item" and r.recipeItems and r.recipeItems[1] then
-    local text = "Taught by " .. ns.Recipes.ItemName(r.recipeItems[1])
-    if r.learn then text = text .. ", skill " .. r.learn end
-    return text
+    local item = r.recipeItems[1]
+    local parts = { { text = "Taught by " },
+      { text = ns.Recipes.ItemName(item), page = "item", id = item } }
+    if r.learn then parts[3] = { text = ", skill " .. r.learn } end
+    return parts
   end
-  if r.learn then return "Skill " .. r.learn end
-  return "Skill needed to learn: not recorded yet"
+  if r.learn then return { { text = "Skill " .. r.learn } } end
+  return { { text = "Skill needed to learn: not recorded yet" } }
+end
+
+local function joined(parts)
+  local out = {}
+  for i = 1, #parts do out[i] = parts[i].text end
+  return table.concat(out)
 end
 
 local function skillOf(state, skillLine)
@@ -100,14 +109,18 @@ function RecipeView.Build(spellID, state)
   local view = { spell = spellID, title = r.name or ("Recipe " .. tostring(spellID)),
     skillLine = r.skillLine, profession = prof, enchant = r.enchant and true or false,
     makes = r.makes, makesCount = r.makesCount or 1 }
-  view.sub = (prof or "Profession") .. DOT
-    .. (r.enchant and "enchantment" or ("makes " .. view.makesCount))
+  view.subParts = {
+    prof and { text = prof, page = "profession", id = r.skillLine } or { text = "Profession" },
+    { text = DOT .. (r.enchant and "enchantment" or ("makes " .. view.makesCount)) },
+  }
+  view.sub = joined(view.subParts)
   view.colours = { orange = r.learn, yellow = r.yellow, green = r.green, grey = r.grey }
   local skill = skillOf(state, r.skillLine)
   view.yourColour = skill and ns.Recipes.Colour(r, skill) or nil
   view.known = knowsSpell(spellID)
   view.mats = matRows(r, state)
-  view.learn = learnLine(r, view.known)
+  view.learnParts = learnParts(r, view.known)
+  view.learn = joined(view.learnParts)
   view.usedIn = {}
   if r.makes then
     local used = ns.Recipes.UsedIn(r.makes)

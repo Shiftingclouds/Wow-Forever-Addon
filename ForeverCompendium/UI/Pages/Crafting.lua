@@ -21,7 +21,9 @@ local function allRecipes()
         local prof = data.professions and data.professions[r.skillLine]
         local name = r.name or ("Recipe " .. tostring(spell))
         list[#list + 1] = { spell = spell, name = name, lower = name:lower(), rec = r,
-            skillLine = r.skillLine, profession = prof and prof.name or "" }
+            skillLine = r.skillLine, profession = prof and prof.name or "",
+            professionParts = { prof and { text = prof.name, page = "profession", id = r.skillLine }
+                or { text = "" } } }
     end
     table.sort(list, function(a, b)
         if a.lower ~= b.lower then return a.lower < b.lower end
@@ -55,10 +57,9 @@ local function buildRow(list)
     row.numbers:SetWidth(L.numbersCol)
     row.numbers:SetJustifyH("RIGHT")
     row.numbers:SetWordWrap(false)
-    row.profession = W.Text(row, "", true)
+    row.profession = W.LinkText(row, nil)
     row.profession:SetPoint("RIGHT", row.numbers, "LEFT", -S.s, 0)
     row.profession:SetWidth(L.professionCol)
-    row.profession:SetWordWrap(false)
     row.name = W.LinkText(row, nil)
     row.name:SetPoint("LEFT", row, "LEFT", S.s, 0)
     row.name:SetPoint("RIGHT", row.profession, "LEFT", -S.s, 0)
@@ -70,7 +71,7 @@ end
 local function fillRow(row, e)
     local skill = row:GetParent().skills[e.skillLine]
     row.name:SetParts({ { text = e.name, page = "recipe", id = e.spell } })
-    row.profession:SetText(e.profession)
+    row.profession:SetParts(e.professionParts)
     local r = e.rec
     row.numbers:SetText(r.yellow .. DOT .. r.green .. DOT .. r.grey)
     local colour = skill and ns.Recipes.Colour(r, skill) or "text"

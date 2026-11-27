@@ -89,9 +89,10 @@ UI.RegisterPage("recipe", {
             fs:SetPoint("TOPRIGHT", f.header, "TOPRIGHT", -S.s - (#COLOURS - i) * L.numberCell, -L.line)
             f.colourTexts[i] = fs
         end
-        f.lines[2]:ClearAllPoints()
-        f.lines[2]:SetPoint("TOPLEFT", f.header, "TOPLEFT", S.s, -L.line)
-        f.lines[2]:SetPoint("RIGHT", f.colourTexts[1], "LEFT", -S.s, 0)
+        f.lines[2]:Hide()   -- the sub line is drawn with links instead
+        f.subLine = W.LinkText(f.header, nil)
+        f.subLine:SetPoint("TOPLEFT", f.header, "TOPLEFT", S.s, -L.line)
+        f.subLine:SetPoint("RIGHT", f.colourTexts[1], "LEFT", -S.s, 0)
         return f
     end,
     show = function(f, id)
@@ -105,12 +106,12 @@ UI.RegisterPage("recipe", {
         f.itemButton:SetShown(product)
         if product then f.itemButton:SetItem(view.makes) end
         f.lines[1]:SetText(product and "" or view.title)
-        f.lines[2]:SetText(view.sub)
+        f.subLine:SetParts(view.subParts)
         showColours(f, view)
         f.pinButton:SetLabel(ns.State.Get().pinned == id and "Unpin" or "Pin")
         local items = {}
         ns.List.Section(items, "YOU NEED", materialRows(view.mats))
-        ns.List.Section(items, "HOW YOU LEARN IT", { { kind = "text", text = view.learn } })
+        ns.List.Section(items, "HOW YOU LEARN IT", { { kind = "links", parts = view.learnParts } })
         ns.List.Section(items, "USED IN", usedInRows(view.usedIn))
         items[#items + 1] = costRows(view)[1]
         f:Fill(id, items)

@@ -864,7 +864,7 @@ def test_recipe_page_contents(craft):
     UI = craft.ns.UI
     UI.Open("recipe", 2387)
     shown = texts(craft)
-    for t in ("Tailoring · makes 1", "YOU NEED", "Bolt of Linen Cloth", "Coarse Thread",
+    for t in ("Tailoring", " · makes 1", "YOU NEED", "Bolt of Linen Cloth", "Coarse Thread",
               "0/1 (+4 in bank)", "3/1", "HOW YOU LEARN IT", "Known", "[35]", "47", "60"):
         assert t in shown, (t, shown)
     assert title(craft) == "Linen Cloak"
@@ -919,7 +919,7 @@ def test_unknown_recipe_says_not_recorded(craft):
 def test_enchantment_recipe_page(craft):
     craft.ns.UI.Open("recipe", 7418)
     shown = texts(craft)
-    assert "Enchanting · enchantment" in shown and "Enchant Bracer - Inferior Stamina" in shown
+    assert "Enchanting" in shown and " · enchantment" in shown and "Enchant Bracer - Inferior Stamina" in shown
     assert "Learned with the profession" in shown
 
 
@@ -958,7 +958,7 @@ def test_crafting_rows_are_coloured_at_the_characters_skill(craft):
     cloak = next(r for r in f.all.rows.values() if r.IsShown(r) and r.name.pieces[1].label.GetText(
         r.name.pieces[1].label) == "Linen Cloak")
     assert [round(c, 2) for c in list(cloak.numbers.textColor.values())[:3]] == [1.0, 1.0, 0.0]  # yellow at 40
-    assert cloak.profession.GetText(cloak.profession) == "Tailoring"
+    assert cloak.profession.pieces[1].label.GetText(cloak.profession.pieces[1].label) == "Tailoring"
 
 
 def test_crafting_page_without_professions(fc):
@@ -1015,3 +1015,26 @@ def test_known_is_asked_once_per_profession_per_crafting_show(craft):
     craft.game(KnowsSpell=lambda s: calls.append(s) or False)
     craft.ns.UI.Open("crafting")
     assert sorted(calls) == [2387, 2963]
+
+
+def test_profession_is_a_link_on_the_recipe_page_and_list_rows(craft):
+    UI = craft.ns.UI
+    UI.Open("recipe", 2387)
+    p = link_piece(craft, "Tailoring", "profession")
+    assert p.id == 197
+    p.Click(p)
+    assert current(craft) == ("profession", 197)
+    UI.Open("crafting")
+    p = link_piece(craft, "Tailoring", "profession")
+    p.Click(p)
+    assert current(craft) == ("profession", 197)
+
+
+def test_taught_by_item_opens_the_item_page(craft):
+    craft.lua.execute("FCData.recipes[2331].how = nil; FCData.recipes[2331].learnSrc = 'item';"
+                      "FCData.recipes[2331].recipeItems = {2589}")
+    craft.ns.UI.Open("recipe", 2331)
+    assert "Taught by " in texts(craft) and ", skill 25" in texts(craft)
+    p = link_piece(craft, "Linen Cloth", "item")
+    p.Click(p)
+    assert current(craft) == ("item", 2589)

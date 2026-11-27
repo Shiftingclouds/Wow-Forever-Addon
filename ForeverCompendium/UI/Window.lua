@@ -13,7 +13,6 @@ local NOT_BUILT_TEXT = "This page is not built yet."
 local BROKEN_TEXT = "This page could not be shown."
 local SEARCH_DELAY = 0.2
 UI.SEARCH_DELAY = SEARCH_DELAY   -- pages with a filter box throttle the same way
-UI.SEARCH_DELAY = SEARCH_DELAY   -- pages with a filter box throttle the same way
 local MIN_SCALE, MAX_SCALE = 0.5, 2
 local NAV = {
     { label = "Suggested", page = "home" },

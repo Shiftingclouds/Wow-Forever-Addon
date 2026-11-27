@@ -86,3 +86,39 @@ def test_can_make_asks_the_game_once_per_recipe(fc, state):
     fc.game(BagCount=lambda i: 0, TotalCount=lambda i: 0, KnowsSpell=lambda s: calls.append(s) or False)
     fc.ns.RecipeView.CanMake(state(professions=[(197, "Tailoring", 40, 75)]))
     assert sorted(calls) == [2387, 2963]
+
+
+def _joined(parts):
+    return "".join(p.text for p in parts.values())
+
+
+def test_learn_and_sub_parts_join_to_the_text(fc, state):
+    fc.game(BagCount=lambda i: 0, TotalCount=lambda i: 0, KnowsSpell=lambda s: s == 2387)
+    B = fc.ns.RecipeView.Build
+    cases = [
+        "", "FCData.recipes[2331].how = {'trainer', 'vendor'}",
+        "FCData.recipes[2331].how = {'drop', 'quest'}",
+        "FCData.recipes[2331].how = nil; FCData.recipes[2331].learnSrc = 'item';"
+        "FCData.recipes[2331].recipeItems = {2589}",
+        "FCData.recipes[2331].learnSrc = 'table'; FCData.recipes[2331].recipeItems = nil",
+        "FCData.recipes[2331].learn = nil",
+    ]
+    for code in cases:
+        if code:
+            fc.lua.execute(code)
+        for spell in (2331, 2387, 2963, 7418):
+            v = B(spell, state(professions=[]))
+            assert _joined(v.learnParts) == v.learn, (code, spell)
+            assert _joined(v.subParts) == v.sub, (code, spell)
+    v = B(2387, state())
+    assert (v.subParts[1].page, v.subParts[1].id, v.subParts[1].text) == ("profession", 197, "Tailoring")
+
+
+def test_taught_by_has_an_item_link(fc, state):
+    fc.game(BagCount=lambda i: 0, TotalCount=lambda i: 0, KnowsSpell=lambda s: False)
+    fc.lua.execute("FCData.recipes[2331].how = nil; FCData.recipes[2331].learnSrc = 'item';"
+                   "FCData.recipes[2331].recipeItems = {2589}")
+    v = fc.ns.RecipeView.Build(2331, state())
+    links = [(p.page, p.id, p.text) for p in v.learnParts.values() if p.page]
+    assert links == [("item", 2589, "Linen Cloth")]
+    assert v.learn == "Taught by Linen Cloth, skill 25"
