@@ -1,63 +1,133 @@
-# Project 1 acceptance checklist
+# Forever Compendium: what to check in the game
 
-## Task 1: addon loads
+Nobody who built this addon could start the game, so this list is how we find out whether it works. It takes about half an hour. Tick each box as you go.
 
-- [ ] Log in, type `/console scriptErrors 1` once, then `/fc`. Expected: chat shows `Forever Compendium 0.1.0`, no error window.
+If something does not match what the line says, write down the step and what you saw instead. A screenshot helps a lot. Then carry on with the next line; one failure does not stop the rest.
 
-## Task 10: window shell
+Some lines end with "tell us". Those want an answer from you, even when nothing is wrong.
 
-Note: `/fc` now opens and closes the window instead of printing the version (Task 1's line above is superseded).
+## Before you start
 
-- [ ] `/fc` opens the window; it is centred the first time and looks like the default theme's frame (flat dark panels, 1-pixel borders, left navigation `Suggested`, `Crafting`, `Professions`, `Favourites`, `Recent`, search box top right, footer line with the data build). No error window.
-- [ ] Drag the window by its title bar, `/reload`, `/fc`: it is where it was left.
-- [ ] Escape closes it (when the search box has the cursor, the first Escape leaves the box, the second closes the window).
-- [ ] The key binding appears under Options > Keybindings > (AddOns) > Forever Compendium as `Open or close the Compendium`; bind a key; the key opens and closes the window.
-- [ ] The minimap button opens and closes the window; dragging it moves it around the minimap; after `/reload` it is where it was left. The AddOns compartment entry (the addon list button by the minimap) also opens and closes it.
-- [ ] Typing `linen` in the search box lists results (Linen Cloth, Bolt of Linen Cloth, ...); `/fc linen` opens the same results. Clicking a result shows `This page is not built yet.` (the recipe and item pages come in later tasks) and no error.
-- [ ] `Crafting` and `Professions` show `This page is not built yet.`; `Suggested` shows the Favourites and Recent lists.
-- [ ] Disable `ForeverCompendium_Data` in the AddOns list, reload, `/fc`: the window shows only `The data addon (ForeverCompendium_Data) is not installed or is turned off. Enable it in the AddOns list and reload.`, no navigation or search box, and no error. Re-enable it afterwards.
-- [ ] Wowhead addresses: open `https://www.wowhead.com/forever/spell=2331` (a recipe: Minor Mana Potion) and `https://www.wowhead.com/forever/item=2589` (an item: Linen Cloth) in a browser; each opens the right page. If the pattern is wrong, report it (it is built in one place, `ns.UI.WowheadURL` in UI/Link.lua, and Tasks 11 and 12 use it).
-- [ ] (Carried from the Task 8 review, which could not verify it in the game.) The open profession window is recognised: open a profession window (for example Tailoring or First Aid), then `/fc`. No UI shows the open profession yet, so for now only check there is no error; the visible check (the profession page and "You are here" strip pick the open profession) is made when Tasks 11 and 12 add those pages.
-- [ ] (Carried from the Task 8 review.) First Aid and Cooking are listed among the character's professions: on a character that has learned both, check they appear when the Professions page (Task 12) exists; for now `/fc` gives no error on that character.
+- [ ] Log in with the addon installed. Type `/console scriptErrors 1` in the chat box and press Enter. This makes the game show a box whenever an addon breaks, so we can see it. You only need to do this once. When you are finished with the list you can turn it off again with `/console scriptErrors 0`.
+- [ ] Look at the screen right after logging in. The only thing from Forever Compendium on screen is the small minimap button. No window, no panel, no chat lines, no error box.
+- [ ] Try to have these ready: a character with at least one crafting profession (Tailoring, Alchemy, Cooking and so on), ideally one with a gathering profession too (Mining, Herbalism), and a brand-new level 1 character with no professions. The addon `TomTom` (for map arrows) and `Auctionator` (for prices) are optional; one part of the list turns them off to check the addon copes without them.
 
-## Task 20: full database coverage
+## Opening and closing the window
 
-- [ ] The first time the Compendium window opens after login, note how long the game pauses while the data addon loads (the pack now holds about 27,000 items and 11,000 creatures). If it is more than about two seconds, say so.
+- [ ] Type `/fc` and press Enter. The window opens in the middle of the screen the first time. It looks like a flat dark frame with thin borders. On the left are the buttons `Suggested`, `Crafting`, `Professions`, `Favourites` and `Recent`. A search box is at the top right, and a line at the bottom shows which game build the data was made for. No error box. (Older versions printed `Forever Compendium 0.1.0` in chat here; now `/fc` opens the window and prints nothing. The version line only shows if the window itself failed to load.)
+- [ ] Type `/fc` again. The window closes.
+- [ ] Drag the window by its title bar to a new spot, type `/reload`, then `/fc`. The window opens where you left it.
+- [ ] With the window open, press Escape. The window closes. If the cursor is in the search box, the first Escape only leaves the box and the second closes the window.
+- [ ] Open the game's Options, then Keybindings, then the AddOns section. There is an entry `Forever Compendium` with the action `Open or close the Compendium`. Give it a key. Pressing that key opens the window, and pressing it again closes it.
+- [ ] Click the minimap button. The window opens; click it again and it closes. Drag the button around the edge of the minimap; it moves. Type `/reload`; the button is where you left it.
+- [ ] Open the little list of addons beside the minimap (the AddOns compartment). The Forever Compendium entry opens and closes the window too.
+- [ ] Type `/fc minimap`. The minimap button disappears and chat says `Minimap button is hidden.` Type `/reload`; it stays hidden. Type `/fc minimap` again. The button comes back and chat says `Minimap button is shown.`
+- [ ] Turn off the addon called `ForeverCompendium_Data` in the game's addon list (at the character screen), log in and type `/fc`. The window shows only this message: `The data addon (ForeverCompendium_Data) is not installed or is turned off. Enable it in the AddOns list and reload.` There are no buttons on the left, no search box, and no error box. Turn the data addon back on afterwards.
 
-## Task 19: linked item, creature and zone pages, hover cards
+## Searching
 
-- [ ] Search for a material (for example `linen`) and open it: every creature and zone name on the item page is clickable (drawn in the accent colour) and opens its page.
-- [ ] A creature page shows its level (and elite, rare or boss when it is one) and where it is (zone links).
-- [ ] A zone page shows directions that make sense from where you stand (`You are here.`, a compass direction and distance on the same continent, or which continent it is on).
-- [ ] Hovering a material's icon or name shows the card (name, bags and bank count, up to three sources, `+N more: click to see all`); the card sits beside the item and does not cover it, stays on screen near the screen edges, does not flicker, and does not block clicks; clicking the item opens its page.
-- [ ] Item, creature, zone, Back, Back: you end where you started. The Back button is hidden on the first page you open.
-- [ ] The Wowhead button on a creature page gives `https://www.wowhead.com/forever/npc=<id>`; open it in a browser and check it is that creature. Zone pages have no Wowhead button.
-- [ ] Long names in source lines are cut at the edge of the window, never wrapped onto a second line. No error window anywhere.
+- [ ] Open the window and type `linen` in the search box. A list of results appears (for example Linen Cloth, Bolt of Linen Cloth). Clicking a result opens that page: recipes open a recipe page, items an item page, creatures a creature page, zones a zone page, professions a profession page. No error box.
+- [ ] Close the window and type `/fc linen`. The window opens showing the same results as the search box gave.
+- [ ] Click `Suggested`. You see a row of up to three large suggestion cards, with your Favourites and Recent lists below them. Click `Favourites` and `Recent` too: each shows its list, or a plain line saying it is empty.
 
-## Task 11: recipe page and crafting front page
+## Item, creature and zone pages
 
-- [ ] On a character with a crafting profession: open `/fc`, Crafting. "What you can make right now" matches the profession window's craftable recipes. Open three recipes you know well and compare materials and counts with the game's own profession window, and the four skill numbers with the recipe's Wowhead page (use the Wowhead button). Report any mismatch with the recipe name.
+- [ ] Search for a material such as `linen` and open it. Every creature name and zone name on the item page is coloured as a link and opens its own page when clicked.
+- [ ] A creature page shows the creature's level (and says elite, rare or boss when it is one) and where it is, with zone names you can click.
+- [ ] A zone page gives directions that make sense from where you are standing: `You are here.`, or a compass direction and distance when it is on the same continent, or which continent it is on.
+- [ ] Hold the mouse over a material's icon or name. A small card appears showing its name, how many you have in bags and bank, up to three places to get it, and a line like `+N more: click to see all`. The card sits beside the item and does not cover it. It stays on the screen when the item is near the edge, does not flicker, and does not stop you clicking. Clicking the item opens its page.
+- [ ] Open an item page, then a creature page from it, then a zone page from that. Press `Back` twice. You end on the item page where you started. The `Back` button is not shown on the very first page you open.
+- [ ] On a creature page, click the `Wowhead` button at the bottom. A small box titled `Web address` shows the address, ready to copy (Ctrl+C, then Escape). The address looks like `https://www.wowhead.com/forever/npc=` followed by a number. Zone pages have no Wowhead button.
+- [ ] Long names in the lines that say where to get something are cut off at the edge of the window on a single line. They never wrap onto a second line. No error box on any of these pages.
 
-## Task 12: profession page
+## Recipes and the Crafting page
 
-- [ ] Open your profession's page: skill and maximum match the game; the first step names a recipe you can actually make and that is orange or yellow in the profession window; `Full path` scrolls to 300 or ends at a plain trainer line; `Trainers` lists a trainer you recognise. On a character with a gathering profession, the list shows nodes with zones.
+Use a character with a crafting profession.
 
-## Task 13: "You are here" strip, suggested row, show on map
+- [ ] Click `Crafting`. The page lists "what you can make right now" from what is in your bags. Compare it with the game's own profession window: the same recipes should be craftable. The profession buttons across the page (`All`, then your own professions, then the rest) filter the list, and the filter box narrows it by name.
+- [ ] Open three recipes you know well. Compare the materials and the counts on the page with the game's own profession window. Then click the `Wowhead` button on each recipe and compare the four skill numbers (the orange, yellow, green and grey levels) with what Wowhead shows. Tell us about any mismatch, with the recipe name.
 
-- [ ] The strip shows your zone, level, and professions; walk into another subzone and it updates within a second; open your profession window and the first suggestion becomes that profession; pin a recipe you lack materials for and the strip gains a `Need:` entry that opens the recipe; `Show on map` on a vendor opens the map on the right zone with a pin, and TomTom's arrow points at it. Disable TomTom and Auctionator, `/reload`: everything still works, with a map pin and no prices.
-- [ ] Clicking your zone on the strip opens the zone page, and a profession opens its page; a long subzone name is cut with an ellipsis on one line, never wrapped. The `Suggested` page shows the same suggestions as large cards above Favourites and Recent.
-- [ ] `Show on map` on a creature page, a trainer (profession page, Trainers), a material's vendor (recipe page), and a zone page (pins the zone's centre; the button does not cover the header text). In combat, `Show on map` still sets the pin and says `Open your map to see the pin for <name>.` With TomTom on, the waypoint is not kept after `/reload` and TomTom prints no chat line for it. With TomTom off, on a map where the game allows no pin, the map still opens and says `Could not place a map pin for <name>.` After using `Show on map` a few times, fight something and use the map: no "blocked action" or "interface action failed" message names Forever Compendium.
-- [ ] `/fc minimap` hides the minimap button and says `Minimap button is hidden.`; `/reload` and it stays hidden; `/fc minimap` again shows it and says `Minimap button is shown.`
-- [ ] The Fishing page shows `Fishing areas are not covered yet.` without the `from Classic, not rechecked` label.
+## Profession pages
 
-## Task 16: profession window helper
+- [ ] Click `Professions`. Your professions are listed with your skill and the maximum, for example `75 / 150`. Click one of your crafting professions. The skill and maximum match the game.
+- [ ] The first step on the page names a recipe you can actually make right now, and that recipe is orange or yellow in the game's own profession window.
+- [ ] `Full path` scrolls on until skill 300, or ends at a plain line telling you to visit a trainer. `Trainers` lists a trainer you recognise.
+- [ ] On a character with a gathering profession (Mining, Herbalism, Skinning), the page lists the nodes or creatures with the zones they are found in.
+- [ ] Open the Fishing page. It says `Fishing areas are not covered yet.` and does not carry a label saying "from Classic, not rechecked".
+- [ ] Every profession your character has is in the `Professions` list. (First Aid and Cooking are asked about in the last section.)
 
-- [ ] Open a profession window: the panel appears beside it and names a recipe that is orange or yellow in the game's own list; the count and "you can make" number are right for your bags; the `?` button shows each material with where to get it and a price; `Craft` makes that many and stops; when the recipe stops being the best one the panel moves to the next; closing the profession window hides the panel; `/fc helper` turns it off and on. Also note which profession window the game uses, and whether the panel sat beside it or appeared on its own.
-- [ ] `Craft <n>` really starts crafting (the game calls `C_TradeSkillUI.CraftRecipe(spell, n)` from the click), with no "blocked action" or "interface action failed" message naming Forever Compendium. Clicking it in combat: note what the game does.
-- [ ] Safe batches: `Craft <n>` makes at most as many as there are skill points left before the recipe stops being the best one, so it never wastes materials past that point. For a yellow recipe this is fewer than the `Make` total: the sub line then ends `crafts <n> at a time so none are wasted`, and you press `Craft` again for the rest. Check that the batch finishes, the panel updates, and pressing again continues.
-- [ ] Stop function: the Mainline API documentation has no `C_TradeSkillUI.StopRecipeRepeat` (the helper only calls it, as a safeguard, if it exists). Type `/run print(C_TradeSkillUI.StopRecipeRepeat)` and note whether it prints `nil` or a function.
-- [ ] An enchantment (Enchanting) shows `cast it from the profession window` and no `Craft` button.
-- [ ] Buy a material from a vendor while the window is open: the `have/need` numbers and `you can make` change within a second.
-- [ ] Drag the panel elsewhere: it stays there after closing and reopening the window and after `/reload`, and is never off screen. The `x` hides it until the profession window is opened again. Links on the panel (recipe names, materials, creatures, zones, `Full path`) open the Compendium window on that page; hovering a material shows its hover card.
-- [ ] Switch to another profession while the window stays open (for example open Cooking from the spellbook): within a second the panel's title and recipe change to the new profession. Press `Craft` straight after switching: it must never craft a recipe of the previous profession (it redraws instead). Press `Craft` straight after a skill-up: the batch is the right size for the new skill.
-- [ ] Open Mining's smelting window: while a smelting recipe is orange or yellow the panel names it with a `Craft` button; otherwise it says `Nothing to craft for skill here: gather instead.` with no `Craft` button and never tells you to visit a trainer for recipes. The bottom link reads `Where to gather` and opens the Mining page. The profession name in the panel's title opens its page. The panel sits at the same layer as the game's own windows (another game window opened over it covers it).
+## The "You are here" strip and the suggestions
+
+The strip is the single line across the top of the page area.
+
+- [ ] The strip shows your zone, your level and your professions. Walk into another subzone: the zone part of the strip changes within a second.
+- [ ] Open a profession window in the game (for example Tailoring or First Aid). Within a second the first suggestion becomes that profession, and the strip and the `Suggested` page both show it.
+- [ ] Pin a recipe you do not have the materials for (open the recipe's page in the Compendium and press its `Pin` button). The strip gains an entry starting `Need:` with the missing count and material. It opens the recipe when clicked.
+- [ ] Click your zone on the strip. The zone page opens. Click one of your professions on the strip. Its page opens.
+- [ ] Go somewhere with a long subzone name. It is cut off on one line, never wrapped onto a second line.
+- [ ] The `Suggested` page shows the same suggestions as the strip, as large cards above Favourites and Recent.
+
+## Map pins
+
+- [ ] `Show on map` works from each of these places: a creature page, a trainer on a profession page (under `Trainers`), a vendor shown for a material on a recipe page, and a zone page (this pins the middle of the zone; the button does not sit on top of the page's heading text). Each opens the map on the right zone with a pin, and if you have TomTom its arrow points at the pin.
+- [ ] While in combat, press `Show on map`. The pin is still set and chat says `Open your map to see the pin for <name>.`
+- [ ] With TomTom on, type `/reload` after placing a pin. The waypoint is gone, and TomTom did not print a chat line when the pin was placed.
+- [ ] Turn TomTom off. Go to a map where the game does not allow a pin and press `Show on map`. The map still opens, and chat says `Could not place a map pin for <name>.`
+- [ ] Use `Show on map` a few times, then fight something and open and use the map. No message about a "blocked action" or "interface action failed" names Forever Compendium.
+- [ ] Turn off both TomTom and Auctionator and type `/reload`. Everything still works: you get a map pin and no prices.
+
+## The panel beside the profession window
+
+- [ ] Open a profession window. A panel appears beside it. It names a recipe that is orange or yellow in the game's own list. The count, and the "you can make" number, are right for what is in your bags.
+- [ ] Click the `?` button on the panel. Each material is shown with where to get it and a price.
+- [ ] Click `Craft`. It makes that many and stops. The game shows no message about a "blocked action" or "interface action failed" naming Forever Compendium. Clicking `Craft` while in combat: tell us what the game does.
+- [ ] For a yellow recipe the panel may make fewer than the `Make` total, so no material is wasted past the point where the recipe stops being the best one. The small line then ends `crafts <n> at a time so none are wasted`. Check the batch finishes, the panel updates, and pressing `Craft` again carries on with the rest.
+- [ ] When the recipe stops being the best one, the panel moves to the next.
+- [ ] Buy a material from a vendor while the profession window is open. The `have/need` numbers and the `you can make` number change within a second.
+- [ ] Enchanting: the panel shows `cast it from the profession window` and no `Craft` button.
+- [ ] Open Mining's smelting window. While a smelting recipe is orange or yellow, the panel names it and has a `Craft` button. Otherwise it says `Nothing to craft for skill here: gather instead.` with no `Craft` button, and never tells you to visit a trainer for recipes. The link at the bottom reads `Where to gather` and opens the Mining page. The profession name at the top of the panel opens its page. Another game window opened on top of the panel covers it, like any other window.
+- [ ] Switch to another profession while the window stays open (for example open Cooking from the spellbook). Within a second the panel's title and recipe change to the new profession. Press `Craft` straight after switching: it must not craft a recipe from the previous profession (it redraws instead). Press `Craft` straight after a skill-up: the batch is the right size for the new skill.
+- [ ] Drag the panel somewhere else. It stays there after you close and reopen the profession window and after `/reload`, and is never off the screen.
+- [ ] Click the `x` on the panel. It hides until the profession window is opened again.
+- [ ] Links on the panel (recipe names, materials, creatures, zones, `Full path`) open the Compendium window on that page. Holding the mouse over a material shows its card.
+- [ ] Close the profession window. The panel disappears.
+- [ ] Type `/fc helper`. Chat says `Profession helper is off.` and the panel stops appearing. Type `/fc helper` again. Chat says `Profession helper is on.` and the panel returns when you open a profession window.
+
+## Things that should never happen
+
+- [ ] Nothing from the addon is on screen after logging in except the minimap button (unless you hid it).
+- [ ] No chat line from the addon appears unless you typed a `/fc` command.
+- [ ] With `/console scriptErrors 1` on, play normally for an hour (travel, fight, craft, open and close windows). No error box names `ForeverCompendium`.
+- [ ] Open the window while in combat. It opens and works.
+- [ ] Log in on a brand-new level 1 character with no professions. Open `/fc`. The strip shows the zone and level, the `Suggested` page offers `Browse all recipes`, `Crafting` says `You have no crafting professions yet.`, and no error box appears at any point.
+
+## Things only the game can tell us
+
+Please answer each of these even when everything looks fine.
+
+- [ ] How long does the game freeze the first time you open the window after logging in? Count roughly. If it is longer than about two seconds, say so.
+- [ ] Do the Wowhead addresses open the right pages? Open one recipe address, for example `https://www.wowhead.com/forever/spell=2331` (Minor Mana Potion), one item address, for example `https://www.wowhead.com/forever/item=2589` (Linen Cloth), and one creature address from a creature page's `Wowhead` button. Does each open the page it should?
+- [ ] Does the panel appear beside the profession window or on its own somewhere else? Which profession window does the game use (the standard one, or another)? Tell us what you see.
+- [ ] Does the `Craft` button work and make the number the panel says?
+- [ ] Type `/run print(C_TradeSkillUI.StopRecipeRepeat)` in chat. Does it print `nil`, or does it print the word `function` followed by an address?
+- [ ] When text in the strip is too long, does it end with `...` (an ellipsis)?
+- [ ] On the `Crafting` page, do all the profession buttons across the top fit on the page, or are some cut off or on top of each other?
+- [ ] On a character that has learned them, do First Aid and Cooking appear among the character's professions on the `Professions` page, and do they get a recipe page, a "You are here" entry and a panel when you open their windows?
+
+## For the builder: where each check came from
+
+This table is for the people who built the list, not for the person ticking it. It shows which section of the old collected list each heading drew from, so nothing is lost.
+
+| Heading | Old sections it drew from |
+| --- | --- |
+| Before you start | Task 1 (scriptErrors setup), new checks (nothing on screen after login) |
+| Opening and closing the window | Task 1, Task 10 (look, drag, Escape, key binding, minimap button, AddOns list entry, data addon missing), Task 13 (`/fc minimap`) |
+| Searching | Task 10 (search, `/fc linen`, Suggested lists) , Task 13 (Suggested cards) |
+| Item, creature and zone pages | Task 19 (all seven checks), Task 10 (Wowhead addresses, creature address part) |
+| Recipes and the Crafting page | Task 11 |
+| Profession pages | Task 12, Task 13 (Fishing page), Task 10 (First Aid and Cooking carried check) |
+| The "You are here" strip and suggestions | Task 13 (strip, clicking, long names, Suggested cards), Task 10 (open profession recognised, carried check) |
+| Map pins | Task 13 (all `Show on map` checks, TomTom and Auctionator off) |
+| The panel beside the profession window | Task 16 (all nine checks) |
+| Things that should never happen | Task 15 brief (new checks) |
+| Things only the game can tell us | Task 20 (pause), Task 10 (Wowhead addresses, First Aid and Cooking), Task 16 (which window, Craft, stop function), Task 13 (ellipsis), Task 11 and Task 12 (profession buttons) |
