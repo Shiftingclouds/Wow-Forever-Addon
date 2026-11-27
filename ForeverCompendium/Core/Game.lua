@@ -1,0 +1,130 @@
+local ADDON, ns = ...
+
+-- Every read of live game state. Each wrapper is guarded: a missing function,
+-- a nil return, or an error gives the wrapper's empty value.
+local Game = {}
+ns.Game = Game
+
+-- Call a global game function by its dotted name; returns ok, results...
+local function call(name, ...)
+    local fn = _G
+    for part in string.gmatch(name, "[^%.]+") do
+        if type(fn) ~= "table" then return false end
+        fn = fn[part]
+    end
+    if fn == nil then return false end
+    return pcall(fn, ...)
+end
+
+function Game.Build()
+    local ok, version, build = call("GetBuildInfo")
+    if ok and version and build then return tostring(version) .. "." .. tostring(build) end
+    return ""
+end
+
+function Game.Level()
+    local ok, level = call("UnitLevel", "player")
+    if ok and type(level) == "number" then return level end
+    return 0
+end
+
+local function professionsByIndex(known)
+    local list = {}
+    local ok, a, b, c, d, e = call("GetProfessions")
+    if not ok then return list end
+    local indexes = { a, b, c, d, e }
+    for slot = 1, 5 do
+        local index = indexes[slot]
+        if index then
+            local ok2, name, _, skill, max, _, _, skillLine = call("GetProfessionInfo", index)
+            if ok2 and skillLine and known[skillLine] then
+                list[#list + 1] = { skillLine = skillLine, name = name, skill = skill or 0, max = max or 0 }
+            end
+        end
+    end
+    return list
+end
+
+local function professionsBySkillLines(known)
+    local list = {}
+    local byName = {}
+    for line, info in pairs(known) do
+        if info.name then byName[info.name] = line end
+    end
+    local ok, count = call("GetNumSkillLines")
+    if not ok or type(count) ~= "number" then return list end
+    for i = 1, count do
+        local ok2, name, isHeader, _, rank, _, _, maxRank = call("GetSkillLineInfo", i)
+        if ok2 and not isHeader and byName[name] then
+            list[#list + 1] = { skillLine = byName[name], name = name, skill = rank or 0, max = maxRank or 0 }
+        end
+    end
+    return list
+end
+
+function Game.Professions()
+    local data = ns.Data
+    local known = data and data.professions
+    if not known then return {} end
+    local list = professionsByIndex(known)
+    if #list == 0 then list = professionsBySkillLines(known) end
+    return list
+end
+
+function Game.KnowsSpell(spellID)
+    local ok, known = call("IsPlayerSpell", spellID)
+    return ok and known and true or false
+end
+
+local function itemCount(itemID, includeBank)
+    local ok, n = call("C_Item.GetItemCount", itemID, includeBank)
+    if ok and type(n) == "number" then return n end
+    return 0
+end
+
+function Game.BagCount(itemID) return itemCount(itemID, false) end
+function Game.TotalCount(itemID) return itemCount(itemID, true) end
+
+function Game.Zone()
+    local zone = { inInstance = false }
+    local ok, map = call("C_Map.GetBestMapForUnit", "player")
+    if ok and map then
+        zone.map = map
+        local ok2, pos = call("C_Map.GetPlayerMapPosition", map, "player")
+        if ok2 and type(pos) == "table" and pos.GetXY then
+            local ok3, x, y = pcall(pos.GetXY, pos)
+            if ok3 then zone.x, zone.y = x, y end
+        end
+    end
+    local ok4, name = call("GetRealZoneText")
+    if ok4 and name and name ~= "" then zone.name = name end
+    local ok5, sub = call("GetSubZoneText")
+    if ok5 and sub and sub ~= "" then zone.subzone = sub end
+    local ok6, inInstance = call("IsInInstance")
+    if ok6 and inInstance then
+        zone.inInstance = true
+        local ok7, instanceName = call("GetInstanceInfo")
+        if ok7 and instanceName then zone.instanceName = instanceName end
+    end
+    return zone
+end
+
+-- The profession window is open between these two events.
+local windowOpen = false
+ns.On("TRADE_SKILL_SHOW", function() windowOpen = true end)
+ns.On("TRADE_SKILL_CLOSE", function() windowOpen = false end)
+
+function Game.OpenProfession()
+    if not windowOpen then return nil end
+    local ok, info = call("C_TradeSkillUI.GetBaseProfessionInfo")
+    if ok and type(info) == "table" and info.professionID then return info.professionID end
+    return nil
+end
+
+function Game.TrackedQuestTitle()
+    local ok, id = call("C_SuperTrack.GetSuperTrackedQuestID")
+    if not ok or not id or id == 0 then return nil end
+    local ok2, title = call("C_QuestLog.GetTitleForQuestID", id)
+    if ok2 and type(title) == "string" and title ~= "" then return title end
+    return nil
+end

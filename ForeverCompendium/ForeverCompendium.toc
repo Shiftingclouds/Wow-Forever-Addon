@@ -7,9 +7,11 @@
 ## X-License: GPL-3.0
 
 Core\Init.lua
+Core\Game.lua
 Core\Recipes.lua
 Core\Sources.lua
 Core\Counts.lua
 Core\Prices.lua
+Core\State.lua
 Core\Search.lua
 UI\Theme.lua

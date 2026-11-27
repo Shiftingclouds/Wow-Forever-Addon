@@ -8,7 +8,8 @@ frame:SetScript("OnEvent", function(_, event, ...)
     local list = handlers[event]
     if not list then return end
     for i = 1, #list do
-        list[i](...)
+        local ok, err = pcall(list[i], ...)
+        if not ok then ns.Print("Forever Compendium: error in " .. event .. " handler: " .. tostring(err)) end
     end
 end)
 
@@ -16,7 +17,8 @@ end)
 function ns.On(event, fn)
     if not handlers[event] then
         handlers[event] = {}
-        frame:RegisterEvent(event)
+        -- an event name this client does not know raises; never let that stop loading
+        pcall(frame.RegisterEvent, frame, event)
     end
     handlers[event][#handlers[event] + 1] = fn
 end
@@ -31,6 +33,24 @@ function ns.DB()
         ForeverCompendiumDB = { version = 1, favourites = {}, recents = {}, window = {} }
     end
     return ForeverCompendiumDB
+end
+
+-- Keep the character snapshot fresh: a burst of events schedules one refresh.
+local refreshPending = false
+local function scheduleRefresh()
+    if refreshPending then return end
+    refreshPending = true
+    C_Timer.After(0.2, function()
+        refreshPending = false
+        if ns.State then ns.State.Refresh() end
+    end)
+end
+for _, event in ipairs({
+    "PLAYER_ENTERING_WORLD", "PLAYER_LEVEL_UP", "ZONE_CHANGED", "ZONE_CHANGED_INDOORS",
+    "ZONE_CHANGED_NEW_AREA", "SKILL_LINES_CHANGED", "NEW_RECIPE_LEARNED", "TRADE_SKILL_SHOW",
+    "TRADE_SKILL_CLOSE", "BAG_UPDATE_DELAYED", "SUPER_TRACKING_CHANGED",
+}) do
+    ns.On(event, scheduleRefresh)
 end
 
 SLASH_FOREVERCOMPENDIUM1 = "/fc"
