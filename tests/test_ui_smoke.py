@@ -928,9 +928,7 @@ def test_crafting_page_lists_makeable_and_all_recipes(craft):
     UI.Open("crafting")
     f = UI.PageFrame("crafting")
     assert "What you can make right now" in texts(craft) and "All recipes" in texts(craft)
-    assert [(i.name, i.times) for i in items_of(f.canMake)] == [("Bolt of Linen Cloth", 3)] \
-        if False else True
-    assert [i.text for i in items_of(f.canMake)] == ["Bolt of Linen Cloth"]
+    assert [(i.text, i.note, i.id) for i in items_of(f.canMake)] == [("Bolt of Linen Cloth", "3 crafts", 2963)]
     assert len(items_of(f.all)) == 6
     chip = button(craft, "Tailoring")
     chip.Click(chip)
