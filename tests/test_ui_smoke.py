@@ -412,9 +412,11 @@ def test_stub_gives_each_widget_type_its_own_methods(ui):
     assert _raises(ui, "StubFrame:SetScript('OnClick', function() end)")
     assert not _raises(ui, "StubButton:SetScript('OnClick', function() end)")
     assert _raises(ui, "StubTex:SetText('x')")
-    assert _raises(ui, "StubTex:SetScript('OnShow', function() end)")
+    assert not _raises(ui, "StubTex:SetScript('OnShow', function() end)")
+    assert _raises(ui, "StubTex:SetScript('OnClick', function() end)")
     assert _raises(ui, "StubText:SetTexture(1)")
-    assert _raises(ui, "StubText:EnableMouse(true)")
+    assert not _raises(ui, "StubText:EnableMouse(true); StubText:IsMouseOver(); StubText:GetEffectiveScale()")
+    assert not _raises(ui, "StubText:SetScript('OnEnter', function() end); StubText:GetScript('OnEnter')")
     assert _raises(ui, "StubPlain:SetBackdrop({})")
     assert not _raises(ui, "StubBackdrop:SetBackdrop({})")
     assert _raises(ui, "GameTooltip:Click()")
@@ -764,3 +766,56 @@ def test_hover_card_stays_up_through_a_refresh(wiki):
     card = UI.HoverCard.frame
     assert card.IsShown(card) is True
     assert "Bags 5 · Bank 4" in list(g(wiki).UIStub.Texts(card).values())
+
+
+ITEM_LIST = """
+local ns = ...
+local list = ns.List.Entries(UIParent)
+list:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 100, -100)
+list:SetSize(400, 5 * ns.Theme.rowHeight)
+local items = {}
+for i = 1, 12 do items[i] = { kind = "item", item = (i % 2 == 1) and 12 or 15, note = "n" } end
+list:SetItems(items)
+return list
+"""
+
+
+def test_scrolling_under_a_hovered_item_updates_the_card(wiki):
+    lst = wiki.lua.execute(ITEM_LIST, wiki.ns)
+    ib = lst.rows[1].itemButton
+    ib.GetScript(ib, "OnEnter")(ib)
+    card = wiki.ns.UI.HoverCard.frame
+    assert list(g(wiki).UIStub.Texts(card).values())[0] == "Test Ore"
+    lst.Scroll(lst, 1)
+    assert ib.name.GetText(ib.name) == "Test Felcloth"
+    assert card.IsShown(card) is True
+    assert list(g(wiki).UIStub.Texts(card).values())[0] == "Test Felcloth"
+    ib.SetItem(ib, None)
+    assert card.IsShown(card) is False
+
+
+def test_hover_card_hides_when_its_row_is_hidden(wiki):
+    lst = wiki.lua.execute(ITEM_LIST, wiki.ns)
+    ib = lst.rows[1].itemButton
+    ib.GetScript(ib, "OnEnter")(ib)
+    card = wiki.ns.UI.HoverCard.frame
+    assert card.IsShown(card) is True
+    lst.rows[1].Hide(lst.rows[1])
+    assert card.IsShown(card) is False
+
+
+def test_stub_hide_and_show_reach_descendants(ui):
+    ui.lua.execute("""
+        StubSeen = {}
+        StubParent = CreateFrame("Frame", nil, UIParent)
+        StubChild = CreateFrame("Frame", nil, StubParent)
+        StubHidden = CreateFrame("Frame", nil, StubParent)
+        StubHidden:Hide()
+        StubChild:SetScript("OnHide", function() StubSeen[#StubSeen + 1] = "child hide" end)
+        StubChild:SetScript("OnShow", function() StubSeen[#StubSeen + 1] = "child show" end)
+        StubHidden:SetScript("OnHide", function() StubSeen[#StubSeen + 1] = "hidden hide" end)
+        StubHidden:SetScript("OnShow", function() StubSeen[#StubSeen + 1] = "hidden show" end)
+        StubParent:Hide()
+        StubParent:Show()
+    """)
+    assert list(g(ui).StubSeen.values()) == ["child hide", "child show"]

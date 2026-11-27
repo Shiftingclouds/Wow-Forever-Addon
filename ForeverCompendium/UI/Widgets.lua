@@ -273,11 +273,18 @@ function Widgets.ItemButton(parent, itemID)
     b.name:SetPoint("LEFT", b.icon, "RIGHT", S.xs, 0)
     b.name:SetPoint("RIGHT", b, "RIGHT", 0, 0)
 
+    -- A list scrolled under the mouse refills this same button with another
+    -- item and the game sends no OnLeave/OnEnter, so a card it owns follows
+    -- the new item (or goes when there is none).
     function b:SetItem(id)
+        local changed = id ~= self.itemID
         self.itemID = id
         self.icon:SetItem(id)
         self.name:SetText(id ~= nil and ns.Recipes.ItemName(id) or "")
         sizeItemButton(self)
+        if changed and ns.UI.HoverCard.Owner() == self then
+            if id ~= nil then ns.UI.HoverCard.Show(self, id) else ns.UI.HoverCard.Hide() end
+        end
     end
     function b:SetMaxWidth(width)
         self.maxWidth = width

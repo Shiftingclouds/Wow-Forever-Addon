@@ -85,15 +85,34 @@ function Region:SetParent(p) self.parent = p end
 function Region:GetParent() return self.parent end
 function Region:SetAlpha(a) self.alpha = a end
 function Region:GetAlpha() return self.alpha end
+-- As in the game, OnShow and OnHide follow visibility: hiding a widget fires
+-- OnHide on it and on every descendant that was visible; showing one fires
+-- OnShow on it and on every descendant that becomes visible. Parents first.
+local function visibleNow(root, out)
+    if root:IsVisible() then
+        out[root] = true
+        for _, c in ipairs(root.stubChildren or {}) do visibleNow(c, out) end
+    end
+    return out
+end
+
+local function fireChanged(root, before, script, nowVisible)
+    if (before[root] or false) ~= nowVisible and root:IsVisible() == nowVisible then
+        local fn = root.scripts and root.scripts[script]
+        if fn then fn(root) end
+    end
+    for _, c in ipairs(root.stubChildren or {}) do fireChanged(c, before, script, nowVisible) end
+end
+
 function Region:Show()
-    local was = self.shown
+    local before = visibleNow(self, {})
     self.shown = true
-    if not was and self.scripts and self.scripts.OnShow then self.scripts.OnShow(self) end
+    fireChanged(self, before, "OnShow", true)
 end
 function Region:Hide()
-    local was = self.shown
+    local before = visibleNow(self, {})
     self.shown = false
-    if was and self.scripts and self.scripts.OnHide then self.scripts.OnHide(self) end
+    fireChanged(self, before, "OnHide", false)
 end
 function Region:SetShown(on) if on then self:Show() else self:Hide() end end
 function Region:IsShown() return self.shown end
@@ -101,6 +120,27 @@ function Region:IsVisible()
     if not self.shown then return false end
     if self.parent and self.parent.IsVisible then return self.parent:IsVisible() end
     return true
+end
+
+-- Scripts and the mouse: frames and script regions (textures, font strings)
+function Region:SetScript(kind, fn)
+    if not self.scriptNames[kind] then
+        error(self.kind .. ' doesn\'t have a "' .. tostring(kind) .. '" script', 2)
+    end
+    self.scripts[kind] = fn
+end
+function Region:GetScript(kind) return self.scripts[kind] end
+function Region:HasScript(kind) return self.scriptNames[kind] or false end
+function Region:EnableMouse(on) self.mouse = on end
+function Region:IsMouseEnabled() return self.mouse or false end
+function Region:IsMouseOver() return UIStub.mouseOver == self end
+function Region:GetEffectiveScale()
+    local parentScale = self.parent and self.parent.GetEffectiveScale and self.parent:GetEffectiveScale() or 1
+    return parentScale * (self.scale or 1)
+end
+function Region:HookScript(kind, fn)
+    local old = self.scripts[kind]
+    self:SetScript(kind, function(...) if old then old(...) end fn(...) end)
 end
 
 -- Layout: the rectangle of a widget from its anchors and size -----------------
@@ -235,36 +275,24 @@ function FontString:IsTruncated() return self:GetStringWidth() < self:GetUnbound
 
 -- Frames -----------------------------------------------------------------------
 
+-- Textures and font strings are script regions in the modern client.
+local REGION_SCRIPTS = set("OnShow", "OnHide", "OnEnter", "OnLeave", "OnMouseDown", "OnMouseUp", "OnUpdate")
+
 local FRAME_SCRIPTS = set("OnShow", "OnHide", "OnEvent", "OnUpdate", "OnEnter", "OnLeave",
     "OnMouseDown", "OnMouseUp", "OnMouseWheel", "OnDragStart", "OnDragStop", "OnReceiveDrag",
     "OnSizeChanged", "OnLoad", "OnKeyDown", "OnKeyUp", "OnAttributeChanged")
 
 local Frame = merge(Region)
-function Frame:SetScript(kind, fn)
-    if not self.scriptNames[kind] then
-        error(self.kind .. ' doesn\'t have a "' .. tostring(kind) .. '" script', 2)
-    end
-    self.scripts[kind] = fn
-end
-function Frame:GetScript(kind) return self.scripts[kind] end
-function Frame:HasScript(kind) return self.scriptNames[kind] or false end
-function Frame:HookScript(kind, fn)
-    local old = self.scripts[kind]
-    self:SetScript(kind, function(...) if old then old(...) end fn(...) end)
-end
 function Frame:RegisterEvent(event)
     if WowStub.UnknownEvents[event] then error("unknown event " .. event) end
     self.events[event] = true
 end
 function Frame:UnregisterEvent(event) self.events[event] = nil end
 function Frame:UnregisterAllEvents() self.events = {} end
-function Frame:EnableMouse(on) self.mouse = on end
-function Frame:IsMouseEnabled() return self.mouse or false end
 function Frame:EnableMouseWheel(on) self.wheel = on end
 function Frame:RegisterForDrag(...) self.drag = { ... } end
 function Frame:SetScale(s) self.scale = s end
 function Frame:GetScale() return self.scale end
-function Frame:GetEffectiveScale() return self.scale end
 function Frame:SetClampedToScreen(on) self.clamped = on end
 function Frame:SetClampRectInsets(...) self.clampInsets = { ... } end
 function Frame:SetMovable(on) self.movable = on end
@@ -278,7 +306,6 @@ function Frame:GetFrameLevel() return self.level or 1 end
 function Frame:SetToplevel(on) self.toplevel = on end
 function Frame:Raise() end
 function Frame:SetHitRectInsets() end
-function Frame:IsMouseOver() return UIStub.mouseOver == self end
 function Frame:SetID(id) self.id = id end
 function Frame:GetID() return self.id or 0 end
 function Frame:CreateTexture(name, layer)
@@ -352,8 +379,8 @@ local TYPES = {
     ScrollFrame = { methods = ScrollFrame, scripts = merge(FRAME_SCRIPTS, set("OnVerticalScroll",
         "OnHorizontalScroll", "OnScrollRangeChanged")) },
     GameTooltip = { methods = GameTooltipType, scripts = merge(FRAME_SCRIPTS, set("OnTooltipCleared")) },
-    Texture = { methods = Texture },
-    FontString = { methods = FontString },
+    Texture = { methods = Texture, scripts = REGION_SCRIPTS, region = true },
+    FontString = { methods = FontString, scripts = REGION_SCRIPTS, region = true },
 }
 
 local metatables = {}
@@ -374,8 +401,9 @@ newWidget = function(kind, name, parent, template)
     local w = setmetatable({
         kind = kind, name = name, parent = parent, shown = true, points = {}, alpha = 1,
     }, metatableFor(kind, template))
-    if def.scripts then
-        w.scripts, w.events, w.scriptNames, w.scale, w.enabled = {}, {}, def.scripts, 1, true
+    w.scripts, w.scriptNames, w.scale = {}, def.scripts, 1
+    if not def.region then
+        w.events, w.enabled = {}, true
     end
     if name then _G[name] = w end
     if parent then
