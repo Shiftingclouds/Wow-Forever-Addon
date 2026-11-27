@@ -28,7 +28,7 @@ local function recipeRows(recipes)
   for i = 1, #recipes do
     local r = recipes[i]
     rows[i] = { spell = r.spell, name = r.name or ("Recipe " .. tostring(r.spell)),
-      profession = professionName(r.skillLine) }
+      skillLine = r.skillLine, profession = professionName(r.skillLine) }
   end
   return rows
 end
@@ -129,6 +129,7 @@ function EntityView.Npc(npcID, state)
   end
   local trains = data("npcTrains")
   view.trains = trains and professionName(trains[npcID]) or nil
+  if view.trains then view.trainsLine = trains[npcID] end
   return view
 end
 
@@ -146,7 +147,8 @@ local function validRect(r)
   return type(r) == "table" and r[1] and r[2] and r[3] and r[4]
 end
 
-local function directions(uiMap, rec, state)
+-- title is the zone view's title, which never is nil.
+local function directions(uiMap, rec, title, state)
   local zone = zoneOf(state)
   local mine = zone and zone.map
   if mine == uiMap then return "You are here." end
@@ -157,11 +159,11 @@ local function directions(uiMap, rec, state)
   local there, here = continentName(rec), continentName(mineRec)
   if not there or not here then return "No directions recorded yet." end
   if rec.parent ~= mineRec.parent then
-    return rec.name .. " is on " .. there .. ". You are on " .. here .. "."
+    return title .. " is on " .. there .. ". You are on " .. here .. "."
   end
   local x, y = zone.x, zone.y
   if x == nil or y == nil or not validRect(rec.rect) or not validRect(mineRec.rect) then
-    return rec.name .. " is on " .. there .. ", the same continent as you."
+    return title .. " is on " .. there .. ", the same continent as you."
   end
   local a, b = mineRec.rect, rec.rect
   local worldX = a[2] - y * (a[2] - a[1])
@@ -170,8 +172,8 @@ local function directions(uiMap, rec, state)
   local west = (b[3] + b[4]) / 2 - worldY
   local bearing = math.deg(math.atan2(-west, north))  -- clockwise from north
   local sector = floor((bearing + 22.5) / 45) % 8
-  local yards = floor(math.sqrt(north * north + west * west) / 100 + 0.5) * 100
-  return rec.name .. " is " .. DIRECTIONS[sector + 1] .. " of you, about " .. yards .. " yards."
+  local yards = math.max(100, floor(math.sqrt(north * north + west * west) / 100 + 0.5) * 100)
+  return title .. " is " .. DIRECTIONS[sector + 1] .. " of you, about " .. yards .. " yards."
 end
 
 local ROLE_ORDER = { vendor = 1, trainer = 2, ["drops items"] = 3 }
@@ -199,7 +201,7 @@ function EntityView.Zone(uiMap, state)
   view.sub = table.concat(halves, " \194\183 ")
   local zone = zoneOf(state)
   view.here = zone ~= nil and zone.map == uiMap
-  view.directions = directions(uiMap, rec, state)
+  view.directions = directions(uiMap, rec, view.title, state)
 
   view.gather = {}
   local g = data("mapGather")

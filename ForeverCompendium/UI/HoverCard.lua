@@ -1,0 +1,108 @@
+local ADDON, ns = ...
+
+-- The hover card: a small panel beside an item's icon or name saying how many
+-- the character has and where the item comes from. It never takes the mouse
+-- (the player clicks the item, not the card), it sits to the right of the
+-- item, or to its left when there is no room, and it is kept on screen.
+local UI = ns.UI or {}
+ns.UI = UI
+local Card = {}
+UI.HoverCard = Card
+
+local MORE = "+%d more: click to see all"
+
+local frame, owner
+
+local function line(fontName, sizeName, colorName)
+    local fs = frame:CreateFontString(nil, "OVERLAY")
+    ns.Widgets.Font(fs, fontName, sizeName)
+    fs:SetTextColor(ns.Widgets.Color(colorName))
+    fs:SetJustifyH("LEFT")
+    fs:SetWordWrap(false)
+    return fs
+end
+
+local function build()
+    frame = CreateFrame("Frame", "ForeverCompendiumHoverCard", UIParent, "BackdropTemplate")
+    ns.Widgets.Backdrop(frame, "panel", "border")
+    frame:SetFrameStrata("TOOLTIP")
+    frame:EnableMouse(false)
+    frame:SetClampedToScreen(true)
+    frame:Hide()
+    frame.texts = {}   -- reused font strings, one per line, in order
+    Card.frame = frame
+end
+
+-- The i-th line, built the first time it is needed.
+local STYLE = {
+    title = { "body", "body", "text" },
+    dim = { "body", "small", "textDim" },
+    body = { "body", "body", "text" },
+}
+
+local function setLine(i, style, text)
+    local fs = frame.texts[i]
+    if not fs then
+        fs = line("body", "body", "text")
+        frame.texts[i] = fs
+    end
+    local s = STYLE[style]
+    ns.Widgets.Font(fs, s[1], s[2])
+    fs:SetTextColor(ns.Widgets.Color(s[3]))
+    fs:SetText(text)
+    fs:Show()
+    return fs
+end
+
+local function place(anchor, width)
+    local gap = ns.Theme.space.s
+    frame:ClearAllPoints()
+    local right = anchor:GetRight()
+    local scale = anchor:GetEffectiveScale() / UIParent:GetEffectiveScale()
+    if right and right * scale + gap + width > UIParent:GetWidth() then
+        frame:SetPoint("TOPRIGHT", anchor, "TOPLEFT", -gap, 0)
+    else
+        frame:SetPoint("TOPLEFT", anchor, "TOPRIGHT", gap, 0)
+    end
+end
+
+function Card.Show(anchor, itemID)
+    if not frame then build() end
+    local T = ns.Theme
+    local pad, lineHeight = T.space.s, T.layout.line
+    local view = ns.EntityView.Hover(itemID, ns.State.Get())
+    local n = 0
+    local function add(style, text)
+        n = n + 1
+        return setLine(n, style, text)
+    end
+    add("title", view.title)
+    add("dim", view.haveText)
+    for i = 1, #view.lines do add("body", view.lines[i]) end
+    if view.more > 0 then add("dim", string.format(MORE, view.more)) end
+    for i = n + 1, #frame.texts do frame.texts[i]:Hide() end
+
+    local width = 0
+    for i = 1, n do width = math.max(width, ns.Widgets.TextWidth(frame.texts[i])) end
+    width = math.min(math.ceil(width) + 1 + 2 * pad, T.layout.hoverCard)
+    for i = 1, n do
+        local fs = frame.texts[i]
+        fs:ClearAllPoints()
+        fs:SetPoint("TOPLEFT", frame, "TOPLEFT", pad, -pad - (i - 1) * lineHeight)
+        fs:SetPoint("RIGHT", frame, "RIGHT", -pad, 0)
+    end
+    frame:SetSize(width, 2 * pad + n * lineHeight)
+    place(anchor, width)
+    owner = anchor
+    frame:Show()
+end
+
+function Card.Hide()
+    owner = nil
+    if frame then frame:Hide() end
+end
+
+-- The frame the card is shown beside, or nil.
+function Card.Owner()
+    return owner
+end

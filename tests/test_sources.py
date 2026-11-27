@@ -69,6 +69,20 @@ def test_no_data(fc):
     assert len(fc.ns.Sources.For(10, fc.lua.table(map=1429))) == 0
 
 
+def test_zero_chance_reads_as_not_recorded(fc):
+    # The data pack writes 0 for a chance it has no record of.
+    fc.ns.Data.sources[12].drops[2].pct = 0
+    fc.ns.Data.sources[13].skins[1].pct = 0
+    drop = fc.ns.Sources.For(12, fc.lua.table())[3]
+    skin = fc.ns.Sources.For(13, fc.lua.table())[1]
+    assert (drop.text, drop.pct) == ("Dropped by Kobold Digger", None)
+    assert (skin.text, skin.pct) == ("Skinned from Kobold Miner", None)
+    for s, name in ((drop, "Kobold Digger"), (skin, "Kobold Miner")):
+        parts = list(fc.ns.Links.Parts(s).values())
+        assert "".join(p.text for p in parts) == s.text
+        assert [p.text for p in parts if p.page] == [name]
+
+
 def test_new_structured_fields(fc):
     S = fc.ns.Sources.For(12, fc.lua.table(map=1429))
     assert S[1].obj == 1 and list(S[1].maps.values()) == [1429, 1431]

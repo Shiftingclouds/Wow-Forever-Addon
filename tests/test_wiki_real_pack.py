@@ -38,4 +38,39 @@ def test_links_and_views_on_the_real_pack(fc, state):
             assert v is not None and v.title, uimap
     assert "Peacebloom" in [x.name for x in fc.ns.Search.Find("peace", 30).values()
                             if x.kind == "item"]
-    print(f"real pack wiki check: {checked} sources, {time.time() - t0:.1f}s")
+    pairs, bad = fc.lua.execute(DIRECTIONS_FROM_EVERY_ZONE, fc.ns)
+    assert pairs > 0
+    assert bad is None, bad
+    print(f"real pack wiki check: {checked} sources, {pairs} zone pairs, {time.time() - t0:.1f}s")
+
+
+# Every zone map, seen from the centre of every other zone map on the same
+# continent: no error, and the sentence starts with the zone's title or is
+# "You are here.". Run in Lua: the pairs number in the tens of thousands.
+DIRECTIONS_FROM_EVERY_ZONE = """
+local ns = ...
+local byContinent = {}
+for id, rec in pairs(ns.Data.maps) do
+  if rec.parent ~= nil then
+    local list = byContinent[rec.parent] or {}
+    byContinent[rec.parent] = list
+    list[#list + 1] = id
+  end
+end
+local pairsChecked = 0
+for _, list in pairs(byContinent) do
+  for _, from in ipairs(list) do
+    local st = { level = 1, professions = {}, zone = { map = from, x = 0.5, y = 0.5 } }
+    for _, to in ipairs(list) do
+      local ok, v = pcall(ns.EntityView.Zone, to, st)
+      if not ok then return pairsChecked, "error " .. from .. " -> " .. to .. ": " .. tostring(v) end
+      local d = v.directions
+      if d ~= "You are here." and d:sub(1, #v.title) ~= v.title then
+        return pairsChecked, from .. " -> " .. to .. ": " .. d
+      end
+      pairsChecked = pairsChecked + 1
+    end
+  end
+end
+return pairsChecked, nil
+"""

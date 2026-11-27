@@ -32,7 +32,8 @@ def test_item_made_by_used_in_price_and_req(fc, state):
     assert E.Item(15, state()).req == "Requires level 50"
     assert E.Item(12, state()).req is None
     v = E.Item(11, state())
-    assert [(r.spell, r.name, r.profession) for r in v.madeBy.values()] == [(500, "Test Bolt", "Tailoring")]
+    assert [(r.spell, r.name, r.profession, r.skillLine) for r in v.madeBy.values()] == \
+        [(500, "Test Bolt", "Tailoring", 197)]
     assert len(v.usedIn) == 0
     assert E.Item(10, state()).price == "Vendor: 25c each"
     assert E.Item(12, state()).price is None
@@ -51,7 +52,7 @@ def test_npc_view(fc, state):
     assert [(r.item, r.name) for r in v.sells.values()] == [(10, "Test Thread")]
     assert v.sells[1].price == "25c"
     assert v.places[1].name == "Elwynn Forest"
-    assert N(2, state()).trains == "Tailoring"
+    assert (N(2, state()).trains, N(2, state()).trainsLine) == ("Tailoring", 197)
     assert N(6, state()).sub == "Level not recorded yet"
     f = N(7, state())
     assert f.sub == "Level 52-54 · Elite"
@@ -106,6 +107,45 @@ def test_zone_npc_roles_sorted(fc, state):
     fc.ns.Data.npcSells[1] = None
     fc.ns.Data.npcTrains[1] = 197
     assert roles() == [(2, "vendor"), (1, "trainer"), (7, "drops items")]
+
+
+def test_directions_same_continent_with_a_missing_rect(fc, state):
+    Z, maps = fc.ns.EntityView.Zone, fc.ns.Data.maps
+    here = state(zone_map=1429, zone_xy=(0.5, 0.5))
+    maps[1431].rect = None
+    assert Z(1431, here).directions == "Duskwood is on Eastern Kingdoms, the same continent as you."
+    maps[1431].rect = fc.lua.table_from([-12000, -10000, -1000, 1000])
+    maps[1429].rect = None
+    assert Z(1431, here).directions == "Duskwood is on Eastern Kingdoms, the same continent as you."
+
+
+def test_directions_without_a_parent(fc, state):
+    Z, maps = fc.ns.EntityView.Zone, fc.ns.Data.maps
+    here = state(zone_map=1429, zone_xy=(0.5, 0.5))
+    maps[1431].parent = None
+    assert Z(1431, here).directions == "No directions recorded yet."
+    maps[1431].parent = 13
+    maps[1429].parent = None
+    assert Z(1431, here).directions == "No directions recorded yet."
+
+
+def test_directions_to_a_map_without_a_name(fc, state):
+    Z, maps = fc.ns.EntityView.Zone, fc.ns.Data.maps
+    maps[1431].name = None
+    v = Z(1431, state(zone_map=1429, zone_xy=(0.5, 0.5)))
+    assert v.title == "Map 1431"
+    assert v.directions == "Map 1431 is south of you, about 2000 yards."
+    maps[1431].rect = None
+    assert Z(1431, state(zone_map=1429)).directions == "Map 1431 is on Eastern Kingdoms, the same continent as you."
+    maps[1413].name = None
+    assert Z(1413, state(zone_map=1429)).directions == "Map 1413 is on Kalimdor. You are on Eastern Kingdoms."
+
+
+def test_directions_closer_than_100_yards(fc, state):
+    # the character stands at world (-9000, 0); Duskwood's centre is 30 yards away
+    fc.ns.Data.maps[1431].rect = fc.lua.table_from([-9530, -8530, -500, 500])
+    v = fc.ns.EntityView.Zone(1431, state(zone_map=1429, zone_xy=(0.5, 0.5)))
+    assert v.directions.endswith(", about 100 yards.")
 
 
 COMPASS = [

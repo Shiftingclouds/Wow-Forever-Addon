@@ -47,14 +47,15 @@ class FC:
                 files.append(folder + "/" + line)
         return files
 
-    def load_all(self, data_addon=True):
+    def load_all(self, data_addon=True, data_file="tests/fixtures/data_small.lua"):
         """Loads the UI stub, then every file in the addon's .toc in order.
 
-        data_addon=True makes C_AddOns.LoadAddOn("ForeverCompendium_Data") run the
-        test fixture into FCData; False simulates a missing or disabled data addon."""
+        data_addon=True makes C_AddOns.LoadAddOn("ForeverCompendium_Data") run
+        data_file (a test fixture) into FCData; False simulates a missing or
+        disabled data addon."""
         self._run(ROOT / "tests" / "lua" / "uistub.lua", ())
         if data_addon:
-            fixture = ROOT / "tests" / "fixtures" / "data_small.lua"
+            fixture = self._resolve(data_file)
             self.lua.globals().UIStub.onLoadData = lambda: self._run(
                 fixture, ("ForeverCompendium_Data", self.lua.table()))
         self.load(*self.toc_files())

@@ -53,3 +53,14 @@ def test_favourites_list_and_saved_tables_missing(fc):
     assert N.IsFavourite("recipe", 2331) is True
     assert N.IsFavourite("recipe", 1) is False
     assert [(f.page, f.id) for f in N.Favourites().values()] == [("recipe", 2331)]
+
+
+def test_can_go_back_only_with_history(fc):
+    N = fc.ns.Nav
+    assert N.CanGoBack() is False
+    N.Push("home")
+    assert N.CanGoBack() is False
+    N.Push("recipe", 1)
+    assert N.CanGoBack() is True
+    N.Back()
+    assert N.CanGoBack() is False

@@ -22,8 +22,12 @@ Core\Search.lua
 Core\Nav.lua
 UI\Theme.lua
 UI\Widgets.lua
+UI\HoverCard.lua
 UI\List.lua
 UI\Window.lua
 UI\Link.lua
 UI\MinimapButton.lua
 UI\Pages\Home.lua
+UI\Pages\Item.lua
+UI\Pages\Npc.lua
+UI\Pages\Zone.lua

@@ -1,175 +1,420 @@
--- Permissive UI stand-in, loaded on top of wowstub.lua. CreateFrame returns a
--- widget whose methods keep simple state (size, points, scripts, visibility,
--- text). It proves the addon's own logic runs; it cannot prove a game
--- function is used the way the game expects. A method missing here fails
--- loudly ("attempt to call method ... (a nil value)"), so every widget method
--- the UI calls is listed in this file.
+-- UI stand-in, loaded on top of wowstub.lua. CreateFrame returns a widget whose
+-- methods keep simple state (size, points, scripts, visibility, text).
+--
+-- Each widget type has its own method set, close to the real one (Frame,
+-- Button, EditBox, ScrollFrame, GameTooltip; Texture and FontString regions),
+-- so calling a method the real type does not have fails loudly ("attempt to
+-- call method ... (a nil value)"). Setting a script the type does not have
+-- raises, as in the game. SetText on a FontString or EditBox raises until a
+-- font is set. Sizes are 0 until set, either directly or by anchoring two
+-- opposite edges; positions are worked out from the anchors.
+--
+-- It proves the addon's own logic runs; it cannot prove a game function is
+-- used the way the game expects.
 UIStub = { requested = {}, icons = {}, cursor = { 0, 0 }, onLoadData = nil, loadCalls = 0 }
 
-local Widget = {}
-Widget.__index = Widget
-
-local function newWidget(kind, name, parent)
-    local w = setmetatable({
-        kind = kind, name = name, parent = parent, events = {}, scripts = {},
-        shown = true, points = {}, scale = 1, enabled = true, alpha = 1,
-    }, Widget)
-    if name then _G[name] = w end
-    return w
+local function merge(...)
+    local out = {}
+    for i = 1, select("#", ...) do
+        for k, v in pairs((select(i, ...))) do out[k] = v end
+    end
+    return out
 end
 
--- size and position
-function Widget:SetSize(w, h) self.width, self.height = w, h end
-function Widget:SetWidth(w) self.width = w end
-function Widget:SetHeight(h) self.height = h end
-function Widget:GetWidth() return self.width or 300 end
-function Widget:GetHeight() return self.height or 300 end
-function Widget:GetSize() return self:GetWidth(), self:GetHeight() end
-function Widget:SetPoint(point, rel, relPoint, x, y)
+local function set(...)
+    local out = {}
+    for i = 1, select("#", ...) do out[(select(i, ...))] = true end
+    return out
+end
+
+-- Region: every widget, frames and layered regions alike ---------------------
+
+local POINTS = set("TOPLEFT", "TOP", "TOPRIGHT", "LEFT", "CENTER", "RIGHT",
+    "BOTTOMLEFT", "BOTTOM", "BOTTOMRIGHT")
+
+local function checkPoint(p)
+    if not POINTS[p] then error("bad anchor point " .. tostring(p), 3) end
+end
+
+local newWidget
+
+local function sizeKey(self) return tostring(self.width) .. "x" .. tostring(self.height) end
+
+local function sizeChanged(self, old)
+    if old ~= sizeKey(self) then
+        local fn = self.scripts and self.scripts.OnSizeChanged
+        if fn then fn(self, self:GetWidth(), self:GetHeight()) end
+    end
+end
+
+local Region = {}
+function Region:GetObjectType() return self.kind end
+function Region:IsObjectType(kind) return self.kind == kind end
+function Region:GetName() return self.name end
+function Region:SetSize(w, h)
+    local old = sizeKey(self)
+    self.width, self.height = w, h
+    sizeChanged(self, old)
+end
+function Region:SetWidth(w)
+    local old = sizeKey(self)
+    self.width = w
+    sizeChanged(self, old)
+end
+function Region:SetHeight(h)
+    local old = sizeKey(self)
+    self.height = h
+    sizeChanged(self, old)
+end
+function Region:SetPoint(point, rel, relPoint, x, y)
+    checkPoint(point)
     if type(rel) == "number" then rel, relPoint, x, y = nil, nil, rel, relPoint end
+    if type(rel) == "string" then rel = _G[rel] end
+    if relPoint ~= nil then checkPoint(relPoint) end
     self.points[#self.points + 1] = { point, rel, relPoint or point, x or 0, y or 0 }
 end
-function Widget:ClearAllPoints() self.points = {} end
-function Widget:SetAllPoints(rel) self.points = { { "ALL", rel } } end
-function Widget:GetPoint(i)
+function Region:ClearAllPoints() self.points = {} end
+function Region:SetAllPoints(rel) self.points = { { "ALL", rel } } end
+function Region:GetPoint(i)
     local p = self.points[i or 1]
     if not p then return nil end
     return p[1], p[2], p[3], p[4], p[5]
 end
-function Widget:GetNumPoints() return #self.points end
-function Widget:GetLeft()
-    local p = self.points[1]
-    return p and p[4] or 0
-end
-function Widget:GetTop()
-    local p = self.points[1]
-    return p and p[5] or 0
-end
-function Widget:GetCenter() return self:GetWidth() / 2, self:GetHeight() / 2 end
-function Widget:SetScale(s) self.scale = s end
-function Widget:GetScale() return self.scale end
-function Widget:GetEffectiveScale() return self.scale end
-function Widget:SetClampedToScreen(on) self.clamped = on end
-function Widget:SetMovable(on) self.movable = on end
-function Widget:SetDontSavePosition(on) self.dontSave = on end
-function Widget:StartMoving() self.moving = true end
-function Widget:StopMovingOrSizing() self.moving = false end
-function Widget:SetFrameStrata(s) self.strata = s end
-function Widget:SetFrameLevel(l) self.level = l end
-function Widget:GetFrameLevel() return self.level or 1 end
-function Widget:SetToplevel(on) self.toplevel = on end
-function Widget:SetParent(p) self.parent = p end
-function Widget:GetParent() return self.parent end
-function Widget:SetAlpha(a) self.alpha = a end
-function Widget:SetHitRectInsets() end
-
--- visibility
-function Widget:Show()
+function Region:GetNumPoints() return #self.points end
+function Region:SetParent(p) self.parent = p end
+function Region:GetParent() return self.parent end
+function Region:SetAlpha(a) self.alpha = a end
+function Region:GetAlpha() return self.alpha end
+function Region:Show()
     local was = self.shown
     self.shown = true
-    if not was and self.scripts.OnShow then self.scripts.OnShow(self) end
+    if not was and self.scripts and self.scripts.OnShow then self.scripts.OnShow(self) end
 end
-function Widget:Hide()
+function Region:Hide()
     local was = self.shown
     self.shown = false
-    if was and self.scripts.OnHide then self.scripts.OnHide(self) end
+    if was and self.scripts and self.scripts.OnHide then self.scripts.OnHide(self) end
 end
-function Widget:SetShown(on) if on then self:Show() else self:Hide() end end
-function Widget:IsShown() return self.shown end
-function Widget:IsVisible()
+function Region:SetShown(on) if on then self:Show() else self:Hide() end end
+function Region:IsShown() return self.shown end
+function Region:IsVisible()
     if not self.shown then return false end
     if self.parent and self.parent.IsVisible then return self.parent:IsVisible() end
     return true
 end
 
--- scripts and events
-function Widget:SetScript(kind, fn) self.scripts[kind] = fn end
-function Widget:GetScript(kind) return self.scripts[kind] end
-function Widget:HookScript(kind, fn)
-    local old = self.scripts[kind]
-    self.scripts[kind] = function(...) if old then old(...) end fn(...) end
-end
-function Widget:RegisterEvent(event)
-    if WowStub.UnknownEvents[event] then error("unknown event " .. event) end
-    self.events[event] = true
-end
-function Widget:UnregisterEvent(event) self.events[event] = nil end
-function Widget:EnableMouse(on) self.mouse = on end
-function Widget:EnableMouseWheel(on) self.wheel = on end
-function Widget:RegisterForDrag(...) self.drag = { ... } end
-function Widget:RegisterForClicks(...) self.clicks = { ... } end
-function Widget:Click(button)
-    if self.enabled and self.scripts.OnClick then self.scripts.OnClick(self, button or "LeftButton", false) end
-end
-function Widget:SetEnabled(on) self.enabled = on and true or false end
-function Widget:Enable() self.enabled = true end
-function Widget:Disable() self.enabled = false end
-function Widget:IsEnabled() return self.enabled end
+-- Layout: the rectangle of a widget from its anchors and size -----------------
 
--- children
-function Widget:CreateTexture(name, layer) local t = newWidget("Texture", name, self); t.layer = layer; return t end
-function Widget:CreateFontString(name, layer) local t = newWidget("FontString", name, self); t.layer = layer; return t end
+local function sides(point)
+    local h = point:find("LEFT") and "L" or (point:find("RIGHT") and "R" or "C")
+    local v = point:find("TOP") and "T" or (point:find("BOTTOM") and "B" or "C")
+    return h, v
+end
 
--- backdrop and textures
-function Widget:SetBackdrop(b) self.backdrop = b end
-function Widget:SetBackdropColor(r, g, b, a) self.backdropColor = { r, g, b, a } end
-function Widget:SetBackdropBorderColor(r, g, b, a) self.borderColor = { r, g, b, a } end
-function Widget:SetTexture(t) self.texture = t end
-function Widget:GetTexture() return self.texture end
-function Widget:SetColorTexture(r, g, b, a) self.texture = "color"; self.color = { r, g, b, a } end
-function Widget:SetVertexColor(r, g, b, a) self.color = { r, g, b, a } end
-function Widget:SetTexCoord(...) self.texCoord = { ... } end
-function Widget:SetDrawLayer(layer) self.layer = layer end
-function Widget:SetHighlightTexture(t) self.highlight = t end
+local rectOf
 
--- text
-function Widget:SetFont(path, size, flags) self.font = { path, size, flags }; return true end
-function Widget:SetTextColor(r, g, b, a) self.textColor = { r, g, b, a } end
-function Widget:SetJustifyH(j) self.justifyH = j end
-function Widget:SetJustifyV(j) self.justifyV = j end
-function Widget:SetWordWrap(on) self.wordWrap = on end
+-- The size a widget has without anchors: set, or for a font string its text.
+local function ownSize(w)
+    local width, height = w.width, w.height
+    if w.kind == "FontString" then
+        width = width or w:GetUnboundedStringWidth()
+        height = height or (w.font and w.font[2]) or 0
+    end
+    return width or 0, height or 0
+end
+
+-- left, right, bottom, top, and whether both horizontal edges are anchored
+rectOf = function(w, depth)
+    depth = (depth or 0) + 1
+    if depth > 64 then error("anchor loop", 2) end
+    if w == UIParent then return 0, w.width, 0, w.height, true, true end
+    local l, r, b, t, cx, cy
+    for _, p in ipairs(w.points) do
+        local rel = p[2] or w.parent or UIParent
+        local rl, rr, rb, rt = rectOf(rel, depth)
+        if p[1] == "ALL" then
+            l, r, b, t = rl, rr, rb, rt
+        else
+            local rh, rv = sides(p[3])
+            local ax = (rh == "L" and rl) or (rh == "R" and rr) or (rl + rr) / 2
+            local ay = (rv == "B" and rb) or (rv == "T" and rt) or (rb + rt) / 2
+            local h, v = sides(p[1])
+            ax, ay = ax + p[4], ay + p[5]
+            if h == "L" then l = ax elseif h == "R" then r = ax else cx = ax end
+            if v == "B" then b = ay elseif v == "T" then t = ay else cy = ay end
+        end
+    end
+    local bothH, bothV = l ~= nil and r ~= nil, b ~= nil and t ~= nil
+    local width, height = ownSize(w)
+    if bothH then width = r - l end
+    if bothV then height = t - b end
+    l = l or (r and r - width) or (cx and cx - width / 2) or 0
+    b = b or (t and t - height) or (cy and cy - height / 2) or 0
+    return l, l + width, b, b + height, bothH, bothV
+end
+
+function Region:GetWidth()
+    local l, r = rectOf(self)
+    return r - l
+end
+function Region:GetHeight()
+    local _, _, b, t = rectOf(self)
+    return t - b
+end
+function Region:GetSize() return self:GetWidth(), self:GetHeight() end
+function Region:GetLeft() return (rectOf(self)) end
+function Region:GetRight() local _, r = rectOf(self); return r end
+function Region:GetBottom() local _, _, b = rectOf(self); return b end
+function Region:GetTop() local _, _, _, t = rectOf(self); return t end
+function Region:GetCenter()
+    local l, r, b, t = rectOf(self)
+    return (l + r) / 2, (b + t) / 2
+end
+
+-- Layered regions: textures and font strings ----------------------------------
+
+local Layered = merge(Region)
+function Layered:SetDrawLayer(layer) self.layer = layer end
+function Layered:GetDrawLayer() return self.layer end
+function Layered:SetVertexColor(r, g, b, a) self.color = { r, g, b, a } end
+
+local Texture = merge(Layered)
+function Texture:SetTexture(t) self.texture = t end
+function Texture:GetTexture() return self.texture end
+function Texture:SetColorTexture(r, g, b, a) self.texture = "color"; self.color = { r, g, b, a } end
+function Texture:SetTexCoord(...) self.texCoord = { ... } end
+function Texture:SetAtlas(a) self.atlas = a end
+function Texture:SetDesaturated(on) self.desaturated = on end
+function Texture:SetBlendMode(m) self.blend = m end
+
+-- Font instance: font strings and edit boxes
+local FontInstance = {}
+function FontInstance:SetFont(path, size, flags)
+    if type(path) ~= "string" or type(size) ~= "number" then error("SetFont(path, size, flags)", 2) end
+    self.font = { path, size, flags }
+    return true
+end
+function FontInstance:GetFont()
+    local f = self.font
+    if not f then return nil end
+    return f[1], f[2], f[3]
+end
+function FontInstance:SetFontObject(obj) self.font = { "object", 12, "" }; self.fontObject = obj end
+function FontInstance:SetTextColor(r, g, b, a) self.textColor = { r, g, b, a } end
+function FontInstance:SetJustifyH(j) self.justifyH = j end
+function FontInstance:SetJustifyV(j) self.justifyV = j end
+function FontInstance:SetShadowColor() end
+function FontInstance:SetShadowOffset() end
+function FontInstance:SetSpacing() end
+
+local function setText(self, text)
+    if not self.font then error(self.kind .. ":SetText(): Font not set", 3) end
+    self.text = text
+end
+
+local FontString = merge(Layered, FontInstance)
+function FontString:SetText(text) setText(self, text) end
+function FontString:GetText() return self.text or "" end
+function FontString:SetFormattedText(fmt, ...) setText(self, string.format(fmt, ...)) end
+function FontString:SetWordWrap(on) self.wordWrap = on end
+function FontString:GetWordWrap() return self.wordWrap end
+function FontString:SetNonSpaceWrap(on) self.nonSpaceWrap = on end
+function FontString:SetMaxLines(n) self.maxLines = n end
+function FontString:GetStringHeight() return (self.font and self.font[2]) or 0 end
 -- Like the modern client: GetStringWidth is the width as drawn, so text whose
 -- region is pinned to two opposite edges is cut to that region's width;
 -- GetUnboundedStringWidth is the full width of the text.
-function Widget:GetUnboundedStringWidth() return #(self.text or "") * 7 end
-local function edgeX(points, edge)
-    for _, p in ipairs(points) do
-        if p[1] == edge then return p end
+function FontString:GetUnboundedStringWidth() return #(self.text or "") * 7 end
+function FontString:GetStringWidth()
+    local full = self:GetUnboundedStringWidth()
+    local l, r, _, _, bothH = rectOf(self)
+    if bothH or self.width then return math.max(0, math.min(full, r - l)) end
+    return full
+end
+function FontString:IsTruncated() return self:GetStringWidth() < self:GetUnboundedStringWidth() end
+
+-- Frames -----------------------------------------------------------------------
+
+local FRAME_SCRIPTS = set("OnShow", "OnHide", "OnEvent", "OnUpdate", "OnEnter", "OnLeave",
+    "OnMouseDown", "OnMouseUp", "OnMouseWheel", "OnDragStart", "OnDragStop", "OnReceiveDrag",
+    "OnSizeChanged", "OnLoad", "OnKeyDown", "OnKeyUp", "OnAttributeChanged")
+
+local Frame = merge(Region)
+function Frame:SetScript(kind, fn)
+    if not self.scriptNames[kind] then
+        error(self.kind .. ' doesn\'t have a "' .. tostring(kind) .. '" script', 2)
+    end
+    self.scripts[kind] = fn
+end
+function Frame:GetScript(kind) return self.scripts[kind] end
+function Frame:HasScript(kind) return self.scriptNames[kind] or false end
+function Frame:HookScript(kind, fn)
+    local old = self.scripts[kind]
+    self:SetScript(kind, function(...) if old then old(...) end fn(...) end)
+end
+function Frame:RegisterEvent(event)
+    if WowStub.UnknownEvents[event] then error("unknown event " .. event) end
+    self.events[event] = true
+end
+function Frame:UnregisterEvent(event) self.events[event] = nil end
+function Frame:UnregisterAllEvents() self.events = {} end
+function Frame:EnableMouse(on) self.mouse = on end
+function Frame:IsMouseEnabled() return self.mouse or false end
+function Frame:EnableMouseWheel(on) self.wheel = on end
+function Frame:RegisterForDrag(...) self.drag = { ... } end
+function Frame:SetScale(s) self.scale = s end
+function Frame:GetScale() return self.scale end
+function Frame:GetEffectiveScale() return self.scale end
+function Frame:SetClampedToScreen(on) self.clamped = on end
+function Frame:SetClampRectInsets(...) self.clampInsets = { ... } end
+function Frame:SetMovable(on) self.movable = on end
+function Frame:SetDontSavePosition(on) self.dontSave = on end
+function Frame:StartMoving() self.moving = true end
+function Frame:StopMovingOrSizing() self.moving = false end
+function Frame:SetFrameStrata(s) self.strata = s end
+function Frame:GetFrameStrata() return self.strata or "MEDIUM" end
+function Frame:SetFrameLevel(l) self.level = l end
+function Frame:GetFrameLevel() return self.level or 1 end
+function Frame:SetToplevel(on) self.toplevel = on end
+function Frame:Raise() end
+function Frame:SetHitRectInsets() end
+function Frame:IsMouseOver() return UIStub.mouseOver == self end
+function Frame:SetID(id) self.id = id end
+function Frame:GetID() return self.id or 0 end
+function Frame:CreateTexture(name, layer)
+    local t = newWidget("Texture", name, self)
+    t.layer = layer
+    return t
+end
+function Frame:CreateFontString(name, layer)
+    local t = newWidget("FontString", name, self)
+    t.layer = layer
+    return t
+end
+
+local Backdrop = {}
+function Backdrop:SetBackdrop(b) self.backdrop = b end
+function Backdrop:SetBackdropColor(r, g, b, a) self.backdropColor = { r, g, b, a } end
+function Backdrop:SetBackdropBorderColor(r, g, b, a) self.borderColor = { r, g, b, a } end
+
+local Button = merge(Frame)
+function Button:RegisterForClicks(...) self.clicks = { ... } end
+function Button:Click(button)
+    if self.enabled and self.scripts.OnClick then self.scripts.OnClick(self, button or "LeftButton", false) end
+end
+function Button:SetEnabled(on) self.enabled = on and true or false end
+function Button:Enable() self.enabled = true end
+function Button:Disable() self.enabled = false end
+function Button:IsEnabled() return self.enabled end
+function Button:SetHighlightTexture(t) self.highlight = t end
+function Button:SetNormalTexture(t) self.normal = t end
+function Button:SetPushedTexture(t) self.pushed = t end
+function Button:LockHighlight() end
+function Button:UnlockHighlight() end
+
+local EditBox = merge(Frame, FontInstance)
+function EditBox:SetText(text)
+    setText(self, text)
+    if self.scripts.OnTextChanged then self.scripts.OnTextChanged(self, false) end
+end
+function EditBox:GetText() return self.text or "" end
+function EditBox:SetAutoFocus(on) self.autoFocus = on end
+function EditBox:SetFocus() self.focused = true end
+function EditBox:ClearFocus() self.focused = false end
+function EditBox:HasFocus() return self.focused or false end
+function EditBox:HighlightText() self.highlighted = true end
+function EditBox:SetTextInsets(...) self.insets = { ... } end
+function EditBox:SetMaxLetters(n) self.maxLetters = n end
+function EditBox:SetCursorPosition(n) self.cursor = n end
+function EditBox:SetMultiLine(on) self.multiLine = on end
+
+local ScrollFrame = merge(Frame)
+function ScrollFrame:SetScrollChild(child) self.scrollChild = child end
+function ScrollFrame:GetScrollChild() return self.scrollChild end
+function ScrollFrame:SetVerticalScroll(v) self.vertical = v end
+function ScrollFrame:GetVerticalScroll() return self.vertical or 0 end
+function ScrollFrame:GetVerticalScrollRange() return 0 end
+function ScrollFrame:UpdateScrollChildRect() end
+
+local GameTooltipType = merge(Frame)
+function GameTooltipType:SetOwner(owner, anchor) self.owner = owner end
+function GameTooltipType:SetText(text) self.lines = { text } end
+function GameTooltipType:AddLine(text) self.lines = self.lines or {}; self.lines[#self.lines + 1] = text end
+function GameTooltipType:ClearLines() self.lines = {} end
+function GameTooltipType:NumLines() return self.lines and #self.lines or 0 end
+
+local TYPES = {
+    Frame = { methods = Frame, scripts = FRAME_SCRIPTS },
+    Button = { methods = Button, scripts = merge(FRAME_SCRIPTS, set("OnClick", "OnDoubleClick", "PreClick", "PostClick")) },
+    EditBox = { methods = EditBox, scripts = merge(FRAME_SCRIPTS, set("OnTextChanged", "OnEnterPressed",
+        "OnEscapePressed", "OnEditFocusGained", "OnEditFocusLost", "OnTabPressed", "OnChar",
+        "OnSpacePressed", "OnCursorChanged", "OnTextSet")) },
+    ScrollFrame = { methods = ScrollFrame, scripts = merge(FRAME_SCRIPTS, set("OnVerticalScroll",
+        "OnHorizontalScroll", "OnScrollRangeChanged")) },
+    GameTooltip = { methods = GameTooltipType, scripts = merge(FRAME_SCRIPTS, set("OnTooltipCleared")) },
+    Texture = { methods = Texture },
+    FontString = { methods = FontString },
+}
+
+local metatables = {}
+local function metatableFor(kind, template)
+    local backdrop = template ~= nil and tostring(template):find("BackdropTemplate") ~= nil
+    local key = kind .. (backdrop and "+Backdrop" or "")
+    if not metatables[key] then
+        local methods = TYPES[kind].methods
+        if backdrop then methods = merge(methods, Backdrop) end
+        metatables[key] = { __index = methods }
+    end
+    return metatables[key]
+end
+
+newWidget = function(kind, name, parent, template)
+    local def = TYPES[kind]
+    if not def then error("CreateFrame: unknown frame type " .. tostring(kind), 3) end
+    local w = setmetatable({
+        kind = kind, name = name, parent = parent, shown = true, points = {}, alpha = 1,
+    }, metatableFor(kind, template))
+    if def.scripts then
+        w.scripts, w.events, w.scriptNames, w.scale, w.enabled = {}, {}, def.scripts, 1, true
+    end
+    if name then _G[name] = w end
+    if parent then
+        parent.stubChildren = parent.stubChildren or {}
+        parent.stubChildren[#parent.stubChildren + 1] = w
+    end
+    return w
+end
+
+-- Test helpers: the visible font-string texts under a widget, and the visible
+-- button under it whose label reads `text`.
+function UIStub.Texts(root, out)
+    out = out or {}
+    for _, c in ipairs(root.stubChildren or {}) do
+        if c:IsVisible() then
+            if c.kind == "FontString" and (c.text or "") ~= "" then out[#out + 1] = c.text end
+            UIStub.Texts(c, out)
+        end
+    end
+    return out
+end
+
+function UIStub.FindButton(root, text)
+    for _, c in ipairs(root.stubChildren or {}) do
+        if c:IsVisible() then
+            if c.kind == "Button" then
+                for _, fs in ipairs(c.stubChildren or {}) do
+                    if fs.kind == "FontString" and fs.text == text and fs:IsVisible() then return c end
+                end
+            end
+            local found = UIStub.FindButton(c, text)
+            if found then return found end
+        end
     end
     return nil
 end
-function Widget:GetStringWidth()
-    local full = self:GetUnboundedStringWidth()
-    local left, right = edgeX(self.points, "LEFT"), edgeX(self.points, "RIGHT")
-    if left and right and left[2] and left[2] == right[2] then
-        local region = left[2].width or 0
-        local inner = region - left[4] + right[4]
-        return math.max(0, math.min(full, inner))
-    end
-    return full
-end
-function Widget:SetText(text)
-    self.text = text
-    if self.kind == "EditBox" and self.scripts.OnTextChanged then self.scripts.OnTextChanged(self, false) end
-end
-function Widget:GetText() return self.text or "" end
-
--- edit boxes
-function Widget:SetAutoFocus(on) self.autoFocus = on end
-function Widget:SetFocus() self.focused = true end
-function Widget:ClearFocus() self.focused = false end
-function Widget:HasFocus() return self.focused or false end
-function Widget:HighlightText() self.highlighted = true end
-function Widget:SetTextInsets(...) self.insets = { ... } end
-function Widget:SetMaxLetters(n) self.maxLetters = n end
-function Widget:SetCursorPosition(n) self.cursor = n end
-
--- tooltip
-function Widget:SetOwner(owner, anchor) self.owner = owner end
-function Widget:AddLine(text) self.lines = self.lines or {}; self.lines[#self.lines + 1] = text end
 
 function CreateFrame(frameType, name, parent, template)
-    local w = newWidget(frameType, name, parent)
+    local w = newWidget(frameType, name, parent, template)
     w.template = template
     WowStub.frames[#WowStub.frames + 1] = w
     return w

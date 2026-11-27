@@ -168,3 +168,146 @@ function Widgets.Icon(parent, itemID)
     frame:SetItem(itemID)
     return frame
 end
+
+-- Links ------------------------------------------------------------------------
+
+-- The width a piece of text needs, rounded up so it is never cut by a fraction.
+local function fitWidth(fontString)
+    return math.ceil(Widgets.TextWidth(fontString)) + 1
+end
+
+local function buildPiece(frame)
+    local p = CreateFrame("Button", nil, frame)
+    p:SetHeight(ns.Theme.layout.line)
+    p:RegisterForClicks("LeftButtonUp")
+    p.label = label(p, "", "body", "body", "text")
+    p.label:SetWordWrap(false)
+    p.label:SetPoint("LEFT", p, "LEFT", 0, 0)
+    p.label:SetPoint("RIGHT", p, "RIGHT", 0, 0)
+    p:SetScript("OnClick", function(self)
+        if self.page then ns.UI.Open(self.page, self.id) end
+    end)
+    p:SetScript("OnEnter", function(self)
+        if self.page then self.label:SetTextColor(Widgets.Color("text")) end
+    end)
+    p:SetScript("OnLeave", function(self)
+        if self.page then self.label:SetTextColor(Widgets.Color("accent")) end
+    end)
+    return p
+end
+
+-- Place the pieces left to right; the piece that reaches the frame's right
+-- edge is cut there and the rest are hidden. A width of 0 means not laid out
+-- yet: nothing is cut, and OnSizeChanged lays the pieces out again.
+local function layoutPieces(self)
+    local avail = self:GetWidth()
+    local x = 0
+    for i = 1, self.count do
+        local p = self.pieces[i]
+        local w = fitWidth(p.label)
+        if avail > 0 and x + w > avail then w = math.max(0, math.floor(avail - x)) end
+        p:ClearAllPoints()
+        p:SetPoint("LEFT", self, "LEFT", x, 0)
+        p:SetWidth(w)
+        p:SetShown(w > 0)
+        x = x + w
+    end
+    for i = self.count + 1, #self.pieces do self.pieces[i]:Hide() end
+end
+
+local function setParts(self, parts)
+    parts = parts or {}
+    self.count = #parts
+    for i = 1, #parts do
+        local part = parts[i]
+        local p = self.pieces[i]
+        if not p then
+            p = buildPiece(self)
+            self.pieces[i] = p
+        end
+        p.page, p.id = part.page, part.id
+        p.label:SetText(part.text or "")
+        p.label:SetTextColor(Widgets.Color(part.page and "accent" or "text"))
+        p:EnableMouse(part.page ~= nil)
+    end
+    layoutPieces(self)
+end
+
+-- One line of text pieces (Links.Parts); a piece with a page is a link.
+-- Methods: SetParts(parts). Pieces are kept and reused.
+function Widgets.LinkText(parent, parts)
+    local frame = CreateFrame("Frame", nil, parent)
+    frame:SetHeight(ns.Theme.layout.line)
+    frame.pieces, frame.count = {}, 0
+    frame.SetParts = setParts
+    frame:SetScript("OnSizeChanged", layoutPieces)
+    frame:SetParts(parts)
+    return frame
+end
+
+-- A single link to a page. Methods: SetLink(page, id), and SetParts.
+function Widgets.Link(parent, page, id)
+    local frame = Widgets.LinkText(parent, { ns.Links.To(page, id) })
+    function frame:SetLink(newPage, newID) self:SetParts({ ns.Links.To(newPage, newID) }) end
+    return frame
+end
+
+-- An item's icon and name. Hovering shows the hover card, clicking opens the
+-- item page. Methods: SetItem(itemID), SetMaxWidth(width) (0: no limit).
+local function sizeItemButton(b)
+    local L = ns.Theme.layout
+    local width = L.icon + ns.Theme.space.xs + fitWidth(b.name)
+    if b.maxWidth and b.maxWidth > 0 then width = math.min(width, b.maxWidth) end
+    b:SetWidth(width)
+end
+
+function Widgets.ItemButton(parent, itemID)
+    local L, S = ns.Theme.layout, ns.Theme.space
+    local b = CreateFrame("Button", nil, parent)
+    b:SetHeight(L.icon)
+    b:RegisterForClicks("LeftButtonUp")
+    b.icon = Widgets.Icon(b, nil)
+    b.icon:SetPoint("LEFT", b, "LEFT", 0, 0)
+    b.name = label(b, "", "body", "body", "accent")
+    b.name:SetWordWrap(false)
+    b.name:SetPoint("LEFT", b.icon, "RIGHT", S.xs, 0)
+    b.name:SetPoint("RIGHT", b, "RIGHT", 0, 0)
+
+    function b:SetItem(id)
+        self.itemID = id
+        self.icon:SetItem(id)
+        self.name:SetText(id ~= nil and ns.Recipes.ItemName(id) or "")
+        sizeItemButton(self)
+    end
+    function b:SetMaxWidth(width)
+        self.maxWidth = width
+        sizeItemButton(self)
+    end
+
+    b:SetScript("OnEnter", function(self)
+        self.name:SetTextColor(Widgets.Color("text"))
+        if self.itemID ~= nil then ns.UI.HoverCard.Show(self, self.itemID) end
+    end)
+    b:SetScript("OnLeave", function(self)
+        self.name:SetTextColor(Widgets.Color("accent"))
+        ns.UI.HoverCard.Hide()
+    end)
+    -- a row scrolled away under the mouse gets no OnLeave
+    b:SetScript("OnHide", function(self)
+        if ns.UI.HoverCard.Owner() == self then ns.UI.HoverCard.Hide() end
+    end)
+    b:SetScript("OnClick", function(self)
+        if self.itemID ~= nil then ns.UI.Open("item", self.itemID) end
+    end)
+    b:SetItem(itemID)
+    return b
+end
+
+-- "Show on map": hidden until showing a place on the map is built (Task 13).
+-- The place is kept on the button: map, x, y.
+function Widgets.MapButton(parent)
+    local b = Widgets.Chip(parent, "Show on map", nil)
+    b:Hide()
+    function b:SetPlace(map, x, y) self.map, self.x, self.y = map, x, y end
+    return b
+end

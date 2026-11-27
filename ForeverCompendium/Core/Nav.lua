@@ -74,6 +74,11 @@ function Nav.Back()
     return results(history[#history])
 end
 
+-- True when Back has an entry to return to.
+function Nav.CanGoBack()
+    return #history >= 2
+end
+
 function Nav.Recents()
     return copy(savedList("recents"))
 end

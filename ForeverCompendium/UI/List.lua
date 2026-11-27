@@ -18,8 +18,16 @@ function Proto:MaxOffset()
     return math.max(0, #self.items - self:Visible())
 end
 
+-- A list already on screen keeps its place (clamped to the new length), so a
+-- page re-shown after a state change does not jump; a hidden list starts at
+-- the top. A page showing something new calls ScrollToTop.
 function Proto:SetItems(items)
     self.items = items or {}
+    if not self:IsVisible() then self.offset = 0 end
+    self:Refresh()
+end
+
+function Proto:ScrollToTop()
     self.offset = 0
     self:Refresh()
 end
@@ -99,7 +107,9 @@ local function buildLinkRow(list)
     row.note = W.Text(row, "", true)
     W.Font(row.note, "body", "small")
     row.note:SetPoint("RIGHT", row, "RIGHT", -space.s, 0)
+    row.note:SetWordWrap(false)
     row.label = W.Text(row, "")
+    row.label:SetWordWrap(false)
     row.label:SetPoint("LEFT", row, "LEFT", space.s, 0)
     row.label:SetPoint("RIGHT", row.note, "LEFT", -space.s, 0)
     row:SetScript("OnEnter", function(self) self.hover:Show() end)
@@ -119,4 +129,116 @@ end
 
 function List.Links(parent)
     return List.Create(parent, ns.Theme.rowHeight, buildLinkRow, fillLinkRow)
+end
+
+-- The list of an entity page (item, creature, zone). Items:
+--   { kind = "heading", text = ... }
+--   { kind = "links", parts = Links parts, note = ... | nil, map, x, y = a place | nil }
+--   { kind = "item", item = itemID, note = ... | nil }
+--   { kind = "text", text = ... }
+-- Every row has a hidden Show on map button (row.mapButton) holding its place.
+local function buildEntryRow(list)
+    local W, space = ns.Widgets, ns.Theme.space
+    local row = CreateFrame("Frame", nil, list)
+    row.heading = W.Text(row, "", true)
+    W.Font(row.heading, "heading", "body")
+    row.heading:SetPoint("LEFT", row, "LEFT", space.s, 0)
+    row.heading:SetWordWrap(false)
+    row.text = W.Text(row, "", true)
+    row.text:SetPoint("LEFT", row, "LEFT", space.s, 0)
+    row.text:SetPoint("RIGHT", row, "RIGHT", -space.s, 0)
+    row.text:SetWordWrap(false)
+    row.mapButton = W.MapButton(row)
+    row.mapButton:SetPoint("RIGHT", row, "RIGHT", -space.s, 0)
+    row.note = W.Text(row, "", true)
+    row.note:SetPoint("RIGHT", row, "RIGHT", -space.s, 0)
+    row.note:SetWordWrap(false)
+    row.links = W.LinkText(row, nil)
+    row.links:SetPoint("LEFT", row, "LEFT", space.s, 0)
+    row.links:SetPoint("RIGHT", row.note, "LEFT", -space.s, 0)
+    row.itemButton = W.ItemButton(row, nil)
+    row.itemButton:SetPoint("LEFT", row, "LEFT", space.s, 0)
+    return row
+end
+
+local function fillEntryRow(row, item)
+    local kind = item.kind
+    row.heading:SetShown(kind == "heading")
+    row.text:SetShown(kind == "text")
+    row.links:SetShown(kind == "links")
+    row.itemButton:SetShown(kind == "item")
+    row.mapButton:SetPlace(item.map, item.x, item.y)
+    row.note:SetText(item.note or "")
+    if kind == "heading" then
+        row.heading:SetText(item.text or "")
+    elseif kind == "text" then
+        row.text:SetText(item.text or "")
+    elseif kind == "links" then
+        row.links:SetParts(item.parts)
+    elseif kind == "item" then
+        row.itemButton:SetItem(item.item)
+        local room = row:GetWidth() - 3 * ns.Theme.space.s - ns.Widgets.TextWidth(row.note)
+        row.itemButton:SetMaxWidth(math.max(0, room))
+    end
+end
+
+function List.Entries(parent)
+    return List.Create(parent, ns.Theme.rowHeight, buildEntryRow, fillEntryRow)
+end
+
+-- items == nil: nothing is recorded, so only emptyText is shown. A new id
+-- starts the list at the top; the same id (a refresh) keeps the place.
+local function fillPage(f, id, items, emptyText)
+    local known = items ~= nil
+    f.header:SetShown(known)
+    f.list:SetShown(known)
+    f.empty:SetText(known and "" or (emptyText or ""))
+    f.empty:SetShown(not known)
+    if known then
+        f.list:SetItems(items)
+        if f.shownID ~= id then f.list:ScrollToTop() end
+    end
+    f.shownID = id
+end
+
+-- The frame of an entity page: a header of two lines (f.lines[1], f.lines[2]),
+-- the entry list, and the sentence shown when nothing is recorded.
+-- Methods: Fill(id, items | nil, emptyText); SetTextLeft(x) moves the header
+-- lines right (to make room for an icon).
+function List.Page(parent)
+    local W, T = ns.Widgets, ns.Theme
+    local S, L = T.space, T.layout
+    local f = CreateFrame("Frame", nil, parent)
+    f.header = CreateFrame("Frame", nil, f)
+    f.header:SetPoint("TOPLEFT", f, "TOPLEFT", 0, 0)
+    f.header:SetPoint("TOPRIGHT", f, "TOPRIGHT", 0, 0)
+    f.header:SetHeight(L.pageHeader)
+    f.lines = {}
+    for i = 1, 2 do
+        local fs = W.Text(f.header, "", i > 1)
+        fs:SetWordWrap(false)
+        f.lines[i] = fs
+    end
+    function f:SetTextLeft(x)
+        for i, fs in ipairs(self.lines) do
+            fs:ClearAllPoints()
+            fs:SetPoint("TOPLEFT", self.header, "TOPLEFT", x, -(i - 1) * L.line)
+            fs:SetPoint("RIGHT", self.header, "RIGHT", -S.s, 0)
+        end
+    end
+    f:SetTextLeft(S.s)
+    f.list = List.Entries(f)
+    f.list:SetPoint("TOPLEFT", f.header, "BOTTOMLEFT", 0, 0)
+    f.list:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 0, 0)
+    f.empty = W.Text(f, "", true)
+    f.empty:SetPoint("TOPLEFT", f, "TOPLEFT", S.s, -S.xs)
+    f.Fill = fillPage
+    return f
+end
+
+-- Append a heading and its rows to items; nothing when rows is empty.
+function List.Section(items, heading, rows)
+    if #rows == 0 then return end
+    items[#items + 1] = { kind = "heading", text = heading }
+    for i = 1, #rows do items[#items + 1] = rows[i] end
 end

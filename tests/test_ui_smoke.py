@@ -197,7 +197,8 @@ def test_wowhead_urls(ui):
     W = ui.ns.UI.WowheadURL
     assert W("spell", 2331) == "https://www.wowhead.com/forever/spell=2331"
     assert W("item", 2589) == "https://www.wowhead.com/forever/item=2589"
-    assert W("npc", 1) is None and W("item", None) is None
+    assert W("npc", 1) == "https://www.wowhead.com/forever/npc=1"
+    assert W("zone", 1429) is None and W("item", None) is None
 
 
 def test_star_button_toggles_favourite(page):
@@ -344,6 +345,7 @@ def test_list_recycles_rows_and_scrolls(ui):
     lst = ui.lua.execute("""
         local ns = ...
         local list = ns.List.Links(UIParent)
+        list:SetSize(300, 300)
         local items = {}
         for i = 1, 30 do items[i] = { text = "Item " .. i, page = "test", id = i } end
         list:SetItems(items)
@@ -390,6 +392,62 @@ def test_nav_entries_fit_their_labels(ui):
         assert b.GetWidth(b) >= _text_width(ui, b.label) + 2 * S.s
 
 
+def _raises(fc, code):
+    ok = fc.lua.execute(f"return (pcall(function() {code} end))")
+    return ok is False
+
+
+def test_stub_gives_each_widget_type_its_own_methods(ui):
+    ui.lua.execute("""
+        StubFrame = CreateFrame("Frame", nil, UIParent)
+        StubButton = CreateFrame("Button", nil, UIParent)
+        StubTex = StubFrame:CreateTexture(nil, "ARTWORK")
+        StubText = StubFrame:CreateFontString(nil, "OVERLAY")
+        StubPlain = CreateFrame("Frame", nil, UIParent)
+        StubBackdrop = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
+    """)
+    assert _raises(ui, "StubFrame:Click()")
+    assert _raises(ui, "StubFrame:RegisterForClicks('LeftButtonUp')")
+    assert _raises(ui, "StubFrame:SetText('x')")
+    assert _raises(ui, "StubFrame:SetScript('OnClick', function() end)")
+    assert not _raises(ui, "StubButton:SetScript('OnClick', function() end)")
+    assert _raises(ui, "StubTex:SetText('x')")
+    assert _raises(ui, "StubTex:SetScript('OnShow', function() end)")
+    assert _raises(ui, "StubText:SetTexture(1)")
+    assert _raises(ui, "StubText:EnableMouse(true)")
+    assert _raises(ui, "StubPlain:SetBackdrop({})")
+    assert not _raises(ui, "StubBackdrop:SetBackdrop({})")
+    assert _raises(ui, "GameTooltip:Click()")
+    assert not _raises(ui, "GameTooltip:AddLine('x')")
+    assert _raises(ui, "CreateFrame('NoSuchType')")
+
+
+def test_stub_needs_a_font_before_text(ui):
+    ui.lua.execute("""
+        StubText = UIParent:CreateFontString(nil, "OVERLAY")
+        StubEdit = CreateFrame("EditBox", nil, UIParent)
+    """)
+    assert _raises(ui, "StubText:SetText('x')")
+    assert _raises(ui, "StubEdit:SetText('x')")
+    ui.lua.execute("StubText:SetFont('Fonts\\\\FRIZQT__.TTF', 12, ''); StubText:SetText('x')")
+    ui.lua.execute("StubEdit:SetFontObject({}); StubEdit:SetText('x')")
+    assert ui.lua.eval("StubText:GetText()") == "x"
+
+
+def test_stub_sizes_are_zero_until_set(ui):
+    ui.lua.execute("""
+        StubFrame = CreateFrame("Frame", nil, UIParent)
+        StubFrame:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 10, -10)
+        StubFilled = CreateFrame("Frame", nil, UIParent)
+        StubFilled:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 10, -10)
+        StubFilled:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", -10, 10)
+    """)
+    assert ui.lua.eval("StubFrame:GetWidth()") == 0 and ui.lua.eval("StubFrame:GetHeight()") == 0
+    assert ui.lua.eval("StubFilled:GetWidth()") == 1900 and ui.lua.eval("StubFilled:GetHeight()") == 1060
+    ui.lua.execute("StubFrame:SetSize(40, 30)")
+    assert ui.lua.eval("StubFrame:GetWidth()") == 40 and ui.lua.eval("StubFrame:GetRight()") == 50
+
+
 def test_stub_clips_text_anchored_to_both_edges(ui):
     G = g(ui)
     box = G.CreateFrame("Frame", None, G.UIParent)
@@ -397,6 +455,312 @@ def test_stub_clips_text_anchored_to_both_edges(ui):
     fs = box.CreateFontString(box)
     fs.SetPoint(fs, "LEFT", box, "LEFT", 0, 0)
     fs.SetPoint(fs, "RIGHT", box, "RIGHT", 0, 0)
+    fs.SetFont(fs, ui.ns.Theme.font.body, 12, "")
     fs.SetText(fs, "a long piece of text")
     assert fs.GetStringWidth(fs) == 20
     assert fs.GetUnboundedStringWidth(fs) > 20
+
+
+# Carried from Task 10's review --------------------------------------------------
+
+LONG_LIST = """
+local ns, n = ...
+local list = ns.List.Links(UIParent)
+list:SetSize(300, 300)
+local items = {}
+for i = 1, n do items[i] = { text = "Item " .. i, page = "test", id = i } end
+list:SetItems(items)
+return list
+"""
+
+
+def _items(fc, n):
+    return fc.lua.execute(
+        "local n = ...; local t = {}; for i = 1, n do t[i] = { text = 'Item ' .. i } end; return t", n)
+
+
+def test_list_keeps_its_scroll_offset_when_refilled(ui):
+    lst = ui.lua.execute(LONG_LIST, ui.ns, 30)
+    lst.Scroll(lst, 10)
+    assert lst.offset == 10
+    lst.SetItems(lst, _items(ui, 30))
+    assert lst.offset == 10
+    lst.SetItems(lst, _items(ui, 15))
+    assert lst.offset == 15 - lst.Visible(lst)
+    lst.ScrollToTop(lst)
+    assert lst.offset == 0
+    row = lst.rows[1]
+    assert row.label.GetText(row.label) == "Item 1"
+    lst.Scroll(lst, 2)
+    lst.Hide(lst)
+    lst.SetItems(lst, _items(ui, 30))
+    assert lst.offset == 0
+
+
+def test_list_row_labels_do_not_wrap(ui):
+    lst = ui.lua.execute(LONG_LIST, ui.ns, 3)
+    row = lst.rows[1]
+    assert row.label.wordWrap is False and row.note.wordWrap is False
+
+
+def test_enter_cancels_the_pending_search(ui):
+    UI, stub = ui.ns.UI, g(ui).WowStub
+    UI.Toggle()
+    ui.lua.execute("""
+        local ns = ...
+        local find = ns.Search.Find
+        SearchCalls = 0
+        ns.Search.Find = function(...) SearchCalls = SearchCalls + 1; return find(...) end
+    """, ui.ns)
+    box = UI.searchBox
+    stub.HoldTimers()
+    box.SetText(box, "lin")
+    box.GetScript(box, "OnTextChanged")(box, True)
+    box.SetText(box, "linen")
+    box.GetScript(box, "OnEnterPressed")(box)
+    stub.RunTimers()
+    assert g(ui).SearchCalls == 1
+    assert current(ui) == ("search", "linen")
+
+
+def test_back_button_hidden_without_history(page):
+    UI = page.ns.UI
+    UI.Toggle()
+    back = UI.backButton
+    assert back.IsShown(back) is False
+    UI.Open("test", 1)
+    assert back.IsShown(back) is True
+    UI.Back()
+    assert back.IsShown(back) is False
+
+
+# Linked pages and hover cards (Task 19) --------------------------------------------
+
+@pytest.fixture
+def wiki(fc):
+    fc.load_all(data_file="tests/fixtures/data_sources.lua")
+    fc.game(BagCount=lambda i: 3, TotalCount=lambda i: 7)
+    fc.ns.UI.Toggle()
+    yield fc
+    assert list(fc.lua.globals().WowStub.printed.values()) == []
+
+
+def texts(fc, frame=None):
+    frame = frame or fc.ns.UI.content
+    return list(g(fc).UIStub.Texts(frame).values())
+
+
+def button(fc, text):
+    b = g(fc).UIStub.FindButton(fc.ns.UI.content, text)
+    assert b is not None, (text, texts(fc))
+    return b
+
+
+def title(fc):
+    return fc.ns.UI.title.GetText(fc.ns.UI.title)
+
+
+@pytest.mark.parametrize("kind,id,expect", [
+    ("item", 12, "Test Ore"),
+    ("npc", 1, "Vendor One"),
+    ("npc", 999999, "Nothing recorded for this creature yet."),
+    ("zone", 1431, "Duskwood"),
+    ("zone", 999999, "Nothing recorded for this zone yet."),
+    ("item", 999999, "Nothing recorded for this item yet."),
+])
+def test_entity_pages_open(wiki, kind, id, expect):
+    UI = wiki.ns.UI
+    UI.Open(kind, id)
+    assert UI.message.IsShown(UI.message) is False
+    assert current(wiki) == (kind, id)
+    if expect.startswith("Nothing recorded"):
+        assert expect in texts(wiki)
+    else:
+        assert title(wiki) == expect
+
+
+def test_item_page_contents(wiki):
+    UI = wiki.ns.UI
+    UI.Open("item", 12)
+    shown = texts(wiki)
+    for t in ("Bags 3 · Bank 4", "WHERE TO GET IT", "Gathered from Copper Vein in ",
+              "Elwynn Forest", "Duskwood", "Kobold Miner", " (45%)", "Rockjaw"):
+        assert t in shown, (t, shown)
+    assert UI.wowheadButton.IsShown(UI.wowheadButton) is True
+    UI.wowheadButton.Click(UI.wowheadButton)
+    assert UI.linkBox.edit.GetText(UI.linkBox.edit) == "https://www.wowhead.com/forever/item=12"
+    UI.Open("item", 11)
+    shown = texts(wiki)
+    assert "MADE BY" in shown and "Test Bolt" in shown and "Tailoring" in shown
+
+
+def test_source_rows_keep_a_hidden_map_button(wiki):
+    UI = wiki.ns.UI
+    UI.Open("item", 10)
+    rows = [r for r in UI.PageFrame("item").list.rows.values() if r.IsShown(r)]
+    vendor = [r for r in rows if r.mapButton.map is not None]
+    assert len(vendor) == 1
+    b = vendor[0].mapButton
+    assert (b.map, b.x, b.y) == (1429, 0.2, 0.2)
+    assert b.IsShown(b) is False
+
+
+def test_npc_page_contents(wiki):
+    UI = wiki.ns.UI
+    UI.Open("npc", 7)
+    shown = texts(wiki)
+    assert "Level 52-54 · Elite" in shown
+    for t in ("WHERE", "Duskwood", "DROPS", "Test Felcloth", "13%"):
+        assert t in shown, (t, shown)
+    for t in ("SKINNING", "SELLS", "TEACHES"):
+        assert t not in shown
+    UI.wowheadButton.Click(UI.wowheadButton)
+    assert UI.linkBox.edit.GetText(UI.linkBox.edit) == "https://www.wowhead.com/forever/npc=7"
+    UI.Open("npc", 2)
+    shown = texts(wiki)
+    assert "SELLS" in shown and "Test Thread" in shown and "25c" in shown
+    assert "TEACHES" in shown and "Tailoring" in shown
+    button(wiki, "Tailoring").Click(button(wiki, "Tailoring"))
+    assert current(wiki) == ("profession", 197)
+
+
+def test_zone_page_contents(wiki):
+    UI = wiki.ns.UI
+    UI.Open("zone", 1431)
+    shown = texts(wiki)
+    assert "Eastern Kingdoms" in shown
+    assert "No directions recorded yet." in shown
+    for t in ("GATHERING HERE", "Test Ore", "12 nodes", "PEOPLE AND CREATURES",
+              "Vendor Three", "vendor", "Fel Interloper", "drops items"):
+        assert t in shown, (t, shown)
+    f = UI.PageFrame("zone")
+    assert (f.mapButton.map, f.mapButton.x, f.mapButton.y) == (1431, 0.5, 0.5)
+    assert f.mapButton.IsShown(f.mapButton) is False
+    assert UI.wowheadButton.IsShown(UI.wowheadButton) is False
+
+
+def test_link_text_of_a_vendor_source(wiki):
+    lt = wiki.lua.execute("""
+        local ns = ...
+        local s = ns.Sources.For(10, { map = 1429, x = 0.75, y = 0.75 })[1]
+        return ns.Widgets.LinkText(UIParent, ns.Links.Parts(s))
+    """, wiki.ns)
+    pieces = [p for p in lt.pieces.values() if p.IsShown(p)]
+    assert "".join(p.label.GetText(p.label) for p in pieces) == "Sold by Vendor Two, Elwynn Forest"
+    clickable = [p for p in pieces if p.IsMouseEnabled(p)]
+    assert [p.label.GetText(p.label) for p in clickable] == ["Vendor Two", "Elwynn Forest"]
+    accent = list(wiki.ns.Theme.color.accent.values())
+    assert all(list(p.label.textColor.values()) == accent for p in clickable)
+    clickable[0].GetScript(clickable[0], "OnClick")(clickable[0], "LeftButton")
+    assert current(wiki) == ("npc", 2)
+    clickable[1].GetScript(clickable[1], "OnClick")(clickable[1], "LeftButton")
+    assert current(wiki) == ("zone", 1429)
+
+
+def test_link_text_is_cut_to_its_width(wiki):
+    lt = wiki.lua.execute("""
+        local ns = ...
+        local s = ns.Sources.For(10, { map = 1429, x = 0.75, y = 0.75 })[1]
+        local lt = ns.Widgets.LinkText(UIParent, ns.Links.Parts(s))
+        lt:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 0, 0)
+        lt:SetWidth(100)
+        return lt
+    """, wiki.ns)
+    shown = [p for p in lt.pieces.values() if p.IsShown(p)]
+    assert sum(p.GetWidth(p) for p in shown) <= 100
+    assert all(p.label.wordWrap is False for p in shown)
+
+
+def test_single_link(wiki):
+    link = wiki.lua.execute("local ns = ...; return ns.Widgets.Link(UIParent, 'npc', 7)", wiki.ns)
+    piece = link.pieces[1]
+    assert piece.label.GetText(piece.label) == "Fel Interloper"
+    piece.Click(piece)
+    assert current(wiki) == ("npc", 7)
+
+
+def test_item_button_hover_card(wiki):
+    G = g(wiki)
+    ib = wiki.lua.execute("""
+        local ns = ...
+        local b = ns.Widgets.ItemButton(UIParent, 12)
+        b:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 100, -100)
+        return b
+    """, wiki.ns)
+    assert ib.name.GetText(ib.name) == "Test Ore"
+    ib.GetScript(ib, "OnEnter")(ib)
+    card = wiki.ns.UI.HoverCard.frame
+    assert card.IsShown(card) is True
+    shown = list(G.UIStub.Texts(card).values())
+    assert shown[:2] == ["Test Ore", "Bags 3 · Bank 4"]
+    assert shown[2].startswith("Gathered from Copper Vein")
+    assert shown[-1] == "+2 more: click to see all"
+    assert card.IsMouseEnabled(card) is False and card.clamped is True
+    assert card.GetLeft(card) >= ib.GetRight(ib) or card.GetRight(card) <= ib.GetLeft(ib)
+    ib.GetScript(ib, "OnLeave")(ib)
+    assert card.IsShown(card) is False
+    ib.Click(ib)
+    assert current(wiki) == ("item", 12)
+
+
+def test_hover_card_flips_at_the_screen_edge(wiki):
+    ib = wiki.lua.execute("""
+        local ns = ...
+        local b = ns.Widgets.ItemButton(UIParent, 11)
+        b:SetPoint("TOPRIGHT", UIParent, "TOPRIGHT", -2, -100)
+        return b
+    """, wiki.ns)
+    ib.GetScript(ib, "OnEnter")(ib)
+    card = wiki.ns.UI.HoverCard.frame
+    assert card.GetRight(card) <= ib.GetLeft(ib)
+    assert "more: click" not in "".join(g(wiki).UIStub.Texts(card).values())
+
+
+def test_hover_card_hides_when_the_page_changes(wiki):
+    UI = wiki.ns.UI
+    UI.Open("npc", 7)
+    ib = button(wiki, "Test Felcloth")
+    ib.GetScript(ib, "OnEnter")(ib)
+    card = UI.HoverCard.frame
+    assert card.IsShown(card) is True
+    UI.Open("zone", 1431)
+    assert card.IsShown(card) is False
+
+
+def test_walk_item_creature_zone_and_back(wiki):
+    UI = wiki.ns.UI
+    UI.Open("item", 15)
+    button(wiki, "Fel Interloper").Click(button(wiki, "Fel Interloper"))
+    assert current(wiki) == ("npc", 7)
+    button(wiki, "Duskwood").Click(button(wiki, "Duskwood"))
+    assert current(wiki) == ("zone", 1431)
+    UI.Back()
+    UI.Back()
+    assert current(wiki) == ("item", 15)
+    assert title(wiki) == "Test Felcloth"
+
+
+def test_pages_reuse_their_rows(wiki):
+    UI = wiki.ns.UI
+    for page, a, b in (("zone", 1431, 1429), ("item", 12, 10), ("npc", 7, 2)):
+        UI.Open(page, a)
+        UI.Open(page, b)
+        before = len(g(wiki).WowStub.frames)
+        for _ in range(3):
+            UI.Open(page, a)
+            UI.Open(page, b)
+            UI.Refresh()
+        assert len(g(wiki).WowStub.frames) == before, page
+
+
+def test_hover_card_stays_up_through_a_refresh(wiki):
+    UI = wiki.ns.UI
+    UI.Open("npc", 7)
+    ib = button(wiki, "Test Felcloth")
+    ib.GetScript(ib, "OnEnter")(ib)
+    g(wiki).UIStub.mouseOver = ib
+    wiki.game(BagCount=lambda i: 5, TotalCount=lambda i: 9)
+    UI.Refresh()
+    card = UI.HoverCard.frame
+    assert card.IsShown(card) is True
+    assert "Bags 5 · Bank 4" in list(g(wiki).UIStub.Texts(card).values())

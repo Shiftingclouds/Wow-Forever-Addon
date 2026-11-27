@@ -118,7 +118,7 @@ end
 local function setChrome(usable)
     UI.nav:SetShown(usable)
     UI.searchBox:SetShown(usable)
-    UI.backButton:SetShown(usable)
+    UI.backButton:SetShown(usable and ns.Nav.CanGoBack())
 end
 
 local function updateStar(page, id)
@@ -149,7 +149,7 @@ local function showPage(def, page, id)
     end
 end
 
-local function render(page, id)
+local function renderPage(page, id)
     for _, f in pairs(pageFrames) do f:Hide() end
     UI.message:Hide()
     UI.starButton:Hide()
@@ -179,9 +179,23 @@ local function render(page, id)
     end
 end
 
+-- The hover card goes with the page, unless the page was only refreshed and
+-- the mouse is still on the same item: then it is shown again with new counts.
+local function render(page, id)
+    local card = UI.HoverCard
+    local owner = card.Owner()
+    local item = owner and owner.itemID
+    card.Hide()
+    renderPage(page, id)
+    if owner and owner:IsVisible() and owner.itemID == item and owner:IsMouseOver() then
+        card.Show(owner, item)
+    end
+end
+
 -- Search -----------------------------------------------------------------------
 
 local queuedText, searchQueued
+local searchTicket = 0   -- a queued search runs only if no newer one replaced it
 
 local function runSearch(text)
     text = (text or ""):match("^%s*(.-)%s*$")
@@ -199,10 +213,18 @@ local function queueSearch(text)
     queuedText = text
     if searchQueued then return end
     searchQueued = true
+    local ticket = searchTicket
     C_Timer.After(SEARCH_DELAY, function()
+        if ticket ~= searchTicket then return end
         searchQueued = false
         runSearch(queuedText)
     end)
+end
+
+-- Drop the queued search (Enter runs the search at once).
+local function cancelQueuedSearch()
+    searchTicket = searchTicket + 1
+    searchQueued = false
 end
 
 -- Building -----------------------------------------------------------------------
@@ -227,6 +249,7 @@ local function buildSearchBox(parent)
     box:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
     box:SetScript("OnEnterPressed", function(self)
         self:ClearFocus()
+        cancelQueuedSearch()
         runSearch(self:GetText())
     end)
     box:SetScript("OnTextChanged", function(self, userInput)
@@ -339,7 +362,10 @@ local function build()
     UI.message:SetWordWrap(true)
     UI.message:Hide()
 
-    frame:SetScript("OnHide", function() UI.searchBox:ClearFocus() end)
+    frame:SetScript("OnHide", function()
+        UI.searchBox:ClearFocus()
+        UI.HoverCard.Hide()
+    end)
     if ns.Nav.Current() == nil then ns.Nav.Push("home") end
 end
 

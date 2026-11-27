@@ -23,3 +23,13 @@ Note: `/fc` now opens and closes the window instead of printing the version (Tas
 ## Task 20: full database coverage
 
 - [ ] The first time the Compendium window opens after login, note how long the game pauses while the data addon loads (the pack now holds about 27,000 items and 11,000 creatures). If it is more than about two seconds, say so.
+
+## Task 19: linked item, creature and zone pages, hover cards
+
+- [ ] Search for a material (for example `linen`) and open it: every creature and zone name on the item page is clickable (drawn in the accent colour) and opens its page.
+- [ ] A creature page shows its level (and elite, rare or boss when it is one) and where it is (zone links).
+- [ ] A zone page shows directions that make sense from where you stand (`You are here.`, a compass direction and distance on the same continent, or which continent it is on).
+- [ ] Hovering a material's icon or name shows the card (name, bags and bank count, up to three sources, `+N more: click to see all`); the card sits beside the item and does not cover it, stays on screen near the screen edges, does not flicker, and does not block clicks; clicking the item opens its page.
+- [ ] Item, creature, zone, Back, Back: you end where you started. The Back button is hidden on the first page you open.
+- [ ] The Wowhead button on a creature page gives `https://www.wowhead.com/forever/npc=<id>`; open it in a browser and check it is that creature. Zone pages have no Wowhead button.
+- [ ] Long names in source lines are cut at the edge of the window, never wrapped onto a second line. No error window anywhere.

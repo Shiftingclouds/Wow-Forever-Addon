@@ -96,5 +96,7 @@ UI.RegisterPage("search", {
         end
         f.list.empty:SetText("Nothing matches \"" .. tostring(text) .. "\".")
         fill(f.list, items)
+        if f.shownText ~= text then f.list:ScrollToTop() end
+        f.shownText = text
     end,
 })

@@ -74,6 +74,12 @@ function Sources.Nearest(npcIDs, zone)
   return npcIDs[1], nil
 end
 
+-- The pack writes 0 for a chance it has no record of: treat it as missing.
+local function recordedChance(pct)
+  if type(pct) == "number" and pct > 0 then return pct end
+  return nil
+end
+
 local function chanceText(prefix, id, pct)
   local text = prefix .. npcName(id)
   if pct then text = text .. " (" .. percent(pct) .. "%)" end
@@ -133,11 +139,13 @@ function Sources.For(itemID, zone)
     end
     for i = 1, src.skins and #src.skins or 0 do
       local s = src.skins[i]
-      out[#out + 1] = { kind = "skin", npc = s.npc, pct = s.pct, text = chanceText("Skinned from ", s.npc, s.pct) }
+      local pct = recordedChance(s.pct)
+      out[#out + 1] = { kind = "skin", npc = s.npc, pct = pct, text = chanceText("Skinned from ", s.npc, pct) }
     end
     for i = 1, src.drops and #src.drops or 0 do
       local d = src.drops[i]
-      out[#out + 1] = { kind = "drop", npc = d.npc, pct = d.pct, text = chanceText("Dropped by ", d.npc, d.pct) }
+      local pct = recordedChance(d.pct)
+      out[#out + 1] = { kind = "drop", npc = d.npc, pct = pct, text = chanceText("Dropped by ", d.npc, pct) }
     end
     if src.world then
       out[#out + 1] = { kind = "world", level = src.world, text = "World drop from enemies level " .. src.world .. " and up" }

@@ -5,9 +5,9 @@ local ADDON, ns = ...
 local UI = ns.UI
 
 local WOWHEAD = "https://www.wowhead.com/forever/"
-local KINDS = { spell = true, item = true }
+local KINDS = { spell = true, item = true, npc = true }
 
--- kind is "spell" or "item"; nil for anything else.
+-- kind is "spell", "item" or "npc"; nil for anything else.
 function UI.WowheadURL(kind, id)
     if not KINDS[kind] or type(id) ~= "number" then return nil end
     return WOWHEAD .. kind .. "=" .. string.format("%d", id)
