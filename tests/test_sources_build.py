@@ -1,6 +1,10 @@
 import pytest
 
+from fc_tools.build import assemble_items
 from fc_tools.sources import build_sources, self_check, unlisted_nodes, world_to_map, zone_grid
+
+NAMELESS_NPC, NO_ROLE_NPC = 400, 401
+ALL_NPCS_DROPPING_2589 = set(range(201, 213))        # the nameless 400 also drops it, and is left out
 
 ZONES = {1431: dict(map=0, minX=-11400.0, maxX=-9600.0, minY=-1900.0, maxY=800.0, low=18, high=30),
          1429: dict(map=0, minX=-10000.0, maxX=-7700.0, minY=-2000.0, maxY=1500.0, low=1, high=10)}
@@ -15,17 +19,19 @@ def db():
         "item": {3371: ["Empty Vial", 1, 0], 2589: ["Linen Cloth", 1, 0], 2770: ["Copper Ore", 1, 0],
                  2318: ["Light Leather", 1, 0], 2320: ["Coarse Thread", 1, 0]},
         "npc": {100: ["Test Vendor", "General Goods", 5, 6, 0], 101: ["Seller", "Trade Goods", 5, 5, 0],
-                **{n: [f"Mob {n}", None, 5, 6, 0] for n in range(201, 208)},
-                300: ["Trainer", "Tailoring Trainer", 30, 30, 0], 999: ["Unused", None, 1, 1, 0]},
+                **{n: [f"Mob {n}", None, 5, 6, 0] for n in range(201, 213)},
+                300: ["Trainer", "Tailoring Trainer", 30, 30, 0], 999: ["Unused", None, 1, 1, 0],
+                NAMELESS_NPC: [None, None, 5, 5, 0], NO_ROLE_NPC: ["Loiterer", None, 5, 5, 0]},
         "obj": {1731: ["Copper Vein"], 1732: ["Tin Vein"]},
         "vend": {3371: [100], 2320: [101, 100]},
         "vp": {101: {2320: [10, 1]}, 100: {3371: [999, 1]}},
         "vendx": {100: {3371: {"p": 18, "s": 5}}},
-        "drop": {2589: [201, 5000, 202, 0, 203, 2500, 204, 10000, 205, 100, 206, 700, 207, 300]},
+        "drop": {2589: [201, 5000, 202, 0, 203, 2500, 204, 10000, 205, 100, 206, 700, 207, 300,
+                        208, 200, 209, 400, 210, 600, 211, 800, 212, 900, NAMELESS_NPC, 9000]},
         "skin": {2318: [201, 8000]},
         "odrop": {2770: [1731, 10000, 1732, 2500]},
         "world": {2589: 7},
-        "spm": {"c100": {1454: [500, 250]}},
+        "spm": {"c100": {1454: [500, 250]}, f"c{NAMELESS_NPC}": {1454: [100, 100]}},
         "spw": {"o1731": [[0, -9800.0, 0.0, -9700.0, 100.0, -8000.0, 1000.0]],
                 "o1732": [[0, -8000.0, 1000.0]],
                 "c300": [[0, -8000.0, 1000.0], [0, -9800.0, 0.0]]},
@@ -61,9 +67,9 @@ def test_vendor_price_falls_back_to_vp_then_none(db):
     assert vendors == [{"npc": 101, "price": 10}, {"npc": 100}]
 
 
-def test_drops_sorted_best_first_unknown_last_capped_at_five(db):
+def test_drops_sorted_best_first_unknown_last_capped_at_ten(db):
     pcts = [d["pct"] for d in build_sources(db, {2589})["sources"][2589]["drops"]]
-    assert len(pcts) == 5 and pcts == sorted(pcts, reverse=True) and 0 not in pcts[:4]
+    assert len(pcts) == 10 and pcts == sorted(pcts, reverse=True) and 0 not in pcts
 
 
 def test_drop_percent_and_world_level(db):
@@ -200,13 +206,75 @@ def test_rank_is_kept_and_unrecorded_levels_are_left_out(db):
     assert "sub" not in out["npcs"][206] and "rank" not in out["npcs"][206]
 
 
-def test_reverse_tables_only_hold_kept_entries(db):
-    out = build_sources(db, {2589, 3371}, node_names=set())
+def test_all_items_are_included(db):
+    out = assemble_items(db)
+    assert set(db["item"].keys()) <= set(out)
+
+
+def test_items_carry_required_level_and_nameless_ones_are_left_out(db):
+    db["item"][7] = ["Sword", 2, 12]
+    db["item"][8] = [None, 1, 0]
+    skipped = []
+    out = assemble_items(db, extra=[9], skipped=skipped)
+    assert out[7] == {"name": "Sword", "quality": 2, "req": 12}
+    assert "req" not in out[2589] and 8 not in out and 9 not in out and sorted(skipped) == [8, 9]
+
+
+def test_drop_lists_keep_ten(db):
+    drops = build_sources(db, {2589}, node_names=set())["sources"][2589]["drops"]
+    known = [d["pct"] for d in drops if d["pct"] > 0]
+    assert len(drops) == 10 and known == sorted(known, reverse=True)
+
+
+def test_npc_drops_come_from_the_complete_table(db):
+    out = build_sources(db, {2589}, node_names=set())
+    assert set(out["npcDrops"].keys()) == ALL_NPCS_DROPPING_2589     # including those outside the best 10
+    assert all(NAMELESS_NPC != d["npc"] for d in out["sources"][2589]["drops"])
+
+
+def test_npc_drops_are_capped_at_thirty_items_and_use_known_items_only(db):
+    for item in range(5000, 5040):
+        db["drop"][item] = [201, 100 + item]
+    db["drop"][99999] = [201, 10000]                                   # not an item we were given
+    out = build_sources(db, {2589} | set(range(5000, 5040)), node_names=set())
+    flat = out["npcDrops"][201]
+    assert len(flat) == 60 and 99999 not in flat[0::2] and flat[0] == 5039
+
+
+def test_sells_come_from_the_complete_vendor_table(db):
+    db["vend"][2320] = list(range(500, 545)) + [101, 100]              # 47 vendors; the pack keeps 40
+    for n in range(500, 545):
+        db["npc"][n] = [f"V{n}", None, 1, 1, 0]
+    out = build_sources(db, {2320}, node_names=set())
+    assert len(out["sources"][2320]["vendors"]) == 40 and out["npcSells"][544] == [2320]
+    assert out["npcSells"][101] == [2320]
+
+
+def test_sells_capped_at_sixty(db):
+    for item in range(6000, 6070):
+        db["vend"][item] = [100]
+    out = build_sources(db, set(range(6000, 6070)), node_names=set(),
+                        item_names={i: f"Item {i:05d}" for i in range(6000, 6070)})
+    assert out["npcSells"][100] == list(range(6000, 6060))
+
+
+def test_creature_needs_a_reason_to_be_included(db):
+    out = build_sources(db, set(db["item"].keys()), node_names=set())
+    assert NAMELESS_NPC not in out["npcs"] and NO_ROLE_NPC not in out["npcs"]
+    assert {100, 101, 201, 300} <= set(out["npcs"]) and 999 not in out["npcs"]
+
+
+def test_a_named_creature_with_only_a_map_spot_is_included(db):
+    db["spm"]["c401"] = {1454: [300, 300]}
+    assert 401 in build_sources(db, {3371}, node_names=set())["npcs"]
+
+
+def test_referenced_scope_keeps_only_creatures_the_sources_name(db):
+    out = build_sources(db, {2589, 3371}, node_names=set(), all_creatures=False)
     kept = {d["npc"] for d in out["sources"][2589]["drops"]}
-    assert set(out["npcDrops"].keys()) == kept
-    assert all(flat[0] == 2589 for flat in out["npcDrops"].values())
-    assert out["npcSells"][100] == [3371]
-    assert 205 not in out["npcDrops"]                       # sixth-best and below are not kept
+    assert set(out["npcDrops"]) == kept and 205 not in out["npcs"] and 211 in out["npcs"]
+    assert all(set(r[0::2]) <= {2589} for r in out["npcDrops"].values())
+    assert 400 not in out["npcs"] and out["npcSells"][100] == [3371]
 
 
 def test_drops_and_skins_reverse_best_chance_first(db):
@@ -233,3 +301,19 @@ def test_map_gather_most_nodes_first_and_maps_cover_every_key(db):
     assert out["mapGather"] == {1429: [2770, 2], 1431: [2770, 2]}
     assert set(out["mapGather"]) | set(out["mapNpcs"]) <= set(out["maps"])
     assert "rect" in out["maps"][1431]
+
+
+def test_map_npcs_hold_only_creatures_with_a_role_and_are_capped_at_200(db):
+    for n in range(1000, 1250):
+        db["npc"][n] = [f"Z{n}", None, 1, 1, 0]
+        db["spm"][f"c{n}"] = {1454: [100, 100]}
+        db["drop"][2589] += [n, 100]
+    db["spm"]["c401"] = {1454: [300, 300]}                              # a spot but no role
+    out = build_sources(db, {2589, 3371}, node_names=set())
+    assert len(out["mapNpcs"][1454]) == 200 and 401 not in out["mapNpcs"][1454]
+    assert out["mapNpcs"][1454][0] == 100                               # "Test Vendor" sorts first
+
+
+def test_maps_cover_every_creature_spot(db):
+    out = build_sources(db, set(db["item"]), node_names=set())
+    assert all(s[0] in out["maps"] for n in out["npcs"].values() for s in n.get("spots", []))

@@ -9,10 +9,11 @@ import datetime
 import json
 import shutil
 import sys
+import time
 from collections import Counter
 from pathlib import Path
 
-from fc_tools import foreverdb, luaout, wago, whatstraining
+from fc_tools import foreverdb, luaout, measure, wago, whatstraining
 from fc_tools.recipes import PROFESSIONS, Recipe, build_recipes
 from fc_tools.sources import build_sources, self_check, unlisted_nodes
 
@@ -24,6 +25,7 @@ FDB_CACHE = ROOT / ".cache" / "foreverdb"
 OUT_DIR = ROOT / "ForeverCompendium_Data"
 CONTENT = ROOT / "content"
 WT_LICENSE = ROOT / "vendor" / "whats-training" / "LICENSE"
+MAX_FILE_BYTES = 3_500_000  # a data file that would grow past this continues in <name>_2.lua, ...
 # file -> the FCData tables it holds, in load order
 FILES = {
     "Meta.lua": ("meta", "professions", "gather", "pathOverrides"),
@@ -89,8 +91,31 @@ def _gather(gathering: dict, db: dict) -> tuple[dict, list[str]]:
     return out, dropped
 
 
-def assemble(inputs: dict, records: dict[int, Recipe]) -> dict:
-    """The whole pack, as {table name: value}, for the given recipes."""
+def assemble_items(db: dict, sparse: dict | None = None, extra=(), skipped: list | None = None,
+                   all_items: bool = True) -> dict[int, dict]:
+    """Every item in ForeverDB's `item` table plus the `extra` ids (recipe materials, products and
+    recipe items): {id: {name, quality, req}}. The name comes from the game table ItemSparse first,
+    else ForeverDB; an item with no name in either is left out and appended to `skipped`.
+    With `all_items` False only the `extra` ids are considered (the test fixture)."""
+    sparse = sparse or {}
+    fdb_items = db.get("item", {})
+    items = {}
+    for item in sorted((set(fdb_items) if all_items else set()) | set(extra)):
+        row, fdb = sparse.get(item), fdb_items.get(item)
+        name = (row["Display_lang"] if row and row["Display_lang"] else None) or             (fdb[0] if fdb and fdb[0] else None)
+        if not name:
+            if skipped is not None:
+                skipped.append(item)
+            continue
+        quality = int(row["OverallQualityID"]) if row and row["OverallQualityID"] != "" else             (fdb[1] if fdb and len(fdb) > 1 else None)
+        req = fdb[2] if fdb and len(fdb) > 2 and isinstance(fdb[2], int) and fdb[2] > 0 else None
+        items[item] = {"name": name, "quality": quality, **({"req": req} if req else {})}
+    return items
+
+
+def assemble(inputs: dict, records: dict[int, Recipe], full: bool = True) -> dict:
+    """The whole pack, as {table name: value}, for the given recipes. `full` adds every item and
+    creature ForeverDB knows; False keeps to what the recipes reference (the test fixture)."""
     db, tables = inputs["db"], inputs["tables"]
     sparse = {int(r["ID"]): r for r in tables["ItemSparse"]}
 
@@ -110,19 +135,13 @@ def assemble(inputs: dict, records: dict[int, Recipe]) -> dict:
     mats = {item for r in records.values() for item, _ in r.mats}
     recipe_items = {i for r in records.values() for i in r.recipe_items}
     products = {r.makes for r in records.values() if r.makes}
-    items = {}
-    for item in sorted(mats | recipe_items | products):
-        row, fdb = sparse.get(item), db.get("item", {}).get(item)
-        name = (row["Display_lang"] if row and row["Display_lang"] else None) or \
-            (fdb[0] if fdb else None)
-        quality = int(row["OverallQualityID"]) if row and row["OverallQualityID"] != "" else \
-            (fdb[1] if fdb and len(fdb) > 1 else None)
-        items[item] = {"name": name, "quality": quality}
-
+    skipped: list[int] = []
+    items = assemble_items(db, sparse, mats | recipe_items | products, skipped, all_items=full)
     buy_prices = {i: (int(r["BuyPrice"] or 0), int(r["VendorStackCount"] or 0))
                   for i, r in sparse.items()}
-    places = build_sources(db, mats | recipe_items, buy_prices, _node_names(inputs["gathering"]),
-                           {i: v["name"] for i, v in items.items()})
+    places = build_sources(db, set(items) if full else mats | recipe_items, buy_prices,
+                           _node_names(inputs["gathering"]), {i: v["name"] for i, v in items.items()},
+                           all_creatures=full)
     gather, _ = _gather(inputs["gathering"], db)
     overrides = {int(k): v for k, v in inputs["path_overrides"].items()}
     meta = {"build": inputs["build"], "built": datetime.date.today().isoformat(),
@@ -131,21 +150,27 @@ def assemble(inputs: dict, records: dict[int, Recipe]) -> dict:
             "professions": {line: {"name": n, "kind": k} for line, (n, k) in PROFESSIONS.items()},
             "recipes": {s: _recipe_record(r) for s, r in records.items()},
             "byProfession": by_profession, "byProduct": by_product, "usedIn": used_in,
-            "items": items, "gather": gather, "pathOverrides": overrides, **places}
+            "items": items, "gather": gather, "pathOverrides": overrides, **places,
+            "_nameless_items": skipped}
 
 
 def write_addon(pack: dict, inputs: dict, out_dir: Path = OUT_DIR) -> dict[str, int]:
+    """Write the data addon; returns {file name: size}. A file that grows past MAX_FILE_BYTES
+    continues in numbered files, all named in the .toc in order."""
     if out_dir.exists():
         shutil.rmtree(out_dir)
     out_dir.mkdir(parents=True)
     build = inputs["build"]
+    lua_files = []
     for name, keys in FILES.items():
-        luaout.write_pack(out_dir / name, build, {k: pack[k] for k in keys})
+        written = luaout.write_pack(out_dir / name, build, {k: pack[k] for k in keys},
+                                    max_bytes=MAX_FILE_BYTES)
+        lua_files += [p.name for p in written]
     toc = [f"## Interface: {INTERFACE}", "## Title: Forever Compendium Data",
            "## Notes: Recipe and where-to-get-it data for Forever Compendium. Loaded on demand.",
            f"## Version: {build}", "## LoadOnDemand: 1",
            "## X-License: GPL-3.0; data sources and their licences in the LICENSE-*.txt files",
-           "", *FILES]
+           "", *lua_files]
     (out_dir / "ForeverCompendium_Data.toc").write_text("\n".join(toc) + "\n", encoding="utf-8",
                                                         newline="\n")
     for lic in foreverdb.licence_files(inputs["fdb_dir"]):
@@ -182,7 +207,8 @@ def write_sources_json(inputs: dict, path: Path = CONTENT / "sources.json") -> N
 
 
 def write_report(pack: dict, recipe_report: list[str], inputs: dict, sizes: dict[str, int],
-                 path: Path = ROOT / "build" / "report.md") -> str:
+                 path: Path = ROOT / "build" / "report.md", measurement: dict | None = None,
+                 seconds: float | None = None) -> str:
     recipes, npcs = pack["recipes"], pack["npcs"]
     lines = ["# Data build report", "", f"Game build {inputs['build']}, ForeverDB "
              f"{pack['meta']['foreverdb']}, built {pack['meta']['built']}.", "",
@@ -235,7 +261,18 @@ def write_report(pack: dict, recipe_report: list[str], inputs: dict, sizes: dict
               f"of {len(pack['maps'])}",
               "- npc rank counts (0 = normal, not written): "
               + ", ".join(f"{r}: {c}" for r, c in sorted(ranks.items()))]
+    counted = ("items", "sources", "npcs", "objs", "maps", "trainers", "npcDrops", "npcSkins",
+               "npcSells", "npcTrains", "mapGather", "mapNpcs")
+    lines += ["", "## Table counts", ""] + [f"- {t}: {len(pack[t]):,}" for t in counted]
+    lines += [f"- items left out for having no name in ItemSparse or ForeverDB: "
+              f"{len(pack.get('_nameless_items', [])):,}"]
+    lua_sizes = {n: b for n, b in sizes.items() if n.endswith(".lua")}
     lines += ["", "## Files", ""] + [f"- {n}: {b:,} bytes" for n, b in sizes.items()]
+    lines += [f"- total of the Lua data files: {sum(lua_sizes.values()):,} bytes"]
+    if seconds is not None:
+        lines += ["", "## Build run time", "", f"- {seconds:.1f} s"]
+    if measurement:
+        lines += ["", "## Measurement (loaded in lupa.lua51)", ""] + measure.lines(measurement)
     path.parent.mkdir(parents=True, exist_ok=True)
     text = "\n".join(lines) + "\n"
     path.write_text(text, encoding="utf-8", newline="\n")
@@ -252,6 +289,7 @@ def main(argv=None) -> int:
     if bool(args.fixture) != bool(args.spells):
         ap.error("--fixture and --spells go together")
 
+    started = time.perf_counter()
     inputs = load_inputs(args.build, args.offline)
     records, recipe_report = build_recipes(inputs["tables"], inputs["wt"], inputs["fixes"],
                                            set(inputs["db"].get("item", {})))
@@ -261,17 +299,22 @@ def main(argv=None) -> int:
         if missing:
             print(f"not in the built recipes: {missing}", file=sys.stderr)
             return 1
-        pack = assemble(inputs, {s: records[s] for s in spells})
+        pack = assemble(inputs, {s: records[s] for s in spells}, full=False)
         out = Path(args.fixture)
         out = out if out.is_absolute() else ROOT / out
-        luaout.write_pack(out, args.build, pack, note=" (test fixture: spells " + args.spells + ")")
+        luaout.write_pack(out, args.build, {k: v for k, v in pack.items() if not k.startswith("_")},
+                          note=" (test fixture: spells " + args.spells + ")")
         print(f"Wrote {out} ({out.stat().st_size:,} bytes)")
         return 0
 
     pack = assemble(inputs, records)
     sizes = write_addon(pack, inputs)
     write_sources_json(inputs)
-    report = write_report(pack, recipe_report, inputs, sizes)
+    measurement = measure.measure(OUT_DIR)
+    report = write_report(pack, recipe_report, inputs, sizes, measurement=measurement,
+                          seconds=time.perf_counter() - started)
+    for problem in measure.over_limits(measurement):
+        print("OVER LIMIT: " + problem, file=sys.stderr)
     print(report.split("## Dropped")[0].rstrip())
     print(f"Wrote {OUT_DIR}, content/sources.json and build/report.md")
     return 0

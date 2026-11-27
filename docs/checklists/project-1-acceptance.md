@@ -19,3 +19,7 @@ Note: `/fc` now opens and closes the window instead of printing the version (Tas
 - [ ] Wowhead addresses: open `https://www.wowhead.com/forever/spell=2331` (a recipe: Minor Mana Potion) and `https://www.wowhead.com/forever/item=2589` (an item: Linen Cloth) in a browser; each opens the right page. If the pattern is wrong, report it (it is built in one place, `ns.UI.WowheadURL` in UI/Link.lua, and Tasks 11 and 12 use it).
 - [ ] (Carried from the Task 8 review, which could not verify it in the game.) The open profession window is recognised: open a profession window (for example Tailoring or First Aid), then `/fc`. No UI shows the open profession yet, so for now only check there is no error; the visible check (the profession page and "You are here" strip pick the open profession) is made when Tasks 11 and 12 add those pages.
 - [ ] (Carried from the Task 8 review.) First Aid and Cooking are listed among the character's professions: on a character that has learned both, check they appear when the Professions page (Task 12) exists; for now `/fc` gives no error on that character.
+
+## Task 20: full database coverage
+
+- [ ] The first time the Compendium window opens after login, note how long the game pauses while the data addon loads (the pack now holds about 27,000 items and 11,000 creatures). If it is more than about two seconds, say so.

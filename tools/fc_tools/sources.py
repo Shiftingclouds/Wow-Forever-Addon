@@ -4,7 +4,11 @@ import math
 from fc_tools.recipes import PROFESSIONS
 
 MAX_VENDORS = 40
-MAX_BEST = 5
+MAX_BEST = 5      # nodes, zones, skins
+MAX_DROPS = 10
+MAX_NPC_ITEMS = 30   # items listed under one creature's drops or skins
+MAX_NPC_SELLS = 60
+MAX_MAP_NPCS = 200
 MAX_SPOTS = 3
 SAME_SPOT = 0.03  # two spots on one map closer than this count as the same place
 
@@ -112,11 +116,13 @@ def _spots(places: Places, key: str) -> list[list]:
     return [list(c) for c in kept]
 
 
-def _best(flat: list, kind: str) -> list[dict]:
-    pairs = [(flat[i], flat[i + 1]) for i in range(0, len(flat) - 1, 2)]
+def _best(flat: list, kind: str, limit: int = MAX_BEST, allowed=None) -> list[dict]:
+    """The best `limit` (who, chance) pairs of a flat list, only `allowed` ones when given."""
+    pairs = [(flat[i], flat[i + 1]) for i in range(0, len(flat) - 1, 2)
+             if allowed is None or flat[i] in allowed]
     # best chance first; chance 0 means unknown and goes last; ties by ID for a stable order
     pairs.sort(key=lambda p: (p[1] == 0, -p[1], p[0]))
-    return [{kind: who, "pct": chance / 100} for who, chance in pairs[:MAX_BEST]]
+    return [{kind: who, "pct": chance / 100} for who, chance in pairs[:limit]]
 
 
 def _unit_price(db: dict, npc: int, item: int) -> int | None:
@@ -182,45 +188,53 @@ def _npc_entry(row: list | None) -> dict:
             "max": _field_at(row, 3) or None, "rank": _field_at(row, 4) or None}
 
 
-def _reverse_tables(sources: dict, trainers: dict, item_names: dict) -> dict:
-    """Creature-to-item tables from the entries already kept in `sources`."""
-    pairs: dict[str, dict[int, list[tuple[int, float]]]] = {"drops": {}, "skins": {}}
+def _ranked(rows: list[tuple[int, float]], limit: int) -> list:
+    """Flat (item, pct, ...) with the best chance first and unknown (0) last."""
+    rows.sort(key=lambda r: (r[1] == 0, -r[1], r[0]))
+    return [v for r in rows[:limit] for v in r]
+
+
+def _creature_items(db: dict, item_ids: set[int], named: dict[int, str]) -> tuple[dict, dict, dict]:
+    """From ForeverDB's complete drop, skin and vend tables: per named creature, what it drops,
+    what it skins into (lists of (item, pct)) and what it sells (items), for `item_ids` only."""
+    drops: dict[int, list[tuple[int, float]]] = {}
+    skins: dict[int, list[tuple[int, float]]] = {}
     sells: dict[int, list[int]] = {}
-    for item, src in sources.items():
-        for field, by_npc in pairs.items():
-            for e in src.get(field, []):
-                by_npc.setdefault(e["npc"], []).append((item, e["pct"]))
-        for e in src.get("vendors", []):
-            sells.setdefault(e["npc"], []).append(item)
-
-    def flat(rows):
-        rows.sort(key=lambda r: (r[1] == 0, -r[1], r[0]))   # best chance first, unknown last
-        return [v for r in rows for v in r]
-
-    return {"npcDrops": {n: flat(r) for n, r in pairs["drops"].items()},
-            "npcSkins": {n: flat(r) for n, r in pairs["skins"].items()},
-            "npcSells": {n: sorted(items, key=lambda i: ((item_names.get(i) or "").lower(), i))
-                         for n, items in sells.items()},
-            "npcTrains": {npc: line for line, npcs in trainers.items() for npc in npcs}}
+    for item in item_ids:
+        for table, out in (("drop", drops), ("skin", skins)):
+            flat = db.get(table, {}).get(item, ())
+            for i in range(0, len(flat) - 1, 2):
+                if flat[i] in named:
+                    out.setdefault(flat[i], []).append((item, flat[i + 1] / 100))
+        for npc in db.get("vend", {}).get(item, ()):
+            if npc in named:
+                sells.setdefault(npc, []).append(item)
+    return drops, skins, sells
 
 
 def build_sources(db: dict, item_ids: set[int],
                   buy_prices: dict[int, tuple[int, int]] | None = None,
                   node_names: set[str] | None = None,
-                  item_names: dict[int, str] | None = None) -> dict:
+                  item_names: dict[int, str] | None = None,
+                  all_creatures: bool = True) -> dict:
     """`buy_prices`: item -> (BuyPrice, VendorStackCount) from the game's ItemSparse table; an item
     with vendors and a BuyPrice above 0 gets `vendorPrice`, the copper price of one unit.
     `node_names`: object names that are gathering nodes (content/gathering.json); only those
     objects become `nodes` and feed `zones`. Chests, crates and other objects are left out.
-    `item_names`: item -> name, to order what a creature sells (default: ForeverDB's item names)."""
+    `item_names`: item -> name, to order what a creature sells (default: ForeverDB's item names).
+    `all_creatures`: every named creature with a map spot or a role (drops, skins, sells, trains)
+    is kept; False keeps only the creatures the kept `sources` entries and trainers name (the
+    test fixture). The creature-to-item tables always come from the complete ForeverDB tables,
+    restricted to `item_ids` and to the creatures kept."""
     places = Places(db)
     buy_prices = buy_prices or {}
     node_names = node_names or set()
+    named = {n: r[0] for n, r in db.get("npc", {}).items() if r and r[0]}
     sources: dict[int, dict] = {}
     for item in sorted(item_ids):
         src: dict = {}
         vendors = []
-        for npc in db.get("vend", {}).get(item, [])[:MAX_VENDORS]:
+        for npc in [n for n in db.get("vend", {}).get(item, []) if n in named][:MAX_VENDORS]:
             entry = {"npc": npc}
             price = _unit_price(db, npc, item)
             if price is not None:
@@ -231,10 +245,11 @@ def build_sources(db: dict, item_ids: set[int],
             buy, stack = buy_prices.get(item, (0, 1))
             if buy > 0:
                 src["vendorPrice"] = math.ceil(buy / max(1, stack))
-        for table, field, kind in (("drop", "drops", "npc"), ("skin", "skins", "npc")):
+        for table, field, limit in (("drop", "drops", MAX_DROPS), ("skin", "skins", MAX_BEST)):
             flat = db.get(table, {}).get(item)
-            if flat:
-                src[field] = _best(flat, kind)
+            best = _best(flat, "npc", limit, named) if flat else []
+            if best:
+                src[field] = best
         node_flat = _node_pairs(db, item, node_names)
         if node_flat:
             src["nodes"] = _best(node_flat, "obj")
@@ -253,42 +268,57 @@ def build_sources(db: dict, item_ids: set[int],
 
     trainers: dict[int, list[int]] = {}
     for npc, line in db.get("spf", {}).get("ProfessionTrainers", {}).items():
-        if line in PROFESSIONS:
+        if line in PROFESSIONS and npc in named:
             trainers.setdefault(line, []).append(npc)
     trainers = {line: sorted(npcs) for line, npcs in sorted(trainers.items())}
+    train_of = {npc: line for line, npcs in trainers.items() for npc in npcs}
 
-    npc_ids = {e["npc"] for s in sources.values() for f in ("vendors", "drops", "skins")
-               for e in s.get(f, [])} | {n for ns in trainers.values() for n in ns}
-    obj_ids = {e["obj"] for s in sources.values() for e in s.get("nodes", [])}
-
+    drops, skins, sells = _creature_items(db, item_ids, named)
+    if all_creatures:
+        candidates = set(named)
+    else:
+        candidates = {e["npc"] for s in sources.values() for f in ("vendors", "drops", "skins")
+                      for e in s.get(f, [])} | set(train_of)
+    roles = set(drops) | set(skins) | set(sells) | set(train_of)
     npcs: dict[int, dict] = {}
-    for npc in sorted(npc_ids):
-        row = db.get("npc", {}).get(npc)
-        entry = {**_npc_entry(row), "spots": _spots(places, f"c{npc}")}
-        npcs[npc] = {k: v for k, v in entry.items() if v}
+    for npc in sorted(candidates):
+        spots = _spots(places, f"c{npc}")
+        if not all_creatures or spots or npc in roles:
+            entry = {**_npc_entry(db["npc"][npc]), "spots": spots}
+            npcs[npc] = {k: v for k, v in entry.items() if v}
+    obj_ids = {e["obj"] for s in sources.values() for e in s.get("nodes", [])}
     objs = {}
     for o in sorted(obj_ids):
         row = db.get("obj", {}).get(o)
         objs[o] = {"name": row[0]} if row and row[0] else {}
 
     names = item_names or {i: r[0] for i, r in db.get("item", {}).items() if r}
+    reverse = {
+        "npcDrops": {n: _ranked(r, MAX_NPC_ITEMS) for n, r in drops.items() if n in npcs},
+        "npcSkins": {n: _ranked(r, MAX_NPC_ITEMS) for n, r in skins.items() if n in npcs},
+        "npcSells": {n: sorted(i, key=lambda x: ((names.get(x) or "").lower(), x))[:MAX_NPC_SELLS]
+                     for n, i in sells.items() if n in npcs},
+        "npcTrains": {n: line for n, line in train_of.items() if n in npcs}}
+
     gather: dict[int, list[tuple[int, int]]] = {}
     for item, src in sources.items():
         for z in src.get("zones", []):
             gather.setdefault(z["map"], []).append((item, z["n"]))
     map_gather = {m: [v for p in sorted(rows, key=lambda p: (-p[1], p[0])) for v in p]
                   for m, rows in gather.items()}
+    useful = set().union(*(set(t) for t in reverse.values()))
     on_map: dict[int, list[int]] = {}
     for npc, n in npcs.items():
-        for m in {s[0] for s in n.get("spots", [])}:
-            on_map.setdefault(m, []).append(npc)
-    map_npcs = {m: sorted(ids, key=lambda i: ((npcs[i].get("name") or "").lower(), i))
+        if npc in useful:
+            for m in {s[0] for s in n.get("spots", [])}:
+                on_map.setdefault(m, []).append(npc)
+    map_npcs = {m: sorted(ids, key=lambda i: ((npcs[i].get("name") or "").lower(), i))[:MAX_MAP_NPCS]
                 for m, ids in on_map.items()}
+    spot_maps = {s[0] for n in npcs.values() for s in n.get("spots", [])}
 
-    return {"sources": sources, "npcs": npcs, "objs": objs, "trainers": trainers,
-            **_reverse_tables(sources, trainers, names),
+    return {"sources": sources, "npcs": npcs, "objs": objs, "trainers": trainers, **reverse,
             "mapGather": map_gather, "mapNpcs": map_npcs,
-            "maps": build_maps(db, set(map_gather) | set(map_npcs))}
+            "maps": build_maps(db, set(map_gather) | set(map_npcs) | spot_maps)}
 
 
 def build_maps(db: dict, ui_maps: set[int]) -> dict[int, dict]:

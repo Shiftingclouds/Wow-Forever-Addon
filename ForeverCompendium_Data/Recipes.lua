@@ -505,6 +505,7 @@ t[8173]={10487}
 t[8174]={10490}
 t[8175]={10499}
 end)()
+D.byProduct = D.byProduct or {}
 ;(function() local t = D.byProduct
 t[8176]={10507}
 t[8185]={10556}
@@ -1007,6 +1008,7 @@ t[19057]={23633}
 t[19058]={23706}
 t[19059]={23665}
 end)()
+D.byProduct = D.byProduct or {}
 ;(function() local t = D.byProduct
 t[19148]={23636}
 t[19149]={23707}
@@ -1509,6 +1511,7 @@ t[250336]={1250785}
 t[250337]={1250786}
 t[250338]={1250787}
 end)()
+D.byProduct = D.byProduct or {}
 ;(function() local t = D.byProduct
 t[250339]={1250788}
 t[250340]={1250789}
@@ -2011,6 +2014,7 @@ t[255722]={1259349}
 t[260784]={1266893}
 t[260792]={1266905}
 end)()
+D.byProduct = D.byProduct or {}
 ;(function() local t = D.byProduct
 t[260793]={1266906}
 t[260794]={1266907}
@@ -2678,6 +2682,9 @@ t[7639]={grey=135,how={"vendor"},learn=75,learnSrc="whatstraining",makes=6263,ma
 t[7643]={grey=150,how={"vendor"},learn=90,learnSrc="whatstraining",makes=6264,makesCount=1,mats={2997,5,2321,3,2604,3},name="Greater Adept's Robe",recipeItems={6275},skillLine=197,yellow=115}
 t[7745]={enchant=true,grey=170,how={"trainer"},learn=100,learnSrc="whatstraining",makesCount=1,mats={10940,1,10978,1},name="Enchant 2H Weapon - Minor Impact",recipeItems={273465},skillLine=333,trainCost=500,yellow=130}
 t[7748]={enchant=true,grey=145,how={"trainer"},learn=60,learnSrc="whatstraining",makesCount=1,mats={10940,1,10938,1},name="Enchant Chest - Lesser Stamina",recipeItems={273466},skillLine=333,trainCost=250,yellow=105}
+end)()
+D.recipes = D.recipes or {}
+;(function() local t = D.recipes
 t[7751]={grey=85,how={"vendor"},learn=1,learnSrc="whatstraining",makes=6290,makesCount=1,mats={6291,1},name="Brilliant Smallfish",recipeItems={6325},skillLine=185,yellow=45}
 t[7752]={grey=85,how={"vendor"},learn=1,learnSrc="whatstraining",makes=787,makesCount=1,mats={6303,1},name="Slitherskin Mackerel",recipeItems={6326},skillLine=185,yellow=45}
 t[7753]={grey=130,how={"vendor"},learn=50,learnSrc="whatstraining",makes=4592,makesCount=1,mats={6289,1},name="Longjaw Mud Snapper",recipeItems={6328},skillLine=185,yellow=90}
@@ -2831,8 +2838,6 @@ t[10009]={grey=270,how={"drop"},learn=245,learnSrc="whatstraining",makes=7946,ma
 t[10011]={grey=275,how={"trainer"},learn=225,learnSrc="whatstraining",makes=7959,makesCount=1,mats={3860,28,7972,10,6037,10,7966,6,4304,6},name="Blight",skillLine=164,trainCost=13500,yellow=250}
 t[10013]={grey=280,how={"vendor"},learn=255,learnSrc="whatstraining",makes=7947,makesCount=1,mats={3860,12,6037,6,7910,2,7966,1,4304,2},name="Ebon Shiv",recipeItems={8030},skillLine=164,yellow=255}
 t[10015]={grey=285,how={"trainer"},learn=235,learnSrc="whatstraining",makes=7960,makesCount=1,mats={3860,30,6037,16,7910,6,7081,4,7966,8,4304,6},name="Truesilver Champion",skillLine=164,trainCost=13500,yellow=260}
-end)()
-;(function() local t = D.recipes
 t[10097]={grey=175,how={"trainer"},learn=175,learnSrc="whatstraining",makes=3860,makesCount=1,mats={3858,1},name="Smelt Mithril",skillLine=186,trainCost=5000,yellow=175}
 t[10098]={grey=230,how={"trainer"},learn=230,learnSrc="whatstraining",makes=6037,makesCount=1,mats={7911,1},name="Smelt Truesilver",skillLine=186,trainCost=10000,yellow=230}
 t[10482]={grey=175,how={"trainer"},learn=175,learnSrc="whatstraining",makes=8172,makesCount=1,mats={8169,1,8150,1},name="Cured Thick Hide",skillLine=165,trainCost=2000,yellow=175}
@@ -3017,6 +3022,9 @@ t[13622]={enchant=true,grey=215,how={"trainer"},learn=150,learnSrc="whatstrainin
 t[13626]={enchant=true,grey=215,how={"trainer"},learn=150,learnSrc="whatstraining",makesCount=1,mats={10998,1,11083,1,11084,1},name="Enchant Chest - Minor Stats",recipeItems={273497},skillLine=333,trainCost=2500,yellow=175}
 t[13628]={grey=215,how={"trainer"},learn=150,learnSrc="whatstraining",makes=11130,makesCount=1,mats={11128,1,5500,1,11082,1,11083,1},name="Runed Golden Rod",skillLine=333,trainCost=2500,yellow=175}
 t[13631]={enchant=true,grey=215,how={"trainer"},learn=155,learnSrc="whatstraining",makesCount=1,mats={11134,1},name="Enchant Shield - Lesser Stamina",recipeItems={273498},skillLine=333,trainCost=2600,yellow=175}
+end)()
+D.recipes = D.recipes or {}
+;(function() local t = D.recipes
 t[13635]={enchant=true,grey=215,how={"trainer"},learn=155,learnSrc="whatstraining",makesCount=1,mats={11138,1,11083,1},name="Enchant Cloak - Defense",recipeItems={273499},skillLine=333,trainCost=2600,yellow=175}
 t[13637]={enchant=true,grey=220,how={"trainer"},learn=160,learnSrc="whatstraining",makesCount=1,mats={11083,1},name="Enchant Boots - Lesser Agility",recipeItems={273500},skillLine=333,trainCost=2800,yellow=180}
 t[13640]={enchant=true,grey=220,how={"trainer"},learn=160,learnSrc="whatstraining",makesCount=1,mats={11083,2},name="Enchant Chest - Greater Stamina",recipeItems={273501},skillLine=333,trainCost=2700,yellow=180}
@@ -3333,8 +3341,6 @@ t[19831]={grey=340,how={"drop"},learn=300,learnSrc="whatstraining",makes=16040,m
 t[19833]={grey=340,how={"drop"},learn=300,learnSrc="whatstraining",makes=16007,makesCount=1,mats={12360,10,16000,2,7078,2,7076,2,12800,2,12810,2},name="Flawless Arcanite Rifle",recipeItems={16056},skillLine=202,yellow=320}
 t[20008]={enchant=true,grey=315,how={"drop"},learn=255,learnSrc="whatstraining",makesCount=1,mats={16202,2},name="Enchant Bracer - Greater Intellect",recipeItems={16214,273545},skillLine=333,yellow=275}
 t[20009]={enchant=true,grey=330,how={"drop"},learn=270,learnSrc="whatstraining",makesCount=1,mats={16202,2,11176,7},name="Enchant Bracer - Superior Spirit",recipeItems={16218,273546},skillLine=333,yellow=290}
-end)()
-;(function() local t = D.recipes
 t[20010]={enchant=true,grey=355,how={"drop"},learn=295,learnSrc="whatstraining",makesCount=1,mats={16204,6,16203,6},name="Enchant Bracer - Superior Strength",recipeItems={16246,273547},skillLine=333,yellow=315}
 t[20011]={enchant=true,grey=360,how={"drop"},learn=300,learnSrc="whatstraining",makesCount=1,mats={16204,15},name="Enchant Bracer - Superior Stamina",recipeItems={16251,273548},skillLine=333,yellow=320}
 t[20012]={enchant=true,grey=330,how={"drop"},learn=270,learnSrc="whatstraining",makesCount=1,mats={16202,2,16204,2},name="Enchant Gloves - Greater Agility",recipeItems={16219,273549},skillLine=333,yellow=290}
@@ -3342,6 +3348,9 @@ t[20013]={enchant=true,grey=355,how={"drop"},learn=295,learnSrc="whatstraining",
 t[20014]={enchant=true,grey=325,how={"drop"},learn=265,learnSrc="whatstraining",makesCount=1,mats={16202,1,7077,1,7075,1,7079,1,7081,1,7972,1},name="Enchant Cloak - Greater Resistance",recipeItems={16216,273551},skillLine=333,yellow=285}
 t[20015]={enchant=true,grey=345,how={"vendor"},learn=285,learnSrc="whatstraining",makesCount=1,mats={16204,8},name="Enchant Cloak - Superior Defense",recipeItems={16224,273552},skillLine=333,yellow=305}
 t[20016]={enchant=true,grey=340,how={"drop"},learn=280,learnSrc="whatstraining",makesCount=1,mats={16203,2,16204,4},name="Enchant Shield - Superior Spirit",recipeItems={16222,273553},skillLine=333,yellow=300}
+end)()
+D.recipes = D.recipes or {}
+;(function() local t = D.recipes
 t[20017]={enchant=true,grey=325,how={"vendor"},learn=265,learnSrc="whatstraining",makesCount=1,mats={11176,6},name="Enchant Shield - Greater Stamina",recipeItems={16217,273554},skillLine=333,yellow=285}
 t[20020]={enchant=true,grey=320,how={"drop"},learn=260,learnSrc="whatstraining",makesCount=1,mats={11176,6},name="Enchant Boots - Greater Stamina",recipeItems={16215,273555},skillLine=333,yellow=280}
 t[20023]={enchant=true,grey=355,how={"drop"},learn=295,learnSrc="whatstraining",makesCount=1,mats={16203,8},name="Enchant Boots - Greater Agility",recipeItems={16245,273556},skillLine=333,yellow=315}
@@ -3677,6 +3686,9 @@ t[460460]={grey=350,learn=300,learnSrc="item",makes=227684,makesCount=1,mats={17
 t[461645]={grey=335,learn=295,learnSrc="item",makes=227873,makesCount=1,mats={8170,28,15415,30,12810,2,15407,1,14341,1},name="Honed Blue Dragonscale Shoulders",recipeItems={227899},skillLine=165,yellow=315}
 t[461647]={grey=340,learn=300,learnSrc="item",makes=227886,makesCount=1,mats={12794,1,18262,10,12360,15},name="Skyrider's Masterwork Stormhammer",recipeItems={227905},skillLine=164,yellow=320}
 t[461649]={grey=310,learn=270,learnSrc="item",makes=227877,makesCount=1,mats={8170,20,15412,25,14341,1},name="Living Green Dragonscale Leggings",recipeItems={227900},skillLine=165,yellow=290}
+end)()
+D.recipes = D.recipes or {}
+;(function() local t = D.recipes
 t[461651]={grey=330,learn=290,learnSrc="item",makes=227865,makesCount=1,mats={12359,20,12655,6,7078,2,7910,4},name="Fiery Plate Gauntlets of the Hidden Technique",recipeItems={227909},skillLine=164,yellow=310}
 t[461653]={grey=340,learn=300,learnSrc="item",makes=227869,makesCount=1,mats={8170,30,12607,12,15416,30,15414,30,15407,5,14341,8},name="Brilliant Chromatic Cloak",recipeItems={227910},skillLine=165,yellow=320}
 t[461655]={grey=330,learn=290,learnSrc="item",makes=227851,makesCount=1,mats={8170,40,15416,60,15407,1,14341,2},name="Hardened Black Dragonscale Breastplate",recipeItems={227902},skillLine=165,yellow=310}
@@ -3835,8 +3847,6 @@ t[1223774]={grey=340,makes=236699,makesCount=1,mats={236656,7,15408,24,7080,2,15
 t[1223776]={grey=340,makes=236700,makesCount=1,mats={236656,5,15408,16,7080,2,15407,3,14227,4},name="Icy Scale Gauntlets",skillLine=165,yellow=320}
 t[1223778]={grey=340,makes=236698,makesCount=1,mats={236656,4,15408,16,7080,2,15407,2,14227,4},name="Icy Scale Bracers",skillLine=165,yellow=320}
 t[1223780]={grey=340,makes=236702,makesCount=1,mats={236656,7,12810,16,7080,2,15407,4,14227,4},name="Polar Tunic",skillLine=165,yellow=320}
-end)()
-;(function() local t = D.recipes
 t[1223782]={grey=340,makes=236703,makesCount=1,mats={236656,5,12810,12,7080,2,15407,3,14227,4},name="Polar Gloves",skillLine=165,yellow=320}
 t[1223784]={grey=340,makes=236701,makesCount=1,mats={236656,4,12810,12,7080,2,15407,2,14227,4},name="Polar Bracers",skillLine=165,yellow=320}
 t[1223787]={grey=340,makes=236695,makesCount=1,mats={236656,7,12359,16,12360,2,7080,4},name="Icebane Breastplate",skillLine=164,yellow=320}
@@ -4032,6 +4042,9 @@ t[1250791]={grey=130,how={"vendor"},learn=120,learnSrc="whatstraining",makes=250
 t[1250792]={grey=295,how={"vendor"},learn=285,learnSrc="whatstraining",makes=250343,makesCount=1,mats={13464,4,8838,2,8925,1},name="Elixir of Nature Power",recipeItems={250379},skillLine=171,yellow=290}
 t[1250793]={grey=25,how={"drop"},learn=15,learnSrc="whatstraining",makes=250344,makesCount=1,mats={2449,2,2447,1,3371,1},name="Elixir of Minor Spirit",recipeItems={250380},skillLine=171,yellow=20}
 t[1250794]={grey=75,how={"vendor"},learn=65,learnSrc="whatstraining",makes=250345,makesCount=1,mats={3355,2,785,1,3371,1},name="Elixir of Lesser Spirit",recipeItems={250381},skillLine=171,yellow=70}
+end)()
+D.recipes = D.recipes or {}
+;(function() local t = D.recipes
 t[1250795]={grey=125,how={"drop"},learn=115,learnSrc="whatstraining",makes=250346,makesCount=1,mats={3358,3,3356,1,3372,1},name="Elixir of Spirit",recipeItems={250382},skillLine=171,yellow=120}
 t[1250796]={grey=175,how={"vendor"},learn=165,learnSrc="whatstraining",makes=250347,makesCount=1,mats={8836,3,8831,2,8925,1},name="Elixir of Greater Spirit",recipeItems={250383},skillLine=171,yellow=170}
 t[1250797]={grey=285,how={"vendor"},learn=275,learnSrc="whatstraining",makes=250348,makesCount=1,mats={13463,3,8846,1,8925,1},name="Elixir of the Whale",recipeItems={250384},skillLine=171,yellow=280}
@@ -4334,11 +4347,12 @@ t[1255092]={grey=130,how={"drop"},learn=125,learnSrc="whatstraining",makes=25251
 t[1255093]={grey=130,how={"drop"},learn=125,learnSrc="whatstraining",makes=252512,makesCount=1,mats={2319,12,4233,2,1210,3},name="Brawler's Leather Helm",recipeItems={252814},skillLine=165,yellow=130}
 t[1255095]={grey=175,how={"vendor"},learn=135,learnSrc="whatstraining",makes=252453,makesCount=1,mats={4265,1,11083,2,6662,2},name="Forceful Heavy Armor Kit",recipeItems={252812},skillLine=165,yellow=155}
 t[1255096]={grey=175,how={"vendor"},learn=135,learnSrc="whatstraining",makes=252452,makesCount=1,mats={4265,1,11083,2,3385,2},name="Mystic Heavy Armor Kit",recipeItems={252811},skillLine=165,yellow=155}
+end)()
+D.recipes = D.recipes or {}
+;(function() local t = D.recipes
 t[1255097]={grey=160,how={"vendor"},learn=110,learnSrc="whatstraining",makes=252511,makesCount=1,mats={2319,10,4233,3,249427,6,2321,3,5498,6},name="Wisdom's Leather Tunic",recipeItems={252810},skillLine=165,yellow=135}
 t[1255098]={grey=160,how={"vendor"},learn=110,learnSrc="whatstraining",makes=252510,makesCount=1,mats={2319,10,4233,3,249427,6,2321,3,249409,6},name="Stormrider's Leather Tunic",recipeItems={252809},skillLine=165,yellow=135}
 t[1255099]={grey=160,how={"vendor"},learn=110,learnSrc="whatstraining",makes=252451,makesCount=1,mats={2319,10,4233,3,249427,6,2321,3,249410,6},name="Totemic Leather Tunic",recipeItems={252808},skillLine=165,yellow=135}
-end)()
-;(function() local t = D.recipes
 t[1255100]={grey=160,how={"vendor"},learn=110,learnSrc="whatstraining",makes=252450,makesCount=1,mats={2319,10,4233,3,249427,6,2321,3,2458,6},name="Defender's Leather Tunic",recipeItems={252807},skillLine=165,yellow=135}
 t[1255101]={grey=160,how={"vendor"},learn=110,learnSrc="whatstraining",makes=252509,makesCount=1,mats={2319,10,4233,3,249427,6,2321,3,6470,6},name="Trapper's Leather Tunic",recipeItems={252806},skillLine=165,yellow=135}
 t[1255102]={grey=160,how={"vendor"},learn=110,learnSrc="whatstraining",makes=252508,makesCount=1,mats={2319,10,4233,3,249427,6,2321,3,1210,6},name="Brawler's Leather Tunic",recipeItems={252805},skillLine=165,yellow=135}
@@ -4649,6 +4663,9 @@ t[1292971]={grey=330,learn=300,learnSrc="item",makes=273934,makesCount=1,mats={2
 t[1292972]={grey=330,learn=300,learnSrc="item",makes=273935,makesCount=1,mats={274030,3,15407,2,248825,18,14341,8},name="Spiritcaller Treads",recipeItems={274003},skillLine=165,yellow=320}
 t[1292973]={grey=330,learn=300,learnSrc="item",makes=273936,makesCount=1,mats={274030,5,15407,4,248825,24,14341,8},name="Spiritcaller Pants",recipeItems={274004},skillLine=165,yellow=320}
 t[1292974]={grey=330,learn=300,learnSrc="item",makes=273937,makesCount=1,mats={274030,3,15407,2,248825,18,14341,8},name="Spiritcaller Gauntlets",recipeItems={274005},skillLine=165,yellow=320}
+end)()
+D.recipes = D.recipes or {}
+;(function() local t = D.recipes
 t[1292975]={grey=330,learn=300,learnSrc="item",makes=273938,makesCount=1,mats={274030,3,15407,2,248825,18,14341,8},name="Spiritcaller Epaulets",recipeItems={274006},skillLine=165,yellow=320}
 t[1292976]={grey=330,learn=300,learnSrc="item",makes=273939,makesCount=1,mats={274030,3,15407,2,248825,18,14341,8},name="Spiritcaller Greaves",recipeItems={274007},skillLine=165,yellow=320}
 t[1292977]={grey=330,learn=300,learnSrc="item",makes=273940,makesCount=1,mats={274030,5,14342,3,14048,22,14341,8},name="Demonheart Leggings",recipeItems={274008},skillLine=197,yellow=320}
@@ -5334,6 +5351,7 @@ t[21024]={25659}
 t[21071]={25704}
 t[21153]={25954}
 end)()
+D.usedIn = D.usedIn or {}
 ;(function() local t = D.usedIn
 t[22202]={27585,27586,27587,27588,27589,27590,1213643,1213646,1213746,1213748,1214257,1214270,1214274,1215507}
 t[22203]={27586,27587,27589,27590,1213638,1214257,1214270,1214274,1215507}

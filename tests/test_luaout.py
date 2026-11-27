@@ -36,3 +36,19 @@ def test_write_pack_runs_as_many_small_statements(tmp_path):
     d = lua.globals().FCData
     assert d["items"][29999].name == "n29999" and d["items"][30000].v[2] == 30001
     assert d.meta.build == "1.60.1.71139"
+
+
+def test_write_pack_splits_a_table_across_numbered_files(tmp_path):
+    big = {i: {"name": f"n{i}", "v": [i, i + 1]} for i in range(1, 3001)}
+    files = write_pack(tmp_path / "Big.lua", "1.60.1.71139", {"items": big}, max_bytes=20000)
+    assert [f.name for f in files][:2] == ["Big.lua", "Big_2.lua"] and len(files) > 2
+    assert all(f.stat().st_size < 20000 + 12000 for f in files)
+    lua = lupa51.LuaRuntime()
+    for f in files:
+        chunk = lua.eval("loadstring")(f.read_text(encoding="utf-8"), "@" + f.name)
+        assert not isinstance(chunk, tuple), chunk
+        chunk("ForeverCompendium_Data", lua.table())
+    d = lua.globals().FCData
+    assert d["items"][1].name == "n1" and d["items"][3000].v[2] == 3001
+    assert lua.eval("function(t) local n = 0 for _ in pairs(t) do n = n + 1 end return n end")(
+        d["items"]) == 3000

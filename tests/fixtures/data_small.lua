@@ -30,14 +30,14 @@ t[1251]={name="Linen Bandage",quality=1}
 t[2320]={name="Coarse Thread",quality=1}
 t[2447]={name="Peacebloom",quality=1}
 t[2449]={name="Earthroot",quality=1}
-t[2454]={name="Elixir of Minor Strength",quality=1}
-t[2455]={name="Minor Mana Potion",quality=1}
-t[2570]={name="Linen Cloak",quality=1}
+t[2454]={name="Elixir of Minor Strength",quality=1,req=1}
+t[2455]={name="Minor Mana Potion",quality=1,req=5}
+t[2570]={name="Linen Cloak",quality=1,req=1}
 t[2589]={name="Linen Cloth",quality=1}
 t[2996]={name="Bolt of Linen Cloth",quality=1}
 t[3371]={name="Empty Vial",quality=1}
 t[247786]={name="Mote of Magic",quality=1}
-t[273458]={name="Enchant Bracer - Inferior Stamina",quality=1}
+t[273458]={name="Enchant Bracer - Inferior Stamina",quality=1,req=1}
 end)()
 D.mapGather = D.mapGather or {}
 ;(function() local t = D.mapGather
@@ -51,35 +51,35 @@ t[1436]={785,33,2449,23,765,10}
 end)()
 D.mapNpcs = D.mapNpcs or {}
 ;(function() local t = D.mapNpcs
-t[1411]={3174,267327,3175,5941,3184,3185,11025,267328,266881,5943,7067,267329}
+t[1411]={3174,267327,3120,3175,5941,3184,3193,3185,11025,267328,266881,5943,7067,267329}
 t[1412]={3069,267332,14846,267330,2798,3067,10993,5938,267331,5939,6290}
-t[1413]={6387,8306,3490,3484,3703,3704,3389,6244,3494,3478,14872,8738,7067,5784}
-t[1416]={251977,2480,251972,275321,252084,246795,275322,251978}
+t[1413]={5823,6387,8306,3490,3484,3703,3704,3389,3338,6244,3494,3448,3478,14872,8738,7067,5784}
+t[1416]={251977,2480,251972,275321,252084,1953,246795,275322,251978}
 t[1417]={2816,7869,12920,2812,2810,2819}
 t[1418]={2850,7867}
 t[1420]={2118,276067,3523,2132,5690,2114,267326,267324,5759,6289,3548,3549,5695,267325,265944}
-t[1421]={3557,3555,1955,5758,5757,3528}
-t[1424]={2390,2393,2399,2367,2698,255877,2394,2381,2380,2391}
+t[1421]={1954,3557,3555,1955,1953,5758,5757,3528,3530}
+t[1424]={2390,2393,2399,2367,2698,255877,2394,2381,2380,2391,2361}
 t[1425]={11097,14740}
 t[1426]={267336,1702,1355,1701,267338,1692,1699,1245,1700,1374,267337,2326,1241,5392}
 t[1427]={7868}
-t[1429]={1632,1215,844,958,1250,1103,6306,1218,247226,11072,1651,14846,2329,247223,247227,514,66,1430}
-t[1431]={2481,3136,2668,1676,960,1672,3137,2669}
-t[1432]={1681,1465,1470,1473,1474,1683}
-t[1433]={812,777,2697,3087,1680,6295}
+t[1429]={1632,1215,844,958,1250,1103,103,6306,1218,247226,11072,1651,14846,2329,247223,247227,514,66,1430}
+t[1431]={2481,3136,2668,7050,1676,960,1672,3137,2669}
+t[1432]={1681,1465,1470,1206,1473,1474,1380,1683}
+t[1433]={812,777,711,2697,3087,1680,335,6295}
 t[1434]={2856,1385,2836,269175,2672,908,2627,2837,1382,2834,1148,2699,7871,2622,2670}
 t[1435]={989,1386,983}
-t[1436]={843,7051,500,7067}
-t[1437]={12658,2091,3290,1453,3181,3179,1454,1456,8305,1457,1458}
-t[1438]={3606,3607,6094,3603,267335,267334,3604,3605,6287,267333,6286}
+t[1436]={843,7051,117,501,500,7067}
+t[1437]={12658,2091,3290,1453,1040,3181,3179,1454,1456,8305,1014,1457,14433,1458}
+t[1438]={3606,3607,3535,6094,3603,267335,267334,3604,3605,2166,6287,267333,6286}
 t[1439]={2186,6299,4193,11037,6297}
-t[1440]={3967,3965,3725,6288,12961,3964,12836,3715}
+t[1440]={3967,10641,3965,3725,3733,6288,12961,3964,3784,12836,3715}
 t[1441]={7870,4096,4878}
 t[1442]={11074,4083}
 t[1443]={12032,12030,8153}
 t[1444]={7946,11098,8144,7948,8146,7949}
 t[1445]={4900,4898,12939,11052}
-t[1446]={8736,8126,8128}
+t[1446]={8736,8126,8128,5481}
 t[1447]={7866}
 t[1449]={9118}
 t[1450]={12025}
@@ -148,28 +148,55 @@ t.foreverdb="20e125359d02111d"
 end)()
 D.npcDrops = D.npcDrops or {}
 ;(function() local t = D.npcDrops
+t[103]={2589,50}
+t[117]={2589,52.38,2996,0.02}
+t[335]={2996,0.14}
 t[500]={2589,56.76}
+t[501]={2589,38.64,785,3.54,2447,3.38,2449,3.34,765,3.22}
+t[711]={2996,0.16}
+t[1014]={2996,0.1}
+t[1040]={765,5.56,785,2.78,2449,2.78,2447,2.54}
+t[1206]={2996,0.14}
 t[1245]={2589,100}
 t[1374]={765,92,2447,50}
+t[1380]={2589,53}
 t[1414]={2589,100}
-t[1955]={2449,5}
+t[1953]={785,3.8,2447,3.34,2449,3.3,765,3.1}
+t[1954]={2449,4.55,765,2.88,785,2.8,2447,2.66}
+t[1955]={2449,5,2447,1.67}
 t[2091]={2449,100}
+t[2166]={2449,4.04,785,2.81,765,2.63,2447,2.63}
 t[2186]={2996,0.26}
+t[2361]={2589,53.85}
 t[2850]={2996,0.69}
+t[3120]={2589,51.11}
+t[3193]={2447,5}
+t[3338]={765,5}
 t[3389]={765,66.66}
-t[3528]={2996,0.4}
-t[3715]={2996,3.31}
+t[3448]={765,8.9}
+t[3528]={2589,41.89,2996,0.4}
+t[3530]={2996,0.24}
+t[3535]={2447,4.54,2449,4.29,785,3.07,765,2.45}
+t[3715]={2996,3.31,785,2.3}
 t[3725]={765,99.97}
+t[3733]={2449,3.02,785,3,2447,2.96,765,2.72}
+t[3784]={2449,4.35,2447,2.28,785,2.06}
 t[4096]={2996,3.31}
+t[5055]={765,4.76}
+t[5481]={785,3.57,2447,3.57}
+t[5823]={765,4.62}
 t[6244]={2447,40}
+t[7050]={2447,5.26}
 t[7051]={785,16.48,2447,11.76}
 t[7067]={785,4.26}
 t[9118]={785,10,2449,10}
 t[9601]={2449,5.26}
+t[10641]={2449,3.77}
 t[11318]={2589,100}
 t[11690]={765,60,2447,20}
 t[12658]={2589,66.67}
-t[12836]={2447,7.81,785,5.36,2449,4.76}
+t[12836]={2447,7.81,785,5.36,2449,4.76,765,3.12}
+t[14433]={2447,5.56}
 t[14872]={765,62.1}
 t[269175]={785,3.85}
 end)()
@@ -538,9 +565,14 @@ end)()
 D.npcs = D.npcs or {}
 ;(function() local t = D.npcs
 t[66]={max=10,min=10,name="Tharynn Bouden",spots={{1429,0.418,0.672}},sub="Trade Supplies"}
+t[103]={max=5,min=5,name="Garrick Padfoot",spots={{1429,0.57,0.49}}}
+t[117]={max=12,min=11,name="Riverpaw Gnoll",spots={{1436,0.57,0.15},{1436,0.45,0.15},{1436,0.53,0.13}}}
 t[223]={max=23,min=23,name="Dan Golthas",spots={{1458,0.709,0.584}},sub="Journeyman Leatherworker"}
+t[335]={max=24,min=24,name="Singe",rank=1,spots={{1433,0.63,0.55}}}
 t[500]={max=13,min=12,name="Riverpaw Scout",spots={{1436,0.53,0.15},{1436,0.57,0.15},{1436,0.43,0.15}}}
+t[501]={max=15,min=14,name="Riverpaw Herbalist",spots={{1436,0.29,0.47},{1436,0.31,0.57},{1436,0.328,0.294}}}
 t[514]={max=24,min=24,name="Smith Argus",spots={{1429,0.417,0.656}},sub="Journeyman Blacksmith"}
+t[711]={max=24,min=24,name="Ardo Dirtpaw",spots={{1433,0.13,0.17}}}
 t[777]={max=20,min=20,name="Amy Davenport",spots={{1433,0.24,0.473}},sub="Tradeswoman"}
 t[812]={max=20,min=20,name="Alma Jainrose",spots={{1433,0.166,0.458}},sub="Herbalism Trainer"}
 t[843]={max=15,min=15,name="Gina MacGregor",spots={{1436,0.577,0.541}},sub="Trade Supplies"}
@@ -551,8 +583,11 @@ t[958]={max=35,min=35,name="Dawn Brightstar",spots={{1429,0.649,0.692}},sub="Arc
 t[960]={max=30,min=30,name="Gunder Thornbush",spots={{1431,0.738,0.451}},sub="Tradesman"}
 t[983]={max=45,min=45,name="Thultazor",spots={{1435,0.458,0.528}},sub="Arcane Goods Vendor"}
 t[989]={max=50,min=50,name="Banalash",spots={{1435,0.448,0.566}},sub="Trade Goods"}
+t[1014]={max=27,min=27,name="Mosshide Alpha",spots={{1437,0.314,0.295},{1437,0.313,0.327},{1437,0.4,0.273}}}
+t[1040]={max=25,min=24,name="Fen Creeper",spots={{1437,0.41,0.33},{1437,0.45,0.35},{1437,0.35,0.33}}}
 t[1103]={max=22,min=22,name="Eldrin",spots={{1429,0.792,0.69}},sub="Journeyman Tailor"}
 t[1148]={max=40,min=40,name="Nerrist",spots={{1434,0.327,0.292}},sub="Trade Goods"}
+t[1206]={max=16,min=16,name="Gnasher",spots={{1432,0.347,0.908}}}
 t[1215]={max=26,min=26,name="Alchemist Mallory",spots={{1429,0.398,0.482}},sub="Journeyman Alchemist"}
 t[1218]={max=10,min=10,name="Herbalist Pomeroy",spots={{1429,0.399,0.484}},sub="Herbalism Trainer"}
 t[1241]={max=30,min=30,name="Tognus Flintfire",spots={{1426,0.453,0.519}},sub="Journeyman Blacksmith"}
@@ -573,6 +608,7 @@ t[1346]={max=46,min=46,name="Georgio Bolero",spots={{1453,0.53,0.813}},sub="Arti
 t[1347]={max=30,min=30,name="Alexandra Bolero",spots={{1453,0.531,0.818}},sub="Tailoring Supplies"}
 t[1355]={max=9,min=9,name="Cook Ghilm",spots={{1426,0.684,0.545}},sub="Cooking Trainer"}
 t[1374]={max=10,min=10,name="Rejold Barleybrew",spots={{1426,0.302,0.457}}}
+t[1380]={max=10,min=10,name="Saean",spots={{1432,0.53,0.67}}}
 t[1382]={max=40,min=40,name="Mudduk",spots={{1434,0.313,0.28}},sub="Superior Cook"}
 t[1383]={max=31,min=31,name="Snarl",spots={{1454,0.796,0.233}},sub="Expert Blacksmith"}
 t[1385]={max=35,min=35,name="Brawn",spots={{1434,0.317,0.288}},sub="Expert Leatherworker"}
@@ -602,16 +638,20 @@ t[1700]={max=10,min=10,name="Paxton Ganter",spots={{1426,0.355,0.402}},sub="Fish
 t[1701]={max=10,min=10,name="Dank Drizzlecut",spots={{1426,0.693,0.555}},sub="Mining Trainer"}
 t[1702]={max=24,min=24,name="Bronk Guzzlegear",spots={{1426,0.502,0.504}},sub="Journeyman Engineer"}
 t[1703]={max=24,min=24,name="Uthrar Threx",spots={{1455,0.438,0.278}},sub="Journeyman Tailor"}
+t[1953]={max=16,min=15,name="Lake Skulker",spots={{1416,0.09,0.51},{1421,0.73,0.35},{1416,0.13,0.53}}}
+t[1954]={max=16,min=16,name="Elder Lake Skulker",spots={{1421,0.73,0.35},{1421,0.73,0.31},{1421,0.77,0.33}}}
 t[1955]={max=18,min=17,name="Lake Creeper",spots={{1421,0.77,0.27},{1421,0.77,0.23},{1421,0.77,0.31}}}
 t[2091]={max=32,min=32,name="Chieftain Nek'rosh",rank=1,spots={{1437,0.53,0.53}}}
 t[2114]={max=5,min=5,name="Faruza",spots={{1420,0.598,0.521}},sub="Apprentice Herbalist"}
 t[2118]={max=9,min=9,name="Abigail Shiel",spots={{1420,0.61,0.524}},sub="Trade Supplies"}
 t[2132]={max=25,min=25,name="Carolai Anise",spots={{1420,0.595,0.522}},sub="Journeyman Alchemist"}
+t[2166]={max=9,min=9,name="Oakenscowl",rank=1,spots={{1438,0.53,0.75}}}
 t[2186]={max=16,min=16,name="Carnivous the Breaker",rank=4,spots={{1439,0.404,0.565},{1439,0.394,0.535},{1439,0.399,0.786}}}
 t[2225]={max=55,min=55,name="Zora Guthrek",sub="Trade Goods"}
 t[2326]={max=8,min=8,name="Thamner Pol",spots={{1426,0.472,0.526}},sub="Physician"}
 t[2327]={max=35,min=35,name="Shaina Fuller",spots={{1453,0.53,0.446}},sub="First Aid Trainer"}
 t[2329]={max=11,min=11,name="Michelle Belle",spots={{1429,0.434,0.656}},sub="Physician"}
+t[2361]={max=15,min=15,name="Tamara Armstrong",spots={{1424,0.509,0.584}}}
 t[2367]={max=31,min=31,name="Donald Rabonne",spots={{1424,0.508,0.61}},sub="Fisherman"}
 t[2380]={max=34,min=34,name="Nandar Branson",spots={{1424,0.509,0.571}},sub="Alchemy Supplies"}
 t[2381]={max=40,min=40,name="Micha Yance",spots={{1424,0.489,0.55}},sub="Trade Goods"}
@@ -657,6 +697,7 @@ t[3028]={max=45,min=45,name="Kah Mistrunner",spots={{1456,0.561,0.464}},sub="Fis
 t[3067]={max=12,min=12,name="Pyall Silentstride",spots={{1412,0.449,0.617}},sub="Cook"}
 t[3069]={max=23,min=23,name="Chaw Stronghide",spots={{1412,0.449,0.615}},sub="Journeyman Leatherworker"}
 t[3087]={max=22,min=22,name="Crystal Boughman",spots={{1433,0.177,0.434}},sub="Cooking Trainer"}
+t[3120]={max=8,min=7,name="Kolkar Outrunner",spots={{1411,0.47,0.79},{1411,0.51,0.79}}}
 t[3136]={max=31,min=31,name="Clarise Gnarltree",spots={{1431,0.74,0.485}},sub="Expert Blacksmith"}
 t[3137]={max=20,min=20,name="Matt Johnson",spots={{1431,0.741,0.496}},sub="Mining Trainer"}
 t[3174]={max=27,min=27,name="Dwukk",spots={{1411,0.52,0.407}},sub="Journeyman Blacksmith"}
@@ -665,8 +706,10 @@ t[3179]={max=25,min=25,name="Harold Riggs",spots={{1437,0.081,0.586}},sub="Fishi
 t[3181]={max=30,min=30,name="Fremal Doohickey",spots={{1437,0.108,0.614}},sub="First Aid Trainer"}
 t[3184]={max=25,min=25,name="Miao'zan",spots={{1411,0.554,0.739}},sub="Journeyman Alchemist"}
 t[3185]={max=14,min=14,name="Mishiki",spots={{1411,0.554,0.751}},sub="Herbalist"}
+t[3193]={max=5,min=5,name="Misha Tor'kren",spots={{1411,0.431,0.302}}}
 t[3290]={max=27,min=27,name="Deek Fizzlebizz",spots={{1437,0.694,0.939}},sub="Journeyman Engineer"}
 t[3332]={max=35,min=35,name="Lumak",spots={{1454,0.698,0.292}},sub="Fishing Trainer"}
+t[3338]={max=60,min=60,name="Sergra Darkthorn",rank=1,spots={{1413,0.522,0.31}}}
 t[3345]={max=35,min=35,name="Godan",spots={{1454,0.539,0.387}},sub="Expert Enchanter"}
 t[3346]={max=35,min=35,name="Kithas",spots={{1454,0.539,0.38}},sub="Enchanting Supplies"}
 t[3347]={max=35,min=35,name="Yelmak",spots={{1454,0.568,0.33}},sub="Expert Alchemist"}
@@ -679,12 +722,15 @@ t[3389]={max=28,min=28,name="Regthar Deathgate",spots={{1413,0.453,0.284}}}
 t[3399]={max=35,min=35,name="Zamja",spots={{1454,0.574,0.54}},sub="Cooking Trainer"}
 t[3404]={max=35,min=35,name="Jandi",spots={{1454,0.556,0.394}},sub="Herbalism Trainer"}
 t[3412]={max=35,min=35,name="Nogg",spots={{1454,0.76,0.254}},sub="Expert Engineer"}
+t[3448]={max=22,min=22,name="Tonga Runetotem",spots={{1413,0.523,0.319}}}
 t[3478]={max=31,min=31,name="Traugh",spots={{1413,0.513,0.289}},sub="Expert Blacksmith"}
 t[3484]={max=25,min=25,name="Kil'hala",spots={{1413,0.522,0.317}},sub="Journeyman Tailor"}
 t[3490]={max=30,min=30,name="Hula'mahi",spots={{1413,0.514,0.302}},sub="Reagents and Herbs"}
 t[3494]={max=25,min=25,name="Tinkerwiz",spots={{1413,0.627,0.363}},sub="Journeyman Engineer"}
 t[3523]={max=24,min=24,name="Bowen Brisboise",spots={{1420,0.526,0.555}},sub="Journeyman Tailor"}
 t[3528]={max=15,min=14,name="Pyrewood Armorer",rank=1,spots={{1421,0.464,0.719}}}
+t[3530]={max=15,min=14,name="Pyrewood Tailor",rank=1,spots={{1421,0.45,0.73}}}
+t[3535]={max=13,min=13,name="Blackmoss the Fetid",rank=4,spots={{1438,0.44,0.302}}}
 t[3548]={max=12,min=12,name="Selina Weston",spots={{1420,0.618,0.5}},sub="Alchemy & Herbalism Supplies"}
 t[3549]={max=25,min=25,name="Shelene Rhobart",spots={{1420,0.654,0.601}},sub="Journeyman Leatherworker"}
 t[3555]={max=19,min=19,name="Johan Focht",spots={{1421,0.434,0.405}},sub="Miner"}
@@ -698,6 +744,8 @@ t[3703]={max=42,min=42,name="Krulmoo Fullmoon",spots={{1413,0.448,0.594}},sub="E
 t[3704]={max=31,min=31,name="Mahani",spots={{1413,0.449,0.594}},sub="Expert Tailor"}
 t[3715]={max=20,min=19,name="Wrathtail Sea Witch",spots={{1440,0.11,0.29},{1440,0.07,0.13},{1440,0.11,0.33}}}
 t[3725]={max=19,min=18,name="Dark Strand Cultist",spots={{1440,0.315,0.301}}}
+t[3733]={max=19,min=18,name="Forsaken Herbalist",spots={{1440,0.315,0.206},{1440,0.309,0.24}}}
+t[3784]={max=27,min=26,name="Shadethicket Bark Ripper",spots={{1440,0.67,0.85},{1440,0.67,0.81},{1440,0.71,0.59}}}
 t[3964]={max=31,min=31,name="Kylanna",spots={{1440,0.508,0.671}},sub="Expert Alchemist"}
 t[3965]={max=24,min=24,name="Cylania Rootstalker",spots={{1440,0.507,0.672}},sub="Herbalist"}
 t[3967]={max=37,min=37,name="Aayndia Floralwind",spots={{1440,0.36,0.521}},sub="Expert Leatherworker"}
@@ -732,6 +780,7 @@ t[4617]={max=30,min=30,name="Thaddeus Webb",spots={{1458,0.624,0.609}},sub="Ench
 t[4878]={max=36,min=36,name="Montarr",spots={{1441,0.452,0.508}},sub="Lorekeeper"}
 t[4898]={max=37,min=37,name="Brant Jasperbloom",spots={{1445,0.64,0.475}},sub="Herbalist"}
 t[4900]={max=37,min=37,name="Alchemist Narett",spots={{1445,0.639,0.477}},sub="Expert Alchemist"}
+t[5055]={max=20,min=19,name="Deviate Lasher"}
 t[5127]={max=35,min=35,name="Fimble Finespindle",spots={{1455,0.403,0.337}},sub="Expert Leatherworker"}
 t[5137]={max=35,min=35,name="Reyna Stonebranch",spots={{1455,0.559,0.591}},sub="Herbalism Trainer"}
 t[5150]={max=35,min=35,name="Nissa Firestone",spots={{1455,0.551,0.583}},sub="First Aid Trainer"}
@@ -743,6 +792,7 @@ t[5161]={max=35,min=35,name="Grimnur Stonebrand",spots={{1455,0.481,0.07}},sub="
 t[5174]={max=45,min=45,name="Springspindle Fizzlegear",spots={{1455,0.685,0.436}},sub="Artisan Engineer"}
 t[5177]={max=35,min=35,name="Tally Berryfizz",spots={{1455,0.666,0.557}},sub="Expert Alchemist"}
 t[5392]={max=10,min=10,name="Yarr Hammerstone",spots={{1426,0.5,0.503}},sub="Mining Trainer"}
+t[5481]={max=48,min=47,name="Thistleshrub Dew Collector",spots={{1446,0.29,0.67},{1446,0.29,0.63}}}
 t[5482]={max=35,min=35,name="Stephen Ryback",spots={{1453,0.781,0.531}},sub="Cooking Trainer"}
 t[5493]={max=35,min=35,name="Arnold Leland",spots={{1453,0.55,0.697}},sub="Fishing Trainer"}
 t[5499]={max=35,min=35,name="Lilyssia Nightbreeze",spots={{1453,0.556,0.861}},sub="Expert Alchemist"}
@@ -761,6 +811,7 @@ t[5758]={max=18,min=18,name="Leo Sarn",spots={{1421,0.539,0.822}},sub="Enchantin
 t[5759]={max=10,min=10,name="Nurse Neela",spots={{1420,0.618,0.528}},sub="First Aid Trainer"}
 t[5784]={max=28,min=28,name="Waldor",spots={{1413,0.46,0.358}},sub="Journeyman Leatherworker"}
 t[5811]={max=26,min=26,name="Kamari",spots={{1454,0.633,0.448}},sub="Journeyman Leatherworker"}
+t[5823]={max=11,min=11,name="Death Flayer",rank=4,spots={{1413,0.643,0.23}}}
 t[5938]={max=14,min=14,name="Uthan Stillwater",spots={{1412,0.442,0.638}},sub="Fisherman"}
 t[5939]={max=13,min=13,name="Vira Younghoof",spots={{1412,0.461,0.64}},sub="First Aid Trainer"}
 t[5941]={max=14,min=14,name="Lau'Tiki",spots={{1411,0.533,0.816}},sub="Fisherman"}
@@ -779,6 +830,7 @@ t[6297]={max=35,min=35,name="Kurdram Stonehammer",spots={{1439,0.383,0.41}},sub=
 t[6299]={max=25,min=25,name="Delfrum Flintbeard",spots={{1439,0.382,0.409}},sub="Journeyman Blacksmith"}
 t[6306]={max=12,min=12,name="Helene Peltskinner",spots={{1429,0.463,0.622}},sub="Skinner"}
 t[6387]={max=15,min=15,name="Dranh",spots={{1413,0.451,0.591}},sub="Skinner"}
+t[7050]={max=22,min=22,name="Defias Drone",spots={{1431,0.122,0.749}}}
 t[7051]={max=24,min=23,name="Malformed Defias Drone",spots={{1436,0.695,0.74}}}
 t[7067]={max=22,min=22,name="Venture Co. Drone",spots={{1413,0.55,0.06},{1411,0.184,0.171},{1436,0.707,0.73}}}
 t[7087]={max=35,min=35,name="Killian Hagey",spots={{1458,0.702,0.592}},sub="Skinning Trainer"}
@@ -808,6 +860,7 @@ t[10266]={max=25,min=25,name="Ug'thok",spots={{1454,0.807,0.237}},sub="Journeyma
 t[10276]={max=31,min=31,name="Rotgath Stonebeard",spots={{1455,0.524,0.426}},sub="Expert Blacksmith"}
 t[10277]={max=25,min=25,name="Groum Stonebeard",spots={{1455,0.523,0.42}},sub="Journeyman Blacksmith"}
 t[10278]={max=24,min=24,name="Thrag Stonehoof",spots={{1456,0.395,0.566}},sub="Journeyman Blacksmith"}
+t[10641]={max=25,min=25,name="Branch Snapper",rank=4,spots={{1440,0.456,0.473},{1440,0.465,0.443}}}
 t[10993]={max=25,min=25,name="Twizwick Sprocketgrind",spots={{1412,0.586,0.394}},sub="Journeyman Engineer"}
 t[11017]={max=46,min=46,name="Roxxik",spots={{1454,0.762,0.252}},sub="Artisan Engineer"}
 t[11025]={max=26,min=26,name="Mukdrak",spots={{1411,0.522,0.408}},sub="Journeyman Engineer"}
@@ -851,6 +904,7 @@ t[12836]={max=35,min=35,name="Wandering Protector",rank=1,spots={{1440,0.63,0.47
 t[12920]={max=48,min=48,name="Doctor Gregory Victor",spots={{1417,0.734,0.369}},sub="Trauma Surgeon"}
 t[12939]={max=48,min=48,name="Doctor Gustaf VanHowzen",spots={{1445,0.678,0.49}},sub="Trauma Surgeon"}
 t[12961]={max=30,min=30,name="Kil'Hiwana",spots={{1440,0.108,0.337}},sub="Fisherman"}
+t[14433]={max=30,min=30,name="Sludginn",rank=4,spots={{1437,0.126,0.675}}}
 t[14740]={max=42,min=42,name="Katoom the Angler",spots={{1425,0.804,0.815}},sub="Fishing Trainer & Supplies"}
 t[14846]={max=35,min=35,name="Lhara",spots={{1412,0.374,0.449},{1429,0.412,0.699}},sub="Darkmoon Faire Exotic Goods"}
 t[14872]={max=2,min=2,name="Trok",spots={{1413,0.541,0.212}}}
@@ -955,13 +1009,13 @@ t[7418]={enchant=true,grey=25,how={"auto"},learn=1,learnSrc="auto",makesCount=1,
 end)()
 D.sources = D.sources or {}
 ;(function() local t = D.sources
-t[765]={drops={{npc=3725,pct=99.97},{npc=1374,pct=92},{npc=3389,pct=66.66},{npc=14872,pct=62.1},{npc=11690,pct=60}},nodes={{obj=1617,pct=100},{obj=3725,pct=100},{obj=657380,pct=0}},vendorPrice=40,vendors={{npc=1313},{npc=3490},{npc=3548}},zones={{map=1413,n=56},{map=1421,n=37},{map=1420,n=33},{map=1426,n=30},{map=1436,n=10}}}
-t[785]={drops={{npc=7051,pct=16.48},{npc=9118,pct=10},{npc=12836,pct=5.36},{npc=7067,pct=4.26},{npc=269175,pct=3.85}},nodes={{obj=1620,pct=100},{obj=3727,pct=100}},vendorPrice=80,vendors={{npc=844},{npc=1313},{npc=3490},{npc=3548},{npc=4878},{npc=8305},{npc=14846},{npc=4083},{npc=1302}},zones={{map=1413,n=120},{map=1421,n=34},{map=1436,n=33},{map=1432,n=21},{map=1433,n=16}}}
+t[765]={drops={{npc=3725,pct=99.97},{npc=1374,pct=92},{npc=3389,pct=66.66},{npc=14872,pct=62.1},{npc=11690,pct=60},{npc=3448,pct=8.9},{npc=1040,pct=5.56},{npc=3338,pct=5},{npc=5055,pct=4.76},{npc=5823,pct=4.62}},nodes={{obj=1617,pct=100},{obj=3725,pct=100},{obj=657380,pct=0}},vendorPrice=40,vendors={{npc=1313},{npc=3490},{npc=3548}},zones={{map=1413,n=56},{map=1421,n=37},{map=1420,n=33},{map=1426,n=30},{map=1436,n=10}}}
+t[785]={drops={{npc=7051,pct=16.48},{npc=9118,pct=10},{npc=12836,pct=5.36},{npc=7067,pct=4.26},{npc=269175,pct=3.85},{npc=1953,pct=3.8},{npc=5481,pct=3.57},{npc=501,pct=3.54},{npc=3535,pct=3.07},{npc=3733,pct=3}},nodes={{obj=1620,pct=100},{obj=3727,pct=100}},vendorPrice=80,vendors={{npc=844},{npc=1313},{npc=3490},{npc=3548},{npc=4878},{npc=8305},{npc=14846},{npc=4083},{npc=1302}},zones={{map=1413,n=120},{map=1421,n=34},{map=1436,n=33},{map=1432,n=21},{map=1433,n=16}}}
 t[2320]={vendorPrice=10,vendors={{npc=66},{npc=777},{npc=843},{npc=960},{npc=989},{npc=1148},{npc=1250},{npc=1286},{npc=1347},{npc=1454},{npc=1456},{npc=1465},{npc=1474},{npc=1672},{npc=1692},{npc=2118,price=10},{npc=2225},{npc=2381},{npc=2393,price=9},{npc=2394},{npc=2668},{npc=2669},{npc=2670},{npc=2672},{npc=2697},{npc=2698},{npc=2699},{npc=2810},{npc=2816},{npc=2819}}}
-t[2447]={drops={{npc=1374,pct=50},{npc=6244,pct=40},{npc=11690,pct=20},{npc=7051,pct=11.76},{npc=12836,pct=7.81}},nodes={{obj=1618,pct=100},{obj=3724,pct=100},{obj=657382,pct=0}},vendorPrice=40,vendors={{npc=1313},{npc=3490},{npc=3548}},zones={{map=1413,n=69},{map=1420,n=38},{map=1426,n=30},{map=1421,n=22},{map=1432,n=15}}}
-t[2449]={drops={{npc=2091,pct=100},{npc=9118,pct=10},{npc=9601,pct=5.26},{npc=1955,pct=5},{npc=12836,pct=4.76}},nodes={{obj=1619,pct=100},{obj=3726,pct=100}},vendorPrice=80,vendors={{npc=844},{npc=1313},{npc=3490},{npc=4083},{npc=8305},{npc=14846},{npc=3548},{npc=4878},{npc=1302}},zones={{map=1413,n=52},{map=1433,n=30},{map=1420,n=25},{map=1436,n=23},{map=1426,n=21}}}
-t[2589]={drops={{npc=1245,pct=100},{npc=1414,pct=100},{npc=11318,pct=100},{npc=12658,pct=66.67},{npc=500,pct=56.76}}}
-t[2996]={drops={{npc=3715,pct=3.31},{npc=4096,pct=3.31},{npc=2850,pct=0.69},{npc=3528,pct=0.4},{npc=2186,pct=0.26}}}
+t[2447]={drops={{npc=1374,pct=50},{npc=6244,pct=40},{npc=11690,pct=20},{npc=7051,pct=11.76},{npc=12836,pct=7.81},{npc=14433,pct=5.56},{npc=7050,pct=5.26},{npc=3193,pct=5},{npc=3535,pct=4.54},{npc=5481,pct=3.57}},nodes={{obj=1618,pct=100},{obj=3724,pct=100},{obj=657382,pct=0}},vendorPrice=40,vendors={{npc=1313},{npc=3490},{npc=3548}},zones={{map=1413,n=69},{map=1420,n=38},{map=1426,n=30},{map=1421,n=22},{map=1432,n=15}}}
+t[2449]={drops={{npc=2091,pct=100},{npc=9118,pct=10},{npc=9601,pct=5.26},{npc=1955,pct=5},{npc=12836,pct=4.76},{npc=1954,pct=4.55},{npc=3784,pct=4.35},{npc=3535,pct=4.29},{npc=2166,pct=4.04},{npc=10641,pct=3.77}},nodes={{obj=1619,pct=100},{obj=3726,pct=100}},vendorPrice=80,vendors={{npc=844},{npc=1313},{npc=3490},{npc=4083},{npc=8305},{npc=14846},{npc=3548},{npc=4878},{npc=1302}},zones={{map=1413,n=52},{map=1433,n=30},{map=1420,n=25},{map=1436,n=23},{map=1426,n=21}}}
+t[2589]={drops={{npc=1245,pct=100},{npc=1414,pct=100},{npc=11318,pct=100},{npc=12658,pct=66.67},{npc=500,pct=56.76},{npc=2361,pct=53.85},{npc=1380,pct=53},{npc=117,pct=52.38},{npc=3120,pct=51.11},{npc=103,pct=50}}}
+t[2996]={drops={{npc=3715,pct=3.31},{npc=4096,pct=3.31},{npc=2850,pct=0.69},{npc=3528,pct=0.4},{npc=2186,pct=0.26},{npc=3530,pct=0.24},{npc=711,pct=0.16},{npc=335,pct=0.14},{npc=1206,pct=0.14},{npc=1014,pct=0.1}}}
 t[3371]={vendorPrice=4,vendors={{npc=66},{npc=777},{npc=843},{npc=844},{npc=958},{npc=960},{npc=983},{npc=989},{npc=1148},{npc=1250},{npc=1257},{npc=1286},{npc=1313},{npc=1325},{npc=1326},{npc=1453},{npc=1456},{npc=1457},{npc=1465},{npc=1692},{npc=2118,price=4},{npc=2225},{npc=2380},{npc=2381},{npc=2393,price=4},{npc=2480},{npc=2481},{npc=2622},{npc=2810},{npc=2812}}}
 t[247786]={vendorPrice=10,vendors={{npc=1318},{npc=3012},{npc=3346},{npc=4228},{npc=4617},{npc=5158},{npc=5757},{npc=5758},{npc=15419},{npc=257004},{npc=257020}}}
 end)()

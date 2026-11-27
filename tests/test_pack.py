@@ -44,13 +44,27 @@ def test_fixture_is_complete(fc):
     assert d.gather[186] is not None and d.pathOverrides is not None and d.trainers[197] is not None
 
 
+def _toc_files():
+    toc = (PACK / "ForeverCompendium_Data.toc").read_text(encoding="utf-8").splitlines()
+    return [line.strip() for line in toc if line.strip().endswith(".lua")]
+
+
+def _real_pack():
+    lua = lupa51.LuaRuntime(unpack_returned_tuples=True)
+    loadstring = lua.eval("loadstring")
+    for name in _toc_files():
+        loadstring((PACK / name).read_text(encoding="utf-8"), "@" + name)("x", lua.table())
+    count = lua.eval("function(t) local n = 0 for _ in pairs(t) do n = n + 1 end return n end")
+    return lua.globals().FCData, count
+
+
 @pytest.mark.skipif(not PACK.is_dir(), reason="ForeverCompendium_Data has not been built")
 def test_real_pack_loads_in_lua_5_1():
     lua = lupa51.LuaRuntime(unpack_returned_tuples=True)
     loadstring = lua.eval("loadstring")
     toc = (PACK / "ForeverCompendium_Data.toc").read_text(encoding="utf-8").splitlines()
     files = [line.strip() for line in toc if line.strip().endswith(".lua")]
-    assert files == ["Meta.lua", "Recipes.lua", "Items.lua", "Sources.lua", "Places.lua"]
+    assert files[:3] == ["Meta.lua", "Recipes.lua", "Items.lua"]
     for name in files:
         chunk = loadstring((PACK / name).read_text(encoding="utf-8"), "@" + name)
         assert not isinstance(chunk, tuple), chunk
@@ -75,7 +89,7 @@ def test_real_pack_loads_in_lua_5_1():
 def test_real_pack_creature_and_zone_tables_are_consistent():
     lua = lupa51.LuaRuntime(unpack_returned_tuples=True)
     loadstring = lua.eval("loadstring")
-    for name in ("Meta.lua", "Recipes.lua", "Items.lua", "Sources.lua", "Places.lua"):
+    for name in _toc_files():
         loadstring((PACK / name).read_text(encoding="utf-8"), "@" + name)("x", lua.table())
     d = lua.globals().FCData
     for table in ("npcDrops", "npcSkins", "npcSells", "npcTrains"):
@@ -89,3 +103,36 @@ def test_real_pack_creature_and_zone_tables_are_consistent():
     assert 2447 in [gathered[i] for i in range(1, len(gathered) + 1, 2)]
     ranged = [m for _, m in d.maps.items() if m.low and m.high]
     assert sum(1 for m in ranged if m.rect) >= 0.9 * len(ranged)
+
+
+@pytest.mark.skipif(not PACK.is_dir(), reason="ForeverCompendium_Data has not been built")
+def test_real_pack_covers_the_full_database():
+    d, count = _real_pack()
+    assert count(d["items"]) > 25000 and d["items"][25].name == "Worn Shortsword"
+    assert d["items"][25].req == 1
+    assert count(d.npcs) > 10000
+    for table in ("npcDrops", "npcSkins", "npcSells", "npcTrains"):
+        assert all(d.npcs[k] is not None for k in d[table].keys()), table
+    for table, step in (("npcDrops", 2), ("npcSkins", 2), ("npcSells", 1)):
+        for _, row in d[table].items():
+            assert all(d["items"][row[i]] is not None for i in range(1, len(row) + 1, step)), table
+    assert max(len(src.drops) for _, src in d.sources.items() if src.drops) <= 10
+    assert max(len(src.skins) for _, src in d.sources.items() if src.skins) <= 5
+    assert max(len(row) for _, row in d.npcDrops.items()) <= 60          # 30 items, 2 values each
+    assert max(len(row) for _, row in d.npcSells.items()) <= 60
+    assert max(len(row) for _, row in d.mapNpcs.items()) <= 200
+    assert all(d.npcs[n] is not None for _, row in d.mapNpcs.items() for n in row.values())
+    for _, src in d.sources.items():
+        for key in ("vendors", "drops", "skins"):
+            assert all(d.npcs[e.npc] is not None for e in (src[key] or {}).values())
+
+
+def test_fixture_reverse_tables_only_name_things_in_the_fixture(fc):
+    fc.data()
+    d = fc.lua.globals().FCData
+    for table in ("npcDrops", "npcSkins", "npcSells", "npcTrains"):
+        assert all(d.npcs[k] is not None for k in d[table].keys()), table
+    for table, step in (("npcDrops", 2), ("npcSkins", 2), ("npcSells", 1), ("mapGather", 2)):
+        for _, row in d[table].items():
+            assert all(d["items"][row[i]] is not None for i in range(1, len(row) + 1, step)), table
+    assert all(d.npcs[n] is not None for _, row in d.mapNpcs.items() for n in row.values())
