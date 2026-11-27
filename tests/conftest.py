@@ -55,3 +55,26 @@ class FC:
 @pytest.fixture
 def fc():
     return FC()
+
+
+@pytest.fixture
+def state(fc):
+    """Builds the Lua table State.Get() returns, without calling the game."""
+
+    def build(level=1, professions=(), open=None, zone=("Elwynn Forest", ""), zone_map=None,
+              instance=None, quest=None, pinned=None):
+        lua = fc.lua
+        profs = lua.table()
+        for i, (line, name, skill, mx) in enumerate(professions, 1):
+            profs[i] = lua.table_from({"skillLine": line, "name": name, "skill": skill, "max": mx})
+        z = lua.table_from({"name": zone[0], "subzone": zone[1], "inInstance": instance is not None})
+        if zone_map is not None:
+            z["map"] = zone_map
+        if instance is not None:
+            z["instanceName"] = instance
+        s = lua.table_from({"level": level})
+        s["zone"], s["professions"] = z, profs
+        s["openProfession"], s["quest"], s["pinned"] = open, quest, pinned
+        return s
+
+    return build
