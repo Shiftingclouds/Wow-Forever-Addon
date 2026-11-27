@@ -1,0 +1,76 @@
+local ADDON, ns = ...
+
+-- Web addresses. The game cannot open a browser, so the address is shown in
+-- a small box, selected, ready to copy.
+local UI = ns.UI
+
+local WOWHEAD = "https://www.wowhead.com/forever/"
+local KINDS = { spell = true, item = true }
+
+-- kind is "spell" or "item"; nil for anything else.
+function UI.WowheadURL(kind, id)
+    if not KINDS[kind] or type(id) ~= "number" then return nil end
+    return WOWHEAD .. kind .. "=" .. string.format("%d", id)
+end
+
+local box
+
+local function selectAll()
+    box.edit:SetFocus()
+    box.edit:HighlightText()
+end
+
+local function build()
+    local T, W = ns.Theme, ns.Widgets
+    local L, S = T.layout, T.space
+    box = CreateFrame("Frame", "ForeverCompendiumLinkBox", UIParent, "BackdropTemplate")
+    W.Backdrop(box, "bg", "accent")
+    box:SetSize(L.linkWidth, L.linkHeight)
+    box:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+    box:SetFrameStrata("DIALOG")
+    box:SetToplevel(true)
+    box:SetClampedToScreen(true)
+    box:EnableMouse(true)
+    box:Hide()
+    tinsert(UISpecialFrames, "ForeverCompendiumLinkBox")
+
+    local heading = W.Heading(box, "Web address")
+    heading:SetPoint("TOPLEFT", box, "TOPLEFT", S.m, -S.m)
+
+    local edit = CreateFrame("EditBox", nil, box, "BackdropTemplate")
+    W.Backdrop(edit, "panel")
+    edit:SetPoint("TOPLEFT", heading, "BOTTOMLEFT", 0, -S.s)
+    edit:SetPoint("RIGHT", box, "RIGHT", -S.m, 0)
+    edit:SetHeight(L.button)
+    edit:SetFont(T.font.body, T.size.body, "")
+    edit:SetTextColor(W.Color("text"))
+    edit:SetTextInsets(S.s, S.s, 0, 0)
+    edit:SetAutoFocus(false)
+    edit:SetScript("OnEscapePressed", function() box:Hide() end)
+    edit:SetScript("OnEnterPressed", function() box:Hide() end)
+    -- the address cannot be edited: typing puts it back and selects it again
+    edit:SetScript("OnTextChanged", function(self, userInput)
+        if userInput then
+            self:SetText(box.url or "")
+            self:HighlightText()
+        end
+    end)
+    edit:SetScript("OnEditFocusGained", function(self) self:HighlightText() end)
+    edit:SetScript("OnMouseUp", function() selectAll() end)
+    box.edit = edit
+
+    box.hint = W.Text(box, "Press Ctrl+C, then Escape", true)
+    box.hint:SetPoint("TOPLEFT", edit, "BOTTOMLEFT", 0, -S.s)
+
+    local close = W.Button(box, "Close", function() box:Hide() end)
+    close:SetPoint("BOTTOMRIGHT", box, "BOTTOMRIGHT", -S.m, S.m)
+    UI.linkBox = box
+end
+
+function UI.ShowLink(url)
+    if not box then build() end
+    box.url = url or ""
+    box.edit:SetText(box.url)
+    box:Show()
+    selectAll()
+end

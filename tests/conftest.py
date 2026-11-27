@@ -36,6 +36,29 @@ class FC:
                 files.append("ForeverCompendium/" + line)
         self.load(*files)
 
+    def toc_files(self, toc="ForeverCompendium/ForeverCompendium.toc"):
+        """Lua files named in a .toc, in order, as paths relative to the repository root."""
+        toc = self._resolve(toc)
+        folder = toc.parent.relative_to(ROOT).as_posix()
+        files = []
+        for line in toc.read_text(encoding="utf-8").splitlines():
+            line = line.strip().replace("\\", "/")
+            if line and not line.startswith("#"):
+                files.append(folder + "/" + line)
+        return files
+
+    def load_all(self, data_addon=True):
+        """Loads the UI stub, then every file in the addon's .toc in order.
+
+        data_addon=True makes C_AddOns.LoadAddOn("ForeverCompendium_Data") run the
+        test fixture into FCData; False simulates a missing or disabled data addon."""
+        self._run(ROOT / "tests" / "lua" / "uistub.lua", ())
+        if data_addon:
+            fixture = ROOT / "tests" / "fixtures" / "data_small.lua"
+            self.lua.globals().UIStub.onLoadData = lambda: self._run(
+                fixture, ("ForeverCompendium_Data", self.lua.table()))
+        self.load(*self.toc_files())
+
     def data(self, path="tests/fixtures/data_small.lua"):
         p = self._resolve(path)
         if not p.exists():

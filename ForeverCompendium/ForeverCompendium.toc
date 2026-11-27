@@ -5,6 +5,7 @@
 ## SavedVariables: ForeverCompendiumDB
 ## OptionalDeps: Auctionator, TomTom
 ## X-License: GPL-3.0
+## AddonCompartmentFunc: ForeverCompendium_OnCompartmentClick
 
 Core\Init.lua
 Core\Game.lua
@@ -16,4 +17,11 @@ Core\State.lua
 Core\Path.lua
 Core\Suggest.lua
 Core\Search.lua
+Core\Nav.lua
 UI\Theme.lua
+UI\Widgets.lua
+UI\List.lua
+UI\Window.lua
+UI\Link.lua
+UI\MinimapButton.lua
+UI\Pages\Home.lua

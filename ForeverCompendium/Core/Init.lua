@@ -65,6 +65,15 @@ for _, event in ipairs({
 end
 
 SLASH_FOREVERCOMPENDIUM1 = "/fc"
+-- /fc opens or closes the window; /fc <text> opens the search results for text.
+-- Without the UI (it failed to load) /fc still answers with the version.
 SlashCmdList["FOREVERCOMPENDIUM"] = function(msg)
-    ns.Print("Forever Compendium " .. ns.VERSION)
+    local text = (msg or ""):match("^%s*(.-)%s*$")
+    if not ns.UI then
+        ns.Print("Forever Compendium " .. ns.VERSION)
+    elseif text == "" then
+        ns.UI.Toggle()
+    else
+        ns.UI.Search(text)
+    end
 end

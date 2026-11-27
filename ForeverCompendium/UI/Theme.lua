@@ -27,4 +27,15 @@ ns.Theme = {
     space = { xs = 4, s = 8, m = 12, l = 16, xl = 24 },
     rowHeight = 24,
     window = { width = 880, height = 580 },
+    layout = {
+        border = 1, titleBar = 32, nav = 160, search = 220, header = 36, footer = 28,
+        button = 22, scrollBar = 4, icon = 20, linkWidth = 460, linkHeight = 108,
+        minimapButton = 31, minimapIcon = 18, minimapBack = 24, minimapRing = 50, minimapOutside = 5,
+    },
+    texture = {
+        flat = "Interface\\Buttons\\WHITE8x8",
+        minimapIcon = "Interface\\Icons\\INV_Misc_Book_09",
+        -- the game's own minimap button art (file IDs, present in the Forever client)
+        minimapRing = 136430, minimapBack = 136467, minimapHighlight = 136477,
+    },
 }

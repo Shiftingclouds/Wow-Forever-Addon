@@ -3,3 +3,19 @@
 ## Task 1: addon loads
 
 - [ ] Log in, type `/console scriptErrors 1` once, then `/fc`. Expected: chat shows `Forever Compendium 0.1.0`, no error window.
+
+## Task 10: window shell
+
+Note: `/fc` now opens and closes the window instead of printing the version (Task 1's line above is superseded).
+
+- [ ] `/fc` opens the window; it is centred the first time and looks like the default theme's frame (flat dark panels, 1-pixel borders, left navigation `Suggested`, `Crafting`, `Professions`, `Favourites`, `Recent`, search box top right, footer line with the data build). No error window.
+- [ ] Drag the window by its title bar, `/reload`, `/fc`: it is where it was left.
+- [ ] Escape closes it (when the search box has the cursor, the first Escape leaves the box, the second closes the window).
+- [ ] The key binding appears under Options > Keybindings > (AddOns) > Forever Compendium as `Open or close the Compendium`; bind a key; the key opens and closes the window.
+- [ ] The minimap button opens and closes the window; dragging it moves it around the minimap; after `/reload` it is where it was left. The AddOns compartment entry (the addon list button by the minimap) also opens and closes it.
+- [ ] Typing `linen` in the search box lists results (Linen Cloth, Bolt of Linen Cloth, ...); `/fc linen` opens the same results. Clicking a result shows `This page is not built yet.` (the recipe and item pages come in later tasks) and no error.
+- [ ] `Crafting` and `Professions` show `This page is not built yet.`; `Suggested` shows the Favourites and Recent lists.
+- [ ] Disable `ForeverCompendium_Data` in the AddOns list, reload, `/fc`: the window shows only `The data addon (ForeverCompendium_Data) is not installed or is turned off. Enable it in the AddOns list and reload.`, no navigation or search box, and no error. Re-enable it afterwards.
+- [ ] Wowhead addresses: open `https://www.wowhead.com/forever/spell=2331` (a recipe: Minor Mana Potion) and `https://www.wowhead.com/forever/item=2589` (an item: Linen Cloth) in a browser; each opens the right page. If the pattern is wrong, report it (it is built in one place, `ns.UI.WowheadURL` in UI/Link.lua, and Tasks 11 and 12 use it).
+- [ ] (Carried from the Task 8 review, which could not verify it in the game.) The open profession window is recognised: open a profession window (for example Tailoring or First Aid), then `/fc`. No UI shows the open profession yet, so for now only check there is no error; the visible check (the profession page and "You are here" strip pick the open profession) is made when Tasks 11 and 12 add those pages.
+- [ ] (Carried from the Task 8 review.) First Aid and Cooking are listed among the character's professions: on a character that has learned both, check they appear when the Professions page (Task 12) exists; for now `/fc` gives no error on that character.
