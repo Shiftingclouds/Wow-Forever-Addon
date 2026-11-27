@@ -1016,6 +1016,57 @@ Add a test that a creature with rank 1 carries `rank == 1`. In tests/test_pack.p
 
 ---
 
+### Task 20: Full database coverage
+
+Added by the owner on 2026-11-26: "the full database is fine, I have the space on my computer and it can handle processing." Runs after Task 17 and before Task 18.
+
+Until now the data pack held only what crafting touches: materials, products, the creatures and vendors behind them. The owner wants a true compendium, so the pack now covers every item and every creature the open database knows. The pack format does not change; there is simply far more in it.
+
+**Files:**
+- Modify: `tools/fc_tools/sources.py`, `tools/fc_tools/build.py`
+- Regenerate: `ForeverCompendium_Data/*`, `tests/fixtures/data_small.lua`
+- Test: `tests/test_sources_build.py`, `tests/test_pack.py`
+
+**Changes to what the build puts in the pack:**
+- **Items:** every item in ForeverDB's `item` table, plus every recipe material, product, and recipe item as before. `items[id] = { name, quality }` as now, plus `req = <required level>` when ForeverDB's item row has a required level above 0.
+- **Sources:** `sources[id]` for every item that has any source. Drop lists keep the best 10 per item (was 5). Skinning lists keep the best 5. Vendor lists keep at most 40, as now. `vendorPrice`, `nodes`, `zones`, `world` as now.
+- **Creatures:** every ForeverDB creature that has a name and at least one of: a map spot, a drop or skinning entry in ForeverDB, something it sells, a profession it teaches. Fields as Task 17 defined (`name`, `spots`, `min`, `max`, `rank`, `sub`).
+- **Reverse tables, rule change from Task 17:** `npcDrops` and `npcSkins` are built from ForeverDB's complete `drop` and `skin` tables (every listed source, not only the entries kept in `sources`), best chance first, at most 30 items per creature, restricted to items that are in `items`. `npcSells` lists everything a vendor sells, ordered by item name, at most 60. `npcTrains` as before.
+- **Zones:** `mapNpcs[uiMap]` lists the creatures with a spot on that map that sell, teach, or drop something, ordered by name, at most 200 per map. `mapGather` and `maps[...].rect` as Task 17 defined.
+- **Fixture mode** (`--fixture`): scope is unchanged (only what the six recipes reference). The reverse tables in the fixture are restricted to creatures and items that are in the fixture.
+- **Report** (`build/report.md`): counts for every table; the size of each data file and the total; and three measurements taken by loading the generated files in `lupa.lua51`: load time in seconds, memory in megabytes (`collectgarbage("count")` before and after), and the time of `Search.Find("lin", 30)` against the full pack (load the addon's Core files the way tests/conftest.py does).
+- **Limits:** if loading takes more than 5 seconds or more than 200 MB in that measurement, stop and report instead of committing the data; the controller will decide how to split it.
+
+- [ ] **Step 1: Write the failing tests.** In tests/test_sources_build.py, with the hand-built `db` fixture extended as needed:
+
+```python
+def test_all_items_are_included(db):
+    out = assemble_items(db)            # whatever helper build.py uses to choose the item set
+    assert set(db["item"].keys()) <= set(out)
+
+def test_drop_lists_keep_ten(db):
+    drops = build_sources(db, {2589}, node_names=set())["sources"][2589]["drops"]
+    known = [d["pct"] for d in drops if d["pct"] > 0]
+    assert len(drops) == 10 and known == sorted(known, reverse=True)
+
+def test_npc_drops_come_from_the_complete_table(db):
+    out = build_sources(db, {2589}, node_names=set())
+    assert set(out["npcDrops"].keys()) == ALL_NPCS_DROPPING_2589      # including those outside the best 10
+
+def test_creature_needs_a_reason_to_be_included(db):
+    out = build_sources(db, set(db["item"].keys()), node_names=set())
+    assert NAMELESS_NPC not in out["npcs"] and NPC_WITH_NO_ROLE_AND_NO_SPOT not in out["npcs"]
+```
+
+(Give the `db` fixture at least twelve creatures dropping item 2589 so the cap is exercised, one creature with no name, and one with a name but no spot and no role; replace the capitalised names with the fixture's own values.) In tests/test_pack.py, against the real pack: more than 25,000 items; `items[25].name == "Worn Shortsword"`; more than 10,000 creatures; every key of `npcDrops`, `npcSkins`, `npcSells`, `npcTrains` exists in `npcs`; every item id inside those tables exists in `items`; no drop list in `sources` has more than 10 entries; no `npcDrops` list has more than 30 items; no `mapNpcs` list has more than 200. Against the fixture: every creature and item id in its reverse tables exists in the fixture's `npcs` and `items`.
+
+- [ ] **Step 2: Run; expect failure. Implement. Run; expect pass.**
+- [ ] **Step 3: Rebuild, regenerate the fixture, take the three measurements, run the full suite** (every existing test must still pass; a test that pinned the old limit of 5 drops is the one kind of existing expectation you may update, and say so in the report), **and deploy.**
+- [ ] **Step 4: Owner check (in game)** (append to the checklist under "Task 20"): the first time the Compendium window opens after login, note how long the game pauses; if it is more than about two seconds, say so.
+- [ ] **Step 5: Commit** — `git commit -m "feat: full database coverage for items and creatures"`
+
+---
+
 ### Task 18: Links, creature and zone views, directions
 
 Added by the owner on 2026-11-26 (wiki-style linking). Runs after Task 17 and before Task 19.
@@ -1312,7 +1363,7 @@ Do this task last, after Tasks 16 and 15, when the owner is ready to review the 
 
 ## Task order (amended 2026-11-26)
 
-The owner added the profession window helper (Task 16) and wiki-style linking (Tasks 17 to 19) while the plan was running. Run order: 1 to 10, then 17, 18, 19, then 11, 12, 13, then 16, then 15. Task 14 (look) stays deferred until the owner asks. Tasks 11, 12, 13, and 16 render every item, recipe, creature, zone, and profession name through the link widgets of Task 19.
+The owner added the profession window helper (Task 16) and wiki-style linking (Tasks 17 to 19) while the plan was running. Run order: 1 to 10, then 17, 20 (full database, added the same day), 18, 19, then 11, 12, 13, then 16, then 15. Task 14 (look) stays deferred until the owner asks. Tasks 11, 12, 13, and 16 render every item, recipe, creature, zone, and profession name through the link widgets of Task 19.
 
 ## Not in this plan
 

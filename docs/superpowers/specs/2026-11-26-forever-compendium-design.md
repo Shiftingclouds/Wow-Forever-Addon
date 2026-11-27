@@ -575,15 +575,16 @@ What that means in this design (Claude's working-through, open to overrule):
   chance, what it sells or teaches.
 - **Zone page.** Level range, continent, what can be gathered there, who is
   there, and directions from where the character stands.
-- **Directions are a heading, not a route.** "Blasted Lands is south-east of
-  you, about 2,400 yards", or which continent it is on, plus a map pin. Travel
-  routes (flight paths, boats, portals) are a separate later project; the open
-  travel data for it exists in ForeverDB.
-- **Coverage follows the crafting data.** Creature and zone pages exist for
-  creatures that drop, sell, or teach something a recipe uses, and for the
-  zones they and the gathering nodes are in. Covering every creature and item
-  in the game means shipping the full database (about 12 MB); that is a later
-  decision.
+- **Directions start as a heading.** "Blasted Lands is south-east of you,
+  about 2,400 yards", or which continent it is on, plus a map pin.
+- **Coverage is the full database.** Asked whether to ship everything, the
+  owner said: "the full database is fine, I have the space on my computer and
+  it can handle processing." The data addon therefore covers every item and
+  every creature the open database knows, not only what crafting touches.
+  Quests are not included; Questie keeps that job.
+- **Travel routes are wanted.** The owner: "I would like real travel route
+  guidance too yes." That is the next project after this one (see "Order of
+  work"); until it is built, directions stay a heading and a distance.
 
 ## Profession window helper (owner's request, 2026-11-26)
 
@@ -630,6 +631,17 @@ window is open. The owner approved this description ("perfect"):
 - This is the second thing allowed to appear without the player opening the
   Compendium window, alongside the craft request alert. The anti-goal on
   nagging otherwise stands.
+
+## Projects after this one (as of 2026-11-26)
+
+1. **Travel routes.** Step-by-step guidance from where the character stands to
+   a zone, creature, or vendor: which flight path, boat, zeppelin, or portal to
+   take. Needs its own design: the flight network and what the character has
+   unlocked, boat timetables, hearthstone and class teleports. The open travel
+   data (Shortest Path Forever, GPL-3.0, carried in ForeverDB) is the starting
+   point.
+2. **Craft requests.** The chat alert, quick reply, and trading help pages.
+3. **Dungeons.** Maps, routes, where you are in a dungeon.
 
 ## Left to the builder
 
