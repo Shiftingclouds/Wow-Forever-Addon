@@ -8,5 +8,6 @@
 
 Core\Init.lua
 Core\Recipes.lua
+Core\Sources.lua
 Core\Search.lua
 UI\Theme.lua

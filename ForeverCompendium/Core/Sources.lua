@@ -1,0 +1,142 @@
+local ADDON, ns = ...
+
+-- "Where do I get this item": nearest vendor, recipes, gathering, drops.
+-- Game-free: reads ns.Data at call time and never raises when it is missing.
+local Sources = {}
+ns.Sources = Sources
+
+local floor = math.floor
+
+local function npcName(id)
+  local data = ns.Data
+  local npc = data and data.npcs and data.npcs[id]
+  return (npc and npc.name) or ("NPC " .. tostring(id))
+end
+
+local function mapRecord(map)
+  local data = ns.Data
+  if map == nil or not data or not data.maps then return nil end
+  return data.maps[map]
+end
+
+local function spotsOf(id)
+  local data = ns.Data
+  local npc = data and data.npcs and data.npcs[id]
+  return npc and npc.spots or nil
+end
+
+-- No decimals at 10 and above, one decimal below.
+local function percent(pct)
+  local tenth = floor(pct * 10 + 0.5) / 10
+  if tenth >= 10 then return string.format("%d", floor(pct + 0.5)) end
+  return string.format("%.1f", tenth)
+end
+
+-- npcID|nil, spot|nil. Closest on the zone's map, else a sibling map (same
+-- parent), else any spot, else the first NPC with no spot.
+function Sources.Nearest(npcIDs, zone)
+  if not npcIDs or #npcIDs == 0 then return nil, nil end
+  zone = zone or {}
+  local map, x, y = zone.map, zone.x, zone.y
+  local located = x ~= nil and y ~= nil
+  if map ~= nil then
+    local best, bestSpot, bestDist
+    for i = 1, #npcIDs do
+      local spots = spotsOf(npcIDs[i])
+      for j = 1, spots and #spots or 0 do
+        local s = spots[j]
+        if s[1] == map then
+          local d = located and ((s[2] - x) ^ 2 + (s[3] - y) ^ 2) or 0
+          if not best or d < bestDist then best, bestSpot, bestDist = npcIDs[i], s, d end
+        end
+      end
+      if best and not located then return best, bestSpot end
+    end
+    if best then return best, bestSpot end
+    local rec = mapRecord(map)
+    local parent = rec and rec.parent
+    if parent ~= nil then
+      for i = 1, #npcIDs do
+        local spots = spotsOf(npcIDs[i])
+        for j = 1, spots and #spots or 0 do
+          local other = mapRecord(spots[j][1])
+          if other and other.parent == parent then return npcIDs[i], spots[j] end
+        end
+      end
+    end
+  end
+  for i = 1, #npcIDs do
+    local spots = spotsOf(npcIDs[i])
+    if spots and spots[1] then return npcIDs[i], spots[1] end
+  end
+  return npcIDs[1], nil
+end
+
+local function chanceText(prefix, id, pct)
+  local text = prefix .. npcName(id)
+  if pct then text = text .. " (" .. percent(pct) .. "%)" end
+  return text
+end
+
+function Sources.For(itemID, zone)
+  local out = {}
+  local data = ns.Data
+  if not data or itemID == nil then return out end
+  local src = data.sources and data.sources[itemID]
+
+  if src and src.vendors and #src.vendors > 0 then
+    local ids, byNpc = {}, {}
+    for i = 1, #src.vendors do
+      ids[i] = src.vendors[i].npc
+      byNpc[ids[i]] = src.vendors[i]
+    end
+    local npc, spot = Sources.Nearest(ids, zone)
+    if npc then
+      local entry = { kind = "vendor", npc = npc,
+        price = src.vendorPrice or byNpc[npc].price }
+      local text = "Sold by " .. npcName(npc)
+      if spot then
+        entry.map, entry.x, entry.y = spot[1], spot[2], spot[3]
+        local rec = mapRecord(spot[1])
+        if rec and rec.name then text = text .. ", " .. rec.name end
+      end
+      entry.text = text
+      out[#out + 1] = entry
+    end
+  end
+
+  local recipes = ns.Recipes and ns.Recipes.Making(itemID) or {}
+  for i = 1, #recipes do
+    local r = recipes[i]
+    local prof = data.professions and data.professions[r.skillLine]
+    out[#out + 1] = { kind = "craft", recipe = r.spell,
+      text = "Made with " .. (prof and prof.name or "a profession") .. ": "
+        .. (r.name or ("Recipe " .. tostring(r.spell))) }
+  end
+
+  if src then
+    if src.nodes and src.nodes[1] then
+      local obj = data.objs and data.objs[src.nodes[1].obj]
+      local text = "Gathered from " .. (obj and obj.name or ("object " .. tostring(src.nodes[1].obj)))
+      local names = {}
+      for i = 1, src.zones and #src.zones or 0 do
+        local rec = mapRecord(src.zones[i].map)
+        if rec and rec.name and #names < 3 then names[#names + 1] = rec.name end
+      end
+      if #names > 0 then text = text .. " in " .. table.concat(names, ", ") end
+      out[#out + 1] = { kind = "gather", text = text }
+    end
+    for i = 1, src.skins and #src.skins or 0 do
+      local s = src.skins[i]
+      out[#out + 1] = { kind = "skin", npc = s.npc, text = chanceText("Skinned from ", s.npc, s.pct) }
+    end
+    for i = 1, src.drops and #src.drops or 0 do
+      local d = src.drops[i]
+      out[#out + 1] = { kind = "drop", npc = d.npc, text = chanceText("Dropped by ", d.npc, d.pct) }
+    end
+    if src.world then
+      out[#out + 1] = { kind = "world", text = "World drop from enemies level " .. src.world .. " and up" }
+    end
+  end
+  return out
+end
