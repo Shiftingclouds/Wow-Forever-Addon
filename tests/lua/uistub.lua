@@ -476,7 +476,7 @@ C_Item = {
     RequestLoadItemDataByID = function(id) UIStub.requested[#UIStub.requested + 1] = id end,
 }
 
--- Map pins: each call is recorded in UIStub.mapCalls as one string of its name
+-- Map pins (C_Map.OpenWorldMap and the global OpenWorldMap both exist): each call is recorded in UIStub.mapCalls as one string of its name
 -- and arguments; UIStub.fail[name] = true makes that call raise.
 UIStub.mapCalls, UIStub.fail, UIStub.canWaypoint, UIStub.inCombat = {}, {}, true, false
 
@@ -490,6 +490,7 @@ end
 function InCombatLockdown() return UIStub.inCombat end
 function OpenWorldMap(map) recordMap("OpenWorldMap", map) end
 C_Map = {
+    OpenWorldMap = function(map) recordMap("C_Map.OpenWorldMap", map) end,
     CanSetUserWaypointOnMap = function(map)
         recordMap("CanSetUserWaypointOnMap", map)
         return UIStub.canWaypoint
@@ -513,7 +514,11 @@ function UIStub.InstallTomTom()
     TomTom = {}
     function TomTom:AddWaypoint(map, x, y, opts)
         if self ~= TomTom then error("AddWaypoint called without self") end
-        recordMap("TomTom:AddWaypoint", map, x, y, "title=" .. tostring(opts.title), "from=" .. tostring(opts.from))
+        local keys, parts = {}, {}
+        for k in pairs(opts) do keys[#keys + 1] = k end
+        table.sort(keys)
+        for i, k in ipairs(keys) do parts[i] = k .. "=" .. tostring(opts[k]) end
+        recordMap("TomTom:AddWaypoint", map, x, y, table.concat(parts, " "))
         return { map, x, y }
     end
 end

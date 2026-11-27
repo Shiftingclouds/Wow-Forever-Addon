@@ -31,15 +31,18 @@ local function hasTomTom()
     return type(TomTom) == "table" and TomTom.AddWaypoint ~= nil
 end
 
--- true, false (the game says no) or nil (the question itself failed)
+-- false when the game says no or the question itself fails
 local function canUserWaypoint(map)
     local ok, can = try(field(C_Map, "CanSetUserWaypointOnMap"), map)
-    if not ok then return nil end
-    return can and true or false
+    return ok and can and true or false
 end
 
+-- TomTom options (core\waypoints.lua, TomTom:AddWaypoint): crazy, the arrow
+-- follows this waypoint whatever the auto-queue setting; persistent = false,
+-- not saved across sessions; silent, TomTom prints no chat line.
 local function pinTomTom(map, x, y, label)
-    return (try(TomTom.AddWaypoint, TomTom, map, x, y, { title = label, from = FROM }))
+    return (try(TomTom.AddWaypoint, TomTom, map, x, y,
+        { title = label, from = FROM, crazy = true, persistent = false, silent = true }))
 end
 
 local function pinBlizzard(map, x, y)
@@ -50,34 +53,37 @@ local function pinBlizzard(map, x, y)
 end
 
 -- The world map may be closed to addons in combat: leave it shut then.
+-- C_Map.OpenWorldMap is preferred: opening the map through the global from
+-- addon code can leave the map's state tainted for the session (noted by
+-- Questie and ForeverLevelingBiS on this client).
 local function openMap(map)
     local ok, inCombat = try(InCombatLockdown)
     if ok and inCombat then return false end
+    local open = field(C_Map, "OpenWorldMap")
+    if open ~= nil then return (try(open, map)) end
     return (try(OpenWorldMap, map))
 end
 
--- A click on a Show on map button. Answers in chat only when the pin could
--- not be placed or the map could not be opened.
+-- The game's own pin, when this map allows one; true when it was placed.
+local function gamePin(map, x, y)
+    if Waypoint.Plan(false, canUserWaypoint(map)) ~= "blizzard" then return false end
+    return pinBlizzard(map, x, y)
+end
+
+-- A click on a Show on map button. TomTom's waypoint when TomTom is there,
+-- else (or when TomTom raises) the game's own pin; then the map opens.
+-- Answers in chat only when no pin could be placed, or the map stayed shut.
 function Waypoint.Show(map, x, y, label)
     label = label or "this place"
-    local pinned, failed = false, false
-    local tomtom = hasTomTom()
-    local can = false
-    if not tomtom then
-        can = canUserWaypoint(map)
-        if can == nil then failed, can = true, false end
-    end
-    local plan = Waypoint.Plan(tomtom, can)
-    if plan == "tomtom" then
+    local pinned = false
+    if Waypoint.Plan(hasTomTom(), false) == "tomtom" then
         pinned = pinTomTom(map, x, y, label)
-    elseif plan == "blizzard" then
-        pinned = pinBlizzard(map, x, y)
     end
-    if plan ~= "mapOnly" and not pinned then failed = true end
+    if not pinned then pinned = gamePin(map, x, y) end
     local opened = openMap(map)
-    if failed or (not pinned and not opened) then
+    if not pinned then
         ns.Print("Could not place a map pin for " .. label .. ".")
-    elseif pinned and not opened then
+    elseif not opened then
         ns.Print("Open your map to see the pin for " .. label .. ".")
     end
 end
