@@ -61,7 +61,8 @@ end
 -- The state can lag the game by a moment, so the click re-reads the open
 -- profession and the live skill (both plain synchronous reads) before crafting:
 -- a recipe of another profession is never sent, and the batch never runs past
--- the step's end. On a mismatch it refreshes instead of crafting.
+-- the step's end. On a mismatch it refreshes the state and redraws the panel
+-- instead of crafting (the state may see no change, so the redraw is its own).
 local function liveSkill(skillLine)
     local ok, list = pcall(ns.Game.Professions)
     if not ok or type(list) ~= "table" then return nil end
@@ -77,6 +78,7 @@ local function craftClicked()
     if not now or now.kind ~= "craft" or now.enchant or now.unknown or (now.craftCount or 0) <= 0 then return end
     if ns.Game.OpenProfession() ~= view.skillLine then
         ns.State.Refresh()
+        Helper.Refresh()
         return
     end
     local count = now.craftCount
@@ -84,6 +86,7 @@ local function craftClicked()
     if skill then count = math.min(count, now.to - skill) end
     if count < 1 then
         ns.State.Refresh()
+        Helper.Refresh()
         return
     end
     if ns.Game.Craft(now.spell, count) then crafting = now.spell end
@@ -367,12 +370,6 @@ function Helper.Refresh()
         ns.ReportOnce("helper|" .. tostring(err),
             "Forever Compendium: error drawing the profession helper: " .. tostring(err))
     end
-end
-
--- Show the panel again after the x (it still needs an open profession window).
-function Helper.Show()
-    dismissed = false
-    Helper.Refresh()
 end
 
 function Helper.Hide()

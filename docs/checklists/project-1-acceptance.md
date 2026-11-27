@@ -38,6 +38,7 @@ Lines marked Optional only apply if the situation ever comes up while you play; 
 - [ ] Hold the mouse over a material's icon or name. A small card appears showing its name, how many you have in bags and bank, up to three places to get it, and a line like `+N more: click to see all`. The card sits beside the item and does not cover it. It stays on the screen when the item is near the edge, does not flicker, and does not stop you clicking. Clicking the item opens its page.
 - [ ] Open an item page, then a creature page from it, then a zone page from that. Press `Back` twice. You end on the item page where you started. The `Back` button is not shown on the very first page you open.
 - [ ] On a creature page, click the `Wowhead` button at the bottom. A small box titled `Web address` shows the address, ready to copy (Ctrl+C, then Escape). The address looks like `https://www.wowhead.com/forever/npc=` followed by a number. Zone pages have no Wowhead button.
+- [ ] Open a material's page (for example `Lesser Mana Potion` or `Mageroyal`) on a character of one faction. The vendor it names is one your character can use, not one of the other faction. A creature that serves only one faction says `Alliance` or `Horde` at the end of its top line, and on a zone page the other faction's vendors and trainers come last, marked `(Alliance)` or `(Horde)`.
 - [ ] Long names in the lines that say where to get something are cut off at the edge of the window on a single line. They never wrap onto a second line. No error box on any of these pages.
 
 ## Recipes and the Crafting page
@@ -45,14 +46,17 @@ Lines marked Optional only apply if the situation ever comes up while you play; 
 Use a character with a crafting profession.
 
 - [ ] Click `Crafting`. The page lists "what you can make right now" from what is in your bags. Compare it with the game's own profession window: the same recipes should be craftable. The profession buttons across the page (`All`, then your own professions, then the rest) filter the list, and the filter box narrows it by name.
+- [ ] With the Compendium window open on a recipe page, loot or buy one of its materials. The count on the page changes within a second, without closing and reopening the window. The same goes for the `Crafting` page's "what you can make right now" list.
+- [ ] Open a recipe you do not know that a trainer teaches. Under `HOW YOU LEARN IT` it says `Trainer, skill <n>`, then the cost, then `nearest:` with a trainer's name and zone you can click, and a `Show on map` button for that trainer. A recipe taught by a pattern or recipe item names that item as a link (for example `Pattern: ... sold by a vendor, skill 110`).
 - [ ] Open three recipes you know well. Compare the materials and the counts on the page with the game's own profession window. Then click the `Wowhead` button on each recipe and compare the four skill numbers (the orange, yellow, green and grey levels) with what Wowhead shows. Tell us about any mismatch, with the recipe name.
 
 ## Profession pages
 
 - [ ] Click `Professions`. Your professions are listed with your skill and the maximum, for example `75 / 150`. Click one of your crafting professions. The skill and maximum match the game.
 - [ ] The first step on the page names a recipe you can actually make right now, and that recipe is orange or yellow in the game's own profession window.
+- [ ] On a profession page and on the panel beside the profession window, every recipe it tells you to make is one you know, or it says to learn it first and where (`Learn it first: Trainer, skill <n> · costs ... · nearest: <trainer>, <zone>`). It never tells you to make a recipe that only drops or is sold by a vendor unless you already know it. The panel shows no `Craft` button for a recipe you have not learned.
 - [ ] `Full path` scrolls on until skill 300, or ends at a plain line telling you to visit a trainer. `Trainers` lists a trainer you recognise.
-- [ ] On a character with a gathering profession (Mining, Herbalism, Skinning), the page lists the nodes or creatures with the zones they are found in.
+- [ ] On a character with a gathering profession (Mining, Herbalism, Skinning), the page lists the nodes or creatures with the zones they are found in. A herb whose node and item share a name (for example `Peacebloom`) opens the item page when clicked. On the Skinning page, a new skinner (skill 1) is told `Skin beasts up to level 10`.
 - [ ] Open the Fishing page. It says `Fishing areas are not covered yet.` and does not carry a label saying "from Classic, not rechecked".
 - [ ] Every profession your character has is in the `Professions` list. (First Aid and Cooking are asked about in the last section.)
 
@@ -87,7 +91,7 @@ The strip is the single line across the top of the page area.
 - [ ] Enchanting: the panel shows `cast it from the profession window` and no `Craft` button.
 - [ ] Open Mining's smelting window. While a smelting recipe is orange or yellow, the panel names it and has a `Craft` button. Otherwise it says `Nothing to craft for skill here: gather instead.` with no `Craft` button, and never tells you to visit a trainer for recipes. The link at the bottom reads `Where to gather` and opens the Mining page. The profession name at the top of the panel opens its page. Another game window opened on top of the panel covers it, like any other window.
 - [ ] Switch to another profession while the window stays open (for example open Cooking from the spellbook). Within a second the panel's title and recipe change to the new profession. Press `Craft` straight after switching: it must not craft a recipe from the previous profession (it redraws instead). Press `Craft` straight after a skill-up: the batch is the right size for the new skill.
-- [ ] Drag the panel somewhere else. It stays there after you close and reopen the profession window and after `/reload`, and is never off the screen.
+- [ ] Drag the panel somewhere else. It stays there after you close and reopen the profession window and after `/reload`, and is never off the screen. Type `/fc helper reset`: chat says `Profession helper position reset.` and the panel goes back beside the profession window.
 - [ ] Click the `x` on the panel. It hides until the profession window is opened again.
 - [ ] Links on the panel (recipe names, materials, creatures, zones, `Full path`) open the Compendium window on that page. Holding the mouse over a material shows its card.
 - [ ] Close the profession window. The panel disappears.
@@ -96,7 +100,7 @@ The strip is the single line across the top of the page area.
 ## Things that should never happen
 
 - [ ] Nothing from the addon is on screen after logging in except the minimap button (unless you hid it).
-- [ ] No chat line from the addon appears unless you typed a `/fc` command.
+- [ ] No chat line from the addon appears except in reply to something you did: a `/fc` command, or a click on `Show on map` that could not place or show a pin.
 - [ ] With `/console scriptErrors 1` on, play normally for an hour (travel, fight, craft, open and close windows). No error box names `ForeverCompendium`.
 - [ ] Open the window while in combat. It opens and works.
 - [ ] Log in on a brand-new level 1 character with no professions. Open `/fc`. The strip shows the zone and level, the `Suggested` page offers `Browse all recipes`, `Crafting` says `You have no crafting professions yet.`, and no error box appears at any point.
@@ -112,6 +116,7 @@ Please answer each of these even when everything looks fine.
 - [ ] Type `/run print(C_TradeSkillUI.StopRecipeRepeat)` in chat. Does it print `nil`, or does it print the word `function` followed by an address?
 - [ ] When text in the strip is too long, does it end with `...` (an ellipsis)?
 - [ ] On the `Crafting` page, do all the profession buttons across the top fit on the page, or are some cut off or on top of each other?
+- [ ] Type `/run print(IsPlayerSpell, C_SpellBook and C_SpellBook.IsSpellKnown)` in chat and tell us what it prints (two words, each `nil` or `function` followed by an address). Then open `Crafting`: does the "What you can make right now" list match the recipes your character really knows, and do recipe pages you know say `Known`?
 - [ ] On a character that has learned them, do First Aid and Cooking appear among the character's professions on the `Professions` page, and do they get a recipe page, a "You are here" entry and a panel when you open their windows?
 
 ## For the builder: where each check came from
@@ -130,4 +135,5 @@ This table is for the people who built the list, not for the person ticking it. 
 | Map pins | Task 13 (all `Show on map` checks, TomTom and Auctionator off) |
 | The panel beside the profession window | Task 16 (all nine checks) |
 | Things that should never happen | Task 15 brief (new checks) |
-| Things only the game can tell us | Task 20 (pause), Task 10 (Wowhead addresses, First Aid and Cooking), Task 16 (which window, Craft, stop function), Task 13 (ellipsis), Task 11 and Task 12 (profession buttons) |
+| Things only the game can tell us | Task 20 (pause), Task 10 (Wowhead addresses, First Aid and Cooking), Task 16 (which window, Craft, stop function), Task 13 (ellipsis), Task 11 and Task 12 (profession buttons), final fix wave (which call says a recipe is known) |
+| Lines added by the final fix wave | Critical 1 (recipes on the path you know or learn first), Important 3 (counts follow the bags), Important 4 (faction), Important 5 (skinning), Important 6 (learn line), small 4 (node item link), small 9 (`/fc helper reset`), small 11 (chat rule) |

@@ -47,7 +47,7 @@ function Prices.Cost(itemID)
   local fn = auctionFn()
   if fn then
     local ok, p = pcall(fn, "ForeverCompendium", itemID)
-    if ok and validPrice(p) then return p, "auction" end
+    if ok and validPrice(p) and p > 0 then return p, "auction" end   -- 0: no price
   end
   return nil, nil
 end

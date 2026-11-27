@@ -22,8 +22,9 @@ The `/fc` commands:
 | `/fc <words>` | Opens the search results for those words, for example `/fc linen`. |
 | `/fc minimap` | Hides or shows the minimap button. |
 | `/fc helper` | Turns the profession helper panel off or on. |
+| `/fc helper reset` | Puts the helper panel back beside the profession window after you dragged it away. |
 
-Nothing is on screen until you open it, and it prints in chat only when you type a `/fc` command.
+Nothing is on screen until you open it, and it prints in chat only in reply to something you did: a `/fc` command, or a click on `Show on map` that could not place or show a pin.
 
 To check that everything works in the game, follow the list in [docs/checklists/project-1-acceptance.md](docs/checklists/project-1-acceptance.md).
 
@@ -42,19 +43,22 @@ Run the tests:
 .venv\Scripts\python.exe -m pytest -q
 ```
 
-Rebuild the data pack. This reads the game tables and ForeverDB (cached downloads under `.cache/` are used when present, and `--offline` insists on them), then writes `ForeverCompendium_Data`, `content/sources.json` and `build/report.md`. It exits with an error if the data is over its size limits:
+Rebuild the data pack. This reads the game tables and ForeverDB (cached downloads under `.cache/` are used when present, and `--offline` insists on them), then writes `ForeverCompendium_Data`, `content/sources.json` and `build/report.md`. It then loads the new data and measures how long it takes to load and how much memory it uses, and exits with an error when either is over its limit:
 
 ```
 .venv\Scripts\python.exe -m fc_tools.build
 ```
 
-Rewrite the small test data file (this writes only that file, not the addon data):
+Rewrite the small test data files (each command writes only that file, not the addon data):
 
 ```
 .venv\Scripts\python.exe -m fc_tools.build --fixture tests/fixtures/data_small.lua --spells 2331,2329,2963,2387,3275,7418
+.venv\Scripts\python.exe -m fc_tools.build --fixture tests/fixtures/data_learn.lua --spells 7183,2329,2331,1250788,1250789
 ```
 
-Check the size of the built data on its own (optionally give a folder; the default is `ForeverCompendium_Data`):
+`data_learn.lua` holds five real Alchemy recipes for the levelling path's learning rule: 7183 Elixir of Minor Defense (learned with the profession), 2329 Elixir of Minor Strength and 2331 Minor Mana Potion (trainer, skill 15 and 25), 1250788 Minor Mageblood Elixir (only from a drop, skill 25) and 1250789 Lesser Mageblood Elixir (only from a vendor, skill 75). By materials alone the two Mageblood recipes would be the cheapest pick at skill 25 and 75.
+
+Measure the built data on its own: how long it takes to load and how much memory it uses (optionally give a folder; the default is `ForeverCompendium_Data`):
 
 ```
 .venv\Scripts\python.exe -m fc_tools.measure
@@ -81,4 +85,4 @@ Every data file is stamped with the game build it was checked against (shown in 
 ## Credits and licence
 
 - The minimap button is adapted from Forever Dungeon Routes by Checkov23 (MIT licence). Its licence is in `ForeverCompendium/LICENSES/ForeverDungeonRoutes-MIT.txt`.
-- Forever Compendium itself is licensed under GPL-3.0 (see `LICENSE`).
+- Forever Compendium itself is licensed under GPL-3.0 (see `LICENSE`; the addon folder ships the same text as `ForeverCompendium/LICENSE.txt`).

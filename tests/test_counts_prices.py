@@ -115,3 +115,8 @@ def test_format(fc):
     assert [f(12005), f(4500), f(8), f(10000)] == ["1g 20s 5c", "45s", "8c", "1g"]
     assert f(0) == "0c"
     assert f(None) == ""
+
+
+def test_auctionator_price_of_zero_is_no_price(fc):
+    set_auc(fc, 'Auctionator = { API = { v1 = { GetAuctionPriceByItemID = function() return 0 end } } }')
+    assert fc.ns.Prices.Cost(2589) == (None, None)

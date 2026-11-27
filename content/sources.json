@@ -33,5 +33,12 @@
     "feeds": "skill needed to learn a recipe, how it is learned, trainer cost",
     "version": "11.4.9",
     "fetched": "2026-11-26"
+  },
+  {
+    "name": "Gathering skill table",
+    "address": "content/gathering.json",
+    "licence": "hand-entered facts (the Classic-era skill each node needs)",
+    "feeds": "the skill needed to gather each herb, ore vein and other node (Classic values)",
+    "note": "Classic-era values entered by hand and not rechecked in Forever; the pages label them \"from Classic, not rechecked\""
   }
 ]

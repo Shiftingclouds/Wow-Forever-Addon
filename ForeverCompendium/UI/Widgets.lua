@@ -253,13 +253,6 @@ function Widgets.LinkText(parent, parts)
     return frame
 end
 
--- A single link to a page. Methods: SetLink(page, id), and SetParts.
-function Widgets.Link(parent, page, id)
-    local frame = Widgets.LinkText(parent, { ns.Links.To(page, id) })
-    function frame:SetLink(newPage, newID) self:SetParts({ ns.Links.To(newPage, newID) }) end
-    return frame
-end
-
 -- An item's icon and name. Hovering shows the hover card, clicking opens the
 -- item page. Methods: SetItem(itemID), SetMaxWidth(width) (0: no limit).
 local function sizeItemButton(b)

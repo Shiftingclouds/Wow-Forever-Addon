@@ -40,21 +40,25 @@ end
 -- Gathering nodes -> zones ----------------------------------------------------------------
 
 -- node name -> { map ids, most sightings first }, from the items each node
--- gives and the zones those items are found in. Built once per data table.
-local indexFor, nodeZones
+-- gives and the zones those items are found in; and node name -> the item of
+-- the same name it gives (Peacebloom gives Peacebloom). Built once per data table.
+local indexFor, nodeZones, nodeItems
 
 local function gatherIndex()
   local data = ns.Data
-  if indexFor == data and nodeZones then return nodeZones end
+  if indexFor == data and nodeZones then return nodeZones, nodeItems end
   ProfessionView._indexBuilds = ProfessionView._indexBuilds + 1
-  local counts = {}
+  local counts, sameName = {}, {}
   local objs = data and data.objs or {}
-  for _, src in pairs(data and data.sources or {}) do
+  local items = data and data.items or {}
+  for item, src in pairs(data and data.sources or {}) do
     if src.nodes and src.zones then
       local seen = {}
+      local itemName = items[item] and items[item].name
       for i = 1, #src.nodes do
         local obj = objs[src.nodes[i].obj]
         local name = obj and obj.name
+        if name and name == itemName then sameName[name] = item end
         if name and not seen[name] then
           seen[name] = true
           local per = counts[name]
@@ -79,8 +83,8 @@ local function gatherIndex()
     for i = 1, #list do maps[i] = list[i].map end
     index[name] = maps
   end
-  indexFor, nodeZones = data, index
-  return index
+  indexFor, nodeZones, nodeItems = data, index, sameName
+  return index, sameName
 end
 
 local function mapName(map)
@@ -101,7 +105,7 @@ end
 local function gatherRows(skillLine, skill)
   local data = ns.Data
   local nodes = data and data.gather and data.gather[skillLine] or {}
-  local index = gatherIndex()
+  local index, items = gatherIndex()
   local rows = {}
   for i = 1, #nodes do
     local n = nodes[i]
@@ -113,7 +117,7 @@ local function gatherRows(skillLine, skill)
     end
     -- Classic gathering rule: yellow at the node's skill + 25, grey at + 100
     local colour = skill and ns.Recipes.Colour({ yellow = n.skill + 25, grey = n.skill + 100 }, skill) or nil
-    rows[#rows + 1] = { name = n.name, skill = n.skill, zones = zones,
+    rows[#rows + 1] = { name = n.name, skill = n.skill, zones = zones, item = items[n.name],
       zoneParts = zoneParts(zones), colour = colour }
   end
   return rows

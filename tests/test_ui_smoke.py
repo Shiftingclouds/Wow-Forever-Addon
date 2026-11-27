@@ -671,14 +671,6 @@ def test_link_text_is_cut_to_its_width(wiki):
     assert all(p.label.wordWrap is False for p in shown)
 
 
-def test_single_link(wiki):
-    link = wiki.lua.execute("local ns = ...; return ns.Widgets.Link(UIParent, 'npc', 7)", wiki.ns)
-    piece = link.pieces[1]
-    assert piece.label.GetText(piece.label) == "Fel Interloper"
-    piece.Click(piece)
-    assert current(wiki) == ("npc", 7)
-
-
 def test_item_button_hover_card(wiki):
     G = g(wiki)
     ib = wiki.lua.execute("""
@@ -1153,7 +1145,7 @@ def test_gathering_page_lists_nodes_with_zone_links(prof):
     view = prof.ns.ProfessionView.Build(186, prof.ns.State.Get())
     copper = view.gather[1]
     assert copper.name == "Copper Vein" and len(copper.zones) > 0
-    assert "Copper Vein   skill 1   " in shown
+    assert "Copper Vein" in shown and "   skill 1   " in shown      # the name is its own piece (a link when an item has it)
     zone = prof.ns.Data.maps[copper.zones[1]].name
     p = link_piece(prof, zone, "zone")
     p.Click(p)
@@ -2111,3 +2103,87 @@ def test_nothing_redraws_while_the_window_is_closed(bags):
     # the state refresh may be queued; nothing for the window
     G.WowStub.RunTimers()
     assert g(bags).PageDraws == 0
+
+
+def test_gathering_node_name_links_its_item(prof):
+    prof.lua.execute("""
+        FCData.objs[4001] = { name = "Copper Vein" }
+        FCData.items[4002] = { name = "Copper Vein", quality = 1 }
+        FCData.sources[4002] = { nodes = { { obj = 4001, pct = 100 } }, zones = { { map = 1411, n = 30 } } }
+    """)
+    prof.ns.UI.Open("profession", 186)
+    p = link_piece(prof, "Copper Vein", "item")
+    p.Click(p)
+    assert current(prof) == ("item", 4002)
+
+
+# Final fix, Important 6: the recipe page shows the nearest trainer on the map -----------------
+
+def test_recipe_learn_line_has_the_trainers_show_on_map(prof):
+    prof.lua.execute(SPY_SHOW, prof.ns)
+    UI = prof.ns.UI
+    UI.Open("recipe", 2331)
+    t = prof.ns.RecipeView.Build(2331, prof.ns.State.Get()).learnTrainer
+    assert t is not None and t.map is not None
+    name = prof.ns.Data.npcs[t.npc].name
+    rows = [r for r in UI.PageFrame("recipe").list.rows.values()
+            if r.IsShown(r) and r.links.IsShown(r.links) and r.mapButton.IsShown(r.mapButton)]
+    assert len(rows) == 1, texts(prof)
+    rows[0].mapButton.Click(rows[0].mapButton)
+    assert map_shown(prof) == [f"{t.map} {t.x} {t.y} {name}"]
+    p = link_piece(prof, name, "npc")
+    p.Click(p)
+    assert current(prof) == ("npc", t.npc)
+
+
+# Final fix, small 1 and 2: the home page's empty sentence and search kind labels ---------------
+
+def test_empty_favourites_sentence_stays_in_its_column(ui):
+    UI = ui.ns.UI
+    UI.Toggle()
+    UI.Open("home")
+    home = UI.PageFrame("home")
+    empty, column = home.favourites.empty, home.favourites
+    assert empty.IsShown(empty) is True
+    assert empty.GetRight(empty) <= column.GetRight(column)
+    assert empty.GetStringWidth(empty) <= column.GetWidth(column)
+
+
+def test_search_results_label_creatures_and_zones(wiki):
+    def notes(text):
+        wiki.ns.UI.Search(text)
+        return {(i.page, i.note) for i in wiki.ns.UI.PageFrame("search").list["items"].values()}
+    assert ("npc", "Creature") in notes("Vendor")
+    assert ("zone", "Zone") in notes("Duskwood")
+
+
+# Final fix, small 9: /fc helper reset, and a mismatched click redraws the panel ----------------
+
+def test_slash_helper_reset_attaches_the_panel_to_the_window_again(helper):
+    G = g(helper)
+    G.UIStub.MakeProfessionFrame()
+    open_window(helper)
+    p = panel(helper)
+    helper.ns.DB().helperPos = helper.lua.table_from({"x": 900, "y": 700})
+    helper.ns.UI.Helper.Refresh()
+    assert p.GetPoint(p, 1)[2] == "BOTTOMLEFT"
+    G.SlashCmdList.FOREVERCOMPENDIUM("helper reset")
+    assert helper.ns.DB().helperPos is None and helper.ns.DB().helper is True
+    point, rel, rel_point, x, y = p.GetPoint(p, 1)
+    assert (point, rel_point) == ("TOPLEFT", "TOPRIGHT")
+    assert list(G.WowStub.printed.values()) == ["Profession helper position reset."]
+    G.WowStub.printed = helper.lua.table()
+
+
+def test_mismatched_click_redraws_the_panel_itself(helper):
+    open_window(helper)
+    helper.lua.execute("""
+        local ns = ...
+        HelperDraws = 0
+        local refresh = ns.UI.Helper.Refresh
+        ns.UI.Helper.Refresh = function(...) HelperDraws = HelperDraws + 1; return refresh(...) end
+    """, helper.ns)
+    b = panel_button(helper, "Craft 6")
+    helper.skill = 26
+    b.Click(b)
+    assert trade_calls(helper) == [] and g(helper).HelperDraws == 1

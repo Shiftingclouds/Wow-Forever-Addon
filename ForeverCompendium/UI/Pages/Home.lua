@@ -5,7 +5,8 @@ local ADDON, ns = ...
 -- the favourites and recents.
 local UI = ns.UI
 
-local KIND_LABEL = { recipe = "Recipe", item = "Item", profession = "Profession" }
+local KIND_LABEL = { recipe = "Recipe", item = "Item", profession = "Profession", npc = "Creature",
+    zone = "Zone" }
 local SEARCH_LIMIT = 100
 
 -- Lua list of { page, id } entries -> link list items.
@@ -28,6 +29,9 @@ local function section(column, headingText, emptyText)
     list:SetPoint("BOTTOMRIGHT", column, "BOTTOMRIGHT", 0, 0)
     list.empty = W.Text(column, emptyText, true)
     list.empty:SetPoint("TOPLEFT", list, "TOPLEFT", S.s, -S.xs)
+    -- held inside the column: the sentence wraps instead of running into the next one
+    list.empty:SetPoint("RIGHT", list, "RIGHT", -S.s, 0)
+    list.empty:SetWordWrap(true)
     return list
 end
 

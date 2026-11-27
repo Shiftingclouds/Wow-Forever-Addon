@@ -251,3 +251,16 @@ def test_skinning_level(fc_gather, state, skill, level):
     v = fc_gather.ns.ProfessionView.Build(393, state(professions=[(393, "Skinning", skill, 300)]))
     assert v.gatherNote == f"Skin beasts up to level {level}"
     assert v.label == "from Classic, not rechecked"
+
+
+# Final fix, small 4: a node that gives an item of its own name links that item ----------------
+
+def test_gathering_row_links_the_item_of_the_same_name(fc_gather, state):
+    fc = fc_gather
+    fc.lua.execute("""
+        FCData.items[103] = { name = "Tin Vein", quality = 1 }
+        FCData.sources[103] = { nodes = { { obj = 2, pct = 100 } }, zones = { { map = 1431, n = 3 } } }
+    """)
+    rows = {r.name: r.item for r in fc.ns.ProfessionView.Build(
+        186, state(professions=[(186, "Mining", 70, 75)])).gather.values()}
+    assert rows == {"Copper Vein": None, "Tin Vein": 103, "Lost Vein": None}

@@ -111,7 +111,11 @@ UI.RegisterPage("recipe", {
         f.pinButton:SetLabel(ns.State.Get().pinned == id and "Unpin" or "Pin")
         local items = {}
         ns.List.Section(items, "YOU NEED", materialRows(view.mats))
-        ns.List.Section(items, "HOW YOU LEARN IT", { { kind = "links", parts = view.learnParts } })
+        -- a trainer teaches it: the nearest one's place on the Show on map button
+        local t = view.learnTrainer
+        ns.List.Section(items, "HOW YOU LEARN IT", { { kind = "links", parts = view.learnParts,
+            map = t and t.map, x = t and t.x, y = t and t.y,
+            label = t and ns.Links.To("npc", t.npc).text } })
         ns.List.Section(items, "USED IN", usedInRows(view.usedIn))
         items[#items + 1] = costRows(view)[1]
         f:Fill(id, items)

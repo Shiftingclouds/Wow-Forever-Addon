@@ -44,9 +44,11 @@ local function gatherRows(view)
     local rows = {}
     for i = 1, #view.gather do
         local node = view.gather[i]
-        local parts = { { text = node.name .. "   skill " .. node.skill .. "   " } }
+        -- the node's name links the item of the same name it gives, when there is one
+        local parts = { { text = node.name, page = node.item and "item" or nil, id = node.item },
+            { text = "   skill " .. node.skill .. "   " } }
         if #node.zoneParts == 0 then
-            parts[2] = { text = "no zones recorded yet" }
+            parts[3] = { text = "no zones recorded yet" }
         else
             for _, p in ipairs(node.zoneParts) do parts[#parts + 1] = p end
         end

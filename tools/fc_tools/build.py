@@ -202,6 +202,11 @@ def write_sources_json(inputs: dict, path: Path = CONTENT / "sources.json") -> N
          "licence": "MIT (vendor/whats-training/LICENSE, shipped as LICENSE-WhatsTraining.txt)",
          "feeds": "skill needed to learn a recipe, how it is learned, trainer cost",
          "version": "11.4.9", "fetched": min(_date_of(p) for p in wt_files)},
+        {"name": "Gathering skill table", "address": "content/gathering.json",
+         "licence": "hand-entered facts (the Classic-era skill each node needs)",
+         "feeds": "the skill needed to gather each herb, ore vein and other node (Classic values)",
+         "note": "Classic-era values entered by hand and not rechecked in Forever; the pages "
+                 "label them \"from Classic, not rechecked\""},
     ]
     path.write_text(json.dumps(entries, indent=2) + "\n", encoding="utf-8", newline="\n")
 

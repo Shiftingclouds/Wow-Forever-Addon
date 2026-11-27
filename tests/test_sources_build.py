@@ -350,3 +350,19 @@ def test_one_sided_creatures_carry_their_side(db):
 def test_no_side_without_the_faction_table(db):
     npcs = build_sources(db, {3371}, node_names=set())["npcs"]
     assert all("side" not in n for n in npcs.values())
+
+
+def test_source_record_names_the_hand_entered_gathering_skills(tmp_path):
+    """Final fix, small 12: content/sources.json says where gathering.json's numbers come from."""
+    import json
+    from fc_tools import build
+    if not (build.WAGO_CACHE / build.DEFAULT_BUILD).is_dir() or not build.FDB_CACHE.is_dir():
+        pytest.skip("download cache absent")
+    out = tmp_path / "sources.json"
+    build.write_sources_json({"build": build.DEFAULT_BUILD, "db": {"meta": {}},
+                              "fdb_dir": build.FDB_CACHE}, out)
+    entry = [e for e in json.loads(out.read_text(encoding="utf-8"))
+             if e.get("address") == "content/gathering.json"]
+    assert len(entry) == 1
+    assert "Classic" in entry[0]["feeds"] + entry[0]["licence"] and "by hand" in entry[0]["note"]
+    assert "not rechecked" in entry[0]["note"]
