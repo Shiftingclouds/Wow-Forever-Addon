@@ -72,3 +72,34 @@ def test_unreleased_recipe_with_two_ability_rows_is_reported_once(tables):
     tables["SkillLineAbility"].append(dict(row, ID="999999"))
     _, report = build_recipes(tables, {}, {}, set())
     assert sum(line.startswith("unreleased: 2331 ") for line in report) == 1
+
+
+def _blank_name(tables, item):
+    for r in tables["ItemSparse"]:
+        if r["ID"] == str(item):
+            r["Display_lang"] = ""
+
+
+def test_recipe_with_a_nameless_product_is_dropped_and_reported(tables):
+    _blank_name(tables, 2455)
+    recs, report = build_recipes(tables, {}, {}, set())      # no name in ForeverDB either
+    assert 2331 not in recs and any(line.startswith("unreleased: 2331 ") for line in report)
+
+
+def test_recipe_with_a_nameless_material_is_dropped_and_reported(tables):
+    _blank_name(tables, 3371)
+    recs, report = build_recipes(tables, {}, {}, set())
+    assert 2331 not in recs and any(line.startswith("unreleased: 2331 ") for line in report)
+
+
+def test_a_name_in_foreverdb_keeps_the_recipe(tables):
+    _blank_name(tables, 2455)
+    recs, _ = build_recipes(tables, {}, {}, {2455})
+    assert 2331 in recs
+
+
+def test_nameless_recipe_item_is_removed_and_the_recipe_stays(tables):
+    _blank_name(tables, 34261)
+    recs, report = build_recipes(tables, {}, {}, set())
+    assert 44950 in recs and 34261 not in recs[44950].recipe_items
+    assert not any("44950" in line for line in report)

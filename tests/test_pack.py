@@ -136,3 +136,24 @@ def test_fixture_reverse_tables_only_name_things_in_the_fixture(fc):
         for _, row in d[table].items():
             assert all(d["items"][row[i]] is not None for i in range(1, len(row) + 1, step)), table
     assert all(d.npcs[n] is not None for _, row in d.mapNpcs.items() for n in row.values())
+
+
+def test_toc_names_the_data_files_in_order():
+    import re
+    base = [re.sub(r"_\d+$", "", f[:-4]) for f in _toc_files()]
+    collapsed = [b for i, b in enumerate(base) if i == 0 or b != base[i - 1]]
+    assert collapsed == ["Meta", "Recipes", "Items", "Sources", "Places"]
+
+
+@pytest.mark.skipif(not PACK.is_dir(), reason="ForeverCompendium_Data has not been built")
+def test_real_pack_recipes_only_use_named_items_and_lists_only_name_recipes():
+    d, _ = _real_pack()
+    named = lambda i: d["items"][i] is not None and bool(d["items"][i].name)
+    for spell, r in d.recipes.items():
+        if r.makes:
+            assert named(r.makes), (spell, r.makes)
+        assert all(named(r.mats[i]) for i in range(1, len(r.mats) + 1, 2)), spell
+        assert all(named(i) for i in (r.recipeItems or {}).values()), spell
+    for table in ("byProfession", "byProduct", "usedIn"):
+        for _, spells in d[table].items():
+            assert all(d.recipes[s] is not None for s in spells.values()), table

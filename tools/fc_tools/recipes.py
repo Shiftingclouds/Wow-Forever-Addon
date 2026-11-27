@@ -42,6 +42,8 @@ def build_recipes(tables: dict[str, list[dict]], wt: dict[int, dict], fixes: dic
     names = {_int(r["ID"]): r["Name_lang"] for r in tables["SpellName"]}
     reagents = {_int(r["SpellID"]): r for r in tables["SpellReagents"]}
     sparse = {_int(r["ID"]): r for r in tables["ItemSparse"]}
+    # `known_items`: ForeverDB item ids that have a name; an item with no name anywhere is "not released"
+    named = {i for i, r in sparse.items() if r["Display_lang"]} | known_items
 
     effects: dict[int, list[dict]] = {}
     teachers: dict[int, list[int]] = {}  # recipe spell -> spells that teach it
@@ -85,13 +87,13 @@ def build_recipes(tables: dict[str, list[dict]], wt: dict[int, dict], fixes: dic
             rec.enchant = True
 
         needed = [m for m, _ in mats] + ([rec.makes] if rec.makes else [])
-        if any(i not in sparse and i not in known_items for i in needed):
+        if any(i not in named for i in needed):
             report.append(f"unreleased: {spell} {rec.name}")
             continue
 
         taught_by = {spell, *teachers.get(spell, [])}
         rec.recipe_items = sorted(i for s in taught_by for i in items_of_spell.get(s, ())
-                                  if i in sparse)
+                                  if i in sparse and i in named)
 
         acquire = _int(row["AcquireMethod"])
         info = wt.get(spell)

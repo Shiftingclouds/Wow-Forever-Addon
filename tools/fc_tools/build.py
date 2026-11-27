@@ -217,8 +217,14 @@ def write_report(pack: dict, recipe_report: list[str], inputs: dict, sizes: dict
         lines.append(f"- {name} ({line}): {len(pack['byProfession'].get(line, []))}")
     dropped = [r for r in recipe_report if r.startswith("unreleased:")]
     lines += ["", f"## Dropped recipes ({len(dropped)})", "",
-              "Dropped because a reagent or the product is in neither ItemSparse nor ForeverDB:", ""]
+              "Dropped because a reagent or the product has no name in ItemSparse or ForeverDB:", ""]
     lines += [f"- {r}" for r in dropped] or ["- none"]
+    line_of = {int(r["Spell"]): int(r["SkillLine"]) for r in inputs["tables"]["SkillLineAbility"]
+               if r["SkillLine"].isdigit() and int(r["SkillLine"]) in PROFESSIONS}
+    by_line = Counter(line_of.get(int(r.split()[1]), 0) for r in dropped)
+    lines += ["", "Dropped per profession (the profession is that of the recipe's spell):", ""]
+    lines += [f"- {name} ({line}): {by_line.get(line, 0)}" for line, (name, _) in PROFESSIONS.items()]
+    lines += [f"- not known: {by_line.get(0, 0)}"] if by_line.get(0) else []
     others = [r for r in recipe_report if not r.startswith("unreleased:")]
     lines += ["", f"## Other recipe notes ({len(others)})", ""] + ([f"- {r}" for r in others]
                                                                    or ["- none"])
@@ -292,7 +298,8 @@ def main(argv=None) -> int:
     started = time.perf_counter()
     inputs = load_inputs(args.build, args.offline)
     records, recipe_report = build_recipes(inputs["tables"], inputs["wt"], inputs["fixes"],
-                                           set(inputs["db"].get("item", {})))
+                                           {i for i, r in inputs["db"].get("item", {}).items()
+                                            if r and r[0]})
     if args.fixture:
         spells = [int(s) for s in args.spells.split(",")]
         missing = [s for s in spells if s not in records]
@@ -313,10 +320,12 @@ def main(argv=None) -> int:
     measurement = measure.measure(OUT_DIR)
     report = write_report(pack, recipe_report, inputs, sizes, measurement=measurement,
                           seconds=time.perf_counter() - started)
-    for problem in measure.over_limits(measurement):
-        print("OVER LIMIT: " + problem, file=sys.stderr)
+    problems = measure.over_limits(measurement)
     print(report.split("## Dropped")[0].rstrip())
     print(f"Wrote {OUT_DIR}, content/sources.json and build/report.md")
+    if problems:
+        print("LIMIT EXCEEDED, do not commit this data: " + "; ".join(problems), file=sys.stderr)
+        return 2
     return 0
 
 

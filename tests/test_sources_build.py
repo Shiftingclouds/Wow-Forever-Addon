@@ -317,3 +317,21 @@ def test_map_npcs_hold_only_creatures_with_a_role_and_are_capped_at_200(db):
 def test_maps_cover_every_creature_spot(db):
     out = build_sources(db, set(db["item"]), node_names=set())
     assert all(s[0] in out["maps"] for n in out["npcs"].values() for s in n.get("spots", []))
+
+
+def test_build_exits_non_zero_when_a_limit_is_exceeded(monkeypatch, capsys):
+    from fc_tools import build
+    monkeypatch.setattr(build, "load_inputs", lambda b, o: {"db": {}, "tables": {}, "wt": {},
+                                                           "fixes": {}})
+    monkeypatch.setattr(build, "build_recipes", lambda *a: ({}, []))
+    monkeypatch.setattr(build, "assemble", lambda *a, **k: {})
+    monkeypatch.setattr(build, "write_addon", lambda *a, **k: {})
+    monkeypatch.setattr(build, "write_sources_json", lambda *a, **k: None)
+    monkeypatch.setattr(build, "write_report", lambda *a, **k: "# r\n")
+    slow = {"load_s": 6.0, "memory_before_mb": 0, "memory_after_mb": 10, "memory_mb": 10,
+            "search_s": 0.1, "search_hits": 1}
+    monkeypatch.setattr(build.measure, "measure", lambda d: slow)
+    assert build.main(["--offline"]) != 0
+    assert "load time" in capsys.readouterr().err
+    monkeypatch.setattr(build.measure, "measure", lambda d: dict(slow, load_s=1.0))
+    assert build.main(["--offline"]) == 0
