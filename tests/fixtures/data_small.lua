@@ -564,374 +564,374 @@ t[276067]=164
 end)()
 D.npcs = D.npcs or {}
 ;(function() local t = D.npcs
-t[66]={max=10,min=10,name="Tharynn Bouden",spots={{1429,0.418,0.672}},sub="Trade Supplies"}
+t[66]={max=10,min=10,name="Tharynn Bouden",side="A",spots={{1429,0.418,0.672}},sub="Trade Supplies"}
 t[103]={max=5,min=5,name="Garrick Padfoot",spots={{1429,0.57,0.49}}}
 t[117]={max=12,min=11,name="Riverpaw Gnoll",spots={{1436,0.57,0.15},{1436,0.45,0.15},{1436,0.53,0.13}}}
-t[223]={max=23,min=23,name="Dan Golthas",spots={{1458,0.709,0.584}},sub="Journeyman Leatherworker"}
+t[223]={max=23,min=23,name="Dan Golthas",side="H",spots={{1458,0.709,0.584}},sub="Journeyman Leatherworker"}
 t[335]={max=24,min=24,name="Singe",rank=1,spots={{1433,0.63,0.55}}}
 t[500]={max=13,min=12,name="Riverpaw Scout",spots={{1436,0.53,0.15},{1436,0.57,0.15},{1436,0.43,0.15}}}
 t[501]={max=15,min=14,name="Riverpaw Herbalist",spots={{1436,0.29,0.47},{1436,0.31,0.57},{1436,0.328,0.294}}}
-t[514]={max=24,min=24,name="Smith Argus",spots={{1429,0.417,0.656}},sub="Journeyman Blacksmith"}
+t[514]={max=24,min=24,name="Smith Argus",side="A",spots={{1429,0.417,0.656}},sub="Journeyman Blacksmith"}
 t[711]={max=24,min=24,name="Ardo Dirtpaw",spots={{1433,0.13,0.17}}}
-t[777]={max=20,min=20,name="Amy Davenport",spots={{1433,0.24,0.473}},sub="Tradeswoman"}
-t[812]={max=20,min=20,name="Alma Jainrose",spots={{1433,0.166,0.458}},sub="Herbalism Trainer"}
-t[843]={max=15,min=15,name="Gina MacGregor",spots={{1436,0.577,0.541}},sub="Trade Supplies"}
-t[844]={max=35,min=35,name="Antonio Perelli",spots={{1429,0.781,0.729}},sub="Traveling Salesman"}
+t[777]={max=20,min=20,name="Amy Davenport",side="A",spots={{1433,0.24,0.473}},sub="Tradeswoman"}
+t[812]={max=20,min=20,name="Alma Jainrose",side="A",spots={{1433,0.166,0.458}},sub="Herbalism Trainer"}
+t[843]={max=15,min=15,name="Gina MacGregor",side="A",spots={{1436,0.577,0.541}},sub="Trade Supplies"}
+t[844]={max=35,min=35,name="Antonio Perelli",side="A",spots={{1429,0.781,0.729}},sub="Traveling Salesman"}
 t[908]={max=44,min=44,name="Flora Silverwind",spots={{1434,0.277,0.779}},sub="Superior Herbalist"}
-t[957]={max=30,min=30,name="Dane Lindgren",spots={{1453,0.641,0.37}},sub="Journeyman Blacksmith"}
-t[958]={max=35,min=35,name="Dawn Brightstar",spots={{1429,0.649,0.692}},sub="Arcane Goods"}
-t[960]={max=30,min=30,name="Gunder Thornbush",spots={{1431,0.738,0.451}},sub="Tradesman"}
-t[983]={max=45,min=45,name="Thultazor",spots={{1435,0.458,0.528}},sub="Arcane Goods Vendor"}
-t[989]={max=50,min=50,name="Banalash",spots={{1435,0.448,0.566}},sub="Trade Goods"}
+t[957]={max=30,min=30,name="Dane Lindgren",side="A",spots={{1453,0.641,0.37}},sub="Journeyman Blacksmith"}
+t[958]={max=35,min=35,name="Dawn Brightstar",side="A",spots={{1429,0.649,0.692}},sub="Arcane Goods"}
+t[960]={max=30,min=30,name="Gunder Thornbush",side="A",spots={{1431,0.738,0.451}},sub="Tradesman"}
+t[983]={max=45,min=45,name="Thultazor",side="H",spots={{1435,0.458,0.528}},sub="Arcane Goods Vendor"}
+t[989]={max=50,min=50,name="Banalash",side="H",spots={{1435,0.448,0.566}},sub="Trade Goods"}
 t[1014]={max=27,min=27,name="Mosshide Alpha",spots={{1437,0.314,0.295},{1437,0.313,0.327},{1437,0.4,0.273}}}
 t[1040]={max=25,min=24,name="Fen Creeper",spots={{1437,0.41,0.33},{1437,0.45,0.35},{1437,0.35,0.33}}}
-t[1103]={max=22,min=22,name="Eldrin",spots={{1429,0.792,0.69}},sub="Journeyman Tailor"}
-t[1148]={max=40,min=40,name="Nerrist",spots={{1434,0.327,0.292}},sub="Trade Goods"}
+t[1103]={max=22,min=22,name="Eldrin",side="A",spots={{1429,0.792,0.69}},sub="Journeyman Tailor"}
+t[1148]={max=40,min=40,name="Nerrist",side="H",spots={{1434,0.327,0.292}},sub="Trade Goods"}
 t[1206]={max=16,min=16,name="Gnasher",spots={{1432,0.347,0.908}}}
-t[1215]={max=26,min=26,name="Alchemist Mallory",spots={{1429,0.398,0.482}},sub="Journeyman Alchemist"}
-t[1218]={max=10,min=10,name="Herbalist Pomeroy",spots={{1429,0.399,0.484}},sub="Herbalism Trainer"}
-t[1241]={max=30,min=30,name="Tognus Flintfire",spots={{1426,0.453,0.519}},sub="Journeyman Blacksmith"}
-t[1245]={max=10,min=10,name="Kogan Forgestone",spots={{1426,0.453,0.518}}}
-t[1246]={max=30,min=30,name="Vosur Brakthel",spots={{1455,0.663,0.557}},sub="Journeyman Alchemist"}
-t[1250]={max=10,min=10,name="Drake Lindgren",spots={{1429,0.833,0.667}},sub="General & Trade Supplies"}
-t[1257]={max=30,min=30,name="Keldric Boucher",spots={{1453,0.628,0.75}},sub="Arcane Goods Vendor"}
-t[1286]={max=30,min=30,name="Edna Mullby",spots={{1453,0.647,0.712}},sub="Trade Supplier"}
-t[1292]={max=35,min=35,name="Maris Granger",spots={{1453,0.722,0.622}},sub="Skinning Trainer"}
-t[1300]={max=25,min=25,name="Lawrence Schneider",spots={{1453,0.535,0.815}},sub="Journeyman Tailor"}
-t[1302]={max=30,min=30,name="Bernard Gump",spots={{1453,0.692,0.718}},sub="Florist"}
-t[1313]={max=30,min=30,name="Maria Lumere",spots={{1453,0.559,0.857}},sub="Alchemy Supplies"}
-t[1317]={max=35,min=35,name="Lucan Cordell",spots={{1453,0.529,0.744}},sub="Expert Enchanter"}
-t[1318]={max=30,min=30,name="Jessara Cordell",spots={{1453,0.528,0.743}},sub="Enchanting Supplies"}
-t[1325]={max=30,min=30,name="Jasper Fel",spots={{1453,0.803,0.701}},sub="Shady Dealer"}
-t[1326]={max=25,min=25,name="Sloan McCoy",spots={{1453,0.786,0.709}},sub="Poison Supplier"}
-t[1346]={max=46,min=46,name="Georgio Bolero",spots={{1453,0.53,0.813}},sub="Artisan Tailor"}
-t[1347]={max=30,min=30,name="Alexandra Bolero",spots={{1453,0.531,0.818}},sub="Tailoring Supplies"}
-t[1355]={max=9,min=9,name="Cook Ghilm",spots={{1426,0.684,0.545}},sub="Cooking Trainer"}
-t[1374]={max=10,min=10,name="Rejold Barleybrew",spots={{1426,0.302,0.457}}}
-t[1380]={max=10,min=10,name="Saean",spots={{1432,0.53,0.67}}}
-t[1382]={max=40,min=40,name="Mudduk",spots={{1434,0.313,0.28}},sub="Superior Cook"}
-t[1383]={max=31,min=31,name="Snarl",spots={{1454,0.796,0.233}},sub="Expert Blacksmith"}
-t[1385]={max=35,min=35,name="Brawn",spots={{1434,0.317,0.288}},sub="Expert Leatherworker"}
-t[1386]={max=53,min=53,name="Rogvar",spots={{1435,0.485,0.559}},sub="Master Alchemist"}
-t[1414]={max=25,min=25,name="Lisan Pierce",spots={{1453,0.498,0.858}}}
-t[1430]={max=10,min=10,name="Tomas",spots={{1429,0.444,0.66}},sub="Cook"}
-t[1453]={max=25,min=25,name="Dewin Shimmerdawn",spots={{1437,0.08,0.563}},sub="Alchemy Supplies"}
-t[1454]={max=25,min=25,name="Jennabink Powerseam",spots={{1437,0.081,0.558}},sub="Tailoring Supplies & Specialty Goods"}
-t[1456]={max=25,min=25,name="Kersok Prond",spots={{1437,0.104,0.606}},sub="Tradesman"}
-t[1457]={max=25,min=25,name="Samor Festivus",spots={{1437,0.105,0.602}},sub="Shady Dealer"}
-t[1458]={max=25,min=25,name="Telurinon Moonshadow",spots={{1437,0.08,0.558}},sub="Herbalism Trainer"}
-t[1465]={max=15,min=15,name="Drac Roughcut",spots={{1432,0.356,0.492}},sub="Tradesman"}
-t[1466]={max=24,min=24,name="Gretta Finespindle",spots={{1455,0.387,0.33}},sub="Journeyman Leatherworker"}
-t[1470]={max=25,min=25,name="Ghak Healtouch",spots={{1432,0.371,0.494}},sub="Journeyman Alchemist"}
-t[1473]={max=14,min=14,name="Kali Healtouch",spots={{1432,0.365,0.485}},sub="Herbalist"}
-t[1474]={max=15,min=15,name="Rann Flamespinner",spots={{1432,0.359,0.458}},sub="Tailoring Supplies"}
-t[1632]={max=22,min=22,name="Adele Fielder",spots={{1429,0.464,0.621}},sub="Journeyman Leatherworker"}
-t[1651]={max=8,min=8,name="Lee Brown",spots={{1429,0.476,0.623}},sub="Fisherman"}
-t[1672]={max=5,min=5,name="Lohgan Eva",spots={{1431,0.757,0.446}},sub="Tailoring Supplies"}
-t[1676]={max=31,min=31,name="Finbus Geargrind",spots={{1431,0.774,0.488}},sub="Expert Engineer"}
-t[1680]={max=10,min=10,name="Matthew Hooper",spots={{1433,0.219,0.511}},sub="Fishing Trainer"}
-t[1681]={max=15,min=15,name="Brock Stoneseeker",spots={{1432,0.37,0.478}},sub="Mining Trainer"}
-t[1683]={max=15,min=15,name="Warg Deepwater",spots={{1432,0.405,0.397}},sub="Fisherman"}
-t[1692]={max=10,min=10,name="Golorn Frostbeard",spots={{1426,0.468,0.537}},sub="Tradesman"}
-t[1699]={max=10,min=10,name="Gremlock Pilsnor",spots={{1426,0.477,0.523}},sub="Cooking Trainer"}
-t[1700]={max=10,min=10,name="Paxton Ganter",spots={{1426,0.355,0.402}},sub="Fisherman"}
-t[1701]={max=10,min=10,name="Dank Drizzlecut",spots={{1426,0.693,0.555}},sub="Mining Trainer"}
-t[1702]={max=24,min=24,name="Bronk Guzzlegear",spots={{1426,0.502,0.504}},sub="Journeyman Engineer"}
-t[1703]={max=24,min=24,name="Uthrar Threx",spots={{1455,0.438,0.278}},sub="Journeyman Tailor"}
+t[1215]={max=26,min=26,name="Alchemist Mallory",side="A",spots={{1429,0.398,0.482}},sub="Journeyman Alchemist"}
+t[1218]={max=10,min=10,name="Herbalist Pomeroy",side="A",spots={{1429,0.399,0.484}},sub="Herbalism Trainer"}
+t[1241]={max=30,min=30,name="Tognus Flintfire",side="A",spots={{1426,0.453,0.519}},sub="Journeyman Blacksmith"}
+t[1245]={max=10,min=10,name="Kogan Forgestone",side="A",spots={{1426,0.453,0.518}}}
+t[1246]={max=30,min=30,name="Vosur Brakthel",side="A",spots={{1455,0.663,0.557}},sub="Journeyman Alchemist"}
+t[1250]={max=10,min=10,name="Drake Lindgren",side="A",spots={{1429,0.833,0.667}},sub="General & Trade Supplies"}
+t[1257]={max=30,min=30,name="Keldric Boucher",side="A",spots={{1453,0.628,0.75}},sub="Arcane Goods Vendor"}
+t[1286]={max=30,min=30,name="Edna Mullby",side="A",spots={{1453,0.647,0.712}},sub="Trade Supplier"}
+t[1292]={max=35,min=35,name="Maris Granger",side="A",spots={{1453,0.722,0.622}},sub="Skinning Trainer"}
+t[1300]={max=25,min=25,name="Lawrence Schneider",side="A",spots={{1453,0.535,0.815}},sub="Journeyman Tailor"}
+t[1302]={max=30,min=30,name="Bernard Gump",side="A",spots={{1453,0.692,0.718}},sub="Florist"}
+t[1313]={max=30,min=30,name="Maria Lumere",side="A",spots={{1453,0.559,0.857}},sub="Alchemy Supplies"}
+t[1317]={max=35,min=35,name="Lucan Cordell",side="A",spots={{1453,0.529,0.744}},sub="Expert Enchanter"}
+t[1318]={max=30,min=30,name="Jessara Cordell",side="A",spots={{1453,0.528,0.743}},sub="Enchanting Supplies"}
+t[1325]={max=30,min=30,name="Jasper Fel",side="A",spots={{1453,0.803,0.701}},sub="Shady Dealer"}
+t[1326]={max=25,min=25,name="Sloan McCoy",side="A",spots={{1453,0.786,0.709}},sub="Poison Supplier"}
+t[1346]={max=46,min=46,name="Georgio Bolero",side="A",spots={{1453,0.53,0.813}},sub="Artisan Tailor"}
+t[1347]={max=30,min=30,name="Alexandra Bolero",side="A",spots={{1453,0.531,0.818}},sub="Tailoring Supplies"}
+t[1355]={max=9,min=9,name="Cook Ghilm",side="A",spots={{1426,0.684,0.545}},sub="Cooking Trainer"}
+t[1374]={max=10,min=10,name="Rejold Barleybrew",side="A",spots={{1426,0.302,0.457}}}
+t[1380]={max=10,min=10,name="Saean",side="A",spots={{1432,0.53,0.67}}}
+t[1382]={max=40,min=40,name="Mudduk",side="H",spots={{1434,0.313,0.28}},sub="Superior Cook"}
+t[1383]={max=31,min=31,name="Snarl",side="H",spots={{1454,0.796,0.233}},sub="Expert Blacksmith"}
+t[1385]={max=35,min=35,name="Brawn",side="H",spots={{1434,0.317,0.288}},sub="Expert Leatherworker"}
+t[1386]={max=53,min=53,name="Rogvar",side="H",spots={{1435,0.485,0.559}},sub="Master Alchemist"}
+t[1414]={max=25,min=25,name="Lisan Pierce",side="A",spots={{1453,0.498,0.858}}}
+t[1430]={max=10,min=10,name="Tomas",side="A",spots={{1429,0.444,0.66}},sub="Cook"}
+t[1453]={max=25,min=25,name="Dewin Shimmerdawn",side="A",spots={{1437,0.08,0.563}},sub="Alchemy Supplies"}
+t[1454]={max=25,min=25,name="Jennabink Powerseam",side="A",spots={{1437,0.081,0.558}},sub="Tailoring Supplies & Specialty Goods"}
+t[1456]={max=25,min=25,name="Kersok Prond",side="A",spots={{1437,0.104,0.606}},sub="Tradesman"}
+t[1457]={max=25,min=25,name="Samor Festivus",side="A",spots={{1437,0.105,0.602}},sub="Shady Dealer"}
+t[1458]={max=25,min=25,name="Telurinon Moonshadow",side="A",spots={{1437,0.08,0.558}},sub="Herbalism Trainer"}
+t[1465]={max=15,min=15,name="Drac Roughcut",side="A",spots={{1432,0.356,0.492}},sub="Tradesman"}
+t[1466]={max=24,min=24,name="Gretta Finespindle",side="A",spots={{1455,0.387,0.33}},sub="Journeyman Leatherworker"}
+t[1470]={max=25,min=25,name="Ghak Healtouch",side="A",spots={{1432,0.371,0.494}},sub="Journeyman Alchemist"}
+t[1473]={max=14,min=14,name="Kali Healtouch",side="A",spots={{1432,0.365,0.485}},sub="Herbalist"}
+t[1474]={max=15,min=15,name="Rann Flamespinner",side="A",spots={{1432,0.359,0.458}},sub="Tailoring Supplies"}
+t[1632]={max=22,min=22,name="Adele Fielder",side="A",spots={{1429,0.464,0.621}},sub="Journeyman Leatherworker"}
+t[1651]={max=8,min=8,name="Lee Brown",side="A",spots={{1429,0.476,0.623}},sub="Fisherman"}
+t[1672]={max=5,min=5,name="Lohgan Eva",side="A",spots={{1431,0.757,0.446}},sub="Tailoring Supplies"}
+t[1676]={max=31,min=31,name="Finbus Geargrind",side="A",spots={{1431,0.774,0.488}},sub="Expert Engineer"}
+t[1680]={max=10,min=10,name="Matthew Hooper",side="A",spots={{1433,0.219,0.511}},sub="Fishing Trainer"}
+t[1681]={max=15,min=15,name="Brock Stoneseeker",side="A",spots={{1432,0.37,0.478}},sub="Mining Trainer"}
+t[1683]={max=15,min=15,name="Warg Deepwater",side="A",spots={{1432,0.405,0.397}},sub="Fisherman"}
+t[1692]={max=10,min=10,name="Golorn Frostbeard",side="A",spots={{1426,0.468,0.537}},sub="Tradesman"}
+t[1699]={max=10,min=10,name="Gremlock Pilsnor",side="A",spots={{1426,0.477,0.523}},sub="Cooking Trainer"}
+t[1700]={max=10,min=10,name="Paxton Ganter",side="A",spots={{1426,0.355,0.402}},sub="Fisherman"}
+t[1701]={max=10,min=10,name="Dank Drizzlecut",side="A",spots={{1426,0.693,0.555}},sub="Mining Trainer"}
+t[1702]={max=24,min=24,name="Bronk Guzzlegear",side="A",spots={{1426,0.502,0.504}},sub="Journeyman Engineer"}
+t[1703]={max=24,min=24,name="Uthrar Threx",side="A",spots={{1455,0.438,0.278}},sub="Journeyman Tailor"}
 t[1953]={max=16,min=15,name="Lake Skulker",spots={{1416,0.09,0.51},{1421,0.73,0.35},{1416,0.13,0.53}}}
 t[1954]={max=16,min=16,name="Elder Lake Skulker",spots={{1421,0.73,0.35},{1421,0.73,0.31},{1421,0.77,0.33}}}
 t[1955]={max=18,min=17,name="Lake Creeper",spots={{1421,0.77,0.27},{1421,0.77,0.23},{1421,0.77,0.31}}}
 t[2091]={max=32,min=32,name="Chieftain Nek'rosh",rank=1,spots={{1437,0.53,0.53}}}
-t[2114]={max=5,min=5,name="Faruza",spots={{1420,0.598,0.521}},sub="Apprentice Herbalist"}
-t[2118]={max=9,min=9,name="Abigail Shiel",spots={{1420,0.61,0.524}},sub="Trade Supplies"}
-t[2132]={max=25,min=25,name="Carolai Anise",spots={{1420,0.595,0.522}},sub="Journeyman Alchemist"}
+t[2114]={max=5,min=5,name="Faruza",side="H",spots={{1420,0.598,0.521}},sub="Apprentice Herbalist"}
+t[2118]={max=9,min=9,name="Abigail Shiel",side="H",spots={{1420,0.61,0.524}},sub="Trade Supplies"}
+t[2132]={max=25,min=25,name="Carolai Anise",side="H",spots={{1420,0.595,0.522}},sub="Journeyman Alchemist"}
 t[2166]={max=9,min=9,name="Oakenscowl",rank=1,spots={{1438,0.53,0.75}}}
 t[2186]={max=16,min=16,name="Carnivous the Breaker",rank=4,spots={{1439,0.404,0.565},{1439,0.394,0.535},{1439,0.399,0.786}}}
-t[2225]={max=55,min=55,name="Zora Guthrek",sub="Trade Goods"}
-t[2326]={max=8,min=8,name="Thamner Pol",spots={{1426,0.472,0.526}},sub="Physician"}
-t[2327]={max=35,min=35,name="Shaina Fuller",spots={{1453,0.53,0.446}},sub="First Aid Trainer"}
-t[2329]={max=11,min=11,name="Michelle Belle",spots={{1429,0.434,0.656}},sub="Physician"}
-t[2361]={max=15,min=15,name="Tamara Armstrong",spots={{1424,0.509,0.584}}}
-t[2367]={max=31,min=31,name="Donald Rabonne",spots={{1424,0.508,0.61}},sub="Fisherman"}
-t[2380]={max=34,min=34,name="Nandar Branson",spots={{1424,0.509,0.571}},sub="Alchemy Supplies"}
-t[2381]={max=40,min=40,name="Micha Yance",spots={{1424,0.489,0.55}},sub="Trade Goods"}
-t[2390]={max=29,min=29,name="Aranae Venomblood",spots={{1424,0.617,0.195}},sub="Herbalist"}
-t[2391]={max=32,min=32,name="Serge Hinott",spots={{1424,0.616,0.192}},sub="Expert Alchemist"}
-t[2393]={max=32,min=32,name="Christoph Jeffcoat",spots={{1424,0.624,0.191}},sub="Tradesman"}
-t[2394]={max=32,min=32,name="Mallen Swain",spots={{1424,0.619,0.21}},sub="Tailoring Supplies"}
-t[2399]={max=56,min=56,name="Daryl Stack",spots={{1424,0.637,0.208}},sub="Master Tailor"}
+t[2225]={max=55,min=55,name="Zora Guthrek",side="H",sub="Trade Goods"}
+t[2326]={max=8,min=8,name="Thamner Pol",side="A",spots={{1426,0.472,0.526}},sub="Physician"}
+t[2327]={max=35,min=35,name="Shaina Fuller",side="A",spots={{1453,0.53,0.446}},sub="First Aid Trainer"}
+t[2329]={max=11,min=11,name="Michelle Belle",side="A",spots={{1429,0.434,0.656}},sub="Physician"}
+t[2361]={max=15,min=15,name="Tamara Armstrong",side="A",spots={{1424,0.509,0.584}}}
+t[2367]={max=31,min=31,name="Donald Rabonne",side="A",spots={{1424,0.508,0.61}},sub="Fisherman"}
+t[2380]={max=34,min=34,name="Nandar Branson",side="A",spots={{1424,0.509,0.571}},sub="Alchemy Supplies"}
+t[2381]={max=40,min=40,name="Micha Yance",side="A",spots={{1424,0.489,0.55}},sub="Trade Goods"}
+t[2390]={max=29,min=29,name="Aranae Venomblood",side="H",spots={{1424,0.617,0.195}},sub="Herbalist"}
+t[2391]={max=32,min=32,name="Serge Hinott",side="H",spots={{1424,0.616,0.192}},sub="Expert Alchemist"}
+t[2393]={max=32,min=32,name="Christoph Jeffcoat",side="H",spots={{1424,0.624,0.191}},sub="Tradesman"}
+t[2394]={max=32,min=32,name="Mallen Swain",side="H",spots={{1424,0.619,0.21}},sub="Tailoring Supplies"}
+t[2399]={max=56,min=56,name="Daryl Stack",side="H",spots={{1424,0.637,0.208}},sub="Master Tailor"}
 t[2480]={max=49,min=49,name="Bro'kin",spots={{1416,0.382,0.389}},sub="Alchemy Supplies"}
 t[2481]={max=36,min=36,name="Bliztik",spots={{1431,0.18,0.543}},sub="Alchemy Supplies"}
 t[2622]={max=46,min=46,name="Sly Garrett",spots={{1434,0.284,0.768}},sub="Shady Goods"}
 t[2627]={max=34,min=34,name="Grarnik Goodstitch",spots={{1434,0.288,0.768}},sub="Expert Tailor"}
-t[2668]={max=27,min=27,name="Danielle Zipstitch",spots={{1431,0.759,0.456}},sub="Tailoring Supplies"}
-t[2669]={max=31,min=31,name="Sheri Zipstitch",spots={{1431,0.757,0.456}},sub="Tailoring Supplies"}
+t[2668]={max=27,min=27,name="Danielle Zipstitch",side="A",spots={{1431,0.759,0.456}},sub="Tailoring Supplies"}
+t[2669]={max=31,min=31,name="Sheri Zipstitch",side="A",spots={{1431,0.757,0.456}},sub="Tailoring Supplies"}
 t[2670]={max=43,min=43,name="Xizk Goodstitch",spots={{1434,0.287,0.769}},sub="Tailoring Supplies"}
 t[2672]={max=40,min=40,name="Cowardly Crosby",spots={{1434,0.27,0.825}},sub="Tailoring Supplies"}
-t[2697]={max=31,min=31,name="Clyde Ranthal",spots={{1433,0.839,0.709}},sub="Leatherworking Supplies"}
-t[2698]={max=31,min=31,name="George Candarte",spots={{1424,0.92,0.382}},sub="Leatherworking Supplies"}
+t[2697]={max=31,min=31,name="Clyde Ranthal",side="A",spots={{1433,0.839,0.709}},sub="Leatherworking Supplies"}
+t[2698]={max=31,min=31,name="George Candarte",side="H",spots={{1424,0.92,0.382}},sub="Leatherworking Supplies"}
 t[2699]={max=43,min=43,name="Rikqiz",spots={{1434,0.285,0.76}},sub="Leatherworking Supplies"}
-t[2798]={max=35,min=35,name="Pand Stonebinder",spots={{1412,0.369,0.308}},sub="First Aid Trainer"}
-t[2810]={max=35,min=35,name="Hammon Karwn",spots={{1417,0.465,0.474}},sub="Superior Tradesman"}
-t[2812]={max=40,min=40,name="Drovnar Strongbrew",spots={{1417,0.463,0.47}},sub="Alchemy Supplies"}
-t[2816]={max=37,min=37,name="Androd Fadran",spots={{1417,0.451,0.468}},sub="Leatherworking Supplies"}
-t[2819]={max=34,min=34,name="Tunkk",spots={{1417,0.748,0.346}},sub="Leatherworking Supplies"}
+t[2798]={max=35,min=35,name="Pand Stonebinder",side="H",spots={{1412,0.369,0.308}},sub="First Aid Trainer"}
+t[2810]={max=35,min=35,name="Hammon Karwn",side="A",spots={{1417,0.465,0.474}},sub="Superior Tradesman"}
+t[2812]={max=40,min=40,name="Drovnar Strongbrew",side="A",spots={{1417,0.463,0.47}},sub="Alchemy Supplies"}
+t[2816]={max=37,min=37,name="Androd Fadran",side="A",spots={{1417,0.451,0.468}},sub="Leatherworking Supplies"}
+t[2819]={max=34,min=34,name="Tunkk",side="H",spots={{1417,0.748,0.346}},sub="Leatherworking Supplies"}
 t[2834]={max=43,min=43,name="Myizz Luckycatch",spots={{1434,0.275,0.771}},sub="Superior Fisherman"}
 t[2836]={max=54,min=54,name="Brikk Keencraft",spots={{1434,0.29,0.756}},sub="Master Blacksmith"}
 t[2837]={max=46,min=46,name="Jaxin Chong",spots={{1434,0.28,0.78}},sub="Expert Alchemist"}
 t[2850]={max=60,min=37,name="Broken Tooth",rank=4,spots={{1418,0.547,0.144},{1418,0.604,0.301},{1418,0.44,0.384}}}
-t[2855]={max=24,min=24,name="Snang",spots={{1454,0.629,0.493}},sub="Journeyman Tailor"}
-t[2856]={max=40,min=40,name="Angrun",spots={{1434,0.323,0.274}},sub="Superior Herbalist"}
-t[2857]={max=23,min=23,name="Thund",spots={{1454,0.76,0.241}},sub="Journeyman Engineer"}
-t[2998]={max=35,min=35,name="Karn Stonehoof",spots={{1456,0.394,0.55}},sub="Expert Blacksmith"}
-t[3001]={max=35,min=35,name="Brek Stonehoof",spots={{1456,0.344,0.579}},sub="Mining Trainer"}
-t[3004]={max=35,min=35,name="Tepa",spots={{1456,0.445,0.454}},sub="Expert Tailor"}
-t[3007]={max=46,min=46,name="Una",spots={{1456,0.416,0.425}},sub="Artisan Leatherworker"}
-t[3008]={max=24,min=24,name="Mak",spots={{1456,0.42,0.434}},sub="Journeyman Leatherworker"}
-t[3009]={max=35,min=35,name="Bena Winterhoof",spots={{1456,0.466,0.332}},sub="Expert Alchemist"}
-t[3011]={max=35,min=35,name="Teg Dawnstrider",spots={{1456,0.449,0.375}},sub="Expert Enchanter"}
-t[3012]={max=30,min=30,name="Nata Dawnstrider",spots={{1456,0.45,0.388}},sub="Enchanting Supplies"}
-t[3013]={max=35,min=35,name="Komin Winterhoof",spots={{1456,0.5,0.404}},sub="Herbalism Trainer"}
-t[3026]={max=45,min=45,name="Aska Mistrunner",spots={{1456,0.508,0.532}},sub="Cooking Trainer"}
-t[3028]={max=45,min=45,name="Kah Mistrunner",spots={{1456,0.561,0.464}},sub="Fishing Trainer"}
-t[3067]={max=12,min=12,name="Pyall Silentstride",spots={{1412,0.449,0.617}},sub="Cook"}
-t[3069]={max=23,min=23,name="Chaw Stronghide",spots={{1412,0.449,0.615}},sub="Journeyman Leatherworker"}
-t[3087]={max=22,min=22,name="Crystal Boughman",spots={{1433,0.177,0.434}},sub="Cooking Trainer"}
+t[2855]={max=24,min=24,name="Snang",side="H",spots={{1454,0.629,0.493}},sub="Journeyman Tailor"}
+t[2856]={max=40,min=40,name="Angrun",side="H",spots={{1434,0.323,0.274}},sub="Superior Herbalist"}
+t[2857]={max=23,min=23,name="Thund",side="H",spots={{1454,0.76,0.241}},sub="Journeyman Engineer"}
+t[2998]={max=35,min=35,name="Karn Stonehoof",side="H",spots={{1456,0.394,0.55}},sub="Expert Blacksmith"}
+t[3001]={max=35,min=35,name="Brek Stonehoof",side="H",spots={{1456,0.344,0.579}},sub="Mining Trainer"}
+t[3004]={max=35,min=35,name="Tepa",side="H",spots={{1456,0.445,0.454}},sub="Expert Tailor"}
+t[3007]={max=46,min=46,name="Una",side="H",spots={{1456,0.416,0.425}},sub="Artisan Leatherworker"}
+t[3008]={max=24,min=24,name="Mak",side="H",spots={{1456,0.42,0.434}},sub="Journeyman Leatherworker"}
+t[3009]={max=35,min=35,name="Bena Winterhoof",side="H",spots={{1456,0.466,0.332}},sub="Expert Alchemist"}
+t[3011]={max=35,min=35,name="Teg Dawnstrider",side="H",spots={{1456,0.449,0.375}},sub="Expert Enchanter"}
+t[3012]={max=30,min=30,name="Nata Dawnstrider",side="H",spots={{1456,0.45,0.388}},sub="Enchanting Supplies"}
+t[3013]={max=35,min=35,name="Komin Winterhoof",side="H",spots={{1456,0.5,0.404}},sub="Herbalism Trainer"}
+t[3026]={max=45,min=45,name="Aska Mistrunner",side="H",spots={{1456,0.508,0.532}},sub="Cooking Trainer"}
+t[3028]={max=45,min=45,name="Kah Mistrunner",side="H",spots={{1456,0.561,0.464}},sub="Fishing Trainer"}
+t[3067]={max=12,min=12,name="Pyall Silentstride",side="H",spots={{1412,0.449,0.617}},sub="Cook"}
+t[3069]={max=23,min=23,name="Chaw Stronghide",side="H",spots={{1412,0.449,0.615}},sub="Journeyman Leatherworker"}
+t[3087]={max=22,min=22,name="Crystal Boughman",side="A",spots={{1433,0.177,0.434}},sub="Cooking Trainer"}
 t[3120]={max=8,min=7,name="Kolkar Outrunner",spots={{1411,0.47,0.79},{1411,0.51,0.79}}}
-t[3136]={max=31,min=31,name="Clarise Gnarltree",spots={{1431,0.74,0.485}},sub="Expert Blacksmith"}
-t[3137]={max=20,min=20,name="Matt Johnson",spots={{1431,0.741,0.496}},sub="Mining Trainer"}
-t[3174]={max=27,min=27,name="Dwukk",spots={{1411,0.52,0.407}},sub="Journeyman Blacksmith"}
-t[3175]={max=16,min=16,name="Krunn",spots={{1411,0.518,0.409}},sub="Miner"}
-t[3179]={max=25,min=25,name="Harold Riggs",spots={{1437,0.081,0.586}},sub="Fishing Trainer"}
-t[3181]={max=30,min=30,name="Fremal Doohickey",spots={{1437,0.108,0.614}},sub="First Aid Trainer"}
-t[3184]={max=25,min=25,name="Miao'zan",spots={{1411,0.554,0.739}},sub="Journeyman Alchemist"}
-t[3185]={max=14,min=14,name="Mishiki",spots={{1411,0.554,0.751}},sub="Herbalist"}
-t[3193]={max=5,min=5,name="Misha Tor'kren",spots={{1411,0.431,0.302}}}
-t[3290]={max=27,min=27,name="Deek Fizzlebizz",spots={{1437,0.694,0.939}},sub="Journeyman Engineer"}
-t[3332]={max=35,min=35,name="Lumak",spots={{1454,0.698,0.292}},sub="Fishing Trainer"}
-t[3338]={max=60,min=60,name="Sergra Darkthorn",rank=1,spots={{1413,0.522,0.31}}}
-t[3345]={max=35,min=35,name="Godan",spots={{1454,0.539,0.387}},sub="Expert Enchanter"}
-t[3346]={max=35,min=35,name="Kithas",spots={{1454,0.539,0.38}},sub="Enchanting Supplies"}
-t[3347]={max=35,min=35,name="Yelmak",spots={{1454,0.568,0.33}},sub="Expert Alchemist"}
-t[3355]={max=45,min=45,name="Saru Steelfury",spots={{1454,0.824,0.23}},sub="Artisan Blacksmith"}
-t[3357]={max=35,min=35,name="Makaru",spots={{1454,0.731,0.261}},sub="Mining Trainer"}
-t[3363]={max=35,min=35,name="Magar",spots={{1454,0.636,0.499}},sub="Expert Tailor"}
-t[3365]={max=35,min=35,name="Karolek",spots={{1454,0.628,0.441}},sub="Expert Leatherworker"}
-t[3373]={max=35,min=35,name="Arnok",spots={{1454,0.342,0.845}},sub="First Aid Trainer"}
-t[3389]={max=28,min=28,name="Regthar Deathgate",spots={{1413,0.453,0.284}}}
-t[3399]={max=35,min=35,name="Zamja",spots={{1454,0.574,0.54}},sub="Cooking Trainer"}
-t[3404]={max=35,min=35,name="Jandi",spots={{1454,0.556,0.394}},sub="Herbalism Trainer"}
-t[3412]={max=35,min=35,name="Nogg",spots={{1454,0.76,0.254}},sub="Expert Engineer"}
-t[3448]={max=22,min=22,name="Tonga Runetotem",spots={{1413,0.523,0.319}}}
-t[3478]={max=31,min=31,name="Traugh",spots={{1413,0.513,0.289}},sub="Expert Blacksmith"}
-t[3484]={max=25,min=25,name="Kil'hala",spots={{1413,0.522,0.317}},sub="Journeyman Tailor"}
-t[3490]={max=30,min=30,name="Hula'mahi",spots={{1413,0.514,0.302}},sub="Reagents and Herbs"}
+t[3136]={max=31,min=31,name="Clarise Gnarltree",side="A",spots={{1431,0.74,0.485}},sub="Expert Blacksmith"}
+t[3137]={max=20,min=20,name="Matt Johnson",side="A",spots={{1431,0.741,0.496}},sub="Mining Trainer"}
+t[3174]={max=27,min=27,name="Dwukk",side="H",spots={{1411,0.52,0.407}},sub="Journeyman Blacksmith"}
+t[3175]={max=16,min=16,name="Krunn",side="H",spots={{1411,0.518,0.409}},sub="Miner"}
+t[3179]={max=25,min=25,name="Harold Riggs",side="A",spots={{1437,0.081,0.586}},sub="Fishing Trainer"}
+t[3181]={max=30,min=30,name="Fremal Doohickey",side="A",spots={{1437,0.108,0.614}},sub="First Aid Trainer"}
+t[3184]={max=25,min=25,name="Miao'zan",side="H",spots={{1411,0.554,0.739}},sub="Journeyman Alchemist"}
+t[3185]={max=14,min=14,name="Mishiki",side="H",spots={{1411,0.554,0.751}},sub="Herbalist"}
+t[3193]={max=5,min=5,name="Misha Tor'kren",side="H",spots={{1411,0.431,0.302}}}
+t[3290]={max=27,min=27,name="Deek Fizzlebizz",side="A",spots={{1437,0.694,0.939}},sub="Journeyman Engineer"}
+t[3332]={max=35,min=35,name="Lumak",side="H",spots={{1454,0.698,0.292}},sub="Fishing Trainer"}
+t[3338]={max=60,min=60,name="Sergra Darkthorn",rank=1,side="H",spots={{1413,0.522,0.31}}}
+t[3345]={max=35,min=35,name="Godan",side="H",spots={{1454,0.539,0.387}},sub="Expert Enchanter"}
+t[3346]={max=35,min=35,name="Kithas",side="H",spots={{1454,0.539,0.38}},sub="Enchanting Supplies"}
+t[3347]={max=35,min=35,name="Yelmak",side="H",spots={{1454,0.568,0.33}},sub="Expert Alchemist"}
+t[3355]={max=45,min=45,name="Saru Steelfury",side="H",spots={{1454,0.824,0.23}},sub="Artisan Blacksmith"}
+t[3357]={max=35,min=35,name="Makaru",side="H",spots={{1454,0.731,0.261}},sub="Mining Trainer"}
+t[3363]={max=35,min=35,name="Magar",side="H",spots={{1454,0.636,0.499}},sub="Expert Tailor"}
+t[3365]={max=35,min=35,name="Karolek",side="H",spots={{1454,0.628,0.441}},sub="Expert Leatherworker"}
+t[3373]={max=35,min=35,name="Arnok",side="H",spots={{1454,0.342,0.845}},sub="First Aid Trainer"}
+t[3389]={max=28,min=28,name="Regthar Deathgate",side="H",spots={{1413,0.453,0.284}}}
+t[3399]={max=35,min=35,name="Zamja",side="H",spots={{1454,0.574,0.54}},sub="Cooking Trainer"}
+t[3404]={max=35,min=35,name="Jandi",side="H",spots={{1454,0.556,0.394}},sub="Herbalism Trainer"}
+t[3412]={max=35,min=35,name="Nogg",side="H",spots={{1454,0.76,0.254}},sub="Expert Engineer"}
+t[3448]={max=22,min=22,name="Tonga Runetotem",side="H",spots={{1413,0.523,0.319}}}
+t[3478]={max=31,min=31,name="Traugh",side="H",spots={{1413,0.513,0.289}},sub="Expert Blacksmith"}
+t[3484]={max=25,min=25,name="Kil'hala",side="H",spots={{1413,0.522,0.317}},sub="Journeyman Tailor"}
+t[3490]={max=30,min=30,name="Hula'mahi",side="H",spots={{1413,0.514,0.302}},sub="Reagents and Herbs"}
 t[3494]={max=25,min=25,name="Tinkerwiz",spots={{1413,0.627,0.363}},sub="Journeyman Engineer"}
-t[3523]={max=24,min=24,name="Bowen Brisboise",spots={{1420,0.526,0.555}},sub="Journeyman Tailor"}
-t[3528]={max=15,min=14,name="Pyrewood Armorer",rank=1,spots={{1421,0.464,0.719}}}
-t[3530]={max=15,min=14,name="Pyrewood Tailor",rank=1,spots={{1421,0.45,0.73}}}
+t[3523]={max=24,min=24,name="Bowen Brisboise",side="H",spots={{1420,0.526,0.555}},sub="Journeyman Tailor"}
+t[3528]={max=15,min=14,name="Pyrewood Armorer",rank=1,side="A",spots={{1421,0.464,0.719}}}
+t[3530]={max=15,min=14,name="Pyrewood Tailor",rank=1,side="A",spots={{1421,0.45,0.73}}}
 t[3535]={max=13,min=13,name="Blackmoss the Fetid",rank=4,spots={{1438,0.44,0.302}}}
-t[3548]={max=12,min=12,name="Selina Weston",spots={{1420,0.618,0.5}},sub="Alchemy & Herbalism Supplies"}
-t[3549]={max=25,min=25,name="Shelene Rhobart",spots={{1420,0.654,0.601}},sub="Journeyman Leatherworker"}
-t[3555]={max=19,min=19,name="Johan Focht",spots={{1421,0.434,0.405}},sub="Miner"}
-t[3557]={max=28,min=28,name="Guillaume Sorouy",spots={{1421,0.432,0.411}},sub="Journeyman Blacksmith"}
-t[3603]={max=28,min=28,name="Cyndra Kindwhisper",spots={{1438,0.576,0.608}},sub="Journeyman Alchemist"}
-t[3604]={max=17,min=17,name="Malorne Bladeleaf",spots={{1438,0.577,0.607}},sub="Herbalist"}
-t[3605]={max=30,min=30,name="Nadyia Maneweaver",spots={{1438,0.419,0.495}},sub="Journeyman Leatherworker"}
-t[3606]={max=29,min=29,name="Alanna Raveneye",spots={{1438,0.367,0.342}},sub="Journeyman Enchanter"}
-t[3607]={max=37,min=37,name="Androl Oakhand",spots={{1438,0.559,0.935}},sub="Fisherman"}
-t[3703]={max=42,min=42,name="Krulmoo Fullmoon",spots={{1413,0.448,0.594}},sub="Expert Leatherworker"}
-t[3704]={max=31,min=31,name="Mahani",spots={{1413,0.449,0.594}},sub="Expert Tailor"}
+t[3548]={max=12,min=12,name="Selina Weston",side="H",spots={{1420,0.618,0.5}},sub="Alchemy & Herbalism Supplies"}
+t[3549]={max=25,min=25,name="Shelene Rhobart",side="H",spots={{1420,0.654,0.601}},sub="Journeyman Leatherworker"}
+t[3555]={max=19,min=19,name="Johan Focht",side="H",spots={{1421,0.434,0.405}},sub="Miner"}
+t[3557]={max=28,min=28,name="Guillaume Sorouy",side="H",spots={{1421,0.432,0.411}},sub="Journeyman Blacksmith"}
+t[3603]={max=28,min=28,name="Cyndra Kindwhisper",side="A",spots={{1438,0.576,0.608}},sub="Journeyman Alchemist"}
+t[3604]={max=17,min=17,name="Malorne Bladeleaf",side="A",spots={{1438,0.577,0.607}},sub="Herbalist"}
+t[3605]={max=30,min=30,name="Nadyia Maneweaver",side="A",spots={{1438,0.419,0.495}},sub="Journeyman Leatherworker"}
+t[3606]={max=29,min=29,name="Alanna Raveneye",side="A",spots={{1438,0.367,0.342}},sub="Journeyman Enchanter"}
+t[3607]={max=37,min=37,name="Androl Oakhand",side="A",spots={{1438,0.559,0.935}},sub="Fisherman"}
+t[3703]={max=42,min=42,name="Krulmoo Fullmoon",side="H",spots={{1413,0.448,0.594}},sub="Expert Leatherworker"}
+t[3704]={max=31,min=31,name="Mahani",side="H",spots={{1413,0.449,0.594}},sub="Expert Tailor"}
 t[3715]={max=20,min=19,name="Wrathtail Sea Witch",spots={{1440,0.11,0.29},{1440,0.07,0.13},{1440,0.11,0.33}}}
 t[3725]={max=19,min=18,name="Dark Strand Cultist",spots={{1440,0.315,0.301}}}
-t[3733]={max=19,min=18,name="Forsaken Herbalist",spots={{1440,0.315,0.206},{1440,0.309,0.24}}}
+t[3733]={max=19,min=18,name="Forsaken Herbalist",side="H",spots={{1440,0.315,0.206},{1440,0.309,0.24}}}
 t[3784]={max=27,min=26,name="Shadethicket Bark Ripper",spots={{1440,0.67,0.85},{1440,0.67,0.81},{1440,0.71,0.59}}}
-t[3964]={max=31,min=31,name="Kylanna",spots={{1440,0.508,0.671}},sub="Expert Alchemist"}
-t[3965]={max=24,min=24,name="Cylania Rootstalker",spots={{1440,0.507,0.672}},sub="Herbalist"}
-t[3967]={max=37,min=37,name="Aayndia Floralwind",spots={{1440,0.36,0.521}},sub="Expert Leatherworker"}
-t[4083]={max=24,min=24,name="Jeeda",spots={{1442,0.476,0.616}},sub="Apprentice Witch Doctor"}
+t[3964]={max=31,min=31,name="Kylanna",side="A",spots={{1440,0.508,0.671}},sub="Expert Alchemist"}
+t[3965]={max=24,min=24,name="Cylania Rootstalker",side="A",spots={{1440,0.507,0.672}},sub="Herbalist"}
+t[3967]={max=37,min=37,name="Aayndia Floralwind",side="A",spots={{1440,0.36,0.521}},sub="Expert Leatherworker"}
+t[4083]={max=24,min=24,name="Jeeda",side="H",spots={{1442,0.476,0.616}},sub="Apprentice Witch Doctor"}
 t[4096]={max=25,min=24,name="Galak Windchaser",spots={{1441,0.43,0.39},{1441,0.41,0.35},{1441,0.47,0.41}}}
-t[4156]={max=35,min=35,name="Astaia",spots={{1457,0.478,0.567}},sub="Fishing Trainer"}
-t[4159]={max=35,min=35,name="Me'lynn",spots={{1457,0.634,0.224}},sub="Expert Tailor"}
-t[4160]={max=46,min=46,name="Ainethil",spots={{1457,0.548,0.24}},sub="Artisan Alchemist"}
-t[4193]={max=29,min=29,name="Grondal Moonbreeze",spots={{1439,0.382,0.405}},sub="Journeyman Tailor"}
-t[4204]={max=35,min=35,name="Firodren Mooncaller",spots={{1457,0.479,0.681}},sub="Herbalism Trainer"}
-t[4210]={max=35,min=35,name="Alegorn",spots={{1457,0.491,0.213}},sub="Cooking Trainer"}
-t[4211]={max=35,min=35,name="Dannelor",spots={{1457,0.517,0.122}},sub="First Aid Trainer"}
-t[4212]={max=46,min=46,name="Telonis",spots={{1457,0.645,0.216}},sub="Artisan Leatherworker"}
-t[4213]={max=35,min=35,name="Taladan",spots={{1457,0.584,0.13}},sub="Expert Enchanter"}
-t[4228]={max=30,min=30,name="Vaean",spots={{1457,0.586,0.148}},sub="Enchanting Supplies"}
-t[4254]={max=35,min=35,name="Geofram Bouldertoe",spots={{1455,0.5,0.263}},sub="Mining Trainer"}
-t[4258]={max=45,min=45,name="Bengus Deepforge",spots={{1455,0.525,0.415}},sub="Artisan Blacksmith"}
-t[4552]={max=35,min=35,name="Eunice Burch",spots={{1458,0.621,0.45}},sub="Cooking Trainer"}
-t[4573]={max=35,min=35,name="Armand Cromwell",spots={{1458,0.807,0.312}},sub="Fishing Trainer"}
-t[4576]={max=45,min=45,name="Josef Gregorian",spots={{1458,0.708,0.308}},sub="Artisan Tailor"}
-t[4586]={max=30,min=30,name="Graham Van Talen",spots={{1458,0.754,0.731}},sub="Journeyman Engineer"}
-t[4588]={max=35,min=35,name="Arthur Moore",spots={{1458,0.702,0.575}},sub="Expert Leatherworker"}
-t[4591]={max=35,min=35,name="Mary Edras",spots={{1458,0.732,0.552}},sub="First Aid Trainer"}
-t[4596]={max=35,min=35,name="James Van Brunt",spots={{1458,0.613,0.306}},sub="Expert Blacksmith"}
-t[4598]={max=35,min=35,name="Brom Killian",spots={{1458,0.56,0.375}},sub="Mining Trainer"}
-t[4605]={max=26,min=26,name="Basil Frye",spots={{1458,0.602,0.291}},sub="Journeyman Blacksmith"}
-t[4609]={max=35,min=35,name="Doctor Marsh",spots={{1458,0.509,0.745}},sub="Expert Alchemist"}
-t[4611]={max=50,min=50,name="Doctor Herbert Halsey",spots={{1458,0.478,0.734}},sub="Artisan Alchemist"}
-t[4614]={max=35,min=35,name="Martha Alliestar",spots={{1458,0.54,0.495}},sub="Herbalism Trainer"}
-t[4616]={max=35,min=35,name="Lavinia Crowe",spots={{1458,0.625,0.619}},sub="Expert Enchanter"}
-t[4617]={max=30,min=30,name="Thaddeus Webb",spots={{1458,0.624,0.609}},sub="Enchanting Supplies"}
-t[4878]={max=36,min=36,name="Montarr",spots={{1441,0.452,0.508}},sub="Lorekeeper"}
-t[4898]={max=37,min=37,name="Brant Jasperbloom",spots={{1445,0.64,0.475}},sub="Herbalist"}
-t[4900]={max=37,min=37,name="Alchemist Narett",spots={{1445,0.639,0.477}},sub="Expert Alchemist"}
+t[4156]={max=35,min=35,name="Astaia",side="A",spots={{1457,0.478,0.567}},sub="Fishing Trainer"}
+t[4159]={max=35,min=35,name="Me'lynn",side="A",spots={{1457,0.634,0.224}},sub="Expert Tailor"}
+t[4160]={max=46,min=46,name="Ainethil",side="A",spots={{1457,0.548,0.24}},sub="Artisan Alchemist"}
+t[4193]={max=29,min=29,name="Grondal Moonbreeze",side="A",spots={{1439,0.382,0.405}},sub="Journeyman Tailor"}
+t[4204]={max=35,min=35,name="Firodren Mooncaller",side="A",spots={{1457,0.479,0.681}},sub="Herbalism Trainer"}
+t[4210]={max=35,min=35,name="Alegorn",side="A",spots={{1457,0.491,0.213}},sub="Cooking Trainer"}
+t[4211]={max=35,min=35,name="Dannelor",side="A",spots={{1457,0.517,0.122}},sub="First Aid Trainer"}
+t[4212]={max=46,min=46,name="Telonis",side="A",spots={{1457,0.645,0.216}},sub="Artisan Leatherworker"}
+t[4213]={max=35,min=35,name="Taladan",side="A",spots={{1457,0.584,0.13}},sub="Expert Enchanter"}
+t[4228]={max=30,min=30,name="Vaean",side="A",spots={{1457,0.586,0.148}},sub="Enchanting Supplies"}
+t[4254]={max=35,min=35,name="Geofram Bouldertoe",side="A",spots={{1455,0.5,0.263}},sub="Mining Trainer"}
+t[4258]={max=45,min=45,name="Bengus Deepforge",side="A",spots={{1455,0.525,0.415}},sub="Artisan Blacksmith"}
+t[4552]={max=35,min=35,name="Eunice Burch",side="H",spots={{1458,0.621,0.45}},sub="Cooking Trainer"}
+t[4573]={max=35,min=35,name="Armand Cromwell",side="H",spots={{1458,0.807,0.312}},sub="Fishing Trainer"}
+t[4576]={max=45,min=45,name="Josef Gregorian",side="H",spots={{1458,0.708,0.308}},sub="Artisan Tailor"}
+t[4586]={max=30,min=30,name="Graham Van Talen",side="H",spots={{1458,0.754,0.731}},sub="Journeyman Engineer"}
+t[4588]={max=35,min=35,name="Arthur Moore",side="H",spots={{1458,0.702,0.575}},sub="Expert Leatherworker"}
+t[4591]={max=35,min=35,name="Mary Edras",side="H",spots={{1458,0.732,0.552}},sub="First Aid Trainer"}
+t[4596]={max=35,min=35,name="James Van Brunt",side="H",spots={{1458,0.613,0.306}},sub="Expert Blacksmith"}
+t[4598]={max=35,min=35,name="Brom Killian",side="H",spots={{1458,0.56,0.375}},sub="Mining Trainer"}
+t[4605]={max=26,min=26,name="Basil Frye",side="H",spots={{1458,0.602,0.291}},sub="Journeyman Blacksmith"}
+t[4609]={max=35,min=35,name="Doctor Marsh",side="H",spots={{1458,0.509,0.745}},sub="Expert Alchemist"}
+t[4611]={max=50,min=50,name="Doctor Herbert Halsey",side="H",spots={{1458,0.478,0.734}},sub="Artisan Alchemist"}
+t[4614]={max=35,min=35,name="Martha Alliestar",side="H",spots={{1458,0.54,0.495}},sub="Herbalism Trainer"}
+t[4616]={max=35,min=35,name="Lavinia Crowe",side="H",spots={{1458,0.625,0.619}},sub="Expert Enchanter"}
+t[4617]={max=30,min=30,name="Thaddeus Webb",side="H",spots={{1458,0.624,0.609}},sub="Enchanting Supplies"}
+t[4878]={max=36,min=36,name="Montarr",side="H",spots={{1441,0.452,0.508}},sub="Lorekeeper"}
+t[4898]={max=37,min=37,name="Brant Jasperbloom",side="A",spots={{1445,0.64,0.475}},sub="Herbalist"}
+t[4900]={max=37,min=37,name="Alchemist Narett",side="A",spots={{1445,0.639,0.477}},sub="Expert Alchemist"}
 t[5055]={max=20,min=19,name="Deviate Lasher"}
-t[5127]={max=35,min=35,name="Fimble Finespindle",spots={{1455,0.403,0.337}},sub="Expert Leatherworker"}
-t[5137]={max=35,min=35,name="Reyna Stonebranch",spots={{1455,0.559,0.591}},sub="Herbalism Trainer"}
-t[5150]={max=35,min=35,name="Nissa Firestone",spots={{1455,0.551,0.583}},sub="First Aid Trainer"}
-t[5153]={max=35,min=35,name="Jormund Stonebrow",spots={{1455,0.432,0.294}},sub="Expert Tailor"}
-t[5157]={max=35,min=35,name="Gimble Thistlefuzz",spots={{1455,0.597,0.455}},sub="Expert Enchanter"}
-t[5158]={max=30,min=30,name="Tilli Thistlefuzz",spots={{1455,0.61,0.439}},sub="Enchanting Supplies"}
-t[5159]={max=35,min=35,name="Daryl Riknussun",spots={{1455,0.601,0.364}},sub="Cooking Trainer"}
-t[5161]={max=35,min=35,name="Grimnur Stonebrand",spots={{1455,0.481,0.07}},sub="Fishing Trainer"}
-t[5174]={max=45,min=45,name="Springspindle Fizzlegear",spots={{1455,0.685,0.436}},sub="Artisan Engineer"}
-t[5177]={max=35,min=35,name="Tally Berryfizz",spots={{1455,0.666,0.557}},sub="Expert Alchemist"}
-t[5392]={max=10,min=10,name="Yarr Hammerstone",spots={{1426,0.5,0.503}},sub="Mining Trainer"}
+t[5127]={max=35,min=35,name="Fimble Finespindle",side="A",spots={{1455,0.403,0.337}},sub="Expert Leatherworker"}
+t[5137]={max=35,min=35,name="Reyna Stonebranch",side="A",spots={{1455,0.559,0.591}},sub="Herbalism Trainer"}
+t[5150]={max=35,min=35,name="Nissa Firestone",side="A",spots={{1455,0.551,0.583}},sub="First Aid Trainer"}
+t[5153]={max=35,min=35,name="Jormund Stonebrow",side="A",spots={{1455,0.432,0.294}},sub="Expert Tailor"}
+t[5157]={max=35,min=35,name="Gimble Thistlefuzz",side="A",spots={{1455,0.597,0.455}},sub="Expert Enchanter"}
+t[5158]={max=30,min=30,name="Tilli Thistlefuzz",side="A",spots={{1455,0.61,0.439}},sub="Enchanting Supplies"}
+t[5159]={max=35,min=35,name="Daryl Riknussun",side="A",spots={{1455,0.601,0.364}},sub="Cooking Trainer"}
+t[5161]={max=35,min=35,name="Grimnur Stonebrand",side="A",spots={{1455,0.481,0.07}},sub="Fishing Trainer"}
+t[5174]={max=45,min=45,name="Springspindle Fizzlegear",side="A",spots={{1455,0.685,0.436}},sub="Artisan Engineer"}
+t[5177]={max=35,min=35,name="Tally Berryfizz",side="A",spots={{1455,0.666,0.557}},sub="Expert Alchemist"}
+t[5392]={max=10,min=10,name="Yarr Hammerstone",side="A",spots={{1426,0.5,0.503}},sub="Mining Trainer"}
 t[5481]={max=48,min=47,name="Thistleshrub Dew Collector",spots={{1446,0.29,0.67},{1446,0.29,0.63}}}
-t[5482]={max=35,min=35,name="Stephen Ryback",spots={{1453,0.781,0.531}},sub="Cooking Trainer"}
-t[5493]={max=35,min=35,name="Arnold Leland",spots={{1453,0.55,0.697}},sub="Fishing Trainer"}
-t[5499]={max=35,min=35,name="Lilyssia Nightbreeze",spots={{1453,0.556,0.861}},sub="Expert Alchemist"}
-t[5500]={max=31,min=31,name="Tel'Athir",spots={{1453,0.555,0.857}},sub="Journeyman Alchemist"}
-t[5502]={max=35,min=35,name="Shylamiir",spots={{1453,0.312,0.629}},sub="Herbalism Trainer"}
-t[5511]={max=33,min=33,name="Therum Deepforge",spots={{1453,0.636,0.37}},sub="Expert Blacksmith"}
-t[5513]={max=35,min=35,name="Gelman Stonehand",spots={{1453,0.593,0.378}},sub="Mining Trainer"}
-t[5518]={max=35,min=35,name="Lilliam Sparkspindle",spots={{1453,0.621,0.303}},sub="Expert Engineer"}
-t[5564]={max=35,min=35,name="Simon Tanner",spots={{1453,0.717,0.63}},sub="Expert Leatherworker"}
-t[5566]={max=35,min=35,name="Tannysa",spots={{1453,0.543,0.841}},sub="Herbalism Trainer"}
-t[5567]={max=31,min=31,name="Sellandus",spots={{1453,0.522,0.832}},sub="Expert Tailor"}
-t[5690]={max=16,min=16,name="Clyde Kellen",spots={{1420,0.672,0.51}},sub="Fisherman"}
-t[5695]={max=31,min=31,name="Vance Undergloom",spots={{1420,0.618,0.516}},sub="Journeyman Enchanter"}
-t[5757]={max=19,min=19,name="Lilly",spots={{1421,0.43,0.508}},sub="Enchanting Supplies"}
-t[5758]={max=18,min=18,name="Leo Sarn",spots={{1421,0.539,0.822}},sub="Enchanting Supplies"}
-t[5759]={max=10,min=10,name="Nurse Neela",spots={{1420,0.618,0.528}},sub="First Aid Trainer"}
+t[5482]={max=35,min=35,name="Stephen Ryback",side="A",spots={{1453,0.781,0.531}},sub="Cooking Trainer"}
+t[5493]={max=35,min=35,name="Arnold Leland",side="A",spots={{1453,0.55,0.697}},sub="Fishing Trainer"}
+t[5499]={max=35,min=35,name="Lilyssia Nightbreeze",side="A",spots={{1453,0.556,0.861}},sub="Expert Alchemist"}
+t[5500]={max=31,min=31,name="Tel'Athir",side="A",spots={{1453,0.555,0.857}},sub="Journeyman Alchemist"}
+t[5502]={max=35,min=35,name="Shylamiir",side="A",spots={{1453,0.312,0.629}},sub="Herbalism Trainer"}
+t[5511]={max=33,min=33,name="Therum Deepforge",side="A",spots={{1453,0.636,0.37}},sub="Expert Blacksmith"}
+t[5513]={max=35,min=35,name="Gelman Stonehand",side="A",spots={{1453,0.593,0.378}},sub="Mining Trainer"}
+t[5518]={max=35,min=35,name="Lilliam Sparkspindle",side="A",spots={{1453,0.621,0.303}},sub="Expert Engineer"}
+t[5564]={max=35,min=35,name="Simon Tanner",side="A",spots={{1453,0.717,0.63}},sub="Expert Leatherworker"}
+t[5566]={max=35,min=35,name="Tannysa",side="A",spots={{1453,0.543,0.841}},sub="Herbalism Trainer"}
+t[5567]={max=31,min=31,name="Sellandus",side="A",spots={{1453,0.522,0.832}},sub="Expert Tailor"}
+t[5690]={max=16,min=16,name="Clyde Kellen",side="H",spots={{1420,0.672,0.51}},sub="Fisherman"}
+t[5695]={max=31,min=31,name="Vance Undergloom",side="H",spots={{1420,0.618,0.516}},sub="Journeyman Enchanter"}
+t[5757]={max=19,min=19,name="Lilly",side="H",spots={{1421,0.43,0.508}},sub="Enchanting Supplies"}
+t[5758]={max=18,min=18,name="Leo Sarn",side="H",spots={{1421,0.539,0.822}},sub="Enchanting Supplies"}
+t[5759]={max=10,min=10,name="Nurse Neela",side="H",spots={{1420,0.618,0.528}},sub="First Aid Trainer"}
 t[5784]={max=28,min=28,name="Waldor",spots={{1413,0.46,0.358}},sub="Journeyman Leatherworker"}
-t[5811]={max=26,min=26,name="Kamari",spots={{1454,0.633,0.448}},sub="Journeyman Leatherworker"}
+t[5811]={max=26,min=26,name="Kamari",side="H",spots={{1454,0.633,0.448}},sub="Journeyman Leatherworker"}
 t[5823]={max=11,min=11,name="Death Flayer",rank=4,spots={{1413,0.643,0.23}}}
-t[5938]={max=14,min=14,name="Uthan Stillwater",spots={{1412,0.442,0.638}},sub="Fisherman"}
-t[5939]={max=13,min=13,name="Vira Younghoof",spots={{1412,0.461,0.64}},sub="First Aid Trainer"}
-t[5941]={max=14,min=14,name="Lau'Tiki",spots={{1411,0.533,0.816}},sub="Fisherman"}
-t[5943]={max=15,min=15,name="Rawrk",spots={{1411,0.542,0.419}},sub="First Aid Trainer"}
-t[6094]={max=22,min=22,name="Byancie",spots={{1438,0.553,0.568}},sub="First Aid Trainer"}
-t[6244]={max=45,min=45,name="Takar the Seer",spots={{1413,0.493,0.571}}}
-t[6286]={max=13,min=13,name="Zarrin",spots={{1438,0.571,0.613}},sub="Cook"}
-t[6287]={max=19,min=19,name="Radnaal Maneweaver",spots={{1438,0.421,0.5}},sub="Skinner"}
-t[6288]={max=23,min=23,name="Jayla",spots={{1440,0.5,0.673}},sub="Skinner"}
-t[6289]={max=13,min=13,name="Rand Rhobart",spots={{1420,0.656,0.6}},sub="Skinner"}
-t[6290]={max=8,min=8,name="Yonn Deepcut",spots={{1412,0.45,0.614}},sub="Skinner"}
-t[6291]={max=35,min=35,name="Balthus Stoneflayer",spots={{1455,0.399,0.326}},sub="Skinning Trainer"}
-t[6292]={max=35,min=35,name="Eladriel",spots={{1457,0.641,0.223}},sub="Skinning Trainer"}
-t[6295]={max=29,min=29,name="Wilma Ranthal",spots={{1433,0.837,0.713}},sub="Skinning Trainer"}
-t[6297]={max=35,min=35,name="Kurdram Stonehammer",spots={{1439,0.383,0.41}},sub="Mining Trainer"}
-t[6299]={max=25,min=25,name="Delfrum Flintbeard",spots={{1439,0.382,0.409}},sub="Journeyman Blacksmith"}
-t[6306]={max=12,min=12,name="Helene Peltskinner",spots={{1429,0.463,0.622}},sub="Skinner"}
-t[6387]={max=15,min=15,name="Dranh",spots={{1413,0.451,0.591}},sub="Skinner"}
+t[5938]={max=14,min=14,name="Uthan Stillwater",side="H",spots={{1412,0.442,0.638}},sub="Fisherman"}
+t[5939]={max=13,min=13,name="Vira Younghoof",side="H",spots={{1412,0.461,0.64}},sub="First Aid Trainer"}
+t[5941]={max=14,min=14,name="Lau'Tiki",side="H",spots={{1411,0.533,0.816}},sub="Fisherman"}
+t[5943]={max=15,min=15,name="Rawrk",side="H",spots={{1411,0.542,0.419}},sub="First Aid Trainer"}
+t[6094]={max=22,min=22,name="Byancie",side="A",spots={{1438,0.553,0.568}},sub="First Aid Trainer"}
+t[6244]={max=45,min=45,name="Takar the Seer",side="A",spots={{1413,0.493,0.571}}}
+t[6286]={max=13,min=13,name="Zarrin",side="A",spots={{1438,0.571,0.613}},sub="Cook"}
+t[6287]={max=19,min=19,name="Radnaal Maneweaver",side="A",spots={{1438,0.421,0.5}},sub="Skinner"}
+t[6288]={max=23,min=23,name="Jayla",side="A",spots={{1440,0.5,0.673}},sub="Skinner"}
+t[6289]={max=13,min=13,name="Rand Rhobart",side="H",spots={{1420,0.656,0.6}},sub="Skinner"}
+t[6290]={max=8,min=8,name="Yonn Deepcut",side="H",spots={{1412,0.45,0.614}},sub="Skinner"}
+t[6291]={max=35,min=35,name="Balthus Stoneflayer",side="A",spots={{1455,0.399,0.326}},sub="Skinning Trainer"}
+t[6292]={max=35,min=35,name="Eladriel",side="A",spots={{1457,0.641,0.223}},sub="Skinning Trainer"}
+t[6295]={max=29,min=29,name="Wilma Ranthal",side="A",spots={{1433,0.837,0.713}},sub="Skinning Trainer"}
+t[6297]={max=35,min=35,name="Kurdram Stonehammer",side="A",spots={{1439,0.383,0.41}},sub="Mining Trainer"}
+t[6299]={max=25,min=25,name="Delfrum Flintbeard",side="A",spots={{1439,0.382,0.409}},sub="Journeyman Blacksmith"}
+t[6306]={max=12,min=12,name="Helene Peltskinner",side="A",spots={{1429,0.463,0.622}},sub="Skinner"}
+t[6387]={max=15,min=15,name="Dranh",side="H",spots={{1413,0.451,0.591}},sub="Skinner"}
 t[7050]={max=22,min=22,name="Defias Drone",spots={{1431,0.122,0.749}}}
 t[7051]={max=24,min=23,name="Malformed Defias Drone",spots={{1436,0.695,0.74}}}
 t[7067]={max=22,min=22,name="Venture Co. Drone",spots={{1413,0.55,0.06},{1411,0.184,0.171},{1436,0.707,0.73}}}
-t[7087]={max=35,min=35,name="Killian Hagey",spots={{1458,0.702,0.592}},sub="Skinning Trainer"}
-t[7088]={max=35,min=35,name="Thuwd",spots={{1454,0.633,0.454}},sub="Skinning Trainer"}
-t[7089]={max=35,min=35,name="Mooranta",spots={{1456,0.444,0.431}},sub="Skinning Trainer"}
-t[7866]={max=50,min=50,name="Peter Galen",spots={{1447,0.376,0.654}},sub="Master Dragonscale Leatherworker"}
-t[7867]={max=50,min=50,name="Thorkaf Dragoneye",spots={{1418,0.627,0.574}},sub="Master Dragonscale Leatherworker"}
-t[7868]={max=50,min=50,name="Sarah Tanner",spots={{1427,0.636,0.76}},sub="Master Elemental Leatherworker"}
-t[7869]={max=50,min=50,name="Brumn Winterhoof",spots={{1417,0.282,0.451}},sub="Master Elemental Leatherworker"}
-t[7870]={max=50,min=50,name="Caryssia Moonhunter",spots={{1441,0.077,0.19}},sub="Tribal Leatherworking Trainer"}
-t[7871]={max=50,min=50,name="Se'Jib",spots={{1434,0.365,0.341}},sub="Master Tribal Leatherworker"}
-t[7946]={max=52,min=52,name="Brannock",spots={{1444,0.323,0.416}},sub="Fisherman"}
-t[7948]={max=52,min=52,name="Kylanna Windwhisper",spots={{1444,0.326,0.438}},sub="Master Alchemist"}
-t[7949]={max=51,min=51,name="Xylinnia Starshine",spots={{1444,0.316,0.442}},sub="Expert Enchanter"}
+t[7087]={max=35,min=35,name="Killian Hagey",side="H",spots={{1458,0.702,0.592}},sub="Skinning Trainer"}
+t[7088]={max=35,min=35,name="Thuwd",side="H",spots={{1454,0.633,0.454}},sub="Skinning Trainer"}
+t[7089]={max=35,min=35,name="Mooranta",side="H",spots={{1456,0.444,0.431}},sub="Skinning Trainer"}
+t[7866]={max=50,min=50,name="Peter Galen",side="A",spots={{1447,0.376,0.654}},sub="Master Dragonscale Leatherworker"}
+t[7867]={max=50,min=50,name="Thorkaf Dragoneye",side="H",spots={{1418,0.627,0.574}},sub="Master Dragonscale Leatherworker"}
+t[7868]={max=50,min=50,name="Sarah Tanner",side="A",spots={{1427,0.636,0.76}},sub="Master Elemental Leatherworker"}
+t[7869]={max=50,min=50,name="Brumn Winterhoof",side="H",spots={{1417,0.282,0.451}},sub="Master Elemental Leatherworker"}
+t[7870]={max=50,min=50,name="Caryssia Moonhunter",side="A",spots={{1441,0.077,0.19}},sub="Tribal Leatherworking Trainer"}
+t[7871]={max=50,min=50,name="Se'Jib",side="H",spots={{1434,0.365,0.341}},sub="Master Tribal Leatherworker"}
+t[7946]={max=52,min=52,name="Brannock",side="A",spots={{1444,0.323,0.416}},sub="Fisherman"}
+t[7948]={max=52,min=52,name="Kylanna Windwhisper",side="A",spots={{1444,0.326,0.438}},sub="Master Alchemist"}
+t[7949]={max=51,min=51,name="Xylinnia Starshine",side="A",spots={{1444,0.316,0.442}},sub="Expert Enchanter"}
 t[8126]={max=55,min=55,name="Nixx Sprocketspring",spots={{1446,0.525,0.273}},sub="Master Goblin Engineer"}
 t[8128]={max=40,min=40,name="Pikkle",spots={{1446,0.511,0.281}},sub="Miner"}
-t[8144]={max=51,min=51,name="Kulleg Stonehorn",spots={{1444,0.745,0.43}},sub="Skinning Trainer"}
-t[8146]={max=50,min=50,name="Ruw",spots={{1444,0.76,0.433}},sub="Herbalism Trainer"}
-t[8153]={max=42,min=42,name="Narv Hidecrafter",spots={{1443,0.552,0.563}},sub="Expert Leathercrafter"}
+t[8144]={max=51,min=51,name="Kulleg Stonehorn",side="H",spots={{1444,0.745,0.43}},sub="Skinning Trainer"}
+t[8146]={max=50,min=50,name="Ruw",side="H",spots={{1444,0.76,0.433}},sub="Herbalism Trainer"}
+t[8153]={max=42,min=42,name="Narv Hidecrafter",side="H",spots={{1443,0.552,0.563}},sub="Expert Leathercrafter"}
 t[8305]={max=25,min=25,name="Kixxle",spots={{1437,0.502,0.377}},sub="Potions & Herbs"}
-t[8306]={max=18,min=18,name="Duhng",spots={{1413,0.553,0.318}},sub="Cook"}
+t[8306]={max=18,min=18,name="Duhng",side="H",spots={{1413,0.553,0.318}},sub="Cook"}
 t[8736]={max=53,min=53,name="Buzzek Bracketswing",spots={{1446,0.523,0.277}},sub="Master Engineer"}
 t[8738]={max=40,min=40,name="Vazario Linkgrease",spots={{1413,0.627,0.362}},sub="Master Goblin Engineer"}
-t[9118]={max=51,min=51,name="Larion",spots={{1449,0.455,0.086}}}
+t[9118]={max=51,min=51,name="Larion",side="H",spots={{1449,0.455,0.086}}}
 t[9601]={max=57,min=57,name="Treant Spirit"}
-t[10266]={max=25,min=25,name="Ug'thok",spots={{1454,0.807,0.237}},sub="Journeyman Blacksmith"}
-t[10276]={max=31,min=31,name="Rotgath Stonebeard",spots={{1455,0.524,0.426}},sub="Expert Blacksmith"}
-t[10277]={max=25,min=25,name="Groum Stonebeard",spots={{1455,0.523,0.42}},sub="Journeyman Blacksmith"}
-t[10278]={max=24,min=24,name="Thrag Stonehoof",spots={{1456,0.395,0.566}},sub="Journeyman Blacksmith"}
+t[10266]={max=25,min=25,name="Ug'thok",side="H",spots={{1454,0.807,0.237}},sub="Journeyman Blacksmith"}
+t[10276]={max=31,min=31,name="Rotgath Stonebeard",side="A",spots={{1455,0.524,0.426}},sub="Expert Blacksmith"}
+t[10277]={max=25,min=25,name="Groum Stonebeard",side="A",spots={{1455,0.523,0.42}},sub="Journeyman Blacksmith"}
+t[10278]={max=24,min=24,name="Thrag Stonehoof",side="H",spots={{1456,0.395,0.566}},sub="Journeyman Blacksmith"}
 t[10641]={max=25,min=25,name="Branch Snapper",rank=4,spots={{1440,0.456,0.473},{1440,0.465,0.443}}}
 t[10993]={max=25,min=25,name="Twizwick Sprocketgrind",spots={{1412,0.586,0.394}},sub="Journeyman Engineer"}
-t[11017]={max=46,min=46,name="Roxxik",spots={{1454,0.762,0.252}},sub="Artisan Engineer"}
-t[11025]={max=26,min=26,name="Mukdrak",spots={{1411,0.522,0.408}},sub="Journeyman Engineer"}
-t[11026]={max=24,min=24,name="Sprite Jumpsprocket",spots={{1453,0.619,0.306}},sub="Journeyman Engineer"}
-t[11028]={max=24,min=24,name="Jemma Quikswitch",spots={{1455,0.676,0.441}},sub="Journeyman Engineer"}
-t[11029]={max=31,min=31,name="Trixie Quikswitch",spots={{1455,0.675,0.43}},sub="Expert Engineer"}
-t[11031]={max=33,min=33,name="Franklin Lloyd",spots={{1458,0.761,0.741}},sub="Expert Engineer"}
-t[11037]={max=26,min=26,name="Jenna Lemkenilli",spots={{1439,0.383,0.411}},sub="Journeyman Engineer"}
-t[11041]={max=24,min=24,name="Milla Fairancora",spots={{1457,0.554,0.227}},sub="Journeyman Alchemist"}
-t[11042]={max=32,min=32,name="Sylvanna Forestmoon",spots={{1457,0.563,0.243}},sub="Expert Alchemist"}
-t[11044]={max=25,min=25,name="Doctor Martin Felben",spots={{1458,0.466,0.741}},sub="Journeyman Alchemist Trainer"}
-t[11046]={max=23,min=23,name="Whuut",spots={{1454,0.558,0.329}},sub="Journeyman Alchemist"}
-t[11047]={max=25,min=25,name="Kray",spots={{1456,0.467,0.345}},sub="Journeyman Alchemist"}
-t[11048]={max=24,min=24,name="Victor Ward",spots={{1458,0.701,0.298}},sub="Journeyman Tailor"}
-t[11049]={max=32,min=32,name="Rhiannon Davis",spots={{1458,0.701,0.306}},sub="Expert Tailor"}
-t[11050]={max=25,min=25,name="Trianna",spots={{1457,0.635,0.211}},sub="Journeyman Tailor"}
-t[11051]={max=26,min=26,name="Vhan",spots={{1456,0.443,0.444}},sub="Journeyman Tailor"}
-t[11052]={max=51,min=51,name="Timothy Worthington",spots={{1445,0.662,0.518}},sub="Master Tailor"}
-t[11065]={max=25,min=25,name="Thonys Pillarstone",spots={{1455,0.603,0.455}},sub="Journeyman Enchanter"}
-t[11066]={max=26,min=26,name="Jhag",spots={{1454,0.535,0.386}},sub="Journeyman Enchanter"}
-t[11067]={max=23,min=23,name="Malcomb Wynn",spots={{1458,0.626,0.603}},sub="Journeyman Enchanter"}
-t[11068]={max=25,min=25,name="Betty Quin",spots={{1453,0.53,0.737}},sub="Journeyman Enchanter"}
-t[11070]={max=27,min=27,name="Lalina Summermoon",spots={{1457,0.588,0.128}},sub="Journeyman Enchanter"}
-t[11071]={max=21,min=21,name="Mot Dawnstrider",spots={{1456,0.446,0.385}},sub="Journeyman Enchanter"}
-t[11072]={max=44,min=44,name="Kitta Firewind",spots={{1429,0.649,0.707}},sub="Artisan Enchanter"}
+t[11017]={max=46,min=46,name="Roxxik",side="H",spots={{1454,0.762,0.252}},sub="Artisan Engineer"}
+t[11025]={max=26,min=26,name="Mukdrak",side="H",spots={{1411,0.522,0.408}},sub="Journeyman Engineer"}
+t[11026]={max=24,min=24,name="Sprite Jumpsprocket",side="A",spots={{1453,0.619,0.306}},sub="Journeyman Engineer"}
+t[11028]={max=24,min=24,name="Jemma Quikswitch",side="A",spots={{1455,0.676,0.441}},sub="Journeyman Engineer"}
+t[11029]={max=31,min=31,name="Trixie Quikswitch",side="A",spots={{1455,0.675,0.43}},sub="Expert Engineer"}
+t[11031]={max=33,min=33,name="Franklin Lloyd",side="H",spots={{1458,0.761,0.741}},sub="Expert Engineer"}
+t[11037]={max=26,min=26,name="Jenna Lemkenilli",side="A",spots={{1439,0.383,0.411}},sub="Journeyman Engineer"}
+t[11041]={max=24,min=24,name="Milla Fairancora",side="A",spots={{1457,0.554,0.227}},sub="Journeyman Alchemist"}
+t[11042]={max=32,min=32,name="Sylvanna Forestmoon",side="A",spots={{1457,0.563,0.243}},sub="Expert Alchemist"}
+t[11044]={max=25,min=25,name="Doctor Martin Felben",side="H",spots={{1458,0.466,0.741}},sub="Journeyman Alchemist Trainer"}
+t[11046]={max=23,min=23,name="Whuut",side="H",spots={{1454,0.558,0.329}},sub="Journeyman Alchemist"}
+t[11047]={max=25,min=25,name="Kray",side="H",spots={{1456,0.467,0.345}},sub="Journeyman Alchemist"}
+t[11048]={max=24,min=24,name="Victor Ward",side="H",spots={{1458,0.701,0.298}},sub="Journeyman Tailor"}
+t[11049]={max=32,min=32,name="Rhiannon Davis",side="H",spots={{1458,0.701,0.306}},sub="Expert Tailor"}
+t[11050]={max=25,min=25,name="Trianna",side="A",spots={{1457,0.635,0.211}},sub="Journeyman Tailor"}
+t[11051]={max=26,min=26,name="Vhan",side="H",spots={{1456,0.443,0.444}},sub="Journeyman Tailor"}
+t[11052]={max=51,min=51,name="Timothy Worthington",side="A",spots={{1445,0.662,0.518}},sub="Master Tailor"}
+t[11065]={max=25,min=25,name="Thonys Pillarstone",side="A",spots={{1455,0.603,0.455}},sub="Journeyman Enchanter"}
+t[11066]={max=26,min=26,name="Jhag",side="H",spots={{1454,0.535,0.386}},sub="Journeyman Enchanter"}
+t[11067]={max=23,min=23,name="Malcomb Wynn",side="H",spots={{1458,0.626,0.603}},sub="Journeyman Enchanter"}
+t[11068]={max=25,min=25,name="Betty Quin",side="A",spots={{1453,0.53,0.737}},sub="Journeyman Enchanter"}
+t[11070]={max=27,min=27,name="Lalina Summermoon",side="A",spots={{1457,0.588,0.128}},sub="Journeyman Enchanter"}
+t[11071]={max=21,min=21,name="Mot Dawnstrider",side="H",spots={{1456,0.446,0.385}},sub="Journeyman Enchanter"}
+t[11072]={max=44,min=44,name="Kitta Firewind",side="A",spots={{1429,0.649,0.707}},sub="Artisan Enchanter"}
 t[11073]={max=54,min=54,name="Annora",sub="Master Enchanter"}
-t[11074]={max=46,min=46,name="Hgarth",spots={{1442,0.492,0.572}},sub="Artisan Enchanter"}
-t[11081]={max=32,min=32,name="Faldron",spots={{1457,0.647,0.218}},sub="Expert Leatherworker"}
-t[11083]={max=24,min=24,name="Darianna",spots={{1457,0.645,0.209}},sub="Journeyman Leatherworker"}
-t[11084]={max=36,min=36,name="Tarn",spots={{1456,0.423,0.425}},sub="Expert Leatherworker"}
-t[11096]={max=24,min=24,name="Randal Worth",spots={{1453,0.722,0.629}},sub="Journeyman Leatherworker"}
-t[11097]={max=55,min=55,name="Drakk Stonehand",spots={{1425,0.134,0.435}},sub="Master Leatherworking Trainer"}
-t[11098]={max=55,min=55,name="Hahrana Ironhide",spots={{1444,0.744,0.431}},sub="Master Leatherworker"}
+t[11074]={max=46,min=46,name="Hgarth",side="H",spots={{1442,0.492,0.572}},sub="Artisan Enchanter"}
+t[11081]={max=32,min=32,name="Faldron",side="A",spots={{1457,0.647,0.218}},sub="Expert Leatherworker"}
+t[11083]={max=24,min=24,name="Darianna",side="A",spots={{1457,0.645,0.209}},sub="Journeyman Leatherworker"}
+t[11084]={max=36,min=36,name="Tarn",side="H",spots={{1456,0.423,0.425}},sub="Expert Leatherworker"}
+t[11096]={max=24,min=24,name="Randal Worth",side="A",spots={{1453,0.722,0.629}},sub="Journeyman Leatherworker"}
+t[11097]={max=55,min=55,name="Drakk Stonehand",side="A",spots={{1425,0.134,0.435}},sub="Master Leatherworking Trainer"}
+t[11098]={max=55,min=55,name="Hahrana Ironhide",side="H",spots={{1444,0.744,0.431}},sub="Master Leatherworker"}
 t[11318]={max=15,min=13,name="Ragefire Trogg",rank=1}
 t[11690]={max=8,min=8,name="Gnarlpine Instigator"}
 t[12025]={max=51,min=51,name="Malvor",spots={{1450,0.454,0.469}},sub="Herbalist"}
-t[12030]={max=30,min=30,name="Malux",spots={{1443,0.232,0.697}},sub="Skinning Trainer"}
-t[12032]={max=30,min=30,name="Lui'Mala",spots={{1443,0.227,0.724}},sub="Fisherman"}
-t[12658]={max=20,min=20,name="Adam Lind",spots={{1437,0.053,0.638}}}
-t[12836]={max=35,min=35,name="Wandering Protector",rank=1,spots={{1440,0.63,0.47},{1440,0.27,0.47},{1440,0.655,0.44}}}
-t[12920]={max=48,min=48,name="Doctor Gregory Victor",spots={{1417,0.734,0.369}},sub="Trauma Surgeon"}
-t[12939]={max=48,min=48,name="Doctor Gustaf VanHowzen",spots={{1445,0.678,0.49}},sub="Trauma Surgeon"}
-t[12961]={max=30,min=30,name="Kil'Hiwana",spots={{1440,0.108,0.337}},sub="Fisherman"}
+t[12030]={max=30,min=30,name="Malux",side="H",spots={{1443,0.232,0.697}},sub="Skinning Trainer"}
+t[12032]={max=30,min=30,name="Lui'Mala",side="H",spots={{1443,0.227,0.724}},sub="Fisherman"}
+t[12658]={max=20,min=20,name="Adam Lind",side="A",spots={{1437,0.053,0.638}}}
+t[12836]={max=35,min=35,name="Wandering Protector",rank=1,side="A",spots={{1440,0.63,0.47},{1440,0.27,0.47},{1440,0.655,0.44}}}
+t[12920]={max=48,min=48,name="Doctor Gregory Victor",side="H",spots={{1417,0.734,0.369}},sub="Trauma Surgeon"}
+t[12939]={max=48,min=48,name="Doctor Gustaf VanHowzen",side="A",spots={{1445,0.678,0.49}},sub="Trauma Surgeon"}
+t[12961]={max=30,min=30,name="Kil'Hiwana",side="H",spots={{1440,0.108,0.337}},sub="Fisherman"}
 t[14433]={max=30,min=30,name="Sludginn",rank=4,spots={{1437,0.126,0.675}}}
-t[14740]={max=42,min=42,name="Katoom the Angler",spots={{1425,0.804,0.815}},sub="Fishing Trainer & Supplies"}
+t[14740]={max=42,min=42,name="Katoom the Angler",side="H",spots={{1425,0.804,0.815}},sub="Fishing Trainer & Supplies"}
 t[14846]={max=35,min=35,name="Lhara",spots={{1412,0.374,0.449},{1429,0.412,0.699}},sub="Darkmoon Faire Exotic Goods"}
-t[14872]={max=2,min=2,name="Trok",spots={{1413,0.541,0.212}}}
+t[14872]={max=2,min=2,name="Trok",side="H",spots={{1413,0.541,0.212}}}
 t[15419]={max=54,min=54,name="Kania",spots={{1451,0.52,0.397}},sub="Enchanting Supplier"}
-t[246795]={max=28,min=28,name="Linzy Blackbolt",spots={{1416,0.185,0.624}},sub="Alchemist"}
-t[247223]={max=60,min=60,name="Nancy Songflower",spots={{1429,0.524,0.439}},sub="Junior Herbalism Trainer"}
-t[247226]={max=60,min=60,name="Kelsey Fargo",spots={{1429,0.472,0.322}},sub="Junior Mining Trainer"}
-t[247227]={max=60,min=60,name="Riley Peltskinner",spots={{1429,0.47,0.399}},sub="Junior Skinning Trainer"}
+t[246795]={max=28,min=28,name="Linzy Blackbolt",side="A",spots={{1416,0.185,0.624}},sub="Alchemist"}
+t[247223]={max=60,min=60,name="Nancy Songflower",side="A",spots={{1429,0.524,0.439}},sub="Junior Herbalism Trainer"}
+t[247226]={max=60,min=60,name="Kelsey Fargo",side="A",spots={{1429,0.472,0.322}},sub="Junior Mining Trainer"}
+t[247227]={max=60,min=60,name="Riley Peltskinner",side="A",spots={{1429,0.47,0.399}},sub="Junior Skinning Trainer"}
 t[251905]={max=20,min=20,name="Zerril Softbreeze",spots={{2521,0.438,0.438}},sub="Cook"}
 t[251913]={max=20,min=20,name="Aedi Thriceforged",spots={{2521,0.449,0.444}},sub="Blacksmith"}
-t[251972]={max=28,min=28,name="Charles Worth",spots={{1416,0.177,0.603}},sub="Expert Tailor"}
-t[251977]={max=28,min=28,name="Angelique Butler",spots={{1416,0.172,0.611}},sub="First Aid Trainer"}
-t[251978]={max=28,min=28,name="Vanessa Sellers",spots={{1416,0.168,0.623}},sub="Enchanting Trainer"}
+t[251972]={max=28,min=28,name="Charles Worth",side="A",spots={{1416,0.177,0.603}},sub="Expert Tailor"}
+t[251977]={max=28,min=28,name="Angelique Butler",side="A",spots={{1416,0.172,0.611}},sub="First Aid Trainer"}
+t[251978]={max=28,min=28,name="Vanessa Sellers",side="A",spots={{1416,0.168,0.623}},sub="Enchanting Trainer"}
 t[251991]={max=20,min=20,name="Taleen Shimmerthread",spots={{2521,0.449,0.442},{2521,0.773,0.513}},sub="Tailor"}
 t[251992]={max=5,min=5,name="Fenn Fairweather",spots={{2521,0.45,0.484}},sub="Fisherman"}
 t[251993]={max=5,min=5,name="Indari Sunseam",spots={{2521,0.447,0.445}},sub="Leatherworker"}
-t[252084]={max=28,min=28,name="Katherine Lee",spots={{1416,0.126,0.658}},sub="Cooking Trainer"}
+t[252084]={max=28,min=28,name="Katherine Lee",side="A",spots={{1416,0.126,0.658}},sub="Cooking Trainer"}
 t[252376]={max=20,min=20,name="Emerii Tallgust",spots={{2521,0.637,0.807}},sub="Leatherworker"}
 t[252380]={max=10,min=10,name="Othesia Evengale",spots={{2521,0.644,0.812}},sub="Tailor"}
 t[252388]={max=10,min=10,name="Halavuul Cragwind",spots={{2521,0.654,0.805}},sub="Mining Trainer"}
 t[252479]={max=10,min=10,name="Daeann Steelwind",spots={{2521,0.655,0.803}},sub="Blacksmith"}
-t[253004]={max=10,min=10,name="Iaadaria Bitterwind",spots={{2521,0.663,0.795}},sub="Alchemist"}
+t[253004]={max=10,min=10,name="Iaadaria Bitterwind",side="A",spots={{2521,0.663,0.795}},sub="Alchemist"}
 t[254345]={max=10,min=10,name="Syriel Nightrain",spots={{2521,0.579,0.755}},sub="Herbalist"}
-t[255877]={max=31,min=31,name="Hunter Moore",spots={{1424,0.541,0.803}},sub="Fisherman"}
+t[255877]={max=31,min=31,name="Hunter Moore",side="A",spots={{1424,0.541,0.803}},sub="Fisherman"}
 t[255891]={max=43,min=43,name="Grungle",spots={{2548,0.777,0.519}},sub="Miner"}
-t[256655]={max=38,min=38,name="Gorg",spots={{2548,0.586,0.446}},sub="Cook"}
-t[256658]={max=25,min=25,name="Gur'dok",spots={{2548,0.6,0.463}},sub="Journeyman Blacksmith"}
+t[256655]={max=38,min=38,name="Gorg",side="H",spots={{2548,0.586,0.446}},sub="Cook"}
+t[256658]={max=25,min=25,name="Gur'dok",side="H",spots={{2548,0.6,0.463}},sub="Journeyman Blacksmith"}
 t[257003]={max=10,min=10,name="Ishlee Breezewhisper",spots={{2521,0.596,0.761}},sub="Skinner"}
 t[257004]={max=10,min=10,name="Eaysaa Brightgust",spots={{2521,0.592,0.764}},sub="Enchanter"}
 t[257005]={max=10,min=10,name="Valiena Swiftgale",spots={{2521,0.592,0.763}},sub="Alchemist"}
@@ -944,30 +944,30 @@ t[257020]={max=10,min=10,name="Nasalanna Windsinger",spots={{2521,0.432,0.432},{
 t[257021]={max=10,min=10,name="Halassa Fernbreeze",spots={{2521,0.43,0.435}},sub="Herbalist"}
 t[257022]={max=10,min=10,name="Messana Crestwind",spots={{2521,0.448,0.446}},sub="Miner"}
 t[257024]={max=10,min=10,name="Mendalass Tattermend",spots={{2521,0.433,0.434}},sub="Skinner"}
-t[259250]={max=25,min=25,name="Alphonse Dumas",spots={{2548,0.645,0.82}},sub="Journeyman Blacksmith"}
+t[259250]={max=25,min=25,name="Alphonse Dumas",side="A",spots={{2548,0.645,0.82}},sub="Journeyman Blacksmith"}
 t[260558]={max=43,min=43,name="Krix",spots={{2548,0.793,0.548}},sub="Superior Fisherman"}
 t[260562]={max=50,min=50,name="Melbin Powderfuse",spots={{2548,0.778,0.509}},sub="Master Goblin Engineer"}
-t[265944]={max=9,min=9,name="William Pickman",spots={{1420,0.618,0.514}},sub="Cooking Trainer"}
-t[266881]={max=25,min=25,name="Pa'zula",spots={{1411,0.567,0.737}},sub="Journeyman Enchanter"}
-t[267324]={max=5,min=5,name="Margaret Weaver",spots={{1420,0.326,0.658}},sub="Junior Skinning Trainer"}
-t[267325]={max=5,min=5,name="Walter Mason",spots={{1420,0.322,0.658}},sub="Junior Mining Trainer"}
-t[267326]={max=5,min=5,name="Florence Nightshade",spots={{1420,0.325,0.651}},sub="Junior Herbalism Trainer"}
-t[267327]={max=10,min=10,name="Kagil",spots={{1411,0.408,0.679}},sub="Junior Skinning Trainer"}
-t[267328]={max=11,min=11,name="Norzsh",spots={{1411,0.405,0.681}},sub="Junior Mining Trainer"}
-t[267329]={max=8,min=8,name="Zor'la",spots={{1411,0.427,0.674}},sub="Junior Herbalism Trainer"}
-t[267330]={max=8,min=8,name="Nawka Wildsong",spots={{1412,0.445,0.767}},sub="Junior Skinning Trainer"}
-t[267331]={max=10,min=10,name="Vartha Rockmane",spots={{1412,0.443,0.784}},sub="Junior Mining Trainer"}
-t[267332]={max=8,min=8,name="Garan Sunstrider",spots={{1412,0.441,0.78}},sub="Junior Herbalism Trainer"}
-t[267333]={max=11,min=11,name="Terunne Bearshaper",spots={{1438,0.594,0.386}},sub="Junior Skinning Trainer"}
-t[267334]={max=9,min=9,name="Fanorran Stilloak",spots={{1438,0.582,0.414}},sub="Junior Mining Trainer"}
-t[267335]={max=9,min=9,name="Eleyna Duskbreeze",spots={{1438,0.599,0.413}},sub="Junior Herbalism Trainer"}
-t[267336]={max=5,min=5,name="Brighid Stormflayer",spots={{1426,0.292,0.677}},sub="Junior Skinning Trainer"}
-t[267337]={max=5,min=5,name="Sally Swiftwrench",spots={{1426,0.289,0.677}},sub="Junior Mining Trainer"}
-t[267338]={max=5,min=5,name="Emrys Flintbeard",spots={{1426,0.29,0.666}},sub="Junior Herbalism Trainer"}
+t[265944]={max=9,min=9,name="William Pickman",side="H",spots={{1420,0.618,0.514}},sub="Cooking Trainer"}
+t[266881]={max=25,min=25,name="Pa'zula",side="H",spots={{1411,0.567,0.737}},sub="Journeyman Enchanter"}
+t[267324]={max=5,min=5,name="Margaret Weaver",side="H",spots={{1420,0.326,0.658}},sub="Junior Skinning Trainer"}
+t[267325]={max=5,min=5,name="Walter Mason",side="H",spots={{1420,0.322,0.658}},sub="Junior Mining Trainer"}
+t[267326]={max=5,min=5,name="Florence Nightshade",side="H",spots={{1420,0.325,0.651}},sub="Junior Herbalism Trainer"}
+t[267327]={max=10,min=10,name="Kagil",side="H",spots={{1411,0.408,0.679}},sub="Junior Skinning Trainer"}
+t[267328]={max=11,min=11,name="Norzsh",side="H",spots={{1411,0.405,0.681}},sub="Junior Mining Trainer"}
+t[267329]={max=8,min=8,name="Zor'la",side="H",spots={{1411,0.427,0.674}},sub="Junior Herbalism Trainer"}
+t[267330]={max=8,min=8,name="Nawka Wildsong",side="H",spots={{1412,0.445,0.767}},sub="Junior Skinning Trainer"}
+t[267331]={max=10,min=10,name="Vartha Rockmane",side="H",spots={{1412,0.443,0.784}},sub="Junior Mining Trainer"}
+t[267332]={max=8,min=8,name="Garan Sunstrider",side="H",spots={{1412,0.441,0.78}},sub="Junior Herbalism Trainer"}
+t[267333]={max=11,min=11,name="Terunne Bearshaper",side="A",spots={{1438,0.594,0.386}},sub="Junior Skinning Trainer"}
+t[267334]={max=9,min=9,name="Fanorran Stilloak",side="A",spots={{1438,0.582,0.414}},sub="Junior Mining Trainer"}
+t[267335]={max=9,min=9,name="Eleyna Duskbreeze",side="A",spots={{1438,0.599,0.413}},sub="Junior Herbalism Trainer"}
+t[267336]={max=5,min=5,name="Brighid Stormflayer",side="A",spots={{1426,0.292,0.677}},sub="Junior Skinning Trainer"}
+t[267337]={max=5,min=5,name="Sally Swiftwrench",side="A",spots={{1426,0.289,0.677}},sub="Junior Mining Trainer"}
+t[267338]={max=5,min=5,name="Emrys Flintbeard",side="A",spots={{1426,0.29,0.666}},sub="Junior Herbalism Trainer"}
 t[269175]={max=38,min=36,name="Carnivorous Weed",spots={{1434,0.317,0.304},{1434,0.318,0.268},{1434,0.326,0.238}}}
-t[275321]={max=28,min=28,name="Edward Egan",spots={{1416,0.184,0.632}},sub="Herbalist"}
-t[275322]={max=28,min=28,name="Patricia Egan",spots={{1416,0.185,0.624}},sub="Alchemist"}
-t[276067]={max=12,min=12,name="Angus Hammerhand",spots={{1420,0.212,0.457}},sub="Blacksmith"}
+t[275321]={max=28,min=28,name="Edward Egan",side="A",spots={{1416,0.184,0.632}},sub="Herbalist"}
+t[275322]={max=28,min=28,name="Patricia Egan",side="A",spots={{1416,0.185,0.624}},sub="Alchemist"}
+t[276067]={max=12,min=12,name="Angus Hammerhand",side="H",spots={{1420,0.212,0.457}},sub="Blacksmith"}
 end)()
 D.objs = D.objs or {}
 ;(function() local t = D.objs

@@ -13,7 +13,8 @@ FILES = ["ForeverDB.lua", "ForeverDB_2.lua", "ForeverDB_3.lua", "ForeverDB_4.lua
 
 # table name -> how many levels are keyed maps (deeper levels become lists when positional)
 TABLES = {"meta": 0, "item": 1, "npc": 1, "obj": 1, "vend": 1, "vp": 2, "vendx": 2,
-          "drop": 1, "skin": 1, "odrop": 1, "world": 1, "spm": 2, "spw": 1, "umap": 1}
+          "drop": 1, "skin": 1, "odrop": 1, "world": 1, "spm": 2, "spw": 1, "umap": 1,
+          "nfac": 1}
 ROW_TABLES = ("item", "npc", "obj", "umap")  # positional records, sometimes with gaps
 SPF_TABLES = {"Zones": 1, "ProfessionTrainers": 1, "ZoneCells": 3}
 

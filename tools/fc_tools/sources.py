@@ -179,13 +179,15 @@ def _field_at(row: list, i: int):
     return row[i] if len(row) > i else None
 
 
-def _npc_entry(row: list | None) -> dict:
-    """Name, level range, rank, and subtitle from a ForeverDB npc row. A level of 0 or none is
-    "not recorded" and left out; so is rank 0 (normal) and a missing subtitle."""
+def _npc_entry(row: list | None, faction: str | None = None) -> dict:
+    """Name, level range, rank, subtitle and side from a ForeverDB npc row and its `nfac` entry.
+    A level of 0 or none is "not recorded" and left out; so is rank 0 (normal), a missing
+    subtitle, and the side of a creature that serves both factions or is not listed."""
     if not row:
         return {}
     return {"name": row[0], "sub": _field_at(row, 1) or None, "min": _field_at(row, 2) or None,
-            "max": _field_at(row, 3) or None, "rank": _field_at(row, 4) or None}
+            "max": _field_at(row, 3) or None, "rank": _field_at(row, 4) or None,
+            "side": faction if faction in ("A", "H") else None}
 
 
 def _ranked(rows: list[tuple[int, float]], limit: int) -> list:
@@ -280,11 +282,12 @@ def build_sources(db: dict, item_ids: set[int],
         candidates = {e["npc"] for s in sources.values() for f in ("vendors", "drops", "skins")
                       for e in s.get(f, [])} | set(train_of)
     roles = set(drops) | set(skins) | set(sells) | set(train_of)
+    factions = db.get("nfac", {})   # npc -> "A", "H" or "AH"
     npcs: dict[int, dict] = {}
     for npc in sorted(candidates):
         spots = _spots(places, f"c{npc}")
         if not all_creatures or spots or npc in roles:
-            entry = {**_npc_entry(db["npc"][npc]), "spots": spots}
+            entry = {**_npc_entry(db["npc"][npc], factions.get(npc)), "spots": spots}
             npcs[npc] = {k: v for k, v in entry.items() if v}
     obj_ids = {e["obj"] for s in sources.values() for e in s.get("nodes", [])}
     objs = {}

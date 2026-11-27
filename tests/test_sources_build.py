@@ -335,3 +335,18 @@ def test_build_exits_non_zero_when_a_limit_is_exceeded(monkeypatch, capsys):
     assert "load time" in capsys.readouterr().err
     monkeypatch.setattr(build.measure, "measure", lambda d: dict(slow, load_s=1.0))
     assert build.main(["--offline"]) == 0
+
+
+# Final fix, Important 4: the side a creature serves ------------------------------------------
+
+def test_one_sided_creatures_carry_their_side(db):
+    db["nfac"] = {100: "A", 101: "H", 201: "AH"}
+    npcs = build_sources(db, {3371, 2320, 2589}, node_names=set())["npcs"]
+    assert npcs[100]["side"] == "A" and npcs[101]["side"] == "H"
+    assert "side" not in npcs[201]                  # serves both
+    assert "side" not in npcs[300]                  # not listed
+
+
+def test_no_side_without_the_faction_table(db):
+    npcs = build_sources(db, {3371}, node_names=set())["npcs"]
+    assert all("side" not in n for n in npcs.values())

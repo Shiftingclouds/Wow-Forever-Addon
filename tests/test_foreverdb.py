@@ -16,6 +16,7 @@ PART2 = """local D = ForeverDB
 D.vendx = {[100]={[3371]={p=18,s=5,u=false}}}
 D.vp = {[101]={[2320]={10,1}}}
 D.drop = {[2589]={201,5000,202,0}}
+D.nfac = {[100]="A",[101]="AH"}
 """
 PART3 = """local D = ForeverDB
 D.spm = {c100={[1454]={500,250}}}
@@ -49,6 +50,7 @@ def test_load_converts_tables(tmp_path):
     assert db["spf"]["ProfessionTrainers"] == {300: 197}
     assert db["spf"]["ZoneCells"][0]["columns"] == {1: "1429 3", 2: "1431 2"}
     assert db["skin"] == {} and db["world"] == {}
+    assert db["nfac"] == {100: "A", 101: "AH"}
 
 
 def test_fetch_uses_cache_and_lists_licences_once(tmp_path, monkeypatch):
