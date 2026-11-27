@@ -128,7 +128,26 @@ function Widget:SetTextColor(r, g, b, a) self.textColor = { r, g, b, a } end
 function Widget:SetJustifyH(j) self.justifyH = j end
 function Widget:SetJustifyV(j) self.justifyV = j end
 function Widget:SetWordWrap(on) self.wordWrap = on end
-function Widget:GetStringWidth() return #(self.text or "") * 7 end
+-- Like the modern client: GetStringWidth is the width as drawn, so text whose
+-- region is pinned to two opposite edges is cut to that region's width;
+-- GetUnboundedStringWidth is the full width of the text.
+function Widget:GetUnboundedStringWidth() return #(self.text or "") * 7 end
+local function edgeX(points, edge)
+    for _, p in ipairs(points) do
+        if p[1] == edge then return p end
+    end
+    return nil
+end
+function Widget:GetStringWidth()
+    local full = self:GetUnboundedStringWidth()
+    local left, right = edgeX(self.points, "LEFT"), edgeX(self.points, "RIGHT")
+    if left and right and left[2] and left[2] == right[2] then
+        local region = left[2].width or 0
+        local inner = region - left[4] + right[4]
+        return math.max(0, math.min(full, inner))
+    end
+    return full
+end
 function Widget:SetText(text)
     self.text = text
     if self.kind == "EditBox" and self.scripts.OnTextChanged then self.scripts.OnTextChanged(self, false) end

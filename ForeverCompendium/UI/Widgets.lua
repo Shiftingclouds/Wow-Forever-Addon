@@ -53,7 +53,15 @@ function Widgets.Text(parent, text, dim)
     return label(parent, text, "body", "body", dim and "textDim" or "text")
 end
 
+-- The full width of a font string's text, not cut to the region it is drawn in.
+function Widgets.TextWidth(fontString)
+    if fontString.GetUnboundedStringWidth then return fontString:GetUnboundedStringWidth() end
+    return fontString:GetStringWidth()
+end
+
 -- A flat button with a text label. Methods: SetLabel(text), MarkSelected(on).
+-- The label is anchored at one point only, so its width never depends on the
+-- button's; the button is sized from the label (at least b.minWidth).
 local function makeButton(parent, text, onClick, sizeName, colorName)
     local space = ns.Theme.space
     local b = CreateFrame("Button", nil, parent, "BackdropTemplate")
@@ -62,13 +70,13 @@ local function makeButton(parent, text, onClick, sizeName, colorName)
     b:SetHeight(ns.Theme.layout.button)
     b:RegisterForClicks("LeftButtonUp")
     b.label = label(b, "", "body", sizeName, "text")
-    b.label:SetPoint("LEFT", b, "LEFT", space.s, 0)
-    b.label:SetPoint("RIGHT", b, "RIGHT", -space.s, 0)
+    b.label:SetPoint("CENTER", b, "CENTER", 0, 0)
     b.label:SetJustifyH("CENTER")
 
     function b:SetLabel(newText)
         self.label:SetText(newText or "")
-        self:SetWidth(self.label:GetStringWidth() + 2 * space.s + 2 * space.xs)
+        local width = Widgets.TextWidth(self.label) + 2 * space.s + 2 * space.xs
+        self:SetWidth(math.max(width, self.minWidth or 0))
     end
 
     function b:MarkSelected(on)

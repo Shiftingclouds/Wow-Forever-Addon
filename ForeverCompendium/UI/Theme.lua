@@ -35,7 +35,7 @@ ns.Theme = {
     texture = {
         flat = "Interface\\Buttons\\WHITE8x8",
         minimapIcon = "Interface\\Icons\\INV_Misc_Book_09",
-        -- the game's own minimap button art (file IDs, present in the Forever client)
+        -- ring, backdrop and hover glow of a minimap button: Blizzard art, given by file ID
         minimapRing = 136430, minimapBack = 136467, minimapHighlight = 136477,
     },
 }

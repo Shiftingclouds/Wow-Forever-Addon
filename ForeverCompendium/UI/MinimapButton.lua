@@ -1,5 +1,8 @@
 local ADDON, ns = ...
 
+-- Adapted from Forever Dungeon Routes (Minimap.lua) by Checkov23, MIT licence.
+-- Copyright (c) 2026 Checkov23; the licence text is in LICENSES/ForeverDungeonRoutes-MIT.txt.
+--
 -- Round button on the edge of the minimap: a left click opens or closes the
 -- window, dragging moves it around the minimap. Its angle is saved.
 local DEFAULT_ANGLE = 225

@@ -4,6 +4,10 @@ A plain reference addon for crafting and professions in World of Warcraft: Forev
 
 Licence: GPL-3.0.
 
+## Credits
+
+- The minimap button (`ForeverCompendium/UI/MinimapButton.lua`) is adapted from Forever Dungeon Routes by Checkov23, MIT licence; its licence is in `ForeverCompendium/LICENSES/ForeverDungeonRoutes-MIT.txt`.
+
 ## Development
 
 ```

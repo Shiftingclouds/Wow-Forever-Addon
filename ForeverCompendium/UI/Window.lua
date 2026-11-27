@@ -285,8 +285,12 @@ local function build()
     for i, entry in ipairs(NAV) do
         local b = W.Button(nav, entry.label, function() UI.Open(entry.page) end)
         b.page = entry.page
-        b:SetWidth(L.nav - 2 * S.s)
+        -- full nav width (wider if the text needs it); text on the left, one anchor only
+        b.minWidth = L.nav - 2 * S.s
+        b.label:ClearAllPoints()
+        b.label:SetPoint("LEFT", b, "LEFT", S.s, 0)
         b.label:SetJustifyH("LEFT")
+        b:SetLabel(entry.label)
         b:SetPoint("TOPLEFT", nav, "TOPLEFT", S.s, -S.s - (i - 1) * (L.button + S.xs))
         UI.navButtons[i] = b
     end

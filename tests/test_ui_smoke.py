@@ -360,3 +360,43 @@ def test_list_recycles_rows_and_scrolls(ui):
     lst.SetItems(lst, ui.lua.table())
     assert lst.thumb.IsShown(lst.thumb) is False
     assert all(r.IsShown(r) is False for r in rows)
+
+
+def _text_width(fc, fs):
+    return fs.GetUnboundedStringWidth(fs)
+
+
+def test_button_is_at_least_as_wide_as_its_text(ui):
+    W, S = ui.ns.Widgets, ui.ns.Theme.space
+    for make in (W.Button, W.Chip):
+        b = make(g(ui).UIParent, "Close", None)
+        assert b.GetWidth(b) >= _text_width(ui, b.label) + 2 * S.s
+        assert b.label.GetStringWidth(b.label) == _text_width(ui, b.label)
+
+
+def test_button_grows_when_its_label_gets_longer(ui):
+    W = ui.ns.Widgets
+    b = W.Chip(g(ui).UIParent, "Favourite", None)
+    before = b.GetWidth(b)
+    b.SetLabel(b, "Favourited, with a much longer label")
+    assert b.GetWidth(b) > before
+    assert b.GetWidth(b) >= _text_width(ui, b.label) + 2 * ui.ns.Theme.space.s
+
+
+def test_nav_entries_fit_their_labels(ui):
+    UI, S = ui.ns.UI, ui.ns.Theme.space
+    UI.Toggle()
+    for b in UI.navButtons.values():
+        assert b.GetWidth(b) >= _text_width(ui, b.label) + 2 * S.s
+
+
+def test_stub_clips_text_anchored_to_both_edges(ui):
+    G = g(ui)
+    box = G.CreateFrame("Frame", None, G.UIParent)
+    box.SetWidth(box, 20)
+    fs = box.CreateFontString(box)
+    fs.SetPoint(fs, "LEFT", box, "LEFT", 0, 0)
+    fs.SetPoint(fs, "RIGHT", box, "RIGHT", 0, 0)
+    fs.SetText(fs, "a long piece of text")
+    assert fs.GetStringWidth(fs) == 20
+    assert fs.GetUnboundedStringWidth(fs) > 20
