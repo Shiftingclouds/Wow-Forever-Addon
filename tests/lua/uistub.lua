@@ -509,6 +509,39 @@ C_SuperTrack = {
     SetSuperTrackedUserWaypoint = function(on) recordMap("SetSuperTrackedUserWaypoint", on) end,
 }
 
+-- The profession window (C_TradeSkillUI). UIStub.openProfession is the
+-- profession GetBaseProfessionInfo reports. CraftRecipe and StopRecipeRepeat
+-- are recorded in UIStub.tradeCalls as one string of name and arguments, with
+-- the number of timers pending at that moment in UIStub.tradePending.
+-- UIStub.fail[name] = true makes that call raise.
+UIStub.tradeCalls, UIStub.tradePending, UIStub.openProfession = {}, {}, nil
+
+local function recordTrade(name, ...)
+    local parts = { name }
+    for i = 1, select("#", ...) do parts[#parts + 1] = tostring((select(i, ...))) end
+    UIStub.tradeCalls[#UIStub.tradeCalls + 1] = table.concat(parts, " ")
+    UIStub.tradePending[#UIStub.tradePending + 1] = WowStub.PendingTimers()
+    if UIStub.fail[name] then error(name .. " failed") end
+end
+
+C_TradeSkillUI = {
+    GetBaseProfessionInfo = function()
+        if UIStub.openProfession == nil then return nil end
+        return { professionID = UIStub.openProfession }
+    end,
+    CraftRecipe = function(...) recordTrade("CraftRecipe", ...) end,
+    StopRecipeRepeat = function(...) recordTrade("StopRecipeRepeat", ...) end,
+}
+
+-- A stand-in for the game's profession window: a shown frame named `name`
+-- (ProfessionsFrame unless given) at a fixed place on the screen.
+function UIStub.MakeProfessionFrame(name)
+    local f = newWidget("Frame", name or "ProfessionsFrame", UIParent)
+    f:SetSize(600, 500)
+    f:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 20, -100)
+    return f
+end
+
 -- TomTom is optional: absent unless a test installs it.
 function UIStub.InstallTomTom()
     TomTom = {}

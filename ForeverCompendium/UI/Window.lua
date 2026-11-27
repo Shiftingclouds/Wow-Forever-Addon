@@ -96,14 +96,18 @@ end
 
 -- Data ------------------------------------------------------------------------
 
+-- Load the data addon if it is not loaded yet (the window and the profession
+-- helper both use this); true when the data is there.
 local function loadData()
-    if ns.Data then return end
+    if ns.Data then return true end
     if C_AddOns and C_AddOns.LoadAddOn then pcall(C_AddOns.LoadAddOn, DATA_ADDON) end
     if FCData then
         ns.Data = FCData
         if ns.State then ns.State.Refresh() end
     end
+    return ns.Data ~= nil
 end
+UI.EnsureData = loadData
 
 local function dataMissing()
     return ns.Recipes.Status() == "missing"

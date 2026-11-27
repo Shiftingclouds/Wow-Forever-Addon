@@ -1502,3 +1502,398 @@ def test_fishing_page_has_no_classic_label(prof):
     shown_ = texts(prof)
     assert "Fishing areas are not covered yet." in shown_
     assert "from Classic, not rechecked" not in shown_
+
+
+# Profession window helper (Task 16) ------------------------------------------------------------
+
+@pytest.fixture
+def helper(fc):
+    fc.load_all()
+    fc.bags = {2589: 12}
+    fc.skill = 1
+    fc.level = 10
+    fc.game(Level=lambda: fc.level,
+            BagCount=lambda i: fc.bags.get(i, 0), TotalCount=lambda i: fc.bags.get(i, 0),
+            KnowsSpell=lambda s: s in (2963, 2387),
+            Professions=lambda: fc.lua.table(
+                fc.lua.table(skillLine=197, name="Tailoring", skill=fc.skill, max=75)))
+    yield fc
+    assert list(fc.lua.globals().WowStub.printed.values()) == []
+
+
+# Counts every levelling path worked out, by whichever module asks for it.
+PATH_SPY = """
+local ns = ...
+PathBuilds = 0
+local build = ns.Path.Build
+ns.Path.Build = function(...) PathBuilds = PathBuilds + 1; return build(...) end
+"""
+
+
+def open_window(fc, skill_line=197):
+    G = g(fc)
+    G.UIStub.openProfession = skill_line
+    G.WowStub.HoldTimers()                  # the game refreshes the state a moment after the event
+    G.WowStub.Fire("TRADE_SKILL_SHOW")
+    G.WowStub.RunTimers()
+
+
+def close_window(fc):
+    G = g(fc)
+    G.UIStub.openProfession = None
+    G.WowStub.HoldTimers()
+    G.WowStub.Fire("TRADE_SKILL_CLOSE")
+    G.WowStub.RunTimers()
+
+
+def panel(fc):
+    return g(fc).ForeverCompendiumHelper
+
+
+def panel_shown(fc):
+    p = panel(fc)
+    return p is not None and p.IsShown(p) is True
+
+
+def panel_texts(fc):
+    return list(g(fc).UIStub.Texts(panel(fc)).values())
+
+
+def panel_button(fc, text):
+    b = g(fc).UIStub.FindButton(panel(fc), text)
+    assert b is not None, (text, panel_texts(fc))
+    return b
+
+
+PANEL_PIECE = """
+local root, text, page = ...
+local function walk(w)
+    for _, c in ipairs(w.stubChildren or {}) do
+        if c:IsVisible() then
+            if c.kind == "Button" and c.page == page and c.label and c.label:GetText() == text then return c end
+            local found = walk(c)
+            if found then return found end
+        end
+    end
+end
+return walk(root)
+"""
+
+
+def panel_link(fc, text, page):
+    b = fc.lua.execute(PANEL_PIECE, panel(fc), text, page)
+    assert b is not None, (text, panel_texts(fc))
+    return b
+
+
+def trade_calls(fc):
+    return list(g(fc).UIStub.tradeCalls.values())
+
+
+def set_skill(fc, skill):
+    fc.skill = skill
+    fc.ns.State.Refresh()
+
+
+def test_helper_shows_with_the_profession_window_and_hides_when_it_closes(helper):
+    assert not panel_shown(helper)
+    assert helper.ns.Data is None
+    open_window(helper)
+    assert helper.ns.Data is not None                     # loaded the data addon itself
+    assert panel_shown(helper)
+    shown_ = panel_texts(helper)
+    for t in ("Tailoring 1 / 75", "Make 25 × ", "Bolt of Linen Cloth",
+              "1 → 26 · orange · you can make 6 now", "Craft 6", "Full path", "?", "x"):
+        assert t in shown_, (t, shown_)
+    assert any(t.startswith("Next: ") for t in shown_), shown_
+    assert "Missing materials" not in shown_
+    assert helper.ns.UI.frame is None or helper.ns.UI.frame.IsShown(helper.ns.UI.frame) is False
+    close_window(helper)
+    assert not panel_shown(helper)
+
+
+def test_helper_turned_off_never_shows(helper):
+    helper.ns.DB().helper = False
+    open_window(helper)
+    assert not panel_shown(helper)
+    set_skill(helper, 2)
+    assert not panel_shown(helper)
+
+
+def test_helper_is_on_by_default_with_details_closed(helper):
+    db = helper.ns.DB()
+    assert db.helper is True and db.helperDetails is False and db.helperPos is None
+
+
+def test_craft_button_crafts_inside_the_click(helper):
+    open_window(helper)
+    b = panel_button(helper, "Craft 6")
+    G = g(helper)
+    G.WowStub.HoldTimers()
+    b.Click(b)
+    assert trade_calls(helper) == ["CraftRecipe 2963 6"]       # made during the click itself
+    assert list(G.UIStub.tradePending.values()) == [0]         # nothing was deferred to a timer
+    G.WowStub.RunTimers()
+    assert trade_calls(helper) == ["CraftRecipe 2963 6"]
+
+
+def test_craft_stops_once_when_the_best_recipe_changes(helper):
+    open_window(helper)
+    b = panel_button(helper, "Craft 6")
+    b.Click(b)
+    set_skill(helper, 10)                                      # still Bolt of Linen Cloth
+    assert trade_calls(helper) == ["CraftRecipe 2963 6"]
+    set_skill(helper, 26)                                      # now Linen Cloak is best
+    assert trade_calls(helper) == ["CraftRecipe 2963 6", "StopRecipeRepeat"]
+    assert "Linen Cloak" in panel_texts(helper)
+    set_skill(helper, 27)
+    set_skill(helper, 28)
+    assert trade_calls(helper).count("StopRecipeRepeat") == 1
+
+
+def test_no_stop_when_the_button_was_never_pressed(helper):
+    open_window(helper)
+    set_skill(helper, 26)
+    set_skill(helper, 27)
+    assert trade_calls(helper) == []
+
+
+def test_without_a_stop_function_the_panel_still_moves_on(helper):
+    helper.lua.execute("C_TradeSkillUI.StopRecipeRepeat = nil")
+    open_window(helper)
+    b = panel_button(helper, "Craft 6")
+    b.Click(b)
+    set_skill(helper, 26)
+    assert trade_calls(helper) == ["CraftRecipe 2963 6"]
+    assert "Linen Cloak" in panel_texts(helper)
+
+
+def test_craft_with_nothing_to_make_does_nothing(helper):
+    helper.bags = {}
+    open_window(helper)
+    shown_ = panel_texts(helper)
+    assert "Craft 0" in shown_ and "Missing materials" in shown_
+    b = panel_button(helper, "Craft 0")
+    assert b.IsEnabled(b) is False
+    b.GetScript(b, "OnClick")(b, "LeftButton")                # even if the game passed a click on
+    assert trade_calls(helper) == []
+
+
+def test_craft_button_hidden_without_the_craft_function(helper):
+    helper.lua.execute("C_TradeSkillUI.CraftRecipe = nil")
+    open_window(helper)
+    assert panel_shown(helper)
+    assert not any(t.startswith("Craft ") for t in panel_texts(helper))
+
+
+def test_craft_button_hidden_for_a_trainer_step(helper):
+    helper.game(Professions=lambda: helper.lua.table(
+        helper.lua.table(skillLine=171, name="Alchemy", skill=10, max=75)), KnowsSpell=lambda s: False)
+    open_window(helper, 171)
+    shown_ = panel_texts(helper)
+    assert "Visit a trainer: nothing you know gives skill here" in shown_
+    assert not any(t.startswith("Craft ") for t in shown_)
+
+
+def test_question_button_shows_details_and_is_remembered(helper):
+    open_window(helper)
+    assert "Linen Cloth" not in panel_texts(helper)
+    q = panel_button(helper, "?")
+    q.Click(q)
+    assert helper.ns.DB().helperDetails is True
+    shown_ = panel_texts(helper)
+    for t in ("Linen Cloth", "12/50", "Dropped by ", "Materials still to buy: some have no price"):
+        assert t in shown_, (t, shown_)
+    item = g(helper).UIStub.FindButton(panel(helper), "Linen Cloth")
+    assert item.itemID == 2589
+    item.GetScript(item, "OnEnter")(item)
+    card = helper.ns.UI.HoverCard.frame
+    assert card.IsShown(card) is True
+    item.GetScript(item, "OnLeave")(item)
+    q.Click(q)
+    assert helper.ns.DB().helperDetails is False
+    assert "Linen Cloth" not in panel_texts(helper)
+
+
+def test_details_show_vendor_and_price(helper):
+    helper.bags = {}
+    helper.skill = 30
+    helper.ns.DB().helperDetails = True
+    open_window(helper)
+    shown_ = panel_texts(helper)
+    assert "Coarse Thread" in shown_ and "Vendor: 10c each" in shown_
+    assert any(t.startswith("Sold by ") for t in shown_), shown_
+
+
+def test_details_grow_the_panel_downward(helper):
+    open_window(helper)
+    p = panel(helper)
+    top, short = p.GetTop(p), p.GetHeight(p)
+    q = panel_button(helper, "?")
+    q.Click(q)
+    assert p.GetTop(p) == top and p.GetHeight(p) > short
+
+
+def test_many_materials_are_capped_with_a_link_to_the_recipe(helper):
+    helper.game(KnowsSpell=lambda s: s == 2963)
+    helper.ns.DB().helperDetails = True
+    helper.ns.UI.EnsureData()
+    helper.lua.execute("""
+        local ns = ...
+        local mats = {}
+        for i = 1, 10 do mats[#mats + 1] = 90000 + i; mats[#mats + 1] = 1 end
+        ns.Data.recipes[2963].mats = mats
+        ns.Data.recipes[2387].learn = 50
+    """, helper.ns)
+    open_window(helper)
+    rows = helper.ns.Theme.layout.helperRows
+    shown_ = panel_texts(helper)
+    assert sum(1 for t in shown_ if t.startswith("Item 9000")) == rows, shown_
+    more = f"+{10 - rows} more: open the recipe"
+    link = panel_link(helper, more, "recipe")
+    p = panel(helper)
+    assert p.GetBottom(p) >= 0
+    link.Click(link)
+    assert current(helper) == ("recipe", 2963)
+
+
+def test_recipe_and_full_path_links_open_the_main_window(helper):
+    open_window(helper)
+    link = panel_link(helper, "Bolt of Linen Cloth", "recipe")
+    link.Click(link)
+    assert helper.ns.UI.frame.IsShown(helper.ns.UI.frame) is True
+    assert current(helper) == ("recipe", 2963)
+    link = panel_link(helper, "Full path", "profession")
+    link.Click(link)
+    assert current(helper) == ("profession", 197)
+    assert panel_shown(helper)
+
+
+def test_next_recipe_is_a_link(helper):
+    open_window(helper)
+    link = panel_link(helper, "Linen Cloak", "recipe")
+    link.Click(link)
+    assert current(helper) == ("recipe", 2387)
+
+
+def test_panel_sits_beside_the_profession_window(helper):
+    pf = g(helper).UIStub.MakeProfessionFrame()
+    open_window(helper)
+    p = panel(helper)
+    point, rel, rel_point, x, y = p.GetPoint(p, 1)
+    assert (point, rel_point, x, y) == ("TOPLEFT", "TOPRIGHT", helper.ns.Theme.space.s, 0)
+    assert helper.lua.execute("local p = ...; return select(2, p:GetPoint(1)) == ProfessionsFrame", p) is True
+    assert p.GetLeft(p) == pf.GetRight(pf) + 8 and p.GetTop(p) == pf.GetTop(pf)
+
+
+def test_panel_without_a_profession_frame_is_on_screen(helper):
+    open_window(helper)
+    p = panel(helper)
+    assert p.GetLeft(p) >= 0 and p.GetRight(p) <= 1920 and p.GetBottom(p) >= 0 and p.GetTop(p) <= 1080
+
+
+def test_dragged_panel_keeps_its_place(helper):
+    g(helper).UIStub.MakeProfessionFrame()
+    open_window(helper)
+    p = panel(helper)
+    p.GetScript(p, "OnDragStart")(p)
+    assert p.moving is True
+    p.ClearAllPoints(p)
+    p.SetPoint(p, "TOPLEFT", g(helper).UIParent, "BOTTOMLEFT", 900, 700)
+    p.GetScript(p, "OnDragStop")(p)
+    pos = helper.ns.DB().helperPos
+    assert (pos.x, pos.y) == (900, 700)
+    close_window(helper)
+    open_window(helper)
+    point, rel, rel_point, x, y = p.GetPoint(p, 1)
+    assert (point, rel_point, x, y) == ("TOPLEFT", "BOTTOMLEFT", 900, 700)
+    helper.ns.DB().helperPos = helper.lua.table_from({"x": 5000, "y": -50})
+    close_window(helper)
+    open_window(helper)
+    assert p.GetLeft(p) >= 0 and p.GetRight(p) <= 1920 and p.GetBottom(p) >= 0 and p.GetTop(p) <= 1080
+
+
+def test_close_button_hides_until_the_window_opens_again(helper):
+    open_window(helper)
+    x = panel_button(helper, "x")
+    x.Click(x)
+    assert not panel_shown(helper)
+    set_skill(helper, 5)
+    helper.level = 11
+    helper.ns.State.Refresh()
+    assert not panel_shown(helper)
+    close_window(helper)
+    open_window(helper)
+    assert panel_shown(helper)
+
+
+def test_slash_helper_turns_it_off_and_on(helper):
+    G = g(helper)
+    open_window(helper)
+    G.SlashCmdList.FOREVERCOMPENDIUM("helper")
+    assert helper.ns.DB().helper is False and not panel_shown(helper)
+    G.SlashCmdList.FOREVERCOMPENDIUM(" helper ")
+    assert helper.ns.DB().helper is True and panel_shown(helper)
+    assert list(G.WowStub.printed.values()) == ["Profession helper is off.", "Profession helper is on."]
+    G.WowStub.printed = helper.lua.table()
+    assert helper.ns.UI.frame is None or helper.ns.UI.frame.IsShown(helper.ns.UI.frame) is False
+
+
+def test_refreshes_reuse_frames_and_the_path(helper):
+    helper.ns.DB().helperDetails = True
+    open_window(helper)
+    G = g(helper)
+    helper.lua.execute(PATH_SPY, helper.ns)
+    frames = len(G.WowStub.frames)
+    builds = helper.ns.ProfessionView._builds
+    assert builds >= 1
+    for n in (14, 16, 20):
+        helper.bags = {2589: n}
+        G.WowStub.Fire("BAG_UPDATE_DELAYED")            # bags alone: the state sees no change
+        assert f"{n}/50" in panel_texts(helper), panel_texts(helper)
+        helper.level += 1                               # some other change the state reports
+        helper.ns.State.Refresh()
+    assert helper.ns.ProfessionView._builds == builds and G.PathBuilds == 0
+    assert len(G.WowStub.frames) == frames
+    assert "1 → 26 · orange · you can make 10 now" in panel_texts(helper)
+    assert "20/50" in panel_texts(helper)
+
+
+def test_nothing_is_built_while_the_window_is_closed(helper):
+    helper.lua.execute("""
+        local ns = ...
+        HelperBuilds = 0
+        local build = ns.HelperView.Build
+        ns.HelperView.Build = function(...) HelperBuilds = HelperBuilds + 1; return build(...) end
+    """, helper.ns)
+    helper.lua.execute(PATH_SPY, helper.ns)
+    G = g(helper)
+    helper.ns.UI.EnsureData()
+    for level in (11, 12):
+        helper.level = level
+        helper.skill += 1
+        helper.ns.State.Refresh()
+        G.WowStub.Fire("BAG_UPDATE_DELAYED")
+    assert not panel_shown(helper)
+    assert helper.ns.ProfessionView._builds == 0 and G.HelperBuilds == 0 and G.PathBuilds == 0
+    open_window(helper)
+    close_window(helper)
+    builds = helper.ns.ProfessionView._builds
+    helper.skill += 1
+    helper.ns.State.Refresh()
+    assert helper.ns.ProfessionView._builds == builds and not panel_shown(helper)
+
+
+def test_unknown_or_unlearned_profession_keeps_the_panel_hidden(helper):
+    open_window(helper, 999999)
+    assert not panel_shown(helper)
+    close_window(helper)
+    open_window(helper, 171)                           # Alchemy: known to the pack, not learned
+    assert not panel_shown(helper)
+
+
+def test_helper_without_the_data_addon_stays_hidden(fc):
+    fc.load_all(data_addon=False)
+    open_window(fc)
+    assert not panel_shown(fc)
+    assert list(g(fc).WowStub.printed.values()) == []

@@ -39,6 +39,7 @@ C_Timer = { After = function(delay, fn)
     if held then queue[#queue + 1] = fn else fn() end
 end }
 function WowStub.HoldTimers() held = true end
+function WowStub.PendingTimers() return #queue end
 function WowStub.RunTimers()
     held = false
     local q = queue

@@ -43,7 +43,11 @@ function ns.DB()
     if ForeverCompendiumDB == nil then
         ForeverCompendiumDB = { version = 1, favourites = {}, recents = {}, window = {} }
     end
-    return ForeverCompendiumDB
+    local db = ForeverCompendiumDB
+    -- the profession helper is on unless the player turned it off (owner's request)
+    if db.helper == nil then db.helper = true end
+    if db.helperDetails == nil then db.helperDetails = false end
+    return db
 end
 
 -- Keep the character snapshot fresh: a burst of events schedules one refresh.
@@ -66,11 +70,17 @@ end
 
 SLASH_FOREVERCOMPENDIUM1 = "/fc"
 -- /fc opens or closes the window; /fc minimap hides or shows the minimap
--- button; /fc <text> opens the search results for text.
+-- button; /fc helper turns the profession helper off or on; /fc <text> opens
+-- the search results for text.
 -- Without the UI (it failed to load) /fc still answers with the version.
 SlashCmdList["FOREVERCOMPENDIUM"] = function(msg)
     local text = (msg or ""):match("^%s*(.-)%s*$")
-    if not ns.UI then
+    if text:lower() == "helper" then
+        local db = ns.DB()
+        db.helper = not db.helper
+        ns.Print(db.helper and "Profession helper is on." or "Profession helper is off.")
+        if ns.UI and ns.UI.Helper then ns.UI.Helper.Refresh() end
+    elseif not ns.UI then
         ns.Print("Forever Compendium " .. ns.VERSION)
     elseif text == "" then
         ns.UI.Toggle()

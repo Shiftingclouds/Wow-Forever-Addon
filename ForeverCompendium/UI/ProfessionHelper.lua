@@ -1,0 +1,374 @@
+local ADDON, ns = ...
+
+-- The profession helper: a small panel beside the game's profession window
+-- saying what is best to make now, how many, and what comes next, with a
+-- details block (where to get each material, what it costs) and a button that
+-- crafts the right number. It is shown only while a profession window is open
+-- (owner's request: the one exception, with the window, to "nothing appears
+-- until the player opens it"); it never plays a sound or prints, and it starts
+-- a craft only from the player's click on its button.
+--
+-- The panel is its own frame. It is anchored to the game's profession window
+-- and never changes that window. Frames are built once and reused.
+local UI = ns.UI or {}
+ns.UI = UI
+local Helper = {}
+UI.Helper = Helper
+
+local CRAFT_LABEL = "Craft %d"
+local MISSING = "Missing materials"
+local MORE = "+%d more: open the recipe"
+local STATE_DELAY = 0.2   -- the state is refreshed this long after the window opens
+
+local frame              -- built on first show
+local dismissed = false  -- the x was pressed: hidden until the next window opens
+local crafting           -- the spell the button last started, while it is still the best
+local busy = false       -- a refresh is running (loading the data refreshes the state)
+
+-- Position ------------------------------------------------------------------------
+
+local function savePosition()
+    ns.DB().helperPos = { x = frame:GetLeft(), y = frame:GetTop() }
+end
+
+-- Beside the profession window, unless the player has moved the panel; it
+-- keeps the saved place then (kept on screen).
+local function place()
+    if frame.dragging then return end
+    frame:ClearAllPoints()
+    local pos = ns.DB().helperPos
+    local x, y = type(pos) == "table" and tonumber(pos.x), type(pos) == "table" and tonumber(pos.y)
+    if x and y then
+        x, y = UI.ClampPosition(x, y, frame:GetWidth(), frame:GetHeight(),
+            UIParent:GetWidth(), UIParent:GetHeight())
+        frame:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x, y)
+        return
+    end
+    local window = ns.Game.ProfessionFrame()
+    if window then
+        frame:SetPoint("TOPLEFT", window, "TOPRIGHT", ns.Theme.space.s, 0)
+    else
+        -- no window to sit beside: its top a quarter of the screen above the centre,
+        -- so the details grow it downward here too
+        frame:SetPoint("TOP", UIParent, "CENTER", 0, UIParent:GetHeight() / 4)
+    end
+end
+
+-- Building -------------------------------------------------------------------------
+
+-- Called straight from the button's OnClick: the game starts a craft only
+-- inside the player's click, so nothing here may wait for a timer.
+local function craftClicked()
+    local now = frame.view and frame.view.now
+    if not now or now.kind ~= "craft" or now.enchant or (now.craftCount or 0) <= 0 then return end
+    if ns.Game.Craft(now.spell, now.craftCount) then crafting = now.spell end
+end
+
+local function toggleDetails()
+    local db = ns.DB()
+    db.helperDetails = not db.helperDetails
+    Helper.Refresh()
+end
+
+local function small(fs, colorName)
+    ns.Widgets.Font(fs, "body", "small")
+    fs:SetTextColor(ns.Widgets.Color(colorName))
+    fs:SetWordWrap(false)
+    return fs
+end
+
+local function buildRow()
+    local W = ns.Widgets
+    local row = {}
+    row.item = W.ItemButton(frame, nil)
+    row.numbers = W.Text(frame, "")
+    row.numbers:SetJustifyH("RIGHT")
+    row.where = W.LinkText(frame, nil)
+    row.price = small(W.Text(frame, "", true), "textDim")
+    return row
+end
+
+local function build()
+    local T, W = ns.Theme, ns.Widgets
+    frame = CreateFrame("Frame", "ForeverCompendiumHelper", UIParent, "BackdropTemplate")
+    W.Backdrop(frame, "bg")
+    frame:SetWidth(T.layout.helper)
+    frame:SetFrameStrata("HIGH")
+    frame:SetClampedToScreen(true)
+    frame:SetMovable(true)
+    frame:SetDontSavePosition(true)
+    frame:EnableMouse(true)
+    frame:RegisterForDrag("LeftButton")
+    frame:SetScript("OnDragStart", function(self)
+        self.dragging = true
+        self:StartMoving()
+    end)
+    frame:SetScript("OnDragStop", function(self)
+        self:StopMovingOrSizing()
+        self.dragging = false
+        savePosition()
+    end)
+    frame:Hide()
+
+    frame.title = W.Heading(frame, "")
+    frame.title:SetWordWrap(false)
+    frame.close = W.Chip(frame, "x", function()
+        dismissed = true
+        Helper.Hide()
+    end)
+    frame.help = W.Chip(frame, "?", toggleDetails)
+    frame.now = W.LinkText(frame, nil)
+    frame.sub = small(W.Text(frame, "", true), "textDim")
+    frame.craft = W.Button(frame, "", craftClicked)
+    frame.missing = small(W.Text(frame, MISSING, true), "bad")
+    frame.next = W.LinkText(frame, nil)
+    frame.full = W.LinkText(frame, nil)
+    frame.rows = {}
+    frame.more = W.LinkText(frame, nil)
+    frame.total = W.Text(frame, "")
+    frame.total:SetWordWrap(false)
+end
+
+-- Drawing ----------------------------------------------------------------------------
+
+-- Anchor a full-width line at y (from the top); returns the y below it.
+local function line(region, y, height)
+    local pad = ns.Theme.space.s
+    region:ClearAllPoints()
+    region:SetPoint("TOPLEFT", frame, "TOPLEFT", pad, y)
+    region:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -pad, y)
+    region:Show()
+    return y - (height or ns.Theme.layout.line)
+end
+
+local function drawCraft(now, y)
+    local T = ns.Theme
+    local b, missing = frame.craft, frame.missing
+    missing:Hide()
+    if now.kind ~= "craft" or now.enchant or not ns.Game.CanCraft() then
+        b:Hide()
+        return y
+    end
+    local count = now.craftCount or 0
+    b:SetLabel(string.format(CRAFT_LABEL, count))
+    b:SetEnabled(count > 0)
+    b.label:SetTextColor(ns.Widgets.Color(count > 0 and "text" or "textDim"))
+    b:ClearAllPoints()
+    b:SetPoint("TOPLEFT", frame, "TOPLEFT", T.space.s, y - T.space.xs)
+    b:Show()
+    y = y - T.layout.button - 2 * T.space.xs
+    if count <= 0 then y = line(missing, y) end
+    return y
+end
+
+-- How many detail rows fit between y and the bottom of the screen, at most
+-- the theme's cap. The panel's top is known once it is placed.
+local function rowsThatFit(y)
+    local L = ns.Theme.layout
+    local cap = L.helperRows
+    local top = frame:GetTop()
+    if not top then return cap end
+    local rowHeight = L.icon + 2 * L.line
+    local room = top + y - 3 * L.line - ns.Theme.space.s    -- leave the more and total lines
+    return math.max(1, math.min(cap, math.floor(room / rowHeight)))
+end
+
+local function drawDetails(view, y)
+    local T, W = ns.Theme, ns.Widgets
+    local L, pad = T.layout, T.space.s
+    local details = view.details
+    local visible = math.min(#details, rowsThatFit(y))
+    local numbersWidth = 2 * L.numberCell
+    for i = 1, math.max(#details, #frame.rows) do
+        local row = frame.rows[i]
+        local d = details[i]
+        if i <= visible then
+            if not row then
+                row = buildRow()
+                frame.rows[i] = row
+            end
+            row.item:SetItem(d.item)
+            row.item:SetMaxWidth(L.helper - 2 * pad - numbersWidth - T.space.xs)
+            row.item:ClearAllPoints()
+            row.item:SetPoint("TOPLEFT", frame, "TOPLEFT", pad, y)
+            row.item:Show()
+            row.numbers:SetText(d.have .. "/" .. d.need)
+            row.numbers:SetTextColor(W.Color(d.short > 0 and "text" or "good"))
+            row.numbers:ClearAllPoints()
+            row.numbers:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -pad, y)
+            row.numbers:SetWidth(numbersWidth)
+            row.numbers:Show()
+            y = y - L.icon
+            row.where:SetParts(d.source and ns.Links.Parts(d.source) or { { text = d.where } })
+            y = line(row.where, y)
+            if d.price then
+                row.price:SetText(d.price)
+                y = line(row.price, y)
+            else
+                row.price:Hide()
+            end
+        elseif row then
+            row.item:Hide()
+            row.numbers:Hide()
+            row.where:Hide()
+            row.price:Hide()
+        end
+    end
+    if #details > visible then
+        frame.more:SetParts({ { text = string.format(MORE, #details - visible),
+            page = "recipe", id = view.now.spell } })
+        y = line(frame.more, y)
+    else
+        frame.more:Hide()
+    end
+    if view.total then
+        frame.total:SetText(view.total)
+        y = line(frame.total, y)
+    else
+        frame.total:Hide()
+    end
+    return y
+end
+
+local function hideDetails()
+    for _, row in ipairs(frame.rows) do
+        row.item:Hide()
+        row.numbers:Hide()
+        row.where:Hide()
+        row.price:Hide()
+    end
+    frame.more:Hide()
+    frame.total:Hide()
+end
+
+local function draw(view)
+    local T = ns.Theme
+    local S, L = T.space, T.layout
+    frame.view = view
+    local details = ns.DB().helperDetails and true or false
+
+    -- header: title, ? and x
+    frame.close:ClearAllPoints()
+    frame.close:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -S.s, -S.s)
+    frame.help:ClearAllPoints()
+    frame.help:SetPoint("RIGHT", frame.close, "LEFT", -S.xs, 0)
+    frame.help:MarkSelected(details)
+    frame.title:SetText(view.title)
+    frame.title:ClearAllPoints()
+    frame.title:SetPoint("LEFT", frame, "TOPLEFT", S.s, -S.s - L.button / 2)
+    frame.title:SetPoint("RIGHT", frame.help, "LEFT", -S.s, 0)
+    local y = -S.s - L.button - S.xs
+
+    frame.now:SetParts(view.now.parts)
+    y = line(frame.now, y)
+    if view.now.sub then
+        frame.sub:SetText(view.now.sub)
+        y = line(frame.sub, y)
+    else
+        frame.sub:Hide()
+    end
+    y = drawCraft(view.now, y)
+    if view["next"] then
+        frame.next:SetParts(view["next"].parts)
+        y = line(frame.next, y)
+    else
+        frame.next:Hide()
+    end
+    frame.full:SetParts({ { text = "Full path", page = "profession", id = view.skillLine } })
+    y = line(frame.full, y)
+
+    -- place first, so the details know how much room the screen leaves below
+    frame:SetHeight(-y + S.s)
+    place()
+    if details then
+        y = drawDetails(view, y - S.xs)
+        frame:SetHeight(-y + S.s)
+        place()   -- the saved place is kept on screen at the new height
+    else
+        hideDetails()
+    end
+end
+
+-- Stop the repeating craft once its recipe is no longer the best one; the
+-- player presses the button again for the next (the game allows a craft to
+-- start only from a click).
+local function moveOn(view)
+    if crafting == nil then return end
+    local now = view and view.now
+    if now and now.kind == "craft" and now.spell == crafting then return end
+    crafting = nil
+    ns.Game.StopCraft()
+end
+
+-- Showing ------------------------------------------------------------------------------
+
+local function wanted()
+    return ns.DB().helper and not dismissed and ns.State.Get().openProfession ~= nil
+end
+
+local function refresh()
+    if not wanted() then
+        Helper.Hide()
+        return
+    end
+    if not UI.EnsureData() then   -- loading the data refreshes the state (nested refresh is skipped)
+        Helper.Hide()
+        return
+    end
+    if not wanted() then
+        Helper.Hide()
+        return
+    end
+    local state = ns.State.Get()
+    local view = ns.HelperView.Build(state.openProfession, state)
+    moveOn(view)
+    if not view then
+        Helper.Hide()
+        return
+    end
+    if not frame then build() end
+    draw(view)
+    frame:Show()
+end
+
+function Helper.Refresh()
+    if busy then return end
+    busy = true
+    local ok, err = pcall(refresh)
+    busy = false
+    if not ok then
+        if frame then frame:Hide() end
+        ns.ReportOnce("helper|" .. tostring(err),
+            "Forever Compendium: error drawing the profession helper: " .. tostring(err))
+    end
+end
+
+-- Show the panel again after the x (it still needs an open profession window).
+function Helper.Show()
+    dismissed = false
+    Helper.Refresh()
+end
+
+function Helper.Hide()
+    if frame then frame:Hide() end
+end
+
+ns.State.OnChange(Helper.Refresh)
+
+ns.On("TRADE_SKILL_SHOW", function()
+    dismissed = false
+    -- the state notices the open window a moment later; drawing again then
+    -- also catches a window closed and reopened within that moment
+    C_Timer.After(STATE_DELAY, Helper.Refresh)
+end)
+
+ns.On("TRADE_SKILL_CLOSE", function()
+    crafting = nil
+    Helper.Hide()
+end)
+
+-- Bag counts are not part of the state's change check: redraw the open panel
+-- when the bags change (the path is cached, so only the counts are new).
+ns.On("BAG_UPDATE_DELAYED", function()
+    if frame and frame:IsShown() then Helper.Refresh() end
+end)

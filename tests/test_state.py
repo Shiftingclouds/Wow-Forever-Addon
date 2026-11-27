@@ -173,3 +173,75 @@ def test_one_failing_handler_does_not_stop_others(fc):
     assert seen == [1]
     printed = [str(x) for x in fc.lua.globals().WowStub.printed.values()]
     assert any("MY_EVENT" in p and "bad handler" in p for p in printed)
+
+
+# Profession window helper wrappers (Task 16) ---------------------------------------------
+
+def test_craft_wrappers_without_the_api(fc):
+    G = fc.ns.Game
+    assert G.CanCraft() is False
+    assert G.Craft(2963, 6) is False
+    assert G.StopCraft() is False
+    assert G.ProfessionFrame() is None
+    fc.lua.execute('C_TradeSkillUI = {}')
+    assert G.CanCraft() is False and G.Craft(2963, 6) is False and G.StopCraft() is False
+
+
+def test_craft_calls_craft_recipe_with_exactly_its_arguments(fc):
+    fc.lua.execute('''
+        CraftArgs = {}
+        C_TradeSkillUI = { CraftRecipe = function(...)
+            CraftArgs[#CraftArgs + 1] = { n = select("#", ...), ... }
+        end }
+    ''')
+    G = fc.ns.Game
+    assert G.CanCraft() is True
+    assert G.Craft(2963, 6) is True
+    calls = list(fc.lua.globals().CraftArgs.values())
+    assert len(calls) == 1
+    assert (calls[0].n, calls[0][1], calls[0][2]) == (2, 2963, 6)
+
+
+def test_craft_that_raises_gives_false(fc):
+    fc.lua.execute('C_TradeSkillUI = { CraftRecipe = function() error("not now") end }')
+    assert fc.ns.Game.Craft(2963, 6) is False
+    assert fc.lua.globals().WowStub.printed[1] is None
+
+
+def test_stop_craft_calls_stop_recipe_repeat_when_it_exists(fc):
+    fc.lua.execute('StopCalls = 0; C_TradeSkillUI = { StopRecipeRepeat = function(...)'
+                   ' StopCalls = StopCalls + 1 + select("#", ...) end }')
+    assert fc.ns.Game.StopCraft() is True
+    assert fc.lua.globals().StopCalls == 1                  # once, with no arguments
+    fc.lua.execute('C_TradeSkillUI.StopRecipeRepeat = function() error("x") end')
+    assert fc.ns.Game.StopCraft() is False
+
+
+def test_profession_frame_is_the_first_shown_window(fc):
+    fc.lua.execute('''
+        local function frame(shown) return { IsShown = function() return shown end } end
+        ProfessionsFrame = frame(false)
+        TradeSkillFrame = frame(true)
+        CraftFrame = frame(true)
+    ''')
+    def which():
+        # the global name of the frame the wrapper returned (lupa tables do not compare by ==)
+        return fc.lua.execute('''
+            local ns = ...
+            local f = ns.Game.ProfessionFrame()
+            if f == nil then return nil end
+            for _, n in ipairs({ "ProfessionsFrame", "TradeSkillFrame", "CraftFrame" }) do
+                if _G[n] == f then return n end
+            end
+            return "something else"
+        ''', fc.ns)
+    assert which() == "TradeSkillFrame"
+    fc.lua.execute('ProfessionsFrame = { IsShown = function() return true end }')
+    assert which() == "ProfessionsFrame"
+    fc.lua.execute('''
+        ProfessionsFrame = { IsShown = function() error("broken") end }
+        TradeSkillFrame = 5
+    ''')
+    assert which() == "CraftFrame"
+    fc.lua.execute('CraftFrame = nil')
+    assert which() is None

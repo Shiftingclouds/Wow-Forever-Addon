@@ -20,6 +20,7 @@ Core\Links.lua
 Core\EntityView.lua
 Core\RecipeView.lua
 Core\ProfessionView.lua
+Core\HelperView.lua
 Core\Search.lua
 Core\Nav.lua
 Core\Waypoint.lua
@@ -32,6 +33,7 @@ UI\SuggestRow.lua
 UI\Window.lua
 UI\Link.lua
 UI\MinimapButton.lua
+UI\ProfessionHelper.lua
 UI\Pages\Home.lua
 UI\Pages\Item.lua
 UI\Pages\Npc.lua

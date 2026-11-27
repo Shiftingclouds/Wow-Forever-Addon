@@ -269,6 +269,18 @@ function ProfessionView.Build(skillLine, state)
   return view
 end
 
+-- The cached levelling path of a profession the character has, from its
+-- skill to 300: steps, costMode. Nil when the pack or the character lacks it.
+-- The profession helper builds on this, so both use one path and one cost rule.
+function ProfessionView.Steps(skillLine, state)
+  if not profession(skillLine) then return nil end
+  local mine = stateProfession(state, skillLine)
+  if not mine then return nil end
+  local costMode, costOf = costFunction()
+  local entry = pathFor(skillLine, mine.skill, mine.max, ns.State.Known(skillLine), costMode, costOf)
+  return entry.steps, costMode
+end
+
 -- Every profession, the character's own first (in their order, with skill), then the
 -- rest by name. Rows: { skillLine, name, skill|nil, max|nil }.
 function ProfessionView.Index(state)

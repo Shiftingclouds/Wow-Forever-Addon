@@ -1,0 +1,142 @@
+import pytest
+
+
+@pytest.fixture
+def fc(fc):
+    fc.load_core()
+    fc.data("tests/fixtures/data_small.lua")
+    return fc
+
+
+def test_helper_for_a_new_tailor(fc, state):
+    fc.game(BagCount=lambda i: 12 if i == 2589 else 0, TotalCount=lambda i: 12 if i == 2589 else 0,
+            KnowsSpell=lambda s: s in (2963, 2387))
+    v = fc.ns.HelperView.Build(197, state(professions=[(197, "Tailoring", 1, 75)], open=197))
+    assert v.title == "Tailoring 1 / 75" and v.costMode == "count"
+    n = v.now
+    assert (n.kind, n.spell, n.crafts, n.canMake, n.craftCount) == ("craft", 2963, 25, 6, 6)
+    assert n.text == "Make 25 × Bolt of Linen Cloth"
+    assert n.sub == "1 → 26 · orange · you can make 6 now"
+    assert v.next.text.startswith("Next: ") and "Linen Cloak" in v.next.text and "(26 → " in v.next.text
+    d = v.details[1]
+    assert (d.name, d.need, d.have, d.short) == ("Linen Cloth", 50, 12, 38)
+    assert d.where.startswith("Dropped by ") and d.price is None
+    assert v.total == "Materials still to buy: some have no price"
+
+
+def test_helper_with_nothing_in_bags(fc, state):
+    fc.game(BagCount=lambda i: 0, TotalCount=lambda i: 0, KnowsSpell=lambda s: True)
+    v = fc.ns.HelperView.Build(197, state(professions=[(197, "Tailoring", 30, 75)], open=197))
+    assert (v.now.spell, v.now.canMake, v.now.craftCount) == (2387, 0, 0)
+    thread = [r for r in v.details.values() if r.item == 2320][0]
+    assert thread.price == "Vendor: 10c each" and thread.where.startswith("Sold by ")
+
+
+def test_helper_trainer_rank_and_missing_profession(fc, state):
+    fc.game(BagCount=lambda i: 0, TotalCount=lambda i: 0, KnowsSpell=lambda s: False)
+    v = fc.ns.HelperView.Build(171, state(professions=[(171, "Alchemy", 10, 75)], open=171))
+    assert (v.now.kind, v.now.text) == ("trainer", "Visit a trainer: nothing you know gives skill here")
+    assert len(v.details) == 0 and v.total is None
+    assert fc.ns.HelperView.Build(197, state(professions=[])) is None
+
+
+def test_helper_enchant_is_not_batch_crafted(fc, state):
+    fc.game(BagCount=lambda i: 99, TotalCount=lambda i: 99, KnowsSpell=lambda s: True)
+    v = fc.ns.HelperView.Build(333, state(professions=[(333, "Enchanting", 1, 75)], open=333))
+    assert v.now.enchant and v.now.craftCount == 0
+    assert v.now.sub.endswith("cast it from the profession window")
+
+
+def test_helper_price_mode_with_auctionator(fc, state):
+    fc.lua.execute('Auctionator = { API = { v1 = { GetAuctionPriceByItemID = function(id, item) return 120 end } } }')
+    fc.game(BagCount=lambda i: 0, TotalCount=lambda i: 0, KnowsSpell=lambda s: True)
+    v = fc.ns.HelperView.Build(197, state(professions=[(197, "Tailoring", 1, 75)], open=197))
+    assert v.costMode == "price"
+    assert v.now.spell == 2387      # priced: 1 bolt (120) + 1 thread (vendor 10) beats 2 linen (240)
+    bolt = [r for r in v.details.values() if r.item == 2996][0]
+    assert bolt.price == "Auctionator: 1s 20c each"
+    assert v.total.startswith("Materials still to buy: ") and "no price" not in v.total
+
+
+# Controller amendments ---------------------------------------------------------------
+
+# Counts every levelling path worked out, by whichever module asks for it.
+PATH_SPY = """
+local ns = ...
+PathBuilds = 0
+local build = ns.Path.Build
+ns.Path.Build = function(...) PathBuilds = PathBuilds + 1; return build(...) end
+"""
+
+def test_helper_reuses_the_cached_path_after_a_bag_change(fc, state):
+    bags = {"n": 0}
+    fc.game(BagCount=lambda i: bags["n"] if i == 2589 else 0, TotalCount=lambda i: 0,
+            KnowsSpell=lambda s: s in (2963, 2387))
+    PV, HV = fc.ns.ProfessionView, fc.ns.HelperView
+    fc.lua.execute(PATH_SPY, fc.ns)
+    s = state(professions=[(197, "Tailoring", 1, 75)], open=197)
+    assert HV.Build(197, s).now.canMake == 0
+    assert PV._builds == 1 and fc.lua.globals().PathBuilds == 1
+    bags["n"] = 10
+    v = HV.Build(197, s)
+    assert PV._builds == 1 and fc.lua.globals().PathBuilds == 1   # same path, not worked out again
+    assert (v.now.canMake, v.now.craftCount) == (5, 5)   # bags recounted
+    PV.Build(197, s)
+    assert PV._builds == 1                      # the profession page shares the cache
+    HV.Build(197, state(professions=[(197, "Tailoring", 2, 75)], open=197))
+    assert PV._builds == 2                      # skill changed
+
+
+def test_profession_view_steps(fc, state):
+    fc.game(BagCount=lambda i: 0, TotalCount=lambda i: 0, KnowsSpell=lambda s: s in (2963, 2387))
+    steps, mode = fc.ns.ProfessionView.Steps(197, state(professions=[(197, "Tailoring", 1, 75)]))
+    assert mode == "count" and steps[1].spell == 2963 and steps[1].crafts == 25
+    assert fc.ns.ProfessionView.Steps(197, state(professions=[])) is None
+    assert fc.ns.ProfessionView.Steps(999999, state(professions=[(999999, "X", 1, 75)])) is None
+
+
+def test_helper_exposes_links_and_sources(fc, state):
+    fc.game(BagCount=lambda i: 0, TotalCount=lambda i: 0, KnowsSpell=lambda s: True)
+    v = fc.ns.HelperView.Build(197, state(professions=[(197, "Tailoring", 30, 75)], open=197))
+    parts = list(v.now.parts.values())
+    assert "".join(p.text for p in parts) == v.now.text
+    assert [(p.text, p.page, p.id) for p in parts if p.page] == [("Linen Cloak", "recipe", 2387)]
+    thread = [r for r in v.details.values() if r.item == 2320][0]
+    assert thread.source.kind == "vendor" and thread.source.text == thread.where
+    assert thread.cost == 10
+
+
+def test_next_step_parts_link_the_next_recipe(fc, state):
+    fc.game(BagCount=lambda i: 0, TotalCount=lambda i: 0, KnowsSpell=lambda s: s in (2963, 2387))
+    v = fc.ns.HelperView.Build(197, state(professions=[(197, "Tailoring", 1, 75)], open=197))
+    parts = list(v["next"].parts.values())
+    assert "".join(p.text for p in parts) == v["next"].text
+    assert [(p.page, p.id) for p in parts if p.page] == [("recipe", 2387)]
+
+
+def test_rank_and_done_steps(fc, state):
+    fc.game(BagCount=lambda i: 0, TotalCount=lambda i: 0, KnowsSpell=lambda s: True)
+    fc.lua.execute("local r = FCData.recipes[2387]; r.yellow = 60; r.grey = 300; r.spell = nil")
+    v = fc.ns.HelperView.Build(197, state(professions=[(197, "Tailoring", 75, 75)], open=197))
+    assert (v.now.kind, v.now.text) == ("rank", "Visit a trainer for Journeyman")
+    assert len(v.details) == 0 and v.total is None
+    assert v["next"].text.startswith("Next: ") and " × Linen Cloak (75 → " in v["next"].text
+    v = fc.ns.HelperView.Build(197, state(professions=[(197, "Tailoring", 300, 300)], open=197))
+    assert (v.now.kind, v.now.text) == ("done", "Skill 300: nothing left to level")
+    assert v["next"] is None
+
+
+def test_total_when_everything_is_priced_and_when_nothing_is_short(fc, state):
+    fc.game(BagCount=lambda i: 0, TotalCount=lambda i: 0, KnowsSpell=lambda s: True)
+    fc.lua.execute("FCData.sources[2996] = { vendorPrice = 50 }")
+    v = fc.ns.HelperView.Build(197, state(professions=[(197, "Tailoring", 30, 75)], open=197))
+    crafts = v.now.crafts
+    assert v.total == "Materials still to buy: " + fc.ns.Prices.Format(crafts * 50 + crafts * 10)
+    fc.game(BagCount=lambda i: 999)
+    v = fc.ns.HelperView.Build(197, state(professions=[(197, "Tailoring", 30, 75)], open=197))
+    assert v.total is None and v.now.craftCount == v.now.crafts
+
+
+def test_helper_without_data(fc, state):
+    fc.ns.Data = None
+    assert fc.ns.HelperView.Build(197, state(professions=[(197, "Tailoring", 1, 75)], open=197)) is None

@@ -121,6 +121,46 @@ function Game.OpenProfession()
     return nil
 end
 
+-- Crafting from the profession helper. CraftRecipe(recipeSpellID, numCasts) is
+-- the Mainline call; the game only accepts it inside a hardware event (a click),
+-- so the helper calls Game.Craft straight from its button's OnClick.
+local function tradeSkillFn(name)
+    local api = _G.C_TradeSkillUI
+    if type(api) ~= "table" then return nil end
+    return api[name]
+end
+
+function Game.CanCraft()
+    return tradeSkillFn("CraftRecipe") ~= nil
+end
+
+function Game.Craft(spellID, count)
+    local ok = call("C_TradeSkillUI.CraftRecipe", spellID, count)
+    return ok and true or false
+end
+
+-- StopRecipeRepeat is not in the Mainline API documentation (checked 2026-11-26);
+-- when the client has no such function this does nothing and returns false.
+function Game.StopCraft()
+    if tradeSkillFn("StopRecipeRepeat") == nil then return false end
+    local ok = call("C_TradeSkillUI.StopRecipeRepeat")
+    return ok and true or false
+end
+
+-- The game's profession window, when one is shown. Only read, never changed.
+local PROFESSION_FRAMES = { "ProfessionsFrame", "TradeSkillFrame", "CraftFrame" }
+
+function Game.ProfessionFrame()
+    for i = 1, #PROFESSION_FRAMES do
+        local f = _G[PROFESSION_FRAMES[i]]
+        if type(f) == "table" and f.IsShown then
+            local ok, shown = pcall(f.IsShown, f)
+            if ok and shown then return f end
+        end
+    end
+    return nil
+end
+
 function Game.TrackedQuestTitle()
     local ok, id = call("C_SuperTrack.GetSuperTrackedQuestID")
     if not ok or not id or id == 0 then return nil end
