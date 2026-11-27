@@ -2742,7 +2742,6 @@ t[1732]={name="Tin Vein"}
 t[1733]={name="Silver Vein"}
 t[1734]={name="Gold Vein"}
 t[1735]={name="Iron Deposit"}
-t[2039]={name="Hidden Strongbox"}
 t[2040]={name="Mithril Deposit"}
 t[2041]={name="Liferoot"}
 t[2042]={name="Fadeleaf"}
@@ -2751,46 +2750,9 @@ t[2044]={name="Wintersbite"}
 t[2045]={name="Stranglekelp"}
 t[2046]={name="Goldthorn"}
 t[2047]={name="Truesilver Deposit"}
-t[2053]={name="TWO-SOLUTION TEST"}
 t[2054]={name="Tin Vein"}
 t[2055]={name="Copper Vein"}
-t[2549]={name="Cookie Test Chest"}
-t[2560]={name="Half-Buried Bottle"}
-t[2714]={name="Alterac Granite"}
-t[2744]={name="Giant Clam"}
-t[2843]={name="Battered Chest"}
-t[2844]={name="Battered Chest"}
-t[2845]={name="Tattered Chest"}
-t[2846]={name="Tattered Chest"}
-t[2847]={name="Tattered Chest"}
-t[2849]={name="Battered Chest"}
-t[2850]={name="Solid Chest"}
-t[2851]={name="Iron Bound Chest"}
-t[2852]={name="Solid Chest"}
-t[2853]={name="Iron Bound Chest"}
-t[2854]={name="Iron Bound Chest"}
-t[2855]={name="Solid Chest"}
-t[2856]={name="Iron Bound Chest"}
-t[2857]={name="Solid Chest"}
 t[2866]={name="Firebloom"}
-t[2874]={name="test lock object"}
-t[2884]={name="Clam"}
-t[2885]={name="Large Crate"}
-t[2886]={name="Barrel"}
-t[3076]={name="Dirt-stained Map"}
-t[3642]={name="Kolkars' Booty"}
-t[3658]={name="Water Barrel"}
-t[3659]={name="Barrel of Melon Juice"}
-t[3660]={name="Armor Crate"}
-t[3661]={name="Weapon Crate"}
-t[3689]={name="Weapon Crate"}
-t[3702]={name="Armor Crate"}
-t[3703]={name="Armor Crate"}
-t[3704]={name="Weapon Crate"}
-t[3705]={name="Barrel of Milk"}
-t[3706]={name="Barrel of Sweet Nectar"}
-t[3714]={name="Alliance Strongbox"}
-t[3719]={name="Food Crate"}
 t[3724]={name="Peacebloom"}
 t[3725]={name="Silverleaf"}
 t[3726]={name="Earthroot"}
@@ -2799,26 +2761,10 @@ t[3729]={name="Briarthorn"}
 t[3730]={name="Bruiseweed"}
 t[3763]={name="Copper Vein"}
 t[3764]={name="Tin Vein"}
-t[4148]={name="Mithril Bound Chest"}
-t[4149]={name="Solid Chest"}
-t[19017]={name="Giant Clam"}
-t[19018]={name="Giant Clam"}
-t[19019]={name="Box of Assorted Parts"}
-t[19020]={name="Box of Assorted Parts"}
-t[19021]={name="Rusty Chest"}
 t[19903]={name="Indurium Mineral Vein"}
-t[21148]={name="Feast Goblet"}
-t[35591]={name="Fishing Bobber"}
 t[73939]={name="Ooze Covered Iron Deposit"}
 t[73940]={name="Ooze Covered Silver Vein"}
 t[73941]={name="Ooze Covered Gold Vein"}
-t[74447]={name="Large Iron Bound Chest"}
-t[74448]={name="Large Solid Chest"}
-t[75293]={name="Large Battered Chest"}
-t[75296]={name="Large Iron Bound Chest"}
-t[75297]={name="Large Iron Bound Chest"}
-t[75299]={name="Large Solid Chest"}
-t[75300]={name="Large Solid Chest"}
 t[103709]={name="Tin Vein"}
 t[103710]={name="Iron Deposit"}
 t[103711]={name="Tin Vein"}
@@ -2826,66 +2772,21 @@ t[103712]={name="Iron Deposit"}
 t[103713]={name="Copper Vein"}
 t[103714]={name="Copper Vein"}
 t[105569]={name="Silver Vein"}
-t[105580]={name="Alliance Strongbox"}
-t[105581]={name="Alliance Chest"}
-t[106318]={name="Battered Chest"}
-t[111095]={name="Alliance Chest"}
 t[123309]={name="Ooze Covered Truesilver Deposit"}
 t[123310]={name="Ooze Covered Mithril Deposit"}
 t[123848]={name="Ooze Covered Thorium Vein"}
-t[128308]={name="Shallow Grave"}
-t[128403]={name="Shallow Grave"}
-t[131978]={name="Large Mithril Bound Chest"}
-t[131979]={name="Large Darkwood Chest"}
-t[141596]={name="Witch Doctor's Chest"}
-t[141979]={name="Ancient Treasure"}
 t[142140]={name="Purple Lotus"}
 t[142141]={name="Arthas' Tears"}
 t[142142]={name="Sungrass"}
 t[142143]={name="Blindweed"}
 t[142144]={name="Ghost Mushroom"}
 t[142145]={name="Gromsblood"}
-t[142184]={name="Captain's Chest"}
-t[142191]={name="Horde Supply Crate"}
-t[142475]={name="Matrix Punchograph 3005-B"}
-t[142696]={name="Matrix Punchograph 3005-D"}
 t[150079]={name="Mithril Deposit"}
 t[150080]={name="Gold Vein"}
 t[150081]={name="Truesilver Deposit"}
 t[150082]={name="Small Thorium Vein"}
-t[152608]={name="Kolkar's Booty"}
-t[152618]={name="Kolkar's Booty"}
-t[153451]={name="Kongron Scrollchewer"}
-t[153453]={name="Solid Chest"}
-t[153454]={name="Solid Chest"}
-t[153455]={name="Mithril Bound Chest"}
-t[153457]={name="Mithril Bound Chest"}
-t[153458]={name="Mithril Bound Chest"}
-t[153461]={name="Large Solid Chest"}
-t[153462]={name="Large Solid Chest"}
-t[153463]={name="Large Solid Chest"}
-t[153464]={name="Large Solid Chest"}
-t[153465]={name="Large Mithril Bound Chest"}
-t[153468]={name="Large Mithril Bound Chest"}
-t[153469]={name="Large Mithril Bound Chest"}
-t[160845]={name="Dark Coffer"}
-t[164658]={name="Blue Power Crystal"}
-t[164659]={name="Green Power Crystal"}
-t[164660]={name="Red Power Crystal"}
-t[164661]={name="Yellow Power Crystal"}
-t[164778]={name="Blue Power Crystal"}
-t[164779]={name="Green Power Crystal"}
-t[164780]={name="Red Power Crystal"}
-t[164781]={name="Yellow Power Crystal"}
 t[165658]={name="Dark Iron Deposit"}
-t[173232]={name="Blacksmithing Plans"}
-t[173234]={name="Blacksmithing Plans"}
 t[175404]={name="Rich Thorium Vein"}
-t[175964]={name="Skin of Shadow"}
-t[176213]={name="Blood of Heroes"}
-t[176224]={name="Supply Crate"}
-t[176325]={name="Blacksmithing Plans"}
-t[176327]={name="Blacksmithing Plans"}
 t[176583]={name="Golden Sansam"}
 t[176584]={name="Dreamfoil"}
 t[176586]={name="Mountain Silversage"}
@@ -2903,73 +2804,21 @@ t[176643]={name="Small Thorium Vein"}
 t[176644]={name="Rich Thorium Vein"}
 t[176645]={name="Mithril Deposit"}
 t[177388]={name="Ooze Covered Rich Thorium Vein"}
-t[178609]={name="Holiday Snow"}
-t[179494]={name="Dented Footlocker"}
-t[179495]={name="Mossy Footlocker"}
-t[179496]={name="Dented Footlocker"}
-t[179499]={name="Ogre Tannin Basket"}
-t[179501]={name="Knot Thimblejack's Cache"}
-t[179526]={name="Warpwood Pod"}
-t[179528]={name="Warpwood Pod"}
-t[179564]={name="Gordok Tribute"}
-t[179697]={name="Arena Treasure Chest"}
 t[180164]={name="Sungrass"}
 t[180165]={name="Purple Lotus"}
 t[180166]={name="Mountain Silversage"}
 t[180167]={name="Golden Sansam"}
 t[180168]={name="Dreamfoil"}
-t[180184]={name="School of Fish"}
 t[180215]={name="Hakkari Thorium Vein"}
-t[180228]={name="Jinxed Hoodoo Pile"}
-t[180229]={name="Jinxed Hoodoo Pile"}
-t[180248]={name="School of Tastyfish"}
-t[180582]={name="Oily Blackmouth School"}
-t[180655]={name="Floating Debris"}
-t[180656]={name="Sagefish School"}
-t[180657]={name="Firefin Snapper School"}
-t[180658]={name="School of Deviate Fish"}
-t[180661]={name="Oil Spill"}
-t[180662]={name="Floating Wreckage"}
-t[180663]={name="Sagefish School"}
-t[180664]={name="Oily Blackmouth School"}
-t[180682]={name="Oily Blackmouth School"}
-t[180683]={name="Firefin Snapper School"}
-t[180684]={name="Greater Sagefish School"}
-t[180685]={name="Floating Wreckage"}
-t[180690]={name="Large Scarab Coffer"}
-t[180691]={name="Scarab Coffer"}
-t[180712]={name="Stonescale Eel Swarm"}
-t[180750]={name="Oily Blackmouth School"}
-t[180751]={name="Floating Wreckage"}
-t[180752]={name="Firefin Snapper School"}
-t[180753]={name="Patch of Elemental Water"}
-t[180900]={name="Oily Blackmouth School"}
-t[180902]={name="Firefin Snapper School"}
 t[181068]={name="Small Obsidian Chunk"}
 t[181069]={name="Large Obsidian Chunk"}
-t[181085]={name="Stratholme Supply Crate"}
 t[181108]={name="Truesilver Deposit"}
 t[181109]={name="Gold Vein"}
 t[181248]={name="Copper Vein"}
 t[181249]={name="Tin Vein"}
-t[181287]={name="Frozen Rune"}
-t[181798]={name="Fel Iron Chest"}
-t[181800]={name="Heavy Fel Iron Chest"}
-t[181802]={name="Adamantite Bound Chest"}
-t[181804]={name="Felsteel Chest"}
 t[183046]={name="Blindweed"}
-t[184956]={name="Strange Pool"}
-t[300400]={name="Gordok Tribute"}
-t[300401]={name="Gordok Tribute"}
-t[300402]={name="Gordok Tribute"}
-t[300403]={name="Gordok Tribute"}
-t[566779]={name="Heavy Thorium Vein"}
-t[566786]={name="Demonsage"}
-t[566788]={name="Marefoil"}
-t[612092]={name="Fishing Hut"}
-t[657410]={name="Demonsage"}
-t[657411]={name="Marefoil"}
-t[694054]={name="Recipe: Raw Plated Armorfish"}
+t[657380]={name="Silverleaf"}
+t[657382]={name="Peacebloom"}
 end)()
 D.trainers = D.trainers or {}
 ;(function() local t = D.trainers

@@ -13,7 +13,7 @@ from pathlib import Path
 
 from fc_tools import foreverdb, luaout, wago, whatstraining
 from fc_tools.recipes import PROFESSIONS, Recipe, build_recipes
-from fc_tools.sources import build_sources, self_check
+from fc_tools.sources import build_sources, self_check, unlisted_nodes
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_BUILD = "1.60.1.71139"
@@ -71,6 +71,10 @@ def _recipe_record(r: Recipe) -> dict:
             "mats": [v for pair in r.mats for v in pair], "recipeItems": r.recipe_items or None}
 
 
+def _node_names(gathering: dict) -> set[str]:
+    return {n["name"] for line, nodes in gathering.items() if line.isdigit() for n in nodes}
+
+
 def _gather(gathering: dict, db: dict) -> tuple[dict, list[str]]:
     known = {row[0] for row in db.get("obj", {}).values() if row}
     out, dropped = {}, []
@@ -115,7 +119,7 @@ def assemble(inputs: dict, records: dict[int, Recipe]) -> dict:
 
     buy_prices = {i: (int(r["BuyPrice"] or 0), int(r["VendorStackCount"] or 0))
                   for i, r in sparse.items()}
-    places = build_sources(db, mats | recipe_items, buy_prices)
+    places = build_sources(db, mats | recipe_items, buy_prices, _node_names(inputs["gathering"]))
     gather, _ = _gather(inputs["gathering"], db)
     overrides = {int(k): v for k, v in inputs["path_overrides"].items()}
     meta = {"build": inputs["build"], "built": datetime.date.today().isoformat(),
@@ -209,6 +213,12 @@ def write_report(pack: dict, recipe_report: list[str], inputs: dict, sizes: dict
     lines += ["", "## Conversion self-check", "",
               f"{passed} of {total} NPCs with both spm and spw ({100 * passed / total:.1f}%) have "
               f"a converted spw point on the same map within 0.03 of an spm point."]
+    unlisted = unlisted_nodes(inputs["db"], _node_names(inputs["gathering"]))
+    lines += ["", f"## Objects not in gathering.json giving an item at 50% or more ({len(unlisted)})",
+              "", "Left out of the pack (chests, crates, quest objects, or nodes to add by hand):",
+              ""]
+    lines += [f"- {o} {name or '(no name)'}: items {', '.join(map(str, items))}"
+              for o, name, items in unlisted] or ["- none"]
     _, gone = _gather(inputs["gathering"], inputs["db"])
     lines += ["", f"## Gathering nodes dropped ({len(gone)})", ""] + ([f"- {g}" for g in gone]
                                                                       or ["- none"])

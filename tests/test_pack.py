@@ -65,3 +65,7 @@ def test_real_pack_loads_in_lua_5_1():
     assert count(d.trainers) >= 10
     assert d.recipes[2963].name == "Bolt of Linen Cloth"
     assert d.sources[2320].vendorPrice == 10 and d.sources[3371].vendorPrice == 4
+    assert d.sources[2589].nodes is None and d.sources[2589].zones is None     # Linen Cloth
+    peacebloom = d.sources[2447]
+    assert [d.objs[n.obj].name for n in peacebloom.nodes.values()] ==         ["Peacebloom"] * len(peacebloom.nodes)
+    assert len(peacebloom.zones) > 0

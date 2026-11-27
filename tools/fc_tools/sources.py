@@ -146,12 +146,39 @@ def self_check(db: dict) -> tuple[int, int]:
     return passed, total
 
 
+def _obj_name(db: dict, obj: int) -> str | None:
+    row = db.get("obj", {}).get(obj)
+    return row[0] if row else None
+
+
+def _node_pairs(db: dict, item: int, node_names: set[str]) -> list:
+    """The odrop list of `item`, flat, keeping only objects that are listed gathering nodes."""
+    flat = db.get("odrop", {}).get(item, [])
+    return [v for i in range(0, len(flat) - 1, 2) if _obj_name(db, flat[i]) in node_names
+            for v in (flat[i], flat[i + 1])]
+
+
+def unlisted_nodes(db: dict, node_names: set[str], min_pct: float = 50) -> list[tuple]:
+    """(objID, name, [itemIDs]) for odrop objects giving an item at min_pct% or more whose name
+    is not a listed gathering node: candidates to add to content/gathering.json by hand."""
+    found: dict[int, set[int]] = {}
+    for item, flat in db.get("odrop", {}).items():
+        for i in range(0, len(flat) - 1, 2):
+            if flat[i + 1] >= min_pct * 100 and _obj_name(db, flat[i]) not in node_names:
+                found.setdefault(flat[i], set()).add(item)
+    return [(o, _obj_name(db, o), sorted(items)) for o, items in sorted(found.items())]
+
+
 def build_sources(db: dict, item_ids: set[int],
-                  buy_prices: dict[int, tuple[int, int]] | None = None) -> dict:
+                  buy_prices: dict[int, tuple[int, int]] | None = None,
+                  node_names: set[str] | None = None) -> dict:
     """`buy_prices`: item -> (BuyPrice, VendorStackCount) from the game's ItemSparse table; an item
-    with vendors and a BuyPrice above 0 gets `vendorPrice`, the copper price of one unit."""
+    with vendors and a BuyPrice above 0 gets `vendorPrice`, the copper price of one unit.
+    `node_names`: object names that are gathering nodes (content/gathering.json); only those
+    objects become `nodes` and feed `zones`. Chests, crates and other objects are left out."""
     places = Places(db)
     buy_prices = buy_prices or {}
+    node_names = node_names or set()
     sources: dict[int, dict] = {}
     for item in sorted(item_ids):
         src: dict = {}
@@ -167,12 +194,14 @@ def build_sources(db: dict, item_ids: set[int],
             buy, stack = buy_prices.get(item, (0, 1))
             if buy > 0:
                 src["vendorPrice"] = math.ceil(buy / max(1, stack))
-        for table, field, kind in (("drop", "drops", "npc"), ("skin", "skins", "npc"),
-                                   ("odrop", "nodes", "obj")):
+        for table, field, kind in (("drop", "drops", "npc"), ("skin", "skins", "npc")):
             flat = db.get(table, {}).get(item)
             if flat:
                 src[field] = _best(flat, kind)
-        node_objs = db.get("odrop", {}).get(item, [])[0::2]
+        node_flat = _node_pairs(db, item, node_names)
+        if node_flat:
+            src["nodes"] = _best(node_flat, "obj")
+        node_objs = node_flat[0::2]
         counts: dict[int, int] = {}
         for obj in node_objs:
             for ui_map, _, _ in places.spw(f"o{obj}"):

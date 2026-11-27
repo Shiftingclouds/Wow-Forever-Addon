@@ -1,9 +1,12 @@
 import pytest
 
-from fc_tools.sources import build_sources, self_check, world_to_map, zone_grid
+from fc_tools.sources import build_sources, self_check, unlisted_nodes, world_to_map, zone_grid
 
 ZONES = {1431: dict(map=0, minX=-11400.0, maxX=-9600.0, minY=-1900.0, maxY=800.0, low=18, high=30),
          1429: dict(map=0, minX=-10000.0, maxX=-7700.0, minY=-2000.0, maxY=1500.0, low=1, high=10)}
+
+
+NODES = {"Copper Vein", "Tin Vein", "Peacebloom"}
 
 
 @pytest.fixture
@@ -75,7 +78,7 @@ def test_unknown_chance_sorts_last():
 
 
 def test_nodes_and_zones_counted_from_spawn_points(db):
-    out = build_sources(db, {2770})
+    out = build_sources(db, {2770}, node_names=NODES)
     src = out["sources"][2770]
     assert src["nodes"] == [{"obj": 1731, "pct": 100}, {"obj": 1732, "pct": 25}]
     # -9800,0 and -9700,100 lie in Duskwood (smallest); -8000,1000 twice in Elwynn
@@ -146,3 +149,30 @@ def test_no_vendor_price_when_buy_price_is_zero(db):
 
 def test_vendor_stack_count_zero_counts_as_one(db):
     assert build_sources(db, {2320}, buy_prices={2320: (10, 0)})["sources"][2320]["vendorPrice"] == 10
+
+
+def test_only_listed_gathering_nodes_count(db):
+    db["obj"].update({500: ["Battered Chest"], 2447: ["Peacebloom"]})
+    db["odrop"][2447] = [500, 9000, 2447, 8000]
+    db["spw"]["o500"] = [[0, -8000.0, 1000.0], [0, -8000.0, 1000.0], [0, -8000.0, 1000.0]]
+    db["spw"]["o2447"] = [[0, -9800.0, 0.0]]
+    out = build_sources(db, {2447}, node_names=NODES)
+    src = out["sources"][2447]
+    assert src["nodes"] == [{"obj": 2447, "pct": 80}]
+    assert src["zones"] == [{"map": 1431, "n": 1}]
+    assert 500 not in out["objs"] and set(out["objs"]) == {2447}
+
+
+def test_item_from_chests_only_has_no_nodes_or_zones(db):
+    db["obj"][500] = ["Battered Chest"]
+    db["odrop"][2589] = [500, 9000]
+    db["spw"]["o500"] = [[0, -8000.0, 1000.0]]
+    out = build_sources(db, {2589}, node_names=NODES)
+    src = out["sources"][2589]
+    assert "nodes" not in src and "zones" not in src and out["objs"] == {}
+
+
+def test_unlisted_objects_with_high_chance_are_reported(db):
+    db["obj"].update({500: ["Battered Chest"], 501: ["Odd Bush"]})
+    db["odrop"].update({2447: [500, 9000, 501, 4999], 2589: [500, 5000]})
+    assert unlisted_nodes(db, NODES) == [(500, "Battered Chest", [2447, 2589])]
