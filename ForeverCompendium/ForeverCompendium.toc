@@ -7,4 +7,6 @@
 ## X-License: GPL-3.0
 
 Core\Init.lua
+Core\Recipes.lua
+Core\Search.lua
 UI\Theme.lua
