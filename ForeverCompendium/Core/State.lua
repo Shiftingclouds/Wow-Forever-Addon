@@ -72,7 +72,10 @@ function State.Refresh()
     lastSignature = sig
     for i = 1, #listeners do
         local ok, err = pcall(listeners[i])
-        if not ok then ns.Print("Forever Compendium: error in a state listener: " .. tostring(err)) end
+        if not ok then
+            ns.ReportOnce("state listener|" .. tostring(err),
+                "Forever Compendium: error in a state listener: " .. tostring(err))
+        end
     end
 end
 

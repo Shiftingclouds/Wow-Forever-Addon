@@ -45,13 +45,38 @@ def test_pinned_is_read_from_saved_variables(fc):
 
 def test_event_burst_refreshes_once(fc):
     n = []
+    reads = []
     fc.ns.State.OnChange(lambda: n.append(1))
+    fc.game(Level=lambda: reads.append(1) or 40)
     fc.lua.execute('WowStub.HoldTimers()')
     for e in ("BAG_UPDATE_DELAYED", "BAG_UPDATE_DELAYED", "ZONE_CHANGED"):
         fc.lua.globals().WowStub.Fire(e)
-    fc.game(Level=lambda: 40)
+    assert len(reads) == 0                      # nothing refreshed while timers are held
     fc.lua.execute('WowStub.RunTimers()')
+    assert len(reads) == 1                      # one refresh for the whole burst
     assert len(n) == 1
+
+
+def test_handler_error_printed_once_per_distinct_text(fc):
+    ran = []
+    errs = ["first"]
+    fc.lua.globals().Boom = fc.lua.eval('function(msg) return function() error(msg, 0) end end')(errs[0])
+    fc.ns.On("MY_EVENT", fc.lua.globals().Boom)
+    fc.ns.On("MY_EVENT", lambda: ran.append(1))
+    W = fc.lua.globals().WowStub
+    for _ in range(3):
+        W.Fire("MY_EVENT")
+    assert len(ran) == 3
+    assert sum("MY_EVENT" in str(x) for x in W.printed.values()) == 1
+    fc.ns.On("MY_EVENT", fc.lua.eval('function() error("second", 0) end'))
+    W.Fire("MY_EVENT")
+    texts = [str(x) for x in W.printed.values() if "MY_EVENT" in str(x)]
+    assert len(texts) == 2 and "second" in texts[1]
+
+
+def test_report_once_helper(fc):
+    fc.ns.ReportOnce("k", "hello"); fc.ns.ReportOnce("k", "hello"); fc.ns.ReportOnce("k2", "hello")
+    assert [str(x) for x in fc.lua.globals().WowStub.printed.values()].count("hello") == 2
 
 
 def test_every_wired_event_schedules_a_refresh(fc):

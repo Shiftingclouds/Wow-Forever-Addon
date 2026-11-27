@@ -3,13 +3,24 @@ local ADDON, ns = ...
 ns.VERSION = "0.1.0"
 
 local handlers = {}
+
+-- Print a message once per key per session (errors must not spam chat).
+local reported = {}
+function ns.ReportOnce(key, msg)
+    if reported[key] then return end
+    reported[key] = true
+    ns.Print(msg)
+end
 local frame = CreateFrame("Frame")
 frame:SetScript("OnEvent", function(_, event, ...)
     local list = handlers[event]
     if not list then return end
     for i = 1, #list do
         local ok, err = pcall(list[i], ...)
-        if not ok then ns.Print("Forever Compendium: error in " .. event .. " handler: " .. tostring(err)) end
+        if not ok then
+            ns.ReportOnce(event .. "|" .. tostring(err),
+                "Forever Compendium: error in " .. event .. " handler: " .. tostring(err))
+        end
     end
 end)
 
