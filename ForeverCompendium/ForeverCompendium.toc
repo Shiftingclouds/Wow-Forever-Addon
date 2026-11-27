@@ -7,3 +7,4 @@
 ## X-License: GPL-3.0
 
 Core\Init.lua
+UI\Theme.lua
