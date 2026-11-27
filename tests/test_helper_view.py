@@ -134,9 +134,40 @@ def test_total_when_everything_is_priced_and_when_nothing_is_short(fc, state):
     assert v.total == "Materials still to buy: " + fc.ns.Prices.Format(crafts * 50 + crafts * 10)
     fc.game(BagCount=lambda i: 999)
     v = fc.ns.HelperView.Build(197, state(professions=[(197, "Tailoring", 30, 75)], open=197))
-    assert v.total is None and v.now.craftCount == v.now.crafts
+    assert v.total is None and v.now.craftCount == min(v.now.crafts, v.now.to - 30)
 
 
 def test_helper_without_data(fc, state):
     fc.ns.Data = None
     assert fc.ns.HelperView.Build(197, state(professions=[(197, "Tailoring", 1, 75)], open=197)) is None
+
+
+# Fix 1: the batch never runs past the skill where the recipe stops being best ----------
+
+CLAUSE = " · crafts 11 at a time so none are wasted"
+
+
+def test_yellow_recipe_is_crafted_in_safe_batches(fc, state):
+    fc.game(BagCount=lambda i: 999, TotalCount=lambda i: 999, KnowsSpell=lambda s: s in (2963, 2387))
+    v = fc.ns.HelperView.Build(197, state(professions=[(197, "Tailoring", 36, 75)], open=197))
+    n = v.now
+    assert (n.spell, n["from"], n.to) == (2387, 36, 47)     # yellow from 35 until green at 47
+    assert n.crafts > 11 and n.text == f"Make {n.crafts} × Linen Cloak"
+    assert n.craftCount == 11
+    assert n.sub == "36 → 47 · yellow · you can make 999 now" + CLAUSE
+
+
+def test_orange_recipe_batch_is_unchanged(fc, state):
+    fc.game(BagCount=lambda i: 12 if i == 2589 else 0, TotalCount=lambda i: 0,
+            KnowsSpell=lambda s: s in (2963, 2387))
+    v = fc.ns.HelperView.Build(197, state(professions=[(197, "Tailoring", 1, 75)], open=197))
+    assert (v.now.spell, v.now.craftCount) == (2963, 6)
+    assert v.now.sub == "1 → 26 · orange · you can make 6 now"
+
+
+def test_short_of_materials_needs_no_clause(fc, state):
+    fc.game(BagCount=lambda i: 3 if i in (2996, 2320) else 0, TotalCount=lambda i: 0,
+            KnowsSpell=lambda s: s in (2963, 2387))
+    v = fc.ns.HelperView.Build(197, state(professions=[(197, "Tailoring", 36, 75)], open=197))
+    assert (v.now.spell, v.now.canMake, v.now.craftCount) == (2387, 3, 3)
+    assert v.now.sub == "36 → 47 · yellow · you can make 3 now"

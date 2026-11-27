@@ -45,7 +45,7 @@ local function canMake(r, crafts)
   return times or 0
 end
 
-local function nowStep(step)
+local function nowStep(step, skill)
   if step == nil then
     local text = "Skill 300: nothing left to level"
     return { kind = "done", text = text, parts = { { text = text } } }
@@ -71,8 +71,15 @@ local function nowStep(step)
     now.craftCount = 0
     now.sub = range .. "cast it from the profession window"
   else
-    now.craftCount = math.min(step.crafts, now.canMake)
+    -- Each craft gives at most one skill point, so a batch of (to - skill)
+    -- can never run past the skill where this recipe stops being the best:
+    -- no stop function is needed (the game may not have one).
+    local plain = math.min(step.crafts, now.canMake)
+    now.craftCount = math.max(0, math.min(now.canMake, step.to - skill))
     now.sub = range .. "you can make " .. now.canMake .. " now"
+    if now.craftCount < plain then
+      now.sub = now.sub .. DOT .. "crafts " .. now.craftCount .. " at a time so none are wasted"
+    end
   end
   return now
 end
@@ -137,7 +144,7 @@ function HelperView.Build(skillLine, state)
   if not steps then return nil end
   local view = { skillLine = skillLine, costMode = costMode,
     title = (prof.name or ("Profession " .. tostring(skillLine))) .. " " .. mine.skill .. " / " .. mine.max }
-  view.now = nowStep(steps[1])
+  view.now = nowStep(steps[1], mine.skill)
   view["next"] = nextStep(steps[2])
   view.details = view.now.kind == "craft" and detailRows(view.now, state and state.zone) or {}
   view.total = totalLine(view.details)
