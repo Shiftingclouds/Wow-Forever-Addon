@@ -209,6 +209,9 @@ def test_vendor_sources_on_the_real_pack_respect_the_faction(fc):
           end
         end
         if checked == 0 then return "nothing checked" end
+        local sided = 0
+        for _, npc in pairs(ns.Data.npcs) do if npc.side then sided = sided + 1 end end
+        if sided == 0 then return "no creature carries a side: rebuild the pack" end
         return nil
     """, fc.ns)
     assert bad is None, bad
