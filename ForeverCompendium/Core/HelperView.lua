@@ -84,7 +84,10 @@ local function nowStep(step, skill)
   return now
 end
 
-local function nextStep(step)
+local GATHER_NOW = "Nothing to craft for skill here: gather instead."
+local GATHER_NEXT = "Next: gather to raise your skill"
+
+local function nextStep(step, gather)
   if step == nil then return nil end
   local parts
   if step.kind == "craft" then
@@ -93,6 +96,9 @@ local function nextStep(step)
       { text = " (" .. step["from"] .. ARROW .. step.to .. ")" } }
   elseif step.kind == "rank" then
     parts = { { text = "Next: visit a trainer for " .. step.name } }
+  elseif gather then
+    -- a gathering skill rises from nodes: never send a gatherer to a trainer for recipes
+    parts = { { text = GATHER_NEXT } }
   else
     parts = { { text = "Next: visit a trainer" } }
   end
@@ -142,10 +148,18 @@ function HelperView.Build(skillLine, state)
   if not prof or not mine then return nil end
   local steps, costMode = ns.ProfessionView.Steps(skillLine, state)
   if not steps then return nil end
-  local view = { skillLine = skillLine, costMode = costMode,
-    title = (prof.name or ("Profession " .. tostring(skillLine))) .. " " .. mine.skill .. " / " .. mine.max }
-  view.now = nowStep(steps[1], mine.skill)
-  view["next"] = nextStep(steps[2])
+  local kind = prof.kind or "craft"
+  local view = { skillLine = skillLine, costMode = costMode, kind = kind }
+  view.titleParts = { { text = prof.name or ("Profession " .. tostring(skillLine)), page = "profession", id = skillLine },
+    { text = " " .. mine.skill .. " / " .. mine.max } }
+  view.title = joined(view.titleParts)
+  local gather = kind == "gather"
+  if gather and steps[1] and steps[1].kind == "trainer" then
+    view.now = { kind = "gather", text = GATHER_NOW, parts = { { text = GATHER_NOW } } }
+  else
+    view.now = nowStep(steps[1], mine.skill)
+    view["next"] = nextStep(steps[2], gather)
+  end
   view.details = view.now.kind == "craft" and detailRows(view.now, state and state.zone) or {}
   view.total = totalLine(view.details)
   return view

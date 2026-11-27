@@ -171,3 +171,45 @@ def test_short_of_materials_needs_no_clause(fc, state):
     v = fc.ns.HelperView.Build(197, state(professions=[(197, "Tailoring", 36, 75)], open=197))
     assert (v.now.spell, v.now.canMake, v.now.craftCount) == (2387, 3, 3)
     assert v.now.sub == "36 → 47 · yellow · you can make 3 now"
+
+
+# Fix 2: gathering professions and the linked title ---------------------------------------
+
+@pytest.fixture
+def gather(fc):
+    fc.data("tests/fixtures/data_gather.lua")
+    return fc
+
+
+def test_title_parts_link_the_profession(fc, state):
+    fc.game(BagCount=lambda i: 0, TotalCount=lambda i: 0, KnowsSpell=lambda s: True)
+    v = fc.ns.HelperView.Build(197, state(professions=[(197, "Tailoring", 1, 75)], open=197))
+    parts = [(p.text, p.page, p.id) for p in v.titleParts.values()]
+    assert parts == [("Tailoring", "profession", 197), (" 1 / 75", None, None)]
+    assert "".join(p[0] for p in parts) == v.title
+    assert v.kind == "craft"
+
+
+def test_smelting_is_a_craft_step_for_a_miner(gather, state):
+    gather.game(BagCount=lambda i: 5, TotalCount=lambda i: 5, KnowsSpell=lambda s: True)
+    v = gather.ns.HelperView.Build(186, state(professions=[(186, "Mining", 1, 75)], open=186))
+    assert v.kind == "gather"
+    assert (v.now.kind, v.now.spell, v.now["from"], v.now.to) == ("craft", 2657, 1, 50)
+    assert v.now.text == f"Make {v.now.crafts} × Smelt Copper" and v.now.craftCount == 5
+    assert v["next"].text == "Next: gather to raise your skill"
+    assert len(v.details) == 1 and v.details[1].name == "Copper Ore"
+
+
+def test_a_miner_with_nothing_to_smelt_is_told_to_gather(gather, state):
+    gather.game(BagCount=lambda i: 5, TotalCount=lambda i: 5, KnowsSpell=lambda s: True)
+    v = gather.ns.HelperView.Build(186, state(professions=[(186, "Mining", 60, 75)], open=186))
+    assert (v.now.kind, v.now.text) == ("gather", "Nothing to craft for skill here: gather instead.")
+    assert v["next"] is None and len(v.details) == 0 and v.total is None
+    assert "trainer" not in v.now.text
+
+
+def test_a_miner_at_the_rank_cap_visits_a_trainer_then_gathers(gather, state):
+    gather.game(BagCount=lambda i: 0, TotalCount=lambda i: 0, KnowsSpell=lambda s: True)
+    v = gather.ns.HelperView.Build(186, state(professions=[(186, "Mining", 75, 75)], open=186))
+    assert (v.now.kind, v.now.text) == ("rank", "Visit a trainer for Journeyman")
+    assert v["next"].text == "Next: gather to raise your skill"

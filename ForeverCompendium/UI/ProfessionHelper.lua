@@ -58,10 +58,35 @@ end
 
 -- Called straight from the button's OnClick: the game starts a craft only
 -- inside the player's click, so nothing here may wait for a timer.
+-- The state can lag the game by a moment, so the click re-reads the open
+-- profession and the live skill (both plain synchronous reads) before crafting:
+-- a recipe of another profession is never sent, and the batch never runs past
+-- the step's end. On a mismatch it refreshes instead of crafting.
+local function liveSkill(skillLine)
+    local ok, list = pcall(ns.Game.Professions)
+    if not ok or type(list) ~= "table" then return nil end
+    for i = 1, #list do
+        if list[i].skillLine == skillLine then return list[i].skill end
+    end
+    return nil
+end
+
 local function craftClicked()
-    local now = frame.view and frame.view.now
+    local view = frame.view
+    local now = view and view.now
     if not now or now.kind ~= "craft" or now.enchant or (now.craftCount or 0) <= 0 then return end
-    if ns.Game.Craft(now.spell, now.craftCount) then crafting = now.spell end
+    if ns.Game.OpenProfession() ~= view.skillLine then
+        ns.State.Refresh()
+        return
+    end
+    local count = now.craftCount
+    local skill = liveSkill(view.skillLine)
+    if skill then count = math.min(count, now.to - skill) end
+    if count < 1 then
+        ns.State.Refresh()
+        return
+    end
+    if ns.Game.Craft(now.spell, count) then crafting = now.spell end
 end
 
 local function toggleDetails()
@@ -93,7 +118,7 @@ local function build()
     frame = CreateFrame("Frame", "ForeverCompendiumHelper", UIParent, "BackdropTemplate")
     W.Backdrop(frame, "bg")
     frame:SetWidth(T.layout.helper)
-    frame:SetFrameStrata("HIGH")
+    frame:SetFrameStrata("MEDIUM")   -- like the game's own panels
     frame:SetClampedToScreen(true)
     frame:SetMovable(true)
     frame:SetDontSavePosition(true)
@@ -110,8 +135,7 @@ local function build()
     end)
     frame:Hide()
 
-    frame.title = W.Heading(frame, "")
-    frame.title:SetWordWrap(false)
+    frame.title = W.LinkText(frame, nil)   -- the profession name links to its page
     frame.close = W.Chip(frame, "x", function()
         dismissed = true
         Helper.Hide()
@@ -253,7 +277,7 @@ local function draw(view)
     frame.help:ClearAllPoints()
     frame.help:SetPoint("RIGHT", frame.close, "LEFT", -S.xs, 0)
     frame.help:MarkSelected(details)
-    frame.title:SetText(view.title)
+    frame.title:SetParts(view.titleParts)
     frame.title:ClearAllPoints()
     frame.title:SetPoint("LEFT", frame, "TOPLEFT", S.s, -S.s - L.button / 2)
     frame.title:SetPoint("RIGHT", frame.help, "LEFT", -S.s, 0)
@@ -274,7 +298,8 @@ local function draw(view)
     else
         frame.next:Hide()
     end
-    frame.full:SetParts({ { text = "Full path", page = "profession", id = view.skillLine } })
+    frame.full:SetParts({ { text = view.kind == "gather" and "Where to gather" or "Full path",
+        page = "profession", id = view.skillLine } })
     y = line(frame.full, y)
 
     -- place first, so the details know how much room the screen leaves below

@@ -82,7 +82,7 @@ def test_report_once_helper(fc):
 def test_every_wired_event_schedules_a_refresh(fc):
     events = ["PLAYER_ENTERING_WORLD", "PLAYER_LEVEL_UP", "ZONE_CHANGED", "ZONE_CHANGED_INDOORS",
               "ZONE_CHANGED_NEW_AREA", "SKILL_LINES_CHANGED", "NEW_RECIPE_LEARNED", "TRADE_SKILL_SHOW",
-              "TRADE_SKILL_CLOSE", "BAG_UPDATE_DELAYED", "SUPER_TRACKING_CHANGED"]
+              "TRADE_SKILL_CLOSE", "TRADE_SKILL_LIST_UPDATE", "BAG_UPDATE_DELAYED", "SUPER_TRACKING_CHANGED"]
     level = [0]
     fc.game(Level=lambda: level[0])
     n = []

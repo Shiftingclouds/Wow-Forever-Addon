@@ -1602,7 +1602,7 @@ def test_helper_shows_with_the_profession_window_and_hides_when_it_closes(helper
     assert helper.ns.Data is not None                     # loaded the data addon itself
     assert panel_shown(helper)
     shown_ = panel_texts(helper)
-    for t in ("Tailoring 1 / 75", "Make 25 × ", "Bolt of Linen Cloth",
+    for t in ("Tailoring", " 1 / 75", "Make 25 × ", "Bolt of Linen Cloth",
               "1 → 26 · orange · you can make 6 now", "Craft 6", "Full path", "?", "x"):
         assert t in shown_, (t, shown_)
     assert any(t.startswith("Next: ") for t in shown_), shown_
@@ -1897,3 +1897,91 @@ def test_helper_without_the_data_addon_stays_hidden(fc):
     open_window(fc)
     assert not panel_shown(fc)
     assert list(g(fc).WowStub.printed.values()) == []
+
+
+# Fix 2: guards inside the click, the linked title, strata, gathering -------------------------
+
+def test_click_after_switching_profession_does_not_craft(helper):
+    open_window(helper)
+    b = panel_button(helper, "Craft 6")
+    g(helper).UIStub.openProfession = 171          # the game switched to Alchemy; no event yet
+    b.Click(b)
+    assert trade_calls(helper) == []
+    assert helper.ns.State.Get().openProfession == 171   # the click refreshed the state
+    assert not panel_shown(helper)                       # Alchemy is not learned: nothing to show
+
+
+def test_click_when_the_live_skill_reached_the_step_end_does_not_craft(helper):
+    open_window(helper)
+    b = panel_button(helper, "Craft 6")
+    helper.skill = 26                               # skilled up; the snapshot has not caught up
+    b.Click(b)
+    assert trade_calls(helper) == []
+    shown_ = panel_texts(helper)
+    assert " 26 / 75" in shown_ and any(t.startswith("26 → ") for t in shown_), shown_   # refreshed
+
+
+def test_click_uses_the_live_skill_for_the_batch(helper):
+    helper.bags = {2996: 99, 2320: 99}
+    helper.skill = 36
+    open_window(helper)
+    b = panel_button(helper, "Craft 11")
+    helper.skill = 37                               # one skill point the snapshot has not seen
+    b.Click(b)
+    assert trade_calls(helper) == ["CraftRecipe 2387 10"]
+
+
+def test_title_profession_opens_its_page(helper):
+    open_window(helper)
+    shown_ = panel_texts(helper)
+    assert "Tailoring" in shown_ and " 1 / 75" in shown_
+    link = panel_link(helper, "Tailoring", "profession")
+    link.Click(link)
+    assert current(helper) == ("profession", 197)
+
+
+def test_panel_strata_is_medium(helper):
+    open_window(helper)
+    p = panel(helper)
+    assert p.GetFrameStrata(p) == "MEDIUM"
+
+
+def test_trade_skill_list_update_refreshes_the_panel(helper):
+    open_window(helper)
+    assert "Tailoring 1 / 75" not in panel_texts(helper) and " 1 / 75" in panel_texts(helper)
+    helper.skill = 26
+    G = g(helper)
+    G.WowStub.HoldTimers()
+    G.WowStub.Fire("TRADE_SKILL_LIST_UPDATE")
+    G.WowStub.RunTimers()
+    assert " 26 / 75" in panel_texts(helper)
+
+
+@pytest.fixture
+def miner(fc):
+    fc.load_all(data_file="tests/fixtures/data_gather.lua")
+    fc.skill = 60
+    fc.game(BagCount=lambda i: 5, TotalCount=lambda i: 5, KnowsSpell=lambda s: True,
+            Professions=lambda: fc.lua.table(
+                fc.lua.table(skillLine=186, name="Mining", skill=fc.skill, max=75)))
+    yield fc
+    assert list(fc.lua.globals().WowStub.printed.values()) == []
+
+
+def test_miner_with_nothing_to_smelt_is_told_to_gather(miner):
+    open_window(miner, 186)
+    shown_ = panel_texts(miner)
+    assert "Nothing to craft for skill here: gather instead." in shown_, shown_
+    assert not any(t.startswith("Craft ") for t in shown_)
+    assert not any("trainer" in t for t in shown_), shown_
+    link = panel_link(miner, "Where to gather", "profession")
+    link.Click(link)
+    assert current(miner) == ("profession", 186)
+
+
+def test_miner_smelting_shows_a_craft_button(miner):
+    miner.skill = 1
+    open_window(miner, 186)
+    shown_ = panel_texts(miner)
+    assert "Craft 5" in shown_ and "Smelt Copper" in shown_ and "Next: gather to raise your skill" in shown_
+    panel_link(miner, "Where to gather", "profession")
