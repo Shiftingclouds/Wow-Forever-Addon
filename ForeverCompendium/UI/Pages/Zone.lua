@@ -19,7 +19,7 @@ local function npcRows(list)
     local rows = {}
     for i = 1, #list do
         local n = list[i]
-        rows[i] = { kind = "links", parts = { { text = n.name, page = "npc", id = n.npc } }, note = n.role }
+        rows[i] = { kind = "links", parts = { { text = n.name, page = "npc", id = n.npc } }, note = n.note or n.role }
     end
     return rows
 end
@@ -41,6 +41,11 @@ UI.RegisterPage("zone", {
             fs:SetPoint("TOPLEFT", f.header, "TOPLEFT", S.s, -(i - 1) * L.line)
             fs:SetPoint("RIGHT", f.mapButton, "LEFT", -S.s, 0)
         end
+        -- levels and continent, with the continent as a link
+        f.lines[1]:Hide()
+        f.subLine = ns.Widgets.LinkText(f.header, nil)
+        f.subLine:SetPoint("TOPLEFT", f.header, "TOPLEFT", S.s, 0)
+        f.subLine:SetPoint("RIGHT", f.mapButton, "LEFT", -S.s, 0)
         return f
     end,
     show = function(f, id)
@@ -50,7 +55,7 @@ UI.RegisterPage("zone", {
             f:Fill(id, nil, NOT_RECORDED)
             return
         end
-        f.lines[1]:SetText(view.sub)
+        f.subLine:SetParts(view.subParts)
         f.lines[2]:SetText(view.directions)
         f.mapButton:SetPlace(id, view.center.x, view.center.y, view.title)
         local items = {}

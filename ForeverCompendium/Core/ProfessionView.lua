@@ -121,14 +121,14 @@ end
 
 -- Trainers, nearest first -----------------------------------------------------------------
 
-local function trainerRows(skillLine, zone)
+local function trainerRows(skillLine, zone, faction)
   local data = ns.Data
   local pool = {}
   local ids = data and data.trainers and data.trainers[skillLine] or {}
   for i = 1, #ids do pool[i] = ids[i] end
   local rows = {}
   while #pool > 0 and #rows < MAX_TRAINERS do
-    local npc, spot = ns.Sources.Nearest(pool, zone)
+    local npc, spot = ns.Sources.Nearest(pool, zone, faction)
     if npc == nil then break end
     for i = 1, #pool do
       if pool[i] == npc then table.remove(pool, i); break end
@@ -150,12 +150,29 @@ local function plural(n, one, many)
   return n == 1 and one or many
 end
 
-local function stepRow(step, unknownLearn)
+local LEARN_FIRST = "Learn it first: "
+
+local function joined(parts)
+  local out = {}
+  for i = 1, #parts do out[i] = parts[i].text end
+  return table.concat(out)
+end
+
+local function stepRow(step, unknownLearn, state)
   if step.kind == "craft" then
     local name = recipeName(step.spell)
     local lead = step["from"] .. ARROW .. step.to .. GAP .. "Make " .. step.crafts .. TIMES
-    return { kind = "craft", spell = step.spell, text = lead .. name,
+    local row = { kind = "craft", spell = step.spell, text = lead .. name,
       parts = { { text = lead }, { text = name, page = "recipe", id = step.spell } } }
+    if step.unknown then
+      -- a recipe the character does not know yet: say how to learn it, with links
+      row.unknown = true
+      row.subParts = { { text = LEARN_FIRST } }
+      local learn = ns.RecipeView.LearnParts(step.spell, state)
+      for i = 1, #learn do row.subParts[#row.subParts + 1] = learn[i] end
+      row.sub = joined(row.subParts)
+    end
+    return row
   elseif step.kind == "rank" then
     local text = step.at .. GAP .. "Visit a trainer for " .. step.name
     return { kind = "rank", text = text, parts = { { text = text } } }
@@ -227,7 +244,7 @@ function ProfessionView.Build(skillLine, state)
   if not prof then return nil end
   local view = { skillLine = skillLine, title = prof.name or ("Profession " .. tostring(skillLine)),
     kind = prof.kind or "craft", steps = {}, allSteps = {}, shopping = {}, unknownLearn = 0,
-    trainers = trainerRows(skillLine, state and state.zone), gather = {} }
+    trainers = trainerRows(skillLine, state and state.zone, state and state.faction), gather = {} }
   local mine = stateProfession(state, skillLine)
   view.learned = mine ~= nil
   view.header = mine and ("your skill: " .. mine.skill .. " / " .. mine.max)
@@ -241,7 +258,9 @@ function ProfessionView.Build(skillLine, state)
     view.label = CLASSIC_LABEL
     view.fullLabel = CLASSIC_LABEL
     if skillLine == SKINNING then
-      view.gatherNote = "Skin beasts up to level " .. math.floor(mine.skill / 5)
+      -- Classic rule: 10 + skill / 10 below skill 100, skill / 5 from 100
+      local level = mine.skill < 100 and 10 + math.floor(mine.skill / 10) or math.floor(mine.skill / 5)
+      view.gatherNote = "Skin beasts up to level " .. level
     elseif skillLine == FISHING then
       -- nothing from Classic is shown here, so no Classic label
       view.label, view.fullLabel = nil, nil
@@ -256,7 +275,7 @@ function ProfessionView.Build(skillLine, state)
   view.unknownLearn = unknownLearnCount(skillLine, known)
   local entry = pathFor(skillLine, mine.skill, mine.max, known, costMode, costOf)
   for i, step in ipairs(entry.steps) do
-    view.allSteps[i] = stepRow(step, view.unknownLearn)
+    view.allSteps[i] = stepRow(step, view.unknownLearn, state)
   end
   for i = 1, math.min(SHOWN_STEPS, #view.allSteps) do view.steps[i] = view.allSteps[i] end
   for i, row in ipairs(entry.shop) do

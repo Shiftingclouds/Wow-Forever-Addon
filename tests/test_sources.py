@@ -89,3 +89,29 @@ def test_new_structured_fields(fc):
     assert S[2].pct == 45 and S[4].pct is None and S[5].level == 23
     assert fc.ns.Sources.For(13, fc.lua.table())[2].pct == 9.5
     assert fc.ns.Sources.Percent(12.5) == "13" and fc.ns.Sources.Percent(8.25) == "8.3"
+
+
+# Final fix, Important 4: vendors and trainers of the other faction ---------------------------
+
+def test_vendors_of_the_other_side_are_skipped(fc):
+    fc.lua.execute("FCData.npcs[2].side = 'H'; FCData.npcs[1].side = 'A'")
+    here = fc.lua.table(map=1429, x=0.75, y=0.75)
+    assert fc.ns.Sources.For(10, here, "A")[1].npc == 1          # 2 is nearer but Horde only
+    assert fc.ns.Sources.For(10, here, "H")[1].npc == 2
+    assert fc.ns.Sources.For(10, here)[1].npc == 2               # no faction: nothing filtered
+
+
+def test_an_item_sold_only_by_the_other_side_has_no_vendor_source(fc):
+    fc.lua.execute("FCData.npcs[6].side = 'H'")
+    kinds = [s.kind for s in fc.ns.Sources.For(14, fc.lua.table(), "A").values()]
+    assert "vendor" not in kinds
+    assert [s.kind for s in fc.ns.Sources.For(14, fc.lua.table(), "H").values()] == ["vendor"]
+
+
+def test_nearest_skips_the_other_side(fc):
+    fc.lua.execute("FCData.npcs[1].side = 'H'; FCData.npcs[2].side = 'H'")
+    ids = fc.lua.table_from([1, 2, 3])
+    npc, spot = fc.ns.Sources.Nearest(ids, fc.lua.table(map=1429), "A")
+    assert npc == 3 and spot[1] == 1431
+    assert fc.ns.Sources.Nearest(fc.lua.table_from([1, 2]), fc.lua.table(), "A")[0] is None
+    assert fc.ns.Sources.Nearest(ids, fc.lua.table(map=1429))[0] == 1

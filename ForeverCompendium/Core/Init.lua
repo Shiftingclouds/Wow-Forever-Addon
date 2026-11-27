@@ -11,16 +11,22 @@ function ns.ReportOnce(key, msg)
     reported[key] = true
     ns.Print(msg)
 end
+-- Run fn(...) so an error is reported once in chat instead of escaping; the
+-- event handlers and the timers that run later all go through here.
+function ns.Guarded(label, fn, ...)
+    local ok, err = pcall(fn, ...)
+    if not ok then
+        ns.ReportOnce(label .. "|" .. tostring(err),
+            "Forever Compendium: error in " .. label .. ": " .. tostring(err))
+    end
+end
+
 local frame = CreateFrame("Frame")
 frame:SetScript("OnEvent", function(_, event, ...)
     local list = handlers[event]
     if not list then return end
     for i = 1, #list do
-        local ok, err = pcall(list[i], ...)
-        if not ok then
-            ns.ReportOnce(event .. "|" .. tostring(err),
-                "Forever Compendium: error in " .. event .. " handler: " .. tostring(err))
-        end
+        ns.Guarded(event .. " handler", list[i], ...)
     end
 end)
 
@@ -57,7 +63,7 @@ local function scheduleRefresh()
     refreshPending = true
     C_Timer.After(0.2, function()
         refreshPending = false
-        if ns.State then ns.State.Refresh() end
+        if ns.State then ns.Guarded("state refresh", ns.State.Refresh) end
     end)
 end
 for _, event in ipairs({

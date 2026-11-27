@@ -45,7 +45,7 @@ local function canMake(r, crafts)
   return times or 0
 end
 
-local function nowStep(step, skill)
+local function nowStep(step, skill, state)
   if step == nil then
     local text = "Skill 300: nothing left to level"
     return { kind = "done", text = text, parts = { { text = text } } }
@@ -62,11 +62,18 @@ local function nowStep(step, skill)
   local colour = r and ns.Recipes.Colour(r, step["from"]) or "orange"
   local now = { kind = "craft", spell = step.spell, name = name, from = step["from"], to = step.to,
     crafts = step.crafts, colour = colour, enchant = (r and r.enchant) and true or false }
-  now.canMake = canMake(r, step.crafts)
   local lead = "Make " .. step.crafts .. TIMES
   now.parts = { { text = lead }, { text = name, page = "recipe", id = step.spell } }
   now.text = joined(now.parts)
   local range = step["from"] .. ARROW .. step.to .. DOT .. colour .. DOT
+  if step.unknown then
+    -- the character does not know it yet: nothing to craft, say how to learn it
+    now.unknown = true
+    now.canMake, now.craftCount = 0, 0
+    now.sub = range .. "learn it first: " .. joined((ns.RecipeView.LearnParts(step.spell, state)))
+    return now
+  end
+  now.canMake = canMake(r, step.crafts)
   if now.enchant then
     now.craftCount = 0
     now.sub = range .. "cast it from the profession window"
@@ -107,13 +114,13 @@ end
 
 local PRICE_LABEL = { vendor = "Vendor: ", auction = "Auctionator: " }
 
-local function detailRows(now, zone)
+local function detailRows(now, state)
   local rows = {}
   local r = ns.Recipes.Get(now.spell)
   local missing = ns.Counts.Missing(r, now.crafts)
   for i = 1, #missing do
     local m = missing[i]
-    local source = ns.Sources.For(m.item, zone)[1]
+    local source = ns.Sources.For(m.item, state and state.zone, state and state.faction)[1]
     local row = { item = m.item, name = ns.Recipes.ItemName(m.item), need = m.need, have = m.have,
       short = m.short, source = source, where = source and source.text or NO_SOURCE }
     local cost, kind = ns.Prices.Cost(m.item)
@@ -157,10 +164,10 @@ function HelperView.Build(skillLine, state)
   if gather and steps[1] and steps[1].kind == "trainer" then
     view.now = { kind = "gather", text = GATHER_NOW, parts = { { text = GATHER_NOW } } }
   else
-    view.now = nowStep(steps[1], mine.skill)
+    view.now = nowStep(steps[1], mine.skill, state)
     view["next"] = nextStep(steps[2], gather)
   end
-  view.details = view.now.kind == "craft" and detailRows(view.now, state and state.zone) or {}
+  view.details = view.now.kind == "craft" and detailRows(view.now, state) or {}
   view.total = totalLine(view.details)
   return view
 end

@@ -36,7 +36,7 @@ local function copyZone(z)
 end
 
 local function signature(s)
-    local parts = { s.level, s.openProfession or "", s.quest or "", s.pinned or "" }
+    local parts = { s.level, s.openProfession or "", s.quest or "", s.pinned or "", s.faction or "" }
     local z = s.zone
     parts[#parts + 1] = table.concat({
         z.map or "", z.name or "", z.subzone or "", tostring(z.inInstance), z.instanceName or "",
@@ -65,6 +65,7 @@ function State.Refresh()
         professions = copyProfessions(read("Professions", {})),
         openProfession = read("OpenProfession", nil),
         quest = read("TrackedQuestTitle", nil),
+        faction = read("Faction", nil),
         pinned = ns.DB().pinnedRecipe,
     }
     local sig = signature(snapshot)

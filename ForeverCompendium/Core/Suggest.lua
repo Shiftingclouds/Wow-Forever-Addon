@@ -13,8 +13,16 @@ local function isGathering(skillLine)
   return p ~= nil and p.kind == "gather"
 end
 
+-- The game's name for the profession, else the pack's.
+local function professionName(p)
+  if p.name and p.name ~= "" then return p.name end
+  local data = ns.Data
+  local rec = data and data.professions and data.professions[p.skillLine]
+  return (rec and rec.name) or ("Profession " .. tostring(p.skillLine))
+end
+
 local function title(p, tail)
-  return p.name .. " " .. p.skill .. " \194\183 " .. tail
+  return professionName(p) .. " " .. p.skill .. " \194\183 " .. tail
 end
 
 local function shortCount(recipe)
@@ -94,7 +102,7 @@ function Suggest.Strip(state)
   end
   out[#out + 1] = { key = "level", text = "Level " .. (state.level or 0) }
   for _, p in ipairs(state.professions or {}) do
-    out[#out + 1] = { key = "prof", text = p.name .. " " .. p.skill, page = "profession", id = p.skillLine }
+    out[#out + 1] = { key = "prof", text = professionName(p) .. " " .. p.skill, page = "profession", id = p.skillLine }
   end
   if state.quest and state.quest ~= "" then
     out[#out + 1] = { key = "quest", text = "On: " .. state.quest }
@@ -104,7 +112,7 @@ function Suggest.Strip(state)
     for _, row in ipairs(ns.Counts.Missing(pinned, 1)) do
       if row.short > 0 then
         local text = "Need: " .. row.short .. " " .. ns.Recipes.ItemName(row.item)
-        local source = ns.Sources.For(row.item, state.zone)[1]
+        local source = ns.Sources.For(row.item, state.zone, state.faction)[1]
         if source and source.text then text = text .. " \194\183 " .. source.text end
         out[#out + 1] = { key = "need", text = text, page = "recipe", id = pinned.spell,
           item = row.item, count = row.short, source = source }

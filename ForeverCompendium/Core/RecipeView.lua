@@ -30,38 +30,89 @@ local function has(list, kind)
   return false
 end
 
+-- how -> the words of the learn line. A phrase starting with "Recipe" names the
+-- recipe item there instead (as an item link) when the pack has one.
 local HOW = {
   { "trainer", "Trainer" },
-  { "vendor", "Recipe sold by a vendor" },
-  { "drop", "Recipe drops from enemies" },
-  { "quest", "Recipe from a quest" },
+  { "vendor", "Recipe", " sold by a vendor" },
+  { "drop", "Recipe", " drops from enemies" },
+  { "quest", "Recipe", " from a quest" },
 }
 
+local function mapName(map)
+  local data = ns.Data
+  local rec = map ~= nil and data and data.maps and data.maps[map]
+  return rec and rec.name or nil
+end
+
+-- The nearest trainer of the recipe's profession for the character's zone and
+-- faction: { npc, map, x, y } (no map when it has no recorded place), or nil.
+local function nearestTrainer(r, state)
+  local data = ns.Data
+  local ids = data and data.trainers and data.trainers[r.skillLine]
+  if not ids or #ids == 0 then return nil end
+  local npc, spot = ns.Sources.Nearest(ids, state and state.zone, state and state.faction)
+  if npc == nil then return nil end
+  local t = { npc = npc }
+  if spot then t.map, t.x, t.y = spot[1], spot[2], spot[3] end
+  return t
+end
+
 -- The learn line as pieces {text, page, id}; the pieces joined are the line.
-local function learnParts(r, known)
-  if known then return { { text = "Known" } } end
-  local phrases = {}
+-- Second value: the nearest trainer ({ npc, map, x, y }) when a trainer teaches it.
+local function learnParts(r, known, state)
+  if known then return { { text = "Known" } }, nil end
+  local parts = {}
+  local item = r.recipeItems and r.recipeItems[1]
   for i = 1, #HOW do
-    if has(r.how, HOW[i][1]) then phrases[#phrases + 1] = HOW[i][2] end
-  end
-  if #phrases > 0 then
-    local text = table.concat(phrases, " or ")
-    if r.learn then text = text .. ", skill " .. r.learn end
-    if has(r.how, "trainer") and r.trainCost then
-      text = text .. DOT .. "costs " .. ns.Prices.Format(r.trainCost)
+    local how = HOW[i]
+    if has(r.how, how[1]) then
+      if #parts > 0 then parts[#parts + 1] = { text = " or " } end
+      if how[3] and item then
+        parts[#parts + 1] = { text = ns.Recipes.ItemName(item), page = "item", id = item }
+        parts[#parts + 1] = { text = how[3] }
+      else
+        parts[#parts + 1] = { text = how[2] .. (how[3] or "") }
+      end
     end
-    return { { text = text } }
   end
-  if has(r.how, "auto") then return { { text = "Learned with the profession" } } end
-  if r.learnSrc == "item" and r.recipeItems and r.recipeItems[1] then
-    local item = r.recipeItems[1]
-    local parts = { { text = "Taught by " },
-      { text = ns.Recipes.ItemName(item), page = "item", id = item } }
+  if #parts > 0 then
+    local tail = ""
+    if r.learn then tail = ", skill " .. r.learn end
+    local trainer
+    if has(r.how, "trainer") then
+      if r.trainCost then tail = tail .. DOT .. "costs " .. ns.Prices.Format(r.trainCost) end
+      trainer = nearestTrainer(r, state)
+    end
+    if trainer then
+      parts[#parts + 1] = { text = tail .. DOT .. "nearest: " }
+      parts[#parts + 1] = ns.Links.To("npc", trainer.npc)
+      local zone = mapName(trainer.map)
+      if zone then
+        parts[#parts + 1] = { text = ", " }
+        parts[#parts + 1] = { text = zone, page = "zone", id = trainer.map }
+      end
+    elseif tail ~= "" then
+      parts[#parts + 1] = { text = tail }
+    end
+    return parts, trainer
+  end
+  if has(r.how, "auto") then return { { text = "Learned with the profession" } }, nil end
+  if r.learnSrc == "item" and item then
+    parts = { { text = "Taught by " }, { text = ns.Recipes.ItemName(item), page = "item", id = item } }
     if r.learn then parts[3] = { text = ", skill " .. r.learn } end
-    return parts
+    return parts, nil
   end
-  if r.learn then return { { text = "Skill " .. r.learn } } end
-  return { { text = "Skill needed to learn: not recorded yet" } }
+  if r.learn then return { { text = "Skill " .. r.learn } }, nil end
+  return { { text = "Skill needed to learn: not recorded yet" } }, nil
+end
+
+-- How the character learns a recipe it does not know: the learn line's parts
+-- and the nearest trainer (or nil). The levelling path's "learn it first" uses it.
+function RecipeView.LearnParts(spellID, state)
+  local r = ns.Recipes.Get(spellID)
+  if not r then return { { text = "Skill needed to learn: not recorded yet" } }, nil end
+  return learnParts(r, false, state)
 end
 
 local function joined(parts)
@@ -85,7 +136,7 @@ local function matRows(r, state)
   for i = 1, #mats, 2 do
     local item, need = mats[i], mats[i + 1] or 1
     local have = ns.Counts.Have(item)
-    local source = ns.Sources.For(item, zone)[1]
+    local source = ns.Sources.For(item, zone, state and state.faction)[1]
     local row = {
       item = item, name = ns.Recipes.ItemName(item), need = need,
       bags = have.bags, bank = have.bank, short = math.max(0, need - have.bags),
@@ -111,15 +162,19 @@ function RecipeView.Build(spellID, state)
     makes = r.makes, makesCount = r.makesCount or 1 }
   view.subParts = {
     prof and { text = prof, page = "profession", id = r.skillLine } or { text = "Profession" },
-    { text = DOT .. (r.enchant and "enchantment" or ("makes " .. view.makesCount)) },
   }
+  if r.enchant then
+    view.subParts[2] = { text = DOT .. "enchantment" }
+  elseif r.makes then
+    view.subParts[2] = { text = DOT .. "makes " .. view.makesCount }
+  end
   view.sub = joined(view.subParts)
   view.colours = { orange = r.learn, yellow = r.yellow, green = r.green, grey = r.grey }
   local skill = skillOf(state, r.skillLine)
   view.yourColour = skill and ns.Recipes.Colour(r, skill) or nil
   view.known = knowsSpell(spellID)
   view.mats = matRows(r, state)
-  view.learnParts = learnParts(r, view.known)
+  view.learnParts, view.learnTrainer = learnParts(r, view.known, state)
   view.learn = joined(view.learnParts)
   view.usedIn = {}
   if r.makes then

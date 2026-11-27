@@ -22,7 +22,12 @@ local function stepRows(items, view, steps)
     for i = 1, #steps do
         local step = steps[i]
         items[#items + 1] = { kind = "links", parts = step.parts }
-        if step.sub then items[#items + 1] = { kind = "text", text = step.sub } end
+        if step.subParts then
+            -- "Learn it first: ..." names the trainer and zone as links
+            items[#items + 1] = { kind = "links", parts = step.subParts }
+        elseif step.sub then
+            items[#items + 1] = { kind = "text", text = step.sub }
+        end
         if step.kind == "craft" and not shown and #view.shopping > 0 then
             shown = true
             items[#items + 1] = { kind = "heading", text = "SHOPPING LIST" }

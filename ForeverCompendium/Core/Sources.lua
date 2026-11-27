@@ -34,10 +34,28 @@ end
 
 Sources.Percent = percent
 
+-- The ids whose creature serves `faction` ("A" or "H"): a creature with the
+-- other side's `side` is left out. With no faction nothing is left out.
+local function usable(npcIDs, faction)
+  if faction == nil then return npcIDs end
+  local data = ns.Data
+  local npcs = data and data.npcs
+  local out = {}
+  for i = 1, #npcIDs do
+    local rec = npcs and npcs[npcIDs[i]]
+    local side = rec and rec.side
+    if side == nil or side == faction then out[#out + 1] = npcIDs[i] end
+  end
+  return out
+end
+
 -- npcID|nil, spot|nil. Closest on the zone's map, else a sibling map (same
--- parent), else any spot, else the first NPC with no spot.
-function Sources.Nearest(npcIDs, zone)
-  if not npcIDs or #npcIDs == 0 then return nil, nil end
+-- parent), else any spot, else the first NPC with no spot. With a faction,
+-- creatures serving only the other side are never chosen.
+function Sources.Nearest(npcIDs, zone, faction)
+  if not npcIDs then return nil, nil end
+  npcIDs = usable(npcIDs, faction)
+  if #npcIDs == 0 then return nil, nil end
   zone = zone or {}
   local map, x, y = zone.map, zone.x, zone.y
   local located = x ~= nil and y ~= nil
@@ -86,7 +104,8 @@ local function chanceText(prefix, id, pct)
   return text
 end
 
-function Sources.For(itemID, zone)
+-- faction: "A", "H" or nil; vendors of the other side are not offered.
+function Sources.For(itemID, zone, faction)
   local out = {}
   local data = ns.Data
   if not data or itemID == nil then return out end
@@ -98,7 +117,7 @@ function Sources.For(itemID, zone)
       ids[i] = src.vendors[i].npc
       byNpc[ids[i]] = src.vendors[i]
     end
-    local npc, spot = Sources.Nearest(ids, zone)
+    local npc, spot = Sources.Nearest(ids, zone, faction)
     if npc then
       local entry = { kind = "vendor", npc = npc,
         price = src.vendorPrice or byNpc[npc].price }

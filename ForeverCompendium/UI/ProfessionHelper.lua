@@ -74,7 +74,7 @@ end
 local function craftClicked()
     local view = frame.view
     local now = view and view.now
-    if not now or now.kind ~= "craft" or now.enchant or (now.craftCount or 0) <= 0 then return end
+    if not now or now.kind ~= "craft" or now.enchant or now.unknown or (now.craftCount or 0) <= 0 then return end
     if ns.Game.OpenProfession() ~= view.skillLine then
         ns.State.Refresh()
         return
@@ -169,7 +169,8 @@ local function drawCraft(now, y)
     local T = ns.Theme
     local b, missing = frame.craft, frame.missing
     missing:Hide()
-    if now.kind ~= "craft" or now.enchant or not ns.Game.CanCraft() then
+    -- no button for an enchantment, or a recipe the character has not learned yet
+    if now.kind ~= "craft" or now.enchant or now.unknown or not ns.Game.CanCraft() then
         b:Hide()
         return y
     end
@@ -392,8 +393,11 @@ ns.On("TRADE_SKILL_CLOSE", function()
     Helper.Hide()
 end)
 
--- Bag counts are not part of the state's change check: redraw the open panel
--- when the bags change (the path is cached, so only the counts are new).
-ns.On("BAG_UPDATE_DELAYED", function()
+-- Bag counts and known recipes are not part of the state's change check:
+-- redraw the open panel when the bags change (the path is cached, so only the
+-- counts are new) or a recipe is learned (the path's key holds the known set).
+local function redrawIfShown()
     if frame and frame:IsShown() then Helper.Refresh() end
-end)
+end
+ns.On("BAG_UPDATE_DELAYED", redrawIfShown)
+ns.On("NEW_RECIPE_LEARNED", redrawIfShown)

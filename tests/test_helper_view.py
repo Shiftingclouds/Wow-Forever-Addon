@@ -213,3 +213,43 @@ def test_a_miner_at_the_rank_cap_visits_a_trainer_then_gathers(gather, state):
     v = gather.ns.HelperView.Build(186, state(professions=[(186, "Mining", 75, 75)], open=186))
     assert (v.now.kind, v.now.text) == ("rank", "Visit a trainer for Journeyman")
     assert v["next"].text == "Next: gather to raise your skill"
+
+
+# Final fix, Critical 1: the helper never offers to craft a recipe the character lacks --------
+
+@pytest.fixture
+def learn(fc):
+    fc.data("tests/fixtures/data_learn.lua")
+    return fc
+
+
+def test_helper_for_an_unknown_recipe(learn, state):
+    fc = learn
+    fc.game(BagCount=lambda i: 50, TotalCount=lambda i: 50, KnowsSpell=lambda s: s == 7183)
+    st = state(professions=[(171, "Alchemy", 60, 75)], open=171, zone_map=1429, zone_xy=(0.5, 0.5))
+    v = fc.ns.HelperView.Build(171, st)
+    n = v.now
+    assert (n.kind, n.spell, n.unknown, n.canMake, n.craftCount) == ("craft", 2331, True, 0, 0)
+    assert n.text == f"Make {n.crafts} × Minor Mana Potion"
+    learn_line = fc.ns.RecipeView.Build(2331, st).learn
+    assert n.sub == f"60 → {n.to} · orange · learn it first: {learn_line}"
+    assert "you can make" not in n.sub
+    assert len(v.details) == 3                                  # the materials are still listed
+
+
+def test_helper_for_a_known_recipe_is_unchanged(learn, state):
+    fc = learn
+    fc.game(BagCount=lambda i: 50, TotalCount=lambda i: 50, KnowsSpell=lambda s: s in (7183, 2331))
+    n = fc.ns.HelperView.Build(171, state(professions=[(171, "Alchemy", 60, 75)], open=171)).now
+    assert n.unknown is None and n.canMake == 50 and n.craftCount == 15     # 60 up to the rank at 75
+    assert n.sub == "60 → 75 · orange · you can make 50 now · crafts 15 at a time so none are wasted"
+
+
+def test_one_helper_build_asks_known_once(fc, state):
+    calls = []
+    fc.game(BagCount=lambda i: 0, TotalCount=lambda i: 0, KnowsSpell=lambda s: calls.append(s) or s in (2963, 2387))
+    fc.lua.execute("local ns = ...; KnownCalls = 0; local known = ns.State.Known;"
+                   " ns.State.Known = function(...) KnownCalls = KnownCalls + 1; return known(...) end", fc.ns)
+    fc.ns.HelperView.Build(197, state(professions=[(197, "Tailoring", 1, 75)], open=197))
+    assert sorted(calls) == [2387, 2963]                        # each recipe asked once
+    assert fc.lua.globals().KnownCalls == 1

@@ -455,6 +455,23 @@ end
 
 ns.State.OnChange(function() UI.Refresh() end)
 
+-- Bag counts and known recipes are not part of the state's change check: when
+-- the bags change or a recipe is learned, the open window redraws itself (strip
+-- and suggested row included), once per burst like the state refresh. Nothing
+-- runs while it is closed.
+local REDRAW_DELAY = 0.2
+local redrawPending = false
+local function scheduleRedraw()
+    if redrawPending or not (frame and frame:IsShown()) then return end
+    redrawPending = true
+    C_Timer.After(REDRAW_DELAY, function()
+        redrawPending = false
+        ns.Guarded("window redraw", function() UI.Refresh() end)
+    end)
+end
+ns.On("BAG_UPDATE_DELAYED", scheduleRedraw)
+ns.On("NEW_RECIPE_LEARNED", scheduleRedraw)
+
 -- Key binding (Bindings.xml) and the AddOns compartment entry call these.
 function ForeverCompendium_Toggle()
     UI.Toggle()

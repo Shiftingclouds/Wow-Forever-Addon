@@ -1985,3 +1985,129 @@ def test_miner_smelting_shows_a_craft_button(miner):
     shown_ = panel_texts(miner)
     assert "Craft 5" in shown_ and "Smelt Copper" in shown_ and "Next: gather to raise your skill" in shown_
     panel_link(miner, "Where to gather", "profession")
+
+
+# Final fix, Critical 1: steps for recipes the character does not know ----------------------
+
+@pytest.fixture
+def alchemist(fc):
+    fc.load_all(data_file="tests/fixtures/data_learn.lua")
+    fc.known = {7183}
+    fc.game(BagCount=lambda i: 50, TotalCount=lambda i: 50, KnowsSpell=lambda s: s in fc.known,
+            Professions=lambda: fc.lua.table(
+                fc.lua.table(skillLine=171, name="Alchemy", skill=60, max=75)))
+    yield fc
+    assert list(fc.lua.globals().WowStub.printed.values()) == []
+
+
+def test_helper_for_an_unknown_recipe_has_no_craft_button(alchemist):
+    open_window(alchemist, 171)
+    shown_ = panel_texts(alchemist)
+    assert "Minor Mana Potion" in shown_, shown_
+    sub = [t for t in shown_ if t.startswith("60 → 75 · orange · ")]
+    assert len(sub) == 1 and sub[0].startswith("60 → 75 · orange · learn it first: Trainer, skill 25"), shown_
+    assert not any(t.startswith("Craft ") for t in shown_), shown_
+    assert not any("you can make" in t for t in shown_)
+    assert trade_calls(alchemist) == []
+
+
+def test_helper_shows_the_craft_button_once_the_recipe_is_learned(alchemist):
+    open_window(alchemist, 171)
+    alchemist.known.add(2331)
+    G = g(alchemist)
+    G.WowStub.HoldTimers()
+    G.WowStub.Fire("NEW_RECIPE_LEARNED", 2331)
+    G.WowStub.RunTimers()
+    assert "Craft 15" in panel_texts(alchemist), panel_texts(alchemist)
+
+
+def test_profession_page_unknown_step_links_the_trainer(alchemist):
+    alchemist.ns.UI.Toggle()
+    alchemist.ns.UI.Open("profession", 171)
+    shown_ = texts(alchemist)
+    assert "Learn it first: " in shown_, shown_
+    trainer = alchemist.ns.RecipeView.Build(2331, alchemist.ns.State.Get()).learnTrainer
+    name = alchemist.ns.Data.npcs[trainer.npc].name
+    p = link_piece(alchemist, name, "npc")
+    p.Click(p)
+    assert current(alchemist) == ("npc", trainer.npc)
+
+
+def test_zone_page_continent_is_a_link(wiki):
+    wiki.ns.UI.Open("zone", 1431)
+    p = link_piece(wiki, "Eastern Kingdoms", "zone")
+    p.Click(p)
+    assert current(wiki) == ("zone", 13)
+
+
+# Final fix, Important 3: bags and learned recipes reach the open window ----------------------
+
+@pytest.fixture
+def bags(fc):
+    fc.load_all()
+    fc.bags = {2589: 0}
+    fc.known = {2963, 2387}
+    fc.game(BagCount=lambda i: fc.bags.get(i, 0), TotalCount=lambda i: fc.bags.get(i, 0),
+            KnowsSpell=lambda s: s in fc.known,
+            Professions=lambda: fc.lua.table(fc.lua.table(skillLine=197, name="Tailoring", skill=1, max=75)))
+    fc.ns.UI.Toggle()
+    yield fc
+    assert list(fc.lua.globals().WowStub.printed.values()) == []
+
+
+def fire_burst(fc, event, times=1):
+    G = g(fc)
+    G.WowStub.HoldTimers()
+    for _ in range(times):
+        G.WowStub.Fire(event)
+    G.WowStub.RunTimers()
+
+
+def count_page_draws(fc):
+    fc.lua.execute("""
+        local ns = ...
+        PageDraws = 0
+        local refresh = ns.UI.Refresh
+        ns.UI.Refresh = function(...) PageDraws = PageDraws + 1; return refresh(...) end
+    """, fc.ns)
+
+
+def test_recipe_page_counts_follow_the_bags(bags):
+    bags.ns.UI.Open("recipe", 2963)
+    assert "0/2" in texts(bags)
+    bags.bags[2589] = 40
+    fire_burst(bags, "BAG_UPDATE_DELAYED")
+    assert "40/2" in texts(bags) and "0/2" not in texts(bags)
+
+
+def test_crafting_page_follows_the_bags_once_per_burst(bags):
+    bags.bags[2589] = 40
+    bags.ns.UI.Open("crafting")
+    assert "20 crafts" in texts(bags)
+    count_page_draws(bags)
+    bags.bags[2589] = 0
+    fire_burst(bags, "BAG_UPDATE_DELAYED", times=3)
+    assert "20 crafts" not in texts(bags)
+    assert g(bags).PageDraws == 1
+
+
+def test_learning_a_recipe_redraws_the_open_window(bags):
+    bags.known = {2963}
+    bags.ns.UI.Open("recipe", 2387)
+    assert "Known" not in texts(bags)
+    bags.known.add(2387)
+    fire_burst(bags, "NEW_RECIPE_LEARNED")
+    assert "Known" in texts(bags)
+
+
+def test_nothing_redraws_while_the_window_is_closed(bags):
+    bags.ns.UI.Open("recipe", 2963)
+    bags.ns.UI.Toggle()                                   # closed
+    count_page_draws(bags)
+    G = g(bags)
+    G.WowStub.HoldTimers()
+    G.WowStub.Fire("BAG_UPDATE_DELAYED")
+    G.WowStub.Fire("NEW_RECIPE_LEARNED")
+    # the state refresh may be queued; nothing for the window
+    G.WowStub.RunTimers()
+    assert g(bags).PageDraws == 0

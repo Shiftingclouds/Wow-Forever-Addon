@@ -170,3 +170,58 @@ def test_nothing_raises_without_data(fc, state):
     v = E.Item(12, state())
     assert v.known is False and v.title == "Item 12"
     assert E.Hover(12, state()).more == 0
+
+
+# Final fix, Important 4: faction on item, hover, creature and zone pages ----------------------
+
+def test_item_and_hover_skip_vendors_of_the_other_side(fc, state):
+    fc.lua.execute("FCData.npcs[6].side = 'H'")              # the only vendor of item 14
+    kinds = lambda v: [s.kind for s in v.sources.values()]
+    assert kinds(fc.ns.EntityView.Item(14, state(faction="A"))) == []
+    assert kinds(fc.ns.EntityView.Item(14, state(faction="H"))) == ["vendor"]
+    assert list(fc.ns.EntityView.Hover(14, state(faction="A")).lines.values()) == ["No source recorded yet"]
+    assert fc.ns.EntityView.Hover(14, state(faction="H")).lines[1].startswith("Sold by Rockjaw")
+
+
+def test_one_sided_creature_sub_names_its_side(fc, state):
+    fc.lua.execute("FCData.npcs[1].side = 'A'; FCData.npcs[7].side = 'H'")
+    assert fc.ns.EntityView.Npc(1, state()).sub == "Tailoring Supplies · Level 30 · Alliance"
+    assert fc.ns.EntityView.Npc(7, state()).sub == "Level 52-54 · Elite · Horde"
+    assert fc.ns.EntityView.Npc(6, state()).sub == "Level not recorded yet"
+
+
+def test_zone_lists_the_other_sides_vendors_and_trainers_last(fc, state):
+    fc.lua.execute("""
+        FCData.npcs[1].side = 'H'
+        FCData.npcs[2].side = 'A'
+        FCData.npcs[7].side = 'H'
+        FCData.mapNpcs[1429] = { 1, 2, 7 }
+    """)
+    rows = lambda f: [(r.npc, r.note) for r in fc.ns.EntityView.Zone(1429, state(faction=f)).npcs.values()]
+    # 7 only drops items: never marked or moved
+    assert rows("A") == [(2, "vendor"), (7, "drops items"), (1, "vendor (Horde)")]
+    assert rows("H") == [(1, "vendor"), (7, "drops items"), (2, "vendor (Alliance)")]
+    assert rows(None) == [(1, "vendor"), (2, "vendor"), (7, "drops items")]
+
+
+# Final fix, small 3: the continent is the top of the chain below the world map ---------------
+
+def test_zone_continent_is_the_top_below_the_world_map_and_a_link(fc, state):
+    fc.lua.execute("""
+        FCData.maps[947] = { name = "Azeroth" }
+        FCData.maps[13].parent = 947
+        FCData.maps[20].parent = 947
+        FCData.maps[30] = { name = "Duskwood Crypt", parent = 1431 }
+    """)
+    Z = fc.ns.EntityView.Zone
+    v = Z(30, state())
+    assert v.sub == "Eastern Kingdoms"                         # not its direct parent, Duskwood
+    assert [(p.text, p.page, p.id) for p in v.subParts.values()] == [("Eastern Kingdoms", "zone", 13)]
+    v = Z(1429, state())
+    assert v.sub == "Levels 1-10 · Eastern Kingdoms"
+    assert "".join(p.text for p in v.subParts.values()) == v.sub
+    assert Z(30, state(zone_map=1413, zone_xy=(0.5, 0.5))).directions == \
+        "Duskwood Crypt is on Eastern Kingdoms. You are on Kalimdor."
+    assert Z(30, state(zone_map=1429, zone_xy=(0.5, 0.5))).directions.startswith("Duskwood Crypt is ")
+    assert "Kalimdor" not in Z(30, state(zone_map=1429, zone_xy=(0.5, 0.5))).directions
+    assert Z(13, state()).sub == ""                            # a continent names no continent

@@ -62,18 +62,61 @@ local function professionsBySkillLines(known)
     return list
 end
 
+-- C_SkillInfo.GetSkillLineInfoByID(id) gives { name, rank, maxRank } for a
+-- skill line the character has and nil otherwise (What's Training reads every
+-- profession on this client this way: Crafting/RecipeModel.lua). It reaches
+-- First Aid, which has no GetProfessions slot.
+local function professionBySkillLineID(skillLine)
+    local ok, info = call("C_SkillInfo.GetSkillLineInfoByID", skillLine)
+    if not ok or type(info) ~= "table" then return nil end
+    local rank, maxRank = tonumber(info.rank) or 0, tonumber(info.maxRank) or 0
+    if rank <= 0 and maxRank <= 0 then return nil end
+    return { skillLine = skillLine, name = info.name, skill = rank, max = maxRank }
+end
+
 function Game.Professions()
     local data = ns.Data
     local known = data and data.professions
     if not known then return {} end
     local list = professionsByIndex(known)
     if #list == 0 then list = professionsBySkillLines(known) end
+    local found = {}
+    for i = 1, #list do found[list[i].skillLine] = true end
+    local rest = {}
+    for skillLine in pairs(known) do
+        if not found[skillLine] then rest[#rest + 1] = skillLine end
+    end
+    table.sort(rest)
+    for i = 1, #rest do
+        local p = professionBySkillLineID(rest[i])
+        if p then list[#list + 1] = p end
+    end
     return list
 end
 
+-- Known when any of these says so, asked in order: C_SpellBook.IsSpellKnown
+-- (the call What's Training uses on this client, Crafting/RecipeModel.lua:206,
+-- with Enum.SpellBookSpellBank.Player), then IsPlayerSpell, then IsSpellKnown.
+-- A missing function or an error counts as "does not say so".
 function Game.KnowsSpell(spellID)
-    local ok, known = call("IsPlayerSpell", spellID)
-    return ok and known and true or false
+    local bank = type(Enum) == "table" and type(Enum.SpellBookSpellBank) == "table"
+        and Enum.SpellBookSpellBank.Player or nil
+    local ok, known = call("C_SpellBook.IsSpellKnown", spellID, bank)
+    if ok and known then return true end
+    ok, known = call("IsPlayerSpell", spellID)
+    if ok and known then return true end
+    ok, known = call("IsSpellKnown", spellID)
+    if ok and known then return true end
+    return false
+end
+
+-- "A", "H" or nil, from UnitFactionGroup("player") ("Alliance" / "Horde").
+local FACTIONS = { Alliance = "A", Horde = "H" }
+
+function Game.Faction()
+    local ok, group = call("UnitFactionGroup", "player")
+    if ok and type(group) == "string" then return FACTIONS[group] end
+    return nil
 end
 
 local function itemCount(itemID, includeBank)

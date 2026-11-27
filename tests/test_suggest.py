@@ -91,3 +91,20 @@ def test_strip_need_entry_carries_the_item_and_its_source(fc, state):
     need = list(fc.ns.Suggest.Strip(s).values())[-1]
     assert (need.key, need.page, need.id, need.item, need.count) == ("need", "recipe", 2387, 2996, 1)
     assert need.source.kind == "craft" and need.source.recipe == 2963
+
+
+def test_strip_need_source_skips_vendors_of_the_other_side(fc, state):
+    fc.game(BagCount=lambda i: 0, TotalCount=lambda i: 0)
+    fc.lua.execute("for _, v in ipairs(FCData.sources[785].vendors) do FCData.npcs[v.npc].side = 'H' end")
+    need = lambda f: list(fc.ns.Suggest.Strip(state(professions=[], pinned=2331, faction=f)).values())[-1]
+    assert need("H").item == 785 and need("H").source.kind == "vendor"
+    assert need("A").item == 785 and need("A").source.kind != "vendor"
+
+
+# Final fix, small 8: a profession the game gave no name keeps the pack's name ---------------
+
+def test_profession_without_a_name_falls_back_to_the_pack(fc, state):
+    s = state(professions=[(197, None, 30, 75)], open=197)
+    assert fc.ns.Suggest.For(s)[1].title == "Tailoring 30 · next steps"
+    strip = [e.text for e in fc.ns.Suggest.Strip(s).values() if e.key == "prof"]
+    assert strip == ["Tailoring 30"]

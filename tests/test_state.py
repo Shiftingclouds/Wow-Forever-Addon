@@ -245,3 +245,118 @@ def test_profession_frame_is_the_first_shown_window(fc):
     assert which() == "CraftFrame"
     fc.lua.execute('CraftFrame = nil')
     assert which() is None
+
+
+# Final fix, Important 2: which call says a recipe is known ------------------------------------
+
+def test_knows_spell_asks_the_spell_book_first(fc):
+    fc.lua.execute('''
+        Enum = { SpellBookSpellBank = { Player = 0, Pet = 1 } }
+        SpellBookCalls = {}
+        C_SpellBook = { IsSpellKnown = function(id, bank)
+            SpellBookCalls[#SpellBookCalls + 1] = tostring(id) .. ":" .. tostring(bank)
+            return id == 5 end }
+    ''')
+    G = fc.ns.Game
+    assert G.KnowsSpell(5) is True and G.KnowsSpell(6) is False
+    assert list(fc.lua.globals().SpellBookCalls.values()) == ["5:0", "6:0"]
+
+
+def test_knows_spell_falls_back_to_is_player_spell_then_is_spell_known(fc):
+    G = fc.ns.Game
+    fc.lua.execute('IsPlayerSpell = function(id) return id == 7 end')
+    assert G.KnowsSpell(7) is True and G.KnowsSpell(8) is False
+    fc.lua.execute('IsPlayerSpell = nil; IsSpellKnown = function(id) return id == 8 end')
+    assert G.KnowsSpell(8) is True and G.KnowsSpell(7) is False
+
+
+def test_knows_spell_is_true_when_any_source_says_so(fc):
+    fc.lua.execute('''
+        C_SpellBook = { IsSpellKnown = function() return false end }
+        IsPlayerSpell = function() error("boom") end
+        IsSpellKnown = function(id) return id == 9 end
+    ''')
+    assert fc.ns.Game.KnowsSpell(9) is True and fc.ns.Game.KnowsSpell(10) is False
+
+
+def test_knows_spell_with_an_erroring_spell_book_uses_the_next(fc):
+    fc.lua.execute('''
+        C_SpellBook = { IsSpellKnown = function() error("no bank") end }
+        IsPlayerSpell = function(id) return id == 11 end
+    ''')
+    assert fc.ns.Game.KnowsSpell(11) is True
+
+
+# Final fix, Important 4: the character's faction ---------------------------------------------
+
+def test_faction_from_unit_faction_group(fc):
+    G = fc.ns.Game
+    assert G.Faction() is None                                   # no such function
+    fc.lua.execute('UnitFactionGroup = function(unit) if unit == "player" then return "Alliance", "Alliance" end end')
+    assert G.Faction() == "A"
+    fc.lua.execute('UnitFactionGroup = function() return "Horde", "Horde" end')
+    assert G.Faction() == "H"
+    fc.lua.execute('UnitFactionGroup = function() return "Neutral", "Neutral" end')
+    assert G.Faction() is None
+    fc.lua.execute('UnitFactionGroup = function() error("x") end')
+    assert G.Faction() is None
+
+
+def test_snapshot_carries_the_faction(fc):
+    fc.game(Faction=lambda: "H")
+    fc.ns.State.Refresh()
+    assert fc.ns.State.Get().faction == "H"
+
+
+def test_state_helper_takes_a_faction(fc, state):
+    assert state(faction="A").faction == "A" and state().faction is None
+
+
+# Final fix, Important 7: professions the GetProfessions slots do not hold --------------------
+
+SKILL_INFO = '''
+    C_SkillInfo = { GetSkillLineInfoByID = function(id)
+        if id == 129 then return { name = "First Aid", rank = 40, maxRank = 75 } end
+        if id == 197 then return { name = "Tailoring", rank = 30, maxRank = 75 } end
+        return nil
+    end }
+'''
+
+
+def test_professions_from_skill_line_info_alone(fc):
+    fc.lua.execute(SKILL_INFO)
+    p = {r.skillLine: (r.name, r.skill, r.max) for r in fc.ns.Game.Professions().values()}
+    assert p == {129: ("First Aid", 40, 75), 197: ("Tailoring", 30, 75)}
+
+
+def test_professions_from_slots_and_skill_line_info_without_duplicates(fc):
+    fc.lua.execute(SKILL_INFO + '''
+        GetProfessions = function() return 1 end
+        GetProfessionInfo = function(i) return "Tailoring", 0, 31, 75, 0, 0, 197 end
+    ''')
+    rows = [(r.skillLine, r.skill) for r in fc.ns.Game.Professions().values()]
+    assert rows == [(197, 31), (129, 40)]                        # slots first, then the rest
+
+
+def test_skill_line_info_with_rank_zero_or_errors_is_not_learned(fc):
+    fc.lua.execute('''
+        C_SkillInfo = { GetSkillLineInfoByID = function(id)
+            if id == 129 then return { name = "First Aid", rank = 0, maxRank = 0 } end
+            if id == 185 then error("boom") end
+            return nil
+        end }
+    ''')
+    assert len(fc.ns.Game.Professions()) == 0
+
+
+# Final fix, small 7: the coalesced refresh timer reports its errors like the handlers ---------
+
+def test_refresh_timer_error_is_reported_once_and_does_not_escape(fc):
+    fc.lua.execute('local ns = ...; ns.State.Refresh = function() error("boom", 0) end', fc.ns)
+    W = fc.lua.globals().WowStub
+    for _ in range(2):
+        W.HoldTimers()
+        W.Fire("ZONE_CHANGED")
+        W.RunTimers()                                       # must not raise
+    printed = [str(x) for x in W.printed.values()]
+    assert printed == ["Forever Compendium: error in state refresh: boom"]

@@ -99,3 +99,116 @@ def test_profession_pages_on_the_real_pack(fc, state):
     assert time.time() - t0 < 10
     for line in (129, 164, 165, 171, 185, 197, 202, 333):
         assert PV.Build(line, state(professions=[(line, "x", 1, 75)])) is not None
+
+
+def _load_pack(fc):
+    for line in (PACK / "ForeverCompendium_Data.toc").read_text(encoding="utf-8").splitlines():
+        name = line.strip()
+        if name.endswith(".lua"):
+            fc._run(PACK / name, ("ForeverCompendium_Data", fc.lua.table()))
+    fc.load_core()
+    fc.ns.Data = fc.lua.globals().FCData
+
+
+# Final fix, Critical 1. For a character who has trained everything a trainer offers at their
+# skill (plus everything learned with the profession), no step names a recipe taught only by a
+# drop, vendor or quest, and every step names a recipe they know or a trainer recipe within
+# their skill, marked unknown. Run in Lua: twelve skills for each of eight professions.
+PATH_ON_THE_REAL_PACK = """
+local ns = ...
+local function has(list, kind)
+  for i = 1, list and #list or 0 do if list[i] == kind then return true end end
+  return false
+end
+local function teachable(r) return has(r.how, "auto") or has(r.how, "trainer") end
+local one = function() return 1 end
+local checked = 0
+for _, line in ipairs({ 129, 164, 165, 171, 185, 197, 202, 333 }) do
+  for skill = 1, 276, 25 do
+    local known = {}
+    for _, r in ipairs(ns.Recipes.ForProfession(line)) do
+      if teachable(r) and r.learn and r.learn <= skill then known[r.spell] = true end
+    end
+    local steps = ns.Path.Build(line, skill, 300, known, one, 300)
+    for _, st in ipairs(steps) do
+      if st.kind == "craft" then
+        local r = ns.Recipes.Get(st.spell)
+        if not teachable(r) then return checked, line .. "@" .. skill .. ": " .. st.spell .. " is not trainer-taught" end
+        if known[st.spell] and st.unknown then return checked, "known step marked unknown " .. st.spell end
+        if not known[st.spell] and not (st.unknown and r.learn and r.learn <= st["from"]) then
+          return checked, line .. "@" .. skill .. ": " .. st.spell .. " neither known nor learnable at " .. st["from"]
+        end
+        checked = checked + 1
+      end
+    end
+    -- the known set alone: no step outside it
+    for _, st in ipairs(ns.Path.Build(line, skill, skill + 25, known, one, 300)) do
+      if st.kind == "craft" and st["from"] == skill and not known[st.spell] and not st.unknown then
+        return checked, "unmarked unknown " .. st.spell
+      end
+    end
+  end
+end
+return checked, nil
+"""
+
+
+def test_levelling_paths_on_the_real_pack_name_only_trainable_recipes(fc):
+    _load_pack(fc)
+    checked, bad = fc.lua.execute(PATH_ON_THE_REAL_PACK, fc.ns)
+    assert bad is None, bad
+    assert checked > 100
+
+
+def test_a_full_trainer_known_set_never_needs_an_unknown_step(fc):
+    """The brief's case: known = every auto and trainer recipe at or below 300; the path 1-300
+    names only recipes in that set and none is marked unknown."""
+    _load_pack(fc)
+    names = fc.lua.execute("""
+        local ns = ...
+        local function has(list, kind)
+          for i = 1, list and #list or 0 do if list[i] == kind then return true end end
+          return false
+        end
+        for _, line in ipairs({ 129, 164, 165, 171, 185, 197, 202, 333 }) do
+          local known = {}
+          for _, r in ipairs(ns.Recipes.ForProfession(line)) do
+            if (has(r.how, "auto") or has(r.how, "trainer")) and r.learn and r.learn <= 300 then known[r.spell] = true end
+          end
+          for _, st in ipairs(ns.Path.Build(line, 1, 300, known, function() return 1 end, 300)) do
+            if st.kind == "craft" and (not known[st.spell] or st.unknown) then return line .. ": " .. st.spell end
+          end
+        end
+        return nil
+    """, fc.ns)
+    assert names is None, names
+
+
+def test_vendor_sources_on_the_real_pack_respect_the_faction(fc):
+    """Important 4: for each side, no vendor chosen for a recipe material serves only the other."""
+    _load_pack(fc)
+    bad = fc.lua.execute("""
+        local ns = ...
+        local mats = {}
+        for _, r in pairs(ns.Data.recipes) do
+          for i = 1, r.mats and #r.mats or 0, 2 do mats[r.mats[i]] = true end
+        end
+        local zones = { {}, { map = 1413, x = 0.5, y = 0.5 }, { map = 1429, x = 0.5, y = 0.5 } }
+        local checked = 0
+        for item in pairs(mats) do
+          for _, side in ipairs({ "A", "H" }) do
+            for _, zone in ipairs(zones) do
+              for _, src in ipairs(ns.Sources.For(item, zone, side)) do
+                if src.kind == "vendor" then
+                  local npc = ns.Data.npcs[src.npc]
+                  if npc and npc.side and npc.side ~= side then return item .. " " .. side .. " " .. src.npc end
+                  checked = checked + 1
+                end
+              end
+            end
+          end
+        end
+        if checked == 0 then return "nothing checked" end
+        return nil
+    """, fc.ns)
+    assert bad is None, bad

@@ -181,3 +181,73 @@ def test_index_lists_own_professions_first_then_the_rest(fc, state):
     assert [(r.skillLine, r.skill, r.max) for r in rows[:2]] == [(197, 40, 75), (186, 5, 75)]
     assert [r.name for r in rows[2:]] == sorted(r.name for r in rows[2:])
     assert rows[2].skill is None and rows[0].name == "Tailoring"
+
+
+# Final fix, Critical 1: a step for a recipe the character does not know ----------------------
+
+@pytest.fixture
+def fc_learn(fc):
+    fc.data("tests/fixtures/data_learn.lua")
+    return fc
+
+
+def test_unknown_step_says_learn_it_first_with_links(fc_learn, state):
+    fc = fc_learn
+    fc.game(BagCount=lambda i: 0, TotalCount=lambda i: 0, KnowsSpell=lambda s: s == 7183)
+    st = state(professions=[(171, "Alchemy", 60, 75)], zone_map=1429, zone_xy=(0.5, 0.5), faction="A")
+    v = fc.ns.ProfessionView.Build(171, st)
+    step = v.steps[1]
+    assert step.spell == 2331 and step.unknown is True
+    assert step.text.startswith("60 → ") and step.text.endswith(" × Minor Mana Potion")
+    learn = fc.ns.RecipeView.Build(2331, st)
+    assert step.sub == "Learn it first: " + learn.learn
+    assert step.sub.startswith("Learn it first: Trainer, skill 25 · costs 1s · nearest: ")
+    parts = list(step.subParts.values())
+    assert "".join(p.text for p in parts) == step.sub
+    assert [p.page for p in parts if p.page] == ["npc", "zone"]
+
+
+def test_known_step_has_no_learn_line(fc_learn, state):
+    fc = fc_learn
+    fc.game(BagCount=lambda i: 0, TotalCount=lambda i: 0, KnowsSpell=lambda s: s in (7183, 2331))
+    v = fc.ns.ProfessionView.Build(171, state(professions=[(171, "Alchemy", 60, 75)]))
+    assert v.steps[1].spell == 2331 and v.steps[1].unknown is None and v.steps[1].sub is None
+
+
+def test_path_rebuilds_after_a_recipe_is_learned(fc_learn, state):
+    fc = fc_learn
+    known = {7183}
+    fc.game(BagCount=lambda i: 0, TotalCount=lambda i: 0, KnowsSpell=lambda s: s in known)
+    PV = fc.ns.ProfessionView
+    s = state(professions=[(171, "Alchemy", 60, 75)])
+    assert PV.Build(171, s).steps[1].unknown is True
+    known.add(2331)
+    v = PV.Build(171, s)
+    assert PV._builds == 2 and v.steps[1].unknown is None
+
+
+# Final fix, Important 4: trainers of the character's faction ---------------------------------
+
+def test_trainers_of_the_other_side_are_left_out(fc, state):
+    fc.game(BagCount=lambda i: 0, TotalCount=lambda i: 0, KnowsSpell=lambda s: False)
+    fc.lua.execute("""
+        local D = FCData
+        D.trainers[197] = { 901, 902, 903 }
+        D.npcs[901] = { name = "Horde Trainer", side = "H", spots = { { 1429, 0.2, 0.2 } } }
+        D.npcs[902] = { name = "Alliance Trainer", side = "A", spots = { { 1429, 0.3, 0.3 } } }
+        D.npcs[903] = { name = "Neutral Trainer", spots = { { 1429, 0.9, 0.9 } } }
+    """)
+    names = lambda f: [t.name for t in fc.ns.ProfessionView.Build(
+        197, state(professions=[], zone_map=1429, zone_xy=(0.2, 0.2), faction=f)).trainers.values()]
+    assert names("A") == ["Alliance Trainer", "Neutral Trainer"]
+    assert names("H") == ["Horde Trainer", "Neutral Trainer"]
+    assert names(None) == ["Horde Trainer", "Alliance Trainer", "Neutral Trainer"]
+
+
+# Final fix, Important 5: the skinning rule ---------------------------------------------------
+
+@pytest.mark.parametrize("skill,level", [(1, 10), (50, 15), (99, 19), (100, 20), (300, 60)])
+def test_skinning_level(fc_gather, state, skill, level):
+    v = fc_gather.ns.ProfessionView.Build(393, state(professions=[(393, "Skinning", skill, 300)]))
+    assert v.gatherNote == f"Skin beasts up to level {level}"
+    assert v.label == "from Classic, not rechecked"

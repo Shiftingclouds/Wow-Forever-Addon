@@ -37,6 +37,12 @@ local function zoneOf(state)
   return state and state.zone or nil
 end
 
+local function factionOf(state)
+  return state and state.faction or nil
+end
+
+local SIDE_NAME = { A = "Alliance", H = "Horde" }
+
 -- Vendor price text: the pack's vendor price, else Auctionator.
 local function vendorPriceText(itemID)
   local copper, from = ns.Prices.Cost(itemID)
@@ -50,7 +56,7 @@ function EntityView.Item(itemID, state)
   view.title = rec and rec.name or ("Item " .. tostring(itemID))
   view.have = ns.Counts.Have(itemID)
   view.haveText = "Bags " .. view.have.bags .. " \194\183 Bank " .. view.have.bank
-  view.sources = ns.Sources.For(itemID, zoneOf(state))
+  view.sources = ns.Sources.For(itemID, zoneOf(state), factionOf(state))
   for i = 1, #view.sources do
     view.sources[i].parts = ns.Links.Parts(view.sources[i])
   end
@@ -67,7 +73,7 @@ end
 function EntityView.Hover(itemID, state)
   local rec = record("items", itemID)
   local have = ns.Counts.Have(itemID)
-  local sources = ns.Sources.For(itemID, zoneOf(state))
+  local sources = ns.Sources.For(itemID, zoneOf(state), factionOf(state))
   local view = {
     title = rec and rec.name or ("Item " .. tostring(itemID)),
     haveText = "Bags " .. have.bags .. " \194\183 Bank " .. have.bank,
@@ -110,6 +116,7 @@ function EntityView.Npc(npcID, state)
   if not npc then return nil end
   local sub = levelText(npc) .. (npc.rank and RANK[npc.rank] or "")
   if npc.sub and npc.sub ~= "" then sub = npc.sub .. " \194\183 " .. sub end
+  if SIDE_NAME[npc.side] then sub = sub .. " \194\183 " .. SIDE_NAME[npc.side] end
   local view = { title = npc.name or ("NPC " .. tostring(npcID)), sub = sub, id = npcID }
 
   view.places = {}
@@ -137,10 +144,25 @@ end
 
 local DIRECTIONS = { "north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west" }
 
-local function continentName(rec)
-  if not rec or rec.parent == nil then return nil end
-  local p = record("maps", rec.parent)
-  return p and p.name or nil
+-- The world maps above the continents (the game's uiMap ids: Cosmic, Azeroth).
+local WORLD = { [946] = true, [947] = true }
+
+-- The continent of a map: the top of its parent chain below the world map
+-- (the map itself when it is a continent), or nil when the chain leaves the pack.
+local function continentOf(uiMap)
+  local id, rec = uiMap, record("maps", uiMap)
+  for _ = 1, 20 do
+    if not rec then return nil end
+    local parent = rec.parent
+    if parent == nil or WORLD[parent] then return id end
+    id, rec = parent, record("maps", parent)
+  end
+  return nil
+end
+
+local function mapName(id)
+  local m = record("maps", id)
+  return m and m.name or nil
 end
 
 local function validRect(r)
@@ -156,9 +178,10 @@ local function directions(uiMap, rec, title, state)
   if not mineRec or not rec or rec.parent == nil or mineRec.parent == nil then
     return "No directions recorded yet."
   end
-  local there, here = continentName(rec), continentName(mineRec)
+  local thereID, hereID = continentOf(uiMap), continentOf(mine)
+  local there, here = mapName(thereID), mapName(hereID)
   if not there or not here then return "No directions recorded yet." end
-  if rec.parent ~= mineRec.parent then
+  if thereID ~= hereID then
     return title .. " is on " .. there .. ". You are on " .. here .. "."
   end
   local x, y = zone.x, zone.y
@@ -177,6 +200,7 @@ local function directions(uiMap, rec, title, state)
 end
 
 local ROLE_ORDER = { vendor = 1, trainer = 2, ["drops items"] = 3 }
+local PEOPLE = { vendor = true, trainer = true }
 
 local function roleOf(npcID)
   local sells, trains = data("npcSells"), data("npcTrains")
@@ -196,8 +220,15 @@ function EntityView.Zone(uiMap, state)
   if lo and hi and lo > hi then lo, hi = hi, lo end
   if lo and hi and lo ~= hi then halves[1] = "Levels " .. lo .. "-" .. hi
   elseif lo or hi then halves[1] = "Level " .. (lo or hi) end
-  local continent = continentName(rec)
-  if continent then halves[#halves + 1] = continent end
+  view.subParts = {}
+  if halves[1] then view.subParts[1] = { text = halves[1] } end
+  local continent = continentOf(uiMap)
+  local continentText = continent ~= uiMap and mapName(continent)
+  if continentText then
+    halves[#halves + 1] = continentText
+    if #view.subParts > 0 then view.subParts[#view.subParts + 1] = { text = " \194\183 " } end
+    view.subParts[#view.subParts + 1] = { text = continentText, page = "zone", id = continent }
+  end
   view.sub = table.concat(halves, " \194\183 ")
   local zone = zoneOf(state)
   view.here = zone ~= nil and zone.map == uiMap
@@ -213,12 +244,22 @@ function EntityView.Zone(uiMap, state)
   view.npcs = {}
   local list = data("mapNpcs")
   list = list and list[uiMap]
+  -- vendors and trainers serving only the other faction are listed last, named so
+  local faction = factionOf(state)
   for i = 1, list and #list or 0 do
     local id = list[i]
     local npc = record("npcs", id)
-    view.npcs[#view.npcs + 1] = { npc = id, name = npc and npc.name or ("NPC " .. tostring(id)), role = roleOf(id) }
+    local row = { npc = id, name = npc and npc.name or ("NPC " .. tostring(id)), role = roleOf(id) }
+    row.note = row.role
+    local side = npc and npc.side
+    if faction and side and side ~= faction and PEOPLE[row.role] then
+      row.other = true
+      row.note = row.role .. " (" .. SIDE_NAME[side] .. ")"
+    end
+    view.npcs[#view.npcs + 1] = row
   end
   table.sort(view.npcs, function(a, b)
+    if (a.other or false) ~= (b.other or false) then return not a.other end
     if a.role ~= b.role then return ROLE_ORDER[a.role] < ROLE_ORDER[b.role] end
     if a.name ~= b.name then return a.name < b.name end
     return a.npc < b.npc
