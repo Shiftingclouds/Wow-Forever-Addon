@@ -953,6 +953,226 @@ def test_waypoint_plan(fc):
 
 ---
 
+### Task 17: Data for creature and zone pages
+
+Added by the owner on 2026-11-26 ("the guide should be like a wiki, everything is clickable ... it shows the level of that creature, where it's located, and its chances of dropping it ... you can click on Blasted Lands ... directions based on where I am"). Runs after Task 10 and before Task 18.
+
+This task extends the build tools so the data pack can answer: what is this creature (level, kind), what does it drop, sell, or teach among the items the pack knows, what is in this zone, and where is this zone in the world.
+
+**Files:**
+- Modify: `tools/fc_tools/sources.py`, `tools/fc_tools/build.py`
+- Regenerate: `ForeverCompendium_Data/*`, `tests/fixtures/data_small.lua`
+- Test: `tests/test_sources_build.py`, `tests/test_pack.py`
+
+**Pack format additions** (all additive; nothing existing changes):
+
+```lua
+FCData.npcs[npcID].min = 52          -- level range, from ForeverDB npc {name, subtitle, minLv, maxLv, rank}
+FCData.npcs[npcID].max = 54
+FCData.npcs[npcID].rank = 1          -- 1 elite, 2 rare elite, 3 boss, 4 rare; omitted when 0 (normal)
+FCData.npcs[npcID].sub = "Tailoring Supplies"   -- the subtitle, when ForeverDB has one
+FCData.npcDrops[npcID] = { itemID, pct, itemID, pct, ... }   -- reverse of sources[*].drops, best chance first
+FCData.npcSkins[npcID] = { itemID, pct, ... }                -- reverse of sources[*].skins
+FCData.npcSells[npcID] = { itemID, ... }                     -- reverse of sources[*].vendors, ordered by item name
+FCData.npcTrains[npcID] = skillLine                          -- reverse of trainers
+FCData.maps[uiMap].rect = { minX, maxX, minY, maxY }         -- world rectangle from spf.Zones (zone maps only)
+FCData.mapGather[uiMap] = { itemID, n, itemID, n, ... }      -- reverse of sources[*].zones, most nodes first
+FCData.mapNpcs[uiMap] = { npcID, ... }                       -- pack NPCs with a spot on that map, ordered by name
+```
+
+Rules:
+- The reverse tables are built only from entries already kept in the pack (the best-5 drop lists, the capped vendor lists), so a creature page never shows a drop that the item's own page does not.
+- `maps` must contain every map named by any spot, any zone list, and any `mapNpcs` or `mapGather` key, plus each one's parent chain.
+- A chance of 0 in a reverse table means "not recorded", as in `sources`.
+- `build/report.md` gains a count for each new table.
+- The fixture is regenerated with the same six recipes and gains the same tables.
+
+- [ ] **Step 1: Write the failing tests.** With the hand-built `db` fixture in tests/test_sources_build.py (extend it: give npc 100 the ForeverDB row `{"Test Vendor", "General Goods", 5, 6, 0}`, and give map 1454 an `spf.Zones` rectangle of your choosing):
+
+```python
+def test_npc_levels_rank_and_subtitle(db):
+    out = build_sources(db, {3371}, node_names=set())
+    npc = out["npcs"][100]
+    assert (npc["min"], npc["max"], npc["sub"]) == (5, 6, "General Goods") and "rank" not in npc
+
+def test_reverse_tables_only_hold_kept_entries(db):
+    out = build_sources(db, {2589, 3371}, node_names=set())
+    kept = {d["npc"] for d in out["sources"][2589]["drops"]}
+    assert set(out["npcDrops"].keys()) == kept
+    assert all(flat[0] == 2589 for flat in out["npcDrops"].values())
+    assert out["npcSells"][100] == [3371]
+
+def test_map_tables(db):
+    out = build_sources(db, {3371}, node_names=set())
+    assert out["mapNpcs"][1454] == [100]
+    assert out["maps"][1454]["rect"] == [MIN_X, MAX_X, MIN_Y, MAX_Y]   # the rectangle you gave map 1454
+```
+
+Add a test that a creature with rank 1 carries `rank == 1`. In tests/test_pack.py, against the real pack: every `npcDrops`, `npcSkins`, `npcSells`, `npcTrains` key exists in `npcs`; every item in `npcDrops`, `npcSkins`, `npcSells`, `mapGather` exists in `items`; every `mapNpcs` and `mapGather` key exists in `maps`; Peacebloom 2447 appears in `mapGather[1413]` (The Barrens, its best zone); at least 90% of maps that have `low` and `high` also have a `rect`.
+
+- [ ] **Step 2: Run; expect failure. Implement. Run; expect pass.**
+- [ ] **Step 3: Rebuild** (`.venv\Scripts\python.exe -m fc_tools.build`), regenerate the fixture (`--fixture tests/fixtures/data_small.lua --spells 2331,2329,2963,2387,3275,7418`), run the full suite (every existing test must still pass unchanged), and deploy.
+- [ ] **Step 4: Commit** — `git commit -m "feat: creature and zone data for linked pages"`
+
+---
+
+### Task 18: Links, creature and zone views, directions
+
+Added by the owner on 2026-11-26 (wiki-style linking). Runs after Task 17 and before Task 19.
+
+Game-free modules that make every name on a page a link, and that build the content of the item, creature, and zone pages and of the hover card.
+
+**Files:**
+- Create: `ForeverCompendium/Core/Links.lua`, `ForeverCompendium/Core/EntityView.lua`
+- Modify: `ForeverCompendium/Core/Sources.lua` (structured fields on each source), `ForeverCompendium/ForeverCompendium.toc`, `tests/conftest.py` (`state(...)` gains `zone_xy`), `tests/fixtures/data_sources.lua` (new fields below)
+- Test: `tests/test_links.py`, `tests/test_entity_view.py`, additions to `tests/test_sources.py`
+
+**Interfaces:**
+- `Sources.For` entries gain these fields (existing fields and every `text` stay exactly as they are): `obj` (gather: the node object id); `maps = { uiMap, ... }` (gather: the maps named in the text, in the same order); `pct` (drop and skin; nil when not recorded); `level` (world).
+- `Links.Parts(source) -> { {text, page|nil, id|nil}, ... }`: the source's text cut into pieces. Creature names link to `("npc", npcID)`, map names to `("zone", uiMap)`, recipe names to `("recipe", spellID)`. **The pieces' texts joined together must equal `source.text` exactly**, for every kind of source.
+- `Links.To(page, id) -> {text, page, id}`: the display name of a link target: `recipe` gives the recipe name, `item` gives `Recipes.ItemName(id)`, `npc` the creature name, `zone` the map name, `profession` the profession name. A target the pack does not know gives `{ text = "not recorded yet" }` with no `page`.
+- `EntityView.Item(itemID, state) -> view`: `title`; `known` (false, with `title = "Item <id>"`, when the pack has no record of the item); `have = { bags, bank }`; `haveText` = `Bags <n> · Bank <n>`; `sources` (every `Sources.For(itemID, state.zone)` entry, each with a `parts` field from `Links.Parts`); `madeBy` and `usedIn` (rows `{spell, name, profession}`); `price` = `Vendor: <Prices.Format(c)> each`, `Auctionator: <Prices.Format(c)> each`, or nil.
+- `EntityView.Hover(itemID, state) -> { title, haveText, lines = { text, ... }, more }`: the first three source texts, and `more` = how many further sources there are (0 when none). An item with no sources has `lines = { "No source recorded yet" }` and `more = 0`.
+- `EntityView.Npc(npcID, state) -> view|nil` (nil when the pack has no such creature):
+  - `title`
+  - `sub`: `Level 52-54`, or `Level 30` when min equals max; then ` · Elite`, ` · Rare elite`, ` · Boss`, or ` · Rare` for rank 1 to 4; with the creature's subtitle in front when it has one (`Tailoring Supplies · Level 30`). When the pack has no level: `Level not recorded yet` (subtitle still in front if there is one).
+  - `places` (rows `{map, name, x, y}`, one per spot)
+  - `drops` and `skins` (rows `{item, name, pct, text}`; `text` is `45%`, `8.3%`, or `chance not recorded`, with the same rounding `Sources` uses)
+  - `sells` (rows `{item, name, price}`; `price` is `Prices.Format` of the item's vendor price, or nil)
+  - `trains` (profession name, or nil)
+- `EntityView.Zone(uiMap, state) -> view|nil` (nil when the pack has no such map):
+  - `title`
+  - `sub`: `Levels 10-25 · Kalimdor`; either half is left out when not recorded (the continent is the name of the map's `parent`)
+  - `here` (true when `state.zone.map == uiMap`)
+  - `directions` (exact text below)
+  - `gather` (rows `{item, name, n}`)
+  - `npcs` (rows `{npc, name, role}`; `role` is `vendor` if the creature sells something, else `trainer` if it teaches, else `drops materials`; sorted by role in that order, then by name)
+  - `center = { x = 0.5, y = 0.5 }`
+- Directions:
+  - the character is in that zone: `You are here.`
+  - both zones have a `rect`, both have the same `parent`, and the character's map x and y are known: `<Zone> is <direction> of you, about <N> yards.` The character's world position comes from their own zone's rect and their map x, y: `worldX = maxX - y * (maxX - minX)`, `worldY = maxY - x * (maxY - minY)`. The target point is the centre of the target zone's rect. In world coordinates X grows to the north and Y grows to the west. `<direction>` is one of `north`, `north-east`, `east`, `south-east`, `south`, `south-west`, `west`, `north-west` (eight 45° sectors, each centred on its direction). `<N>` is the straight-line distance rounded to the nearest 100.
+  - same `parent` but the position or a rect is missing: `<Zone> is on <continent>, the same continent as you.`
+  - different `parent`: `<Zone> is on <continent>. You are on <your continent>.`
+  - anything else missing (the character's zone unknown, no parent recorded): `No directions recorded yet.`
+- No function raises when `ns.Data` is nil; views are nil or empty as described.
+
+**Fixture additions** (`tests/fixtures/data_sources.lua`; keep everything already there):
+- `D.maps[13] = { name = "Eastern Kingdoms" }`; `D.maps[1429].rect = { -10000, -8000, -1000, 1000 }`, `.low = 1`, `.high = 10`; `D.maps[1431].rect = { -12000, -10000, -1000, 1000 }` (so Duskwood lies due south of Elwynn Forest); `D.maps[20] = { name = "Kalimdor" }`; `D.maps[1413] = { name = "The Barrens", parent = 20, low = 10, high = 25 }`.
+- `D.npcs[1]` gains `min = 30, max = 30, sub = "Tailoring Supplies"`.
+- A new creature `D.npcs[7] = { name = "Fel Interloper", min = 52, max = 54, rank = 1, spots = { { 1431, 0.4, 0.6 } } }` and a new item `D.items[15] = { name = "Test Felcloth", quality = 2 }` with `D.sources[15] = { drops = { { npc = 7, pct = 12.5 } } }`.
+- `D.npcDrops = { [4] = { 12, 45 }, [5] = { 12, 8.25 }, [6] = { 12, 0 }, [7] = { 15, 12.5 } }`, `D.npcSkins = { [4] = { 13, 10 }, [5] = { 13, 9.5 } }`, `D.npcSells = { [1] = { 10 }, [2] = { 10 }, [3] = { 10 }, [6] = { 14 } }`, `D.npcTrains = { [2] = 197 }`, `D.mapGather = { [1429] = { 12, 41 }, [1431] = { 12, 12 } }`, `D.mapNpcs = { [1429] = { 1, 2 }, [1431] = { 7, 3 } }`.
+
+- [ ] **Step 1: Write the failing tests**
+
+```python
+def test_parts_join_back_to_the_text_for_every_kind(fc):
+    for item in (10, 11, 12, 13, 14, 15):
+        for s in fc.ns.Sources.For(item, fc.lua.table(map=1429, x=0.75, y=0.75)).values():
+            parts = list(fc.ns.Links.Parts(s).values())
+            assert "".join(p.text for p in parts) == s.text
+
+def test_parts_link_targets(fc):
+    linked = lambda s: [(p.text, p.page, p.id) for p in fc.ns.Links.Parts(s).values() if p.page]
+    assert linked(fc.ns.Sources.For(10, fc.lua.table(map=1429, x=0.75, y=0.75))[1]) == \
+        [("Vendor Two", "npc", 2), ("Elwynn Forest", "zone", 1429)]
+    assert linked(fc.ns.Sources.For(12, fc.lua.table(map=1429))[1]) == \
+        [("Elwynn Forest", "zone", 1429), ("Duskwood", "zone", 1431)]
+    assert linked(fc.ns.Sources.For(11, fc.lua.table())[1]) == [("Test Bolt", "recipe", 500)]
+    assert linked(fc.ns.Sources.For(15, fc.lua.table())[1]) == [("Fel Interloper", "npc", 7)]
+
+def test_links_to(fc):
+    T = fc.ns.Links.To
+    assert (T("npc", 7).text, T("zone", 1431).text, T("item", 12).text, T("recipe", 500).text, T("profession", 197).text) == \
+        ("Fel Interloper", "Duskwood", "Test Ore", "Test Bolt", "Tailoring")
+    assert T("npc", 999999).text == "not recorded yet" and T("npc", 999999).page is None
+
+def test_item_view_and_hover(fc, state):
+    fc.game(BagCount=lambda i: 3, TotalCount=lambda i: 7)
+    v = fc.ns.EntityView.Item(12, state(zone_map=1429))
+    assert (v.title, v.haveText, v.known) == ("Test Ore", "Bags 3 · Bank 4", True)
+    assert [s.kind for s in v.sources.values()] == ["gather", "drop", "drop", "drop", "world"]
+    assert v.sources[1].parts is not None
+    h = fc.ns.EntityView.Hover(12, state(zone_map=1429))
+    assert len(h.lines) == 3 and h.more == 2 and h.lines[1].startswith("Gathered from Copper Vein")
+    assert fc.ns.EntityView.Hover(11, state()).more == 0
+    assert fc.ns.EntityView.Item(999999, state()).known is False
+
+def test_npc_view(fc, state):
+    N = fc.ns.EntityView.Npc
+    v = N(1, state())
+    assert (v.title, v.sub) == ("Vendor One", "Tailoring Supplies · Level 30")
+    assert [(r.item, r.name) for r in v.sells.values()] == [(10, "Test Thread")]
+    assert v.places[1].name == "Elwynn Forest"
+    assert N(2, state()).trains == "Tailoring"
+    assert N(6, state()).sub == "Level not recorded yet"
+    f = N(7, state())
+    assert f.sub == "Level 52-54 · Elite"
+    assert [(r.item, r.name, r.text) for r in f.drops.values()] == [(15, "Test Felcloth", "13%")]
+    assert N(6, state()).drops[1].text == "chance not recorded"
+    assert N(999999, state()) is None
+
+def test_zone_view_and_directions(fc, state):
+    Z = fc.ns.EntityView.Zone
+    v = Z(1431, state(zone=("Elwynn Forest", ""), zone_map=1429, zone_xy=(0.5, 0.5)))
+    assert (v.title, v.sub, v.here) == ("Duskwood", "Eastern Kingdoms", False)
+    assert v.directions == "Duskwood is south of you, about 2000 yards."
+    assert [(r.item, r.n) for r in v.gather.values()] == [(12, 12)]
+    assert [(r.npc, r.role) for r in v.npcs.values()] == [(3, "vendor"), (7, "drops materials")]
+    assert Z(1429, state(zone_map=1429)).directions == "You are here."
+    assert Z(1429, state(zone_map=1429)).sub == "Levels 1-10 · Eastern Kingdoms"
+    assert Z(1431, state(zone_map=1429)).directions == "Duskwood is on Eastern Kingdoms, the same continent as you."
+    assert Z(1413, state(zone_map=1429, zone_xy=(0.5, 0.5))).directions == "The Barrens is on Kalimdor. You are on Eastern Kingdoms."
+    assert Z(1431, state()).directions == "No directions recorded yet."
+    assert Z(999999, state()) is None
+```
+
+(12.5 rounds half up to `13%`, as `Sources` does. Elwynn's rect centre is world (-9000, 0) and Duskwood's is (-11000, 0): 2000 yards due south.) Add one direction test for each of the eight compass words, using made-up rects, and a test that every function returns nil or an empty view without error when `ns.Data` is nil.
+
+- [ ] **Step 2: Run; expect failure. Implement. Run; expect pass.** Add both new files to the .toc after Core\Suggest.lua. Every existing test must still pass unchanged.
+- [ ] **Step 3: Commit** — `git commit -m "feat: links, item, creature and zone views, directions"`
+
+---
+
+### Task 19: Linked pages and hover cards
+
+Added by the owner on 2026-11-26 (wiki-style linking: "you hover over the icon for a needed mat ... it shows immediately where it comes from, how much is in my bag or bank ... You can click on Fel Interloper to bring up info on that, you can click on Blasted Lands ... and learn more about that"). Runs after Task 18 and before Task 11.
+
+The UI pieces that make the Compendium read like a wiki: link text, item buttons with a hover card, and the item, creature, and zone pages. Every later page uses these widgets.
+
+**Files:**
+- Modify: `ForeverCompendium/UI/Widgets.lua`, `ForeverCompendium/UI/List.lua`, `ForeverCompendium/UI/Window.lua`, `ForeverCompendium/ForeverCompendium.toc`, `tests/lua/uistub.lua`
+- Create: `ForeverCompendium/UI/HoverCard.lua`, `ForeverCompendium/UI/Pages/Item.lua`, `ForeverCompendium/UI/Pages/Npc.lua`, `ForeverCompendium/UI/Pages/Zone.lua`
+- Test: additions to `tests/test_ui_smoke.py`
+
+**Interfaces:**
+- Consumes: `Links.Parts`, `Links.To`, `EntityView.Item`, `EntityView.Hover`, `EntityView.Npc`, `EntityView.Zone`, `State.Get`, `ns.UI.Open`, `ns.UI.RegisterPage`, `ns.UI.WowheadURL`, `ns.Theme`, `ns.Widgets`, `ns.List`.
+- Produces:
+  - `ns.Widgets.LinkText(parent, parts) -> frame` with `frame:SetParts(parts)`: lays the pieces out left to right on one line. A piece with a `page` is drawn in `Theme.color.accent` and opens `ns.UI.Open(page, id)` on click; a piece without one is plain text. Text that does not fit the frame's width is cut, never wrapped.
+  - `ns.Widgets.Link(parent, page, id) -> frame`: a single link built from `Links.To(page, id)`.
+  - `ns.Widgets.ItemButton(parent, itemID) -> frame` with `frame:SetItem(itemID)`: the item's icon and its name as a link. Hovering either shows the hover card for that item, leaving hides it, clicking opens the item page.
+  - `ns.UI.HoverCard.Show(anchorFrame, itemID)` and `ns.UI.HoverCard.Hide()`: a small panel beside the anchor with the item's name, `haveText`, the `lines`, and `+<more> more: click to see all` when `more > 0`. It does not take the mouse (the player clicks the item, not the card), it never covers the anchor, and it is kept on screen.
+  - Pages `"item"`, `"npc"`, `"zone"` registered with `ns.UI`.
+- Wowhead addresses: `ns.UI.WowheadURL("npc", id)` gives `https://www.wowhead.com/forever/npc=<id>`. Zone pages have no Wowhead button.
+- Page contents (every name is a link):
+  - **Item:** header (icon, title, `haveText`, price); `WHERE TO GET IT` (one row per source: a `LinkText` of its parts, plus a `Show on map` button that stays hidden until Task 13 gives it an action, kept in `row.mapButton` with the source's `map`, `x`, `y`); `MADE BY` (recipe links with the profession name); `USED IN` (recipe links). An unknown item shows `Nothing recorded for this item yet.` Footer Wowhead address: the item.
+  - **Creature:** header (title, `sub`); `WHERE` (zone links, each with a hidden `Show on map` button as above); `DROPS` and `SKINNING` (an `ItemButton` and the chance text); `SELLS` (an `ItemButton` and the price); `TEACHES` (a profession link). A section with nothing in it is left out. An unknown creature shows `Nothing recorded for this creature yet.` Footer Wowhead address: the creature.
+  - **Zone:** header (title, `sub`); the `directions` line and a hidden `Show on map` button for the zone's centre; `GATHERING HERE` (an `ItemButton` and `<n> nodes`); `PEOPLE AND CREATURES` (creature links with their role). A section with nothing in it is left out. An unknown zone shows `Nothing recorded for this zone yet.`
+- Colours, sizes, and fonts from `ns.Theme` only.
+
+**Carried from Task 10's review (do these first; later tasks build on them):**
+- `tests/lua/uistub.lua`: give each widget type its own method set (Frame, Button, EditBox, ScrollFrame, Texture, FontString, GameTooltip), so calling a method the real widget type does not have raises in tests; make `SetText` on a FontString or EditBox raise if `SetFont` (or `SetFontObject`) was never called on it; make `GetWidth`/`GetHeight` return 0 until a size is set. Fix whatever in the existing UI code this stricter stub exposes.
+- `ns.List`: `SetItems` keeps the scroll offset when called again on a list that is already showing (clamped to the new length); a page that wants the top calls `list:ScrollToTop()`. Row labels call `SetWordWrap(false)`.
+- Search: pressing Enter cancels the pending throttled search so it does not run twice.
+- The Back button is hidden when there is no history.
+Each of these gets a smoke test.
+
+- [ ] **Step 1: Add the smoke tests** (through tests/lua/uistub.lua, with tests/fixtures/data_sources.lua loaded as the data): opening `item` 12, `npc` 1, `npc` 999999, `zone` 1431, and `zone` 999999 raises nothing and shows the view's title (or the not-recorded sentence); a `LinkText` built from `Links.Parts` of the vendor source for item 10 has exactly two clickable pieces, and firing a piece's click handler navigates there; an `ItemButton`'s enter handler shows the hover card with the item's name and `haveText`, and its leave handler hides it; clicking it opens the item page; walking item 15 → `Fel Interloper` → `Duskwood` → Back → Back ends on item 15.
+- [ ] **Step 2: Run; expect failure. Implement. Run; expect pass.**
+- [ ] **Step 3: Deploy and Owner check (in game)** (append to the checklist under "Task 19"): search for a material and open it: every creature and zone name is clickable; a creature page shows its level and where it is; a zone page shows directions that make sense from where you stand; hovering a material icon shows the card, and the card does not flicker or block clicks.
+- [ ] **Step 4: Commit** — `git commit -m "feat: linked item, creature and zone pages with hover cards"`
+
+---
+
 ### Task 16: Profession window helper
 
 Added by the owner on 2026-11-26, after the plan was written. Runs after Task 13 and before Task 15.
@@ -1089,6 +1309,10 @@ Do this task last, after Tasks 16 and 15, when the owner is ready to review the 
 - [ ] **Step 4: Commit** — `git commit -m "docs: acceptance checklist and README"`
 
 ---
+
+## Task order (amended 2026-11-26)
+
+The owner added the profession window helper (Task 16) and wiki-style linking (Tasks 17 to 19) while the plan was running. Run order: 1 to 10, then 17, 18, 19, then 11, 12, 13, then 16, then 15. Task 14 (look) stays deferred until the owner asks. Tasks 11, 12, 13, and 16 render every item, recipe, creature, zone, and profession name through the link widgets of Task 19.
 
 ## Not in this plan
 

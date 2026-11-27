@@ -549,6 +549,42 @@ Options put to the owner: (A) a hub that sits on top of the installed addons,
 pages only where an existing addon's page is not plain enough. The owner chose
 B, keeping Questie and Forever Dungeon Journal (see the section above).
 
+## Wiki-style linking (owner's request, 2026-11-26)
+
+"The guide should be like a wiki, everything is clickable, for instance, you're
+in profession tailoring tab, you hover over the icon for a needed mat and a
+search button appears, you click it or upon hovering it shows immediately where
+it comes from, how much is in my bag or bank. It shows it is dropped by lets
+say, Fel Interloper, it shows the level of that creature, where it's located,
+and its chances of dropping it. You can click on Fel Interloper to bring up
+info on that, you can click on Blasted Lands for instance, the location, and
+learn more about that, and on that page there should be directions based on
+where I am at the moment. Essentially it's a true compendium like I said in
+the beginning."
+
+What that means in this design (Claude's working-through, open to overrule):
+
+- **Everything is a link.** Every item, recipe, creature, zone, and profession
+  name anywhere in the window opens that thing's page; Back returns.
+- **Hover card.** Hovering a material's icon shows where it comes from (the
+  first three sources) and how many are in bags and bank. Clicking opens the
+  item's page.
+- **Item page.** Every source with clickable creature and zone names and drop
+  chances, what makes it, what it is used in.
+- **Creature page.** Level, elite or rare, where it is, what it drops and the
+  chance, what it sells or teaches.
+- **Zone page.** Level range, continent, what can be gathered there, who is
+  there, and directions from where the character stands.
+- **Directions are a heading, not a route.** "Blasted Lands is south-east of
+  you, about 2,400 yards", or which continent it is on, plus a map pin. Travel
+  routes (flight paths, boats, portals) are a separate later project; the open
+  travel data for it exists in ForeverDB.
+- **Coverage follows the crafting data.** Creature and zone pages exist for
+  creatures that drop, sell, or teach something a recipe uses, and for the
+  zones they and the gathering nodes are in. Covering every creature and item
+  in the game means shipping the full database (about 12 MB); that is a later
+  decision.
+
 ## Profession window helper (owner's request, 2026-11-26)
 
 "A pop up that comes up when you open up a profession window, that shows you
