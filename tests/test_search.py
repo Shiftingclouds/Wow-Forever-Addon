@@ -25,3 +25,33 @@ def test_search_orders_prefix_first_then_alphabetical(fc):
 
 def test_search_limit(fc):
     assert len(fc.ns.Search.Find("linen", 2)) == 2
+
+
+@pytest.fixture
+def wide(fc):
+    fc.data("tests/fixtures/data_sources.lua")
+    return fc
+
+
+def test_search_finds_creatures_and_zones(wide):
+    r = wide.ns.Search.Find("fel")
+    assert [(x.name, x.id) for x in r.values() if x.kind == "npc"] == [("Fel Interloper", 7)]
+    z = wide.ns.Search.Find("dusk")
+    assert [(x.kind, x.id, x.name) for x in z.values()] == [("zone", 1431, "Duskwood")]
+
+
+def test_search_zone_needs_a_parent(wide):
+    assert len(wide.ns.Search.Find("kalimdor")) == 0
+    assert len(wide.ns.Search.Find("barrens")) == 1
+
+
+def test_search_builds_its_index_once_per_data_table(wide):
+    S = wide.ns.Search
+    S.Find("fel")
+    n = S._builds
+    S.Find("dusk")
+    S.Find("kobold")
+    assert S._builds == n
+    wide.ns.Data = wide.lua.table_from({})
+    S.Find("fel")
+    assert S._builds == n + 1

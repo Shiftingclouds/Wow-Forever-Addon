@@ -16,6 +16,8 @@ Core\Prices.lua
 Core\State.lua
 Core\Path.lua
 Core\Suggest.lua
+Core\Links.lua
+Core\EntityView.lua
 Core\Search.lua
 Core\Nav.lua
 UI\Theme.lua

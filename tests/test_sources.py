@@ -67,3 +67,11 @@ def test_craft_source_and_unknown_item(fc):
 def test_no_data(fc):
     fc.ns.Data = None
     assert len(fc.ns.Sources.For(10, fc.lua.table(map=1429))) == 0
+
+
+def test_new_structured_fields(fc):
+    S = fc.ns.Sources.For(12, fc.lua.table(map=1429))
+    assert S[1].obj == 1 and list(S[1].maps.values()) == [1429, 1431]
+    assert S[2].pct == 45 and S[4].pct is None and S[5].level == 23
+    assert fc.ns.Sources.For(13, fc.lua.table())[2].pct == 9.5
+    assert fc.ns.Sources.Percent(12.5) == "13" and fc.ns.Sources.Percent(8.25) == "8.3"

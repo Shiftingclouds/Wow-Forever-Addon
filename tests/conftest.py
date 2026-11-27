@@ -85,7 +85,7 @@ def state(fc):
     """Builds the Lua table State.Get() returns, without calling the game."""
 
     def build(level=1, professions=(), open=None, zone=("Elwynn Forest", ""), zone_map=None,
-              instance=None, quest=None, pinned=None):
+              instance=None, quest=None, pinned=None, zone_xy=None):
         lua = fc.lua
         profs = lua.table()
         for i, (line, name, skill, mx) in enumerate(professions, 1):
@@ -93,6 +93,8 @@ def state(fc):
         z = lua.table_from({"name": zone[0], "subzone": zone[1], "inInstance": instance is not None})
         if zone_map is not None:
             z["map"] = zone_map
+        if zone_xy is not None:
+            z["x"], z["y"] = zone_xy
         if instance is not None:
             z["instanceName"] = instance
         s = lua.table_from({"level": level})

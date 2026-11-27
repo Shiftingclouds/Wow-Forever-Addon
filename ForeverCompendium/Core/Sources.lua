@@ -32,6 +32,8 @@ local function percent(pct)
   return string.format("%.1f", tenth)
 end
 
+Sources.Percent = percent
+
 -- npcID|nil, spot|nil. Closest on the zone's map, else a sibling map (same
 -- parent), else any spot, else the first NPC with no spot.
 function Sources.Nearest(npcIDs, zone)
@@ -118,24 +120,27 @@ function Sources.For(itemID, zone)
     if src.nodes and src.nodes[1] then
       local obj = data.objs and data.objs[src.nodes[1].obj]
       local text = "Gathered from " .. (obj and obj.name or ("object " .. tostring(src.nodes[1].obj)))
-      local names = {}
+      local names, maps = {}, {}
       for i = 1, src.zones and #src.zones or 0 do
         local rec = mapRecord(src.zones[i].map)
-        if rec and rec.name and #names < 3 then names[#names + 1] = rec.name end
+        if rec and rec.name and #names < 3 then
+          names[#names + 1] = rec.name
+          maps[#maps + 1] = src.zones[i].map
+        end
       end
       if #names > 0 then text = text .. " in " .. table.concat(names, ", ") end
-      out[#out + 1] = { kind = "gather", text = text }
+      out[#out + 1] = { kind = "gather", text = text, obj = src.nodes[1].obj, maps = maps }
     end
     for i = 1, src.skins and #src.skins or 0 do
       local s = src.skins[i]
-      out[#out + 1] = { kind = "skin", npc = s.npc, text = chanceText("Skinned from ", s.npc, s.pct) }
+      out[#out + 1] = { kind = "skin", npc = s.npc, pct = s.pct, text = chanceText("Skinned from ", s.npc, s.pct) }
     end
     for i = 1, src.drops and #src.drops or 0 do
       local d = src.drops[i]
-      out[#out + 1] = { kind = "drop", npc = d.npc, text = chanceText("Dropped by ", d.npc, d.pct) }
+      out[#out + 1] = { kind = "drop", npc = d.npc, pct = d.pct, text = chanceText("Dropped by ", d.npc, d.pct) }
     end
     if src.world then
-      out[#out + 1] = { kind = "world", text = "World drop from enemies level " .. src.world .. " and up" }
+      out[#out + 1] = { kind = "world", level = src.world, text = "World drop from enemies level " .. src.world .. " and up" }
     end
   end
   return out

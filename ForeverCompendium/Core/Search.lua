@@ -1,26 +1,38 @@
 local ADDON, ns = ...
 
--- Name search over recipes, items and professions. Game-free; never raises
--- when ns.Data is missing.
+-- Name search over recipes, items, professions, creatures and zones.
+-- Game-free; never raises when ns.Data is missing. The lowercased name list is
+-- built once per data table; a search then only scans that list.
 local Search = {}
 ns.Search = Search
+Search._builds = 0
 
-local KIND_ORDER = { profession = 1, recipe = 2, item = 3 }
+local KIND_ORDER = { profession = 1, recipe = 2, item = 3, npc = 4, zone = 5 }
 
-local function collect(tbl, kind, needle, found)
+local function add(index, tbl, kind, needParent)
   if not tbl then return end
   for id, rec in pairs(tbl) do
     local name = type(rec) == "table" and rec.name
-    if type(name) == "string" then
-      local lower = name:lower()
-      if lower:find(needle, 1, true) then
-        found[#found + 1] = {
-          kind = kind, id = id, name = name, lower = lower,
-          starts = lower:sub(1, #needle) == needle and 0 or 1,
-        }
-      end
+    if type(name) == "string" and (not needParent or rec.parent ~= nil) then
+      index[#index + 1] = { kind = kind, id = id, name = name, lower = name:lower() }
     end
   end
+end
+
+local cachedFor, cachedIndex
+
+local function indexOf(data)
+  if cachedFor ~= data then
+    local index = {}
+    add(index, data.recipes, "recipe")
+    add(index, data.items, "item")
+    add(index, data.professions, "profession")
+    add(index, data.npcs, "npc")
+    add(index, data.maps, "zone", true)
+    cachedFor, cachedIndex = data, index
+    Search._builds = Search._builds + 1
+  end
+  return cachedIndex
 end
 
 local function before(a, b)
@@ -36,9 +48,16 @@ function Search.Find(text, limit)
   limit = limit or 30
   local needle = text:lower()
   local found = {}
-  collect(data.recipes, "recipe", needle, found)
-  collect(data.items, "item", needle, found)
-  collect(data.professions, "profession", needle, found)
+  local index = indexOf(data)
+  for i = 1, #index do
+    local e = index[i]
+    if e.lower:find(needle, 1, true) then
+      found[#found + 1] = {
+        kind = e.kind, id = e.id, name = e.name, lower = e.lower,
+        starts = e.lower:sub(1, #needle) == needle and 0 or 1,
+      }
+    end
+  end
   table.sort(found, before)
   local out = {}
   for i = 1, math.min(#found, limit) do

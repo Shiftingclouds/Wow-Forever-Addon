@@ -1,0 +1,132 @@
+import pytest
+
+
+@pytest.fixture
+def fc(fc):
+    fc.load_core()
+    fc.data("tests/fixtures/data_sources.lua")
+    fc.game(BagCount=lambda i: 3, TotalCount=lambda i: 7)
+    return fc
+
+
+def test_item_view_and_hover(fc, state):
+    v = fc.ns.EntityView.Item(12, state(zone_map=1429))
+    assert (v.title, v.haveText, v.known) == ("Test Ore", "Bags 3 · Bank 4", True)
+    assert [s.kind for s in v.sources.values()] == ["gather", "drop", "drop", "drop", "world"]
+    assert v.sources[1].parts is not None
+    h = fc.ns.EntityView.Hover(12, state(zone_map=1429))
+    assert len(h.lines) == 3 and h.more == 2 and h.lines[1].startswith("Gathered from Copper Vein")
+    assert (h.title, h.haveText) == ("Test Ore", "Bags 3 · Bank 4")
+    assert fc.ns.EntityView.Hover(11, state()).more == 0
+    assert fc.ns.EntityView.Item(999999, state()).known is False
+    assert fc.ns.EntityView.Item(999999, state()).title == "Item 999999"
+
+
+def test_hover_without_sources(fc, state):
+    h = fc.ns.EntityView.Hover(999999, state())
+    assert list(h.lines.values()) == ["No source recorded yet"] and h.more == 0
+
+
+def test_item_made_by_used_in_price_and_req(fc, state):
+    E = fc.ns.EntityView
+    assert E.Item(15, state()).req == "Requires level 50"
+    assert E.Item(12, state()).req is None
+    v = E.Item(11, state())
+    assert [(r.spell, r.name, r.profession) for r in v.madeBy.values()] == [(500, "Test Bolt", "Tailoring")]
+    assert len(v.usedIn) == 0
+    assert E.Item(10, state()).price == "Vendor: 25c each"
+    assert E.Item(12, state()).price is None
+
+
+def test_item_price_from_auctionator(fc, state):
+    fc.lua.execute(
+        "Auctionator = { API = { v1 = { GetAuctionPriceByItemID = function() return 12345 end } } }")
+    assert fc.ns.EntityView.Item(12, state()).price == "Auctionator: 1g 23s 45c each"
+
+
+def test_npc_view(fc, state):
+    N = fc.ns.EntityView.Npc
+    v = N(1, state())
+    assert (v.title, v.sub) == ("Vendor One", "Tailoring Supplies · Level 30")
+    assert [(r.item, r.name) for r in v.sells.values()] == [(10, "Test Thread")]
+    assert v.sells[1].price == "25c"
+    assert v.places[1].name == "Elwynn Forest"
+    assert N(2, state()).trains == "Tailoring"
+    assert N(6, state()).sub == "Level not recorded yet"
+    f = N(7, state())
+    assert f.sub == "Level 52-54 · Elite"
+    assert [(r.item, r.name, r.text) for r in f.drops.values()] == [(15, "Test Felcloth", "13%")]
+    assert N(6, state()).drops[1].text == "chance not recorded"
+    assert N(5, state()).drops[1].text == "8.3%"
+    assert N(4, state()).skins[1].text == "10%"
+    assert N(999999, state()) is None
+
+
+def _npc_with(fc, **fields):
+    npc = fc.lua.table_from(fields)
+    npc["name"] = "Odd"
+    fc.ns.Data.npcs[50] = npc
+    return fc.ns.EntityView.Npc(50, None)
+
+
+def test_npc_level_edge_cases(fc):
+    assert _npc_with(fc, min=20).sub == "Level 20"
+    assert _npc_with(fc, max=20).sub == "Level 20"
+    assert _npc_with(fc, min=30, max=20).sub == "Level 20-30"
+    assert _npc_with(fc, min=20, max=20, rank=4).sub == "Level 20 · Rare"
+    assert _npc_with(fc, min=20, max=22, rank=2).sub == "Level 20-22 · Rare elite"
+    assert _npc_with(fc, min=20, max=22, rank=3).sub == "Level 20-22 · Boss"
+    assert _npc_with(fc, sub="Hat").sub == "Hat · Level not recorded yet"
+
+
+def test_zone_view_and_directions(fc, state):
+    Z = fc.ns.EntityView.Zone
+    v = Z(1431, state(zone=("Elwynn Forest", ""), zone_map=1429, zone_xy=(0.5, 0.5)))
+    assert (v.title, v.sub, v.here) == ("Duskwood", "Eastern Kingdoms", False)
+    assert v.directions == "Duskwood is south of you, about 2000 yards."
+    assert [(r.item, r.n) for r in v.gather.values()] == [(12, 12)]
+    assert [(r.npc, r.role) for r in v.npcs.values()] == [(3, "vendor"), (7, "drops items")]
+    assert v.center.x == 0.5 and v.center.y == 0.5
+    assert Z(1429, state(zone_map=1429)).directions == "You are here."
+    assert Z(1429, state(zone_map=1429)).here is True
+    assert Z(1429, state(zone_map=1429)).sub == "Levels 1-10 · Eastern Kingdoms"
+    assert Z(1431, state(zone_map=1429)).directions == "Duskwood is on Eastern Kingdoms, the same continent as you."
+    assert Z(1413, state(zone_map=1429, zone_xy=(0.5, 0.5))).directions == \
+        "The Barrens is on Kalimdor. You are on Eastern Kingdoms."
+    assert Z(1431, state()).directions == "No directions recorded yet."
+    assert Z(1413, state()).sub == "Levels 10-25 · Kalimdor"
+    assert Z(999999, state()) is None
+
+
+def test_zone_npc_roles_sorted(fc, state):
+    roles = lambda: [(r.npc, r.role) for r in fc.ns.EntityView.Zone(1429, state()).npcs.values()]
+    assert roles() == [(1, "vendor"), (2, "vendor")]
+    fc.ns.Data.mapNpcs[1429] = fc.lua.table_from([7, 2, 1])
+    assert roles() == [(1, "vendor"), (2, "vendor"), (7, "drops items")]
+    fc.ns.Data.npcSells[1] = None
+    fc.ns.Data.npcTrains[1] = 197
+    assert roles() == [(2, "vendor"), (1, "trainer"), (7, "drops items")]
+
+
+COMPASS = [
+    ("north", 4000, 0, 4000), ("north-east", 4000, -4000, 5700), ("east", 0, -4000, 4000),
+    ("south-east", -4000, -4000, 5700), ("south", -4000, 0, 4000), ("south-west", -4000, 4000, 5700),
+    ("west", 0, 4000, 4000), ("north-west", 4000, 4000, 5700),
+]
+
+
+@pytest.mark.parametrize("word,dn,dw,yards", COMPASS)
+def test_eight_compass_words(fc, state, word, dn, dw, yards):
+    cx, cy = -9000 + dn, dw
+    fc.ns.Data.maps[1431].rect = fc.lua.table_from([cx - 500, cx + 500, cy - 500, cy + 500])
+    v = fc.ns.EntityView.Zone(1431, state(zone_map=1429, zone_xy=(0.5, 0.5)))
+    assert v.directions == f"Duskwood is {word} of you, about {yards} yards."
+
+
+def test_nothing_raises_without_data(fc, state):
+    fc.ns.Data = None
+    E = fc.ns.EntityView
+    assert E.Npc(1, state()) is None and E.Zone(1431, state()) is None
+    v = E.Item(12, state())
+    assert v.known is False and v.title == "Item 12"
+    assert E.Hover(12, state()).more == 0

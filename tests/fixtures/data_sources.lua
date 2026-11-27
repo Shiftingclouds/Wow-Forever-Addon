@@ -39,3 +39,24 @@ D.maps = {
   [1429] = { name = "Elwynn Forest", parent = 13 },
   [1431] = { name = "Duskwood", parent = 13 },
 }
+
+-- Task 18 additions (wiki links, creature and zone views, directions).
+D.maps[13] = { name = "Eastern Kingdoms" }
+D.maps[1429].rect = { -10000, -8000, -1000, 1000 }
+D.maps[1429].low = 1
+D.maps[1429].high = 10
+D.maps[1431].rect = { -12000, -10000, -1000, 1000 }
+D.maps[20] = { name = "Kalimdor" }
+D.maps[1413] = { name = "The Barrens", parent = 20, low = 10, high = 25 }
+D.npcs[1].min = 30
+D.npcs[1].max = 30
+D.npcs[1].sub = "Tailoring Supplies"
+D.npcs[7] = { name = "Fel Interloper", min = 52, max = 54, rank = 1, spots = { { 1431, 0.4, 0.6 } } }
+D.items[15] = { name = "Test Felcloth", quality = 2, req = 50 }
+D.sources[15] = { drops = { { npc = 7, pct = 12.5 } } }
+D.npcDrops = { [4] = { 12, 45 }, [5] = { 12, 8.25 }, [6] = { 12, 0 }, [7] = { 15, 12.5 } }
+D.npcSkins = { [4] = { 13, 10 }, [5] = { 13, 9.5 } }
+D.npcSells = { [1] = { 10 }, [2] = { 10 }, [3] = { 10 }, [6] = { 14 } }
+D.npcTrains = { [2] = 197 }
+D.mapGather = { [1429] = { 12, 41 }, [1431] = { 12, 12 } }
+D.mapNpcs = { [1429] = { 1, 2 }, [1431] = { 7, 3 } }
