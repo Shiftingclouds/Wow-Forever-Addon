@@ -2,9 +2,9 @@
 
 Nobody who built this addon could start the game, so this list is how we find out whether it works. It takes about half an hour. Tick each box as you go.
 
-If something does not match what the line says, write down the step and what you saw instead. A screenshot helps a lot. Then carry on with the next line; one failure does not stop the rest.
+If something does not match what the line says, write what happened next to the box (or keep notes by heading and step number). A screenshot helps a lot. Then carry on with the next line; one failure does not stop the rest. When you are done, tell Claude which steps did not match and what you saw instead.
 
-Some lines end with "tell us". Those want an answer from you, even when nothing is wrong.
+Lines marked Optional only apply if the situation ever comes up while you play; do not go looking for it. The last section asks questions: please answer each, even when everything looks fine.
 
 ## Before you start
 
@@ -64,7 +64,7 @@ The strip is the single line across the top of the page area.
 - [ ] Open a profession window in the game (for example Tailoring or First Aid). Within a second the first suggestion becomes that profession, and the strip and the `Suggested` page both show it.
 - [ ] Pin a recipe you do not have the materials for (open the recipe's page in the Compendium and press its `Pin` button). The strip gains an entry starting `Need:` with the missing count and material. It opens the recipe when clicked.
 - [ ] Click your zone on the strip. The zone page opens. Click one of your professions on the strip. Its page opens.
-- [ ] Go somewhere with a long subzone name. It is cut off on one line, never wrapped onto a second line.
+- [ ] Optional: if the strip's text ever runs out of room (for example in a place with a long name), it is cut off on one line and never wrapped onto a second line.
 - [ ] The `Suggested` page shows the same suggestions as the strip, as large cards above Favourites and Recent.
 
 ## Map pins
@@ -72,7 +72,7 @@ The strip is the single line across the top of the page area.
 - [ ] `Show on map` works from each of these places: a creature page, a trainer on a profession page (under `Trainers`), a vendor shown for a material on a recipe page, and a zone page (this pins the middle of the zone; the button does not sit on top of the page's heading text). Each opens the map on the right zone with a pin, and if you have TomTom its arrow points at the pin.
 - [ ] While in combat, press `Show on map`. The pin is still set and chat says `Open your map to see the pin for <name>.`
 - [ ] With TomTom on, type `/reload` after placing a pin. The waypoint is gone, and TomTom did not print a chat line when the pin was placed.
-- [ ] Turn TomTom off. Go to a map where the game does not allow a pin and press `Show on map`. The map still opens, and chat says `Could not place a map pin for <name>.`
+- [ ] Optional: with TomTom off, if you ever press `Show on map` and no pin appears, the map should still open and chat should say `Could not place a map pin for <name>.` (with the name of the place). Do not go looking for such a map.
 - [ ] Use `Show on map` a few times, then fight something and open and use the map. No message about a "blocked action" or "interface action failed" names Forever Compendium.
 - [ ] Turn off both TomTom and Auctionator and type `/reload`. Everything still works: you get a map pin and no prices.
 

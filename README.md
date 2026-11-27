@@ -42,13 +42,25 @@ Run the tests:
 .venv\Scripts\python.exe -m pytest -q
 ```
 
-Rebuild the data pack (downloads the game tables and ForeverDB into `.cache/`, then writes `ForeverCompendium_Data` and the test fixture):
+Rebuild the data pack. This reads the game tables and ForeverDB (cached downloads under `.cache/` are used when present, and `--offline` insists on them), then writes `ForeverCompendium_Data`, `content/sources.json` and `build/report.md`. It exits with an error if the data is over its size limits:
 
 ```
 .venv\Scripts\python.exe -m fc_tools.build
 ```
 
-Copy both addon folders into the game:
+Rewrite the small test data file (this writes only that file, not the addon data):
+
+```
+.venv\Scripts\python.exe -m fc_tools.build --fixture tests/fixtures/data_small.lua --spells 2331,2329,2963,2387,3275,7418
+```
+
+Check the size of the built data on its own (optionally give a folder; the default is `ForeverCompendium_Data`):
+
+```
+.venv\Scripts\python.exe -m fc_tools.measure
+```
+
+Copy both addon folders into the game. The default target is `C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns`; to use another AddOns folder, set `FC_ADDONS_DIR` first (PowerShell: `$env:FC_ADDONS_DIR = "D:\path\AddOns"`):
 
 ```
 .venv\Scripts\python.exe -m fc_tools.deploy
