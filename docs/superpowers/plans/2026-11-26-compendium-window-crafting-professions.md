@@ -953,9 +953,116 @@ def test_waypoint_plan(fc):
 
 ---
 
+### Task 16: Profession window helper
+
+Added by the owner on 2026-11-26, after the plan was written. Runs after Task 13 and before Task 15.
+
+The owner's words: "a pop up that comes up when you open up a profession window, that shows you what is the best and cheapest thing to skill up to make, how many you should make, and what the next recipe will be that's best for your levelling of the profession. With also an optional drop down or hover extension maybe or question mark button that shows more details like where to get each mat, what vendors or trainers have it, or what Auctionator says it is going for right now. And it should have a button that lets you craft what you need to make of that item until it's no longer useful and it moves to the next craft that actually provides skill up."
+
+This is a small panel that sits beside the game's profession window. It is the second thing the addon may show without the player opening the Compendium window (the spec's rule against things opening by themselves has this exception by the owner's request): it appears only while a profession window is open and disappears when that window closes.
+
+**Files:**
+- Create: `ForeverCompendium/Core/HelperView.lua` (game-free), `ForeverCompendium/UI/ProfessionHelper.lua`
+- Modify: `ForeverCompendium/Core/Game.lua`, `ForeverCompendium/Core/Init.lua`, `ForeverCompendium/ForeverCompendium.toc`, `tests/lua/uistub.lua`
+- Test: `tests/test_helper_view.py`, additions to `tests/test_ui_smoke.py` and `tests/test_state.py`
+
+**Interfaces:**
+- Consumes: `Path.Next`, `Recipes.*`, `Counts.Missing`, `Counts.Have`, `Sources.For`, `Prices.Available`, `Prices.Cost`, `Prices.Format`, `State.Get`, `State.Known`, `State.Profession`, `State.OnChange`, `ns.UI.Open`, `ns.Widgets`, `ns.Theme`, `ns.DB`.
+- Produces (`ns.Game`, each guarded like the existing wrappers):
+  - `Game.Craft(spellID, count) -> boolean`: `C_TradeSkillUI.CraftRecipe(spellID, count)`; false when the function is missing or raises.
+  - `Game.StopCraft()`: `C_TradeSkillUI.StopRecipeRepeat()` when it exists.
+  - `Game.CanCraft() -> boolean`: `C_TradeSkillUI.CraftRecipe` exists.
+  - `Game.ProfessionFrame() -> frame|nil`: the first of the globals `ProfessionsFrame`, `TradeSkillFrame`, `CraftFrame` that exists and `IsShown()`.
+- Produces (`ns.HelperView`, game-free):
+  - `HelperView.Build(skillLine, state) -> view|nil`. Nil when `ns.Data` is nil or the character does not have the profession.
+  - `view.title`: `<Name> <skill> / <max>`
+  - `view.costMode`: `"price"` when `Prices.Available()`, else `"count"`; the cost function follows the "Levelling path cost rule" in context.md.
+  - `view.now`: the first step of `Path.Next(skillLine, skill, max, State.Known(skillLine), costOf)`, as:
+    - craft step: `{ kind = "craft", spell, name, from, to, crafts, colour, canMake, craftCount, enchant, text, sub }` with `text = "Make <crafts> × <name>"`, `sub = "<from> → <to> · <colour> · you can make <canMake> now"`, `canMake` = how many crafts the bags allow (0 when any material is short for one craft), `craftCount = min(crafts, canMake)`. For an enchantment (`recipe.enchant`), `craftCount = 0` and `sub = "<from> → <to> · <colour> · cast it from the profession window"`.
+    - rank step: `{ kind = "rank", text = "Visit a trainer for <name>" }`
+    - trainer step: `{ kind = "trainer", text = "Visit a trainer: nothing you know gives skill here" }`
+    - no steps at all (skill 300): `{ kind = "done", text = "Skill 300: nothing left to level" }`
+  - `view.next`: nil, or `{ text }` for the second step: craft `Next: <crafts> × <name> (<from> → <to>)`; rank `Next: visit a trainer for <name>`; trainer `Next: visit a trainer`.
+  - `view.details` (only for a craft step; else an empty table): one row per material for `crafts` crafts: `{ item, name, need, have, short, where, price }`. `have` is bags only. `where` is the text of `Sources.For(item, state.zone)[1]`, or `No source recorded yet`. `price` is `Vendor: <Prices.Format(c)> each` or `Auctionator: <Prices.Format(c)> each` from `Prices.Cost(item)`, or nil.
+  - `view.total`: `Materials still to buy: <Prices.Format(sum of short × price)>` when every short material has a price; `Materials still to buy: some have no price` when some do not; nil when nothing is short.
+- Produces (`ns.UI`): `ns.UI.Helper.Refresh()`, `ns.UI.Helper.Show()`, `ns.UI.Helper.Hide()`.
+- Settings in `ns.DB()`: `helper = true` by default (the owner asked for it), `helperDetails = false`, `helperPos = nil`. `/fc helper` flips `helper` and prints `Profession helper is on.` or `Profession helper is off.`
+
+**Panel behaviour** (`UI/ProfessionHelper.lua`):
+- Shown when `State.Get().openProfession` is set, `ns.DB().helper` is true, and `HelperView.Build` returns a view. Hidden when the profession window closes. It loads the data addon the same way the main window does if it is not loaded yet.
+- Position: anchored with its top-left to the top-right of `Game.ProfessionFrame()`, 8 pixels to the right. If that function returns nil, or once the player has dragged the panel, it uses `helperPos` (saved on drag, clamped to the screen).
+- Contents, top to bottom: the title; a `?` button; the `now` text and sub line (the recipe name opens that recipe's page in the main window); a `Craft <craftCount>` button; the `next` text; a `Full path` link that opens the profession page; a small `x` that hides the panel until the next time a profession window opens.
+- The `?` button shows or hides the details block (remembered in `helperDetails`): the details rows (`need` name, `have`/`need`, where, price) and the total line.
+- Craft button: hidden when `Game.CanCraft()` is false or the step is not a craft step. Dimmed, with the line `Missing materials` under it, when `craftCount` is 0. On click it calls `Game.Craft(now.spell, now.craftCount)` and remembers that spell as "being crafted".
+- Moving on: the panel rebuilds on every `State.OnChange`. If a spell is "being crafted" and the rebuilt `now.spell` is a different spell (or the step is no longer a craft step), it calls `Game.StopCraft()` once and clears the remembered spell, so crafting stops as soon as the recipe is no longer the best one and the panel already shows the next one. The player presses the button again for the next recipe: the game only lets an addon start crafting from a click.
+- Sizes, colours, and fonts from `ns.Theme` only.
+
+- [ ] **Step 1: Write the failing tests** (`tests/test_helper_view.py`)
+
+```python
+def test_helper_for_a_new_tailor(fc, state):
+    fc.game(BagCount=lambda i: 12 if i == 2589 else 0, TotalCount=lambda i: 12 if i == 2589 else 0,
+            KnowsSpell=lambda s: s in (2963, 2387))
+    v = fc.ns.HelperView.Build(197, state(professions=[(197, "Tailoring", 1, 75)], open=197))
+    assert v.title == "Tailoring 1 / 75" and v.costMode == "count"
+    n = v.now
+    assert (n.kind, n.spell, n.crafts, n.canMake, n.craftCount) == ("craft", 2963, 25, 6, 6)
+    assert n.text == "Make 25 × Bolt of Linen Cloth"
+    assert n.sub == "1 → 26 · orange · you can make 6 now"
+    assert v.next.text.startswith("Next: ") and "Linen Cloak" in v.next.text and "(26 → " in v.next.text
+    d = v.details[1]
+    assert (d.name, d.need, d.have, d.short) == ("Linen Cloth", 50, 12, 38)
+    assert d.where.startswith("Dropped by ") and d.price is None
+    assert v.total == "Materials still to buy: some have no price"
+
+def test_helper_with_nothing_in_bags(fc, state):
+    fc.game(BagCount=lambda i: 0, TotalCount=lambda i: 0, KnowsSpell=lambda s: True)
+    v = fc.ns.HelperView.Build(197, state(professions=[(197, "Tailoring", 30, 75)], open=197))
+    assert (v.now.spell, v.now.canMake, v.now.craftCount) == (2387, 0, 0)
+    thread = [r for r in v.details.values() if r.item == 2320][0]
+    assert thread.price == "Vendor: 10c each" and thread.where.startswith("Sold by ")
+
+def test_helper_trainer_rank_and_missing_profession(fc, state):
+    fc.game(BagCount=lambda i: 0, TotalCount=lambda i: 0, KnowsSpell=lambda s: False)
+    v = fc.ns.HelperView.Build(171, state(professions=[(171, "Alchemy", 10, 75)], open=171))
+    assert (v.now.kind, v.now.text) == ("trainer", "Visit a trainer: nothing you know gives skill here")
+    assert len(v.details) == 0 and v.total is None
+    assert fc.ns.HelperView.Build(197, state(professions=[])) is None
+
+def test_helper_enchant_is_not_batch_crafted(fc, state):
+    fc.game(BagCount=lambda i: 99, TotalCount=lambda i: 99, KnowsSpell=lambda s: True)
+    v = fc.ns.HelperView.Build(333, state(professions=[(333, "Enchanting", 1, 75)], open=333))
+    assert v.now.enchant and v.now.craftCount == 0
+    assert v.now.sub.endswith("cast it from the profession window")
+
+def test_helper_price_mode_with_auctionator(fc, state):
+    fc.lua.execute('Auctionator = { API = { v1 = { GetAuctionPriceByItemID = function(id, item) return 120 end } } }')
+    fc.game(BagCount=lambda i: 0, TotalCount=lambda i: 0, KnowsSpell=lambda s: True)
+    v = fc.ns.HelperView.Build(197, state(professions=[(197, "Tailoring", 1, 75)], open=197))
+    assert v.costMode == "price"
+    assert v.now.spell == 2387      # priced: 1 bolt (120) + 1 thread (vendor 10) beats 2 linen (240)
+    bolt = [r for r in v.details.values() if r.item == 2996][0]
+    assert bolt.price == "Auctionator: 1s 20c each"
+    assert v.total.startswith("Materials still to buy: ") and "no price" not in v.total
+```
+
+Fixture facts these rely on (tests/fixtures/data_small.lua): Linen Cloth is item 2589 with drops only; Coarse Thread 2320 has vendorPrice 10; both Tailoring recipes are learned with the profession; the Alchemy recipes need skill 15 and 25; recipe 7418 is an enchantment learned with the profession. If a value disagrees with the fixture, the fixture is right: report it.
+
+- [ ] **Step 2: Add tests for the new `ns.Game` wrappers** (missing API gives `false` / nil / no error; with stub functions present, `Game.Craft(2963, 6)` calls `C_TradeSkillUI.CraftRecipe` with exactly those two arguments and returns true; a raising stub returns false).
+
+- [ ] **Step 3: Add UI smoke tests** (through tests/lua/uistub.lua): firing `TRADE_SKILL_SHOW` with a profession open shows the panel; `TRADE_SKILL_CLOSE` hides it; with `ns.DB().helper = false` it never shows; clicking the craft button calls `Game.Craft` with the view's spell and craft count; when the state then changes so `now.spell` differs, `Game.StopCraft` is called exactly once; the `?` button flips `helperDetails`; `/fc helper` flips the setting and prints the right line.
+
+- [ ] **Step 4: Run; expect failure. Implement `HelperView.lua`, the `Game` wrappers, `UI/ProfessionHelper.lua`, the Init changes. Run; expect pass.**
+
+- [ ] **Step 5: Deploy and Owner check (in game).** Open a profession window: the panel appears beside it and names a recipe that is orange or yellow in the game's own list; the count and "you can make" number are right for your bags; the `?` button shows each material with where to get it and a price; `Craft` makes that many and stops; when the recipe stops being the best one the panel moves to the next; closing the profession window hides the panel; `/fc helper` turns it off and on. Also note which profession window the game uses, and whether the panel sat beside it or appeared on its own.
+
+- [ ] **Step 6: Commit** — `git commit -m "feat: profession window helper with craft button"`
+
+---
+
 ### Task 14: Look and feel (deferred; needs the owner's pick)
 
-Do this task last, after Task 15, when the owner is ready to review the look. It changes no behaviour.
+Do this task last, after Tasks 16 and 15, when the owner is ready to review the look. It changes no behaviour.
 
 **Files:**
 - Create: `design/mockups/direction-a.html`, `direction-b.html`, `direction-c.html`

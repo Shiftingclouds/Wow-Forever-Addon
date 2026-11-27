@@ -549,6 +549,52 @@ Options put to the owner: (A) a hub that sits on top of the installed addons,
 pages only where an existing addon's page is not plain enough. The owner chose
 B, keeping Questie and Forever Dungeon Journal (see the section above).
 
+## Profession window helper (owner's request, 2026-11-26)
+
+"A pop up that comes up when you open up a profession window, that shows you
+what is the best and cheapest thing to skill up to make, how many you should
+make, and what the next recipe will be ... an optional drop down or hover
+extension maybe or question mark button that shows more details like where to
+get each mat, what vendors or trainers have it, or what Auctionator says it is
+going for right now. And it should have a button that lets you craft what you
+need to make of that item until it's no longer useful and it moves to the next
+craft that actually provides skill up."
+
+A small panel beside the game's profession window, shown only while that
+window is open. The owner approved this description ("perfect"):
+
+```
++------------------------------------------------+
+| Tailoring 30 / 75                        [?] x |
+| Make 25 x Bolt of Linen Cloth                  |
+|   1 -> 26 · orange · you can make 6 now        |
+| [ Craft 6 ]                                    |
+| Next: 25 x Linen Cloak (26 -> 47)              |
+| Full path                                      |
++-- shown when ? is on --------------------------+
+| 50 Linen Cloth   12/50   Dropped by ...        |
+|                          Auctionator: 1s 20c   |
+| Materials still to buy: 45s 60c                |
++------------------------------------------------+
+```
+
+- The best thing to make now, how many, how many the bags allow, and the next
+  recipe after it.
+- The `?` button opens details per material: where to get it, the nearest
+  vendor, and the vendor or Auctionator price. It remembers its state.
+- The Craft button makes as many as are needed and affordable from the bags.
+  When the recipe stops being the best one the addon stops the crafting and
+  the panel shows the next recipe. The game only lets an addon start crafting
+  from a click, so the player presses Craft again for the next recipe.
+- Enchantments are not batch-crafted (they need a target item); the panel says
+  what to cast.
+- Without Auctionator, "cheapest" means fewest materials.
+- On by default; `/fc helper` turns it off. Draggable; otherwise attached to
+  the right edge of the profession window.
+- This is the second thing allowed to appear without the player opening the
+  Compendium window, alongside the craft request alert. The anti-goal on
+  nagging otherwise stands.
+
 ## Left to the builder
 
 - Read ForeverDB's files to learn the exact shape of each table; the README
