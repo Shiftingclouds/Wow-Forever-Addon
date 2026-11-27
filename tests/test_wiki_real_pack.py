@@ -74,3 +74,28 @@ for _, list in pairs(byContinent) do
 end
 return pairsChecked, nil
 """
+
+
+def test_profession_pages_on_the_real_pack(fc, state):
+    for line in (PACK / "ForeverCompendium_Data.toc").read_text(encoding="utf-8").splitlines():
+        name = line.strip()
+        if name.endswith(".lua"):
+            fc._run(PACK / name, ("ForeverCompendium_Data", fc.lua.table()))
+    fc.load_core()
+    fc.ns.Data = fc.lua.globals().FCData
+    fc.game(BagCount=lambda i: 0, TotalCount=lambda i: 0, KnowsSpell=lambda s: False)
+    PV = fc.ns.ProfessionView
+    t0 = time.time()
+    v = PV.Build(197, state(professions=[(197, "Tailoring", 1, 75)]))
+    assert v.steps[1].text.startswith("1")
+    assert len(v.allSteps) >= 1
+    mine = state(professions=[(186, "Mining", 1, 75)])
+    v = PV.Build(186, mine)
+    assert len(v.gather) > 0
+    assert any(len(r.zones) > 0 for r in v.gather.values())
+    for _ in range(5):
+        PV.Build(186, mine)
+    assert PV._indexBuilds == 1
+    assert time.time() - t0 < 10
+    for line in (129, 164, 165, 171, 185, 197, 202, 333):
+        assert PV.Build(line, state(professions=[(line, "x", 1, 75)])) is not None

@@ -245,6 +245,12 @@ local function showMakeable(f, state)
     f.canMake.empty:SetShown(note ~= "")
 end
 
+-- Other pages choose a profession chip before opening this page.
+local chosen
+UI.Crafting = {
+    Choose = function(skillLine) chosen = skillLine end,
+}
+
 UI.RegisterPage("crafting", {
     favourite = false,
     recent = false,
@@ -256,6 +262,9 @@ UI.RegisterPage("crafting", {
         for _, p in ipairs(state.professions) do f.skills[p.skillLine] = p.skill end
         layoutChips(f, state)
         showMakeable(f, state)
-        f:Apply(false)
+        local picked = chosen
+        chosen = nil
+        if picked ~= nil then f.profession = picked end
+        f:Apply(picked ~= nil)
     end,
 })

@@ -37,3 +37,7 @@ Note: `/fc` now opens and closes the window instead of printing the version (Tas
 ## Task 11: recipe page and crafting front page
 
 - [ ] On a character with a crafting profession: open `/fc`, Crafting. "What you can make right now" matches the profession window's craftable recipes. Open three recipes you know well and compare materials and counts with the game's own profession window, and the four skill numbers with the recipe's Wowhead page (use the Wowhead button). Report any mismatch with the recipe name.
+
+## Task 12: profession page
+
+- [ ] Open your profession's page: skill and maximum match the game; the first step names a recipe you can actually make and that is orange or yellow in the profession window; `Full path` scrolls to 300 or ends at a plain trainer line; `Trainers` lists a trainer you recognise. On a character with a gathering profession, the list shows nodes with zones.

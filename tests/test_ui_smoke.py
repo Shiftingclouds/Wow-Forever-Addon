@@ -112,7 +112,7 @@ def test_wowhead_button_shows_the_address(page):
 
 def test_unregistered_page_says_not_built_yet(ui):
     UI = ui.ns.UI
-    UI.Open("professions")
+    UI.Open("nowhere")
     assert UI.message.IsShown(UI.message) is True
     assert UI.message.GetText(UI.message) == "This page is not built yet."
     assert UI.wowheadButton.IsShown(UI.wowheadButton) is False
@@ -1036,3 +1036,182 @@ def test_taught_by_item_opens_the_item_page(craft):
     p = link_piece(craft, "Linen Cloth", "item")
     p.Click(p)
     assert current(craft) == ("item", 2589)
+
+
+# Profession page and index (Task 12) --------------------------------------------------------
+
+@pytest.fixture
+def prof(fc):
+    fc.load_all()
+    fc.skills = {"Tailoring": 1}
+    fc.game(BagCount=lambda i: {2589: 7}.get(i, 0),
+            TotalCount=lambda i: {2589: 7}.get(i, 0),
+            KnowsSpell=lambda s: s in (2963, 2387),
+            Professions=lambda: fc.lua.table(
+                fc.lua.table(skillLine=197, name="Tailoring", skill=1, max=75),
+                fc.lua.table(skillLine=186, name="Mining", skill=70, max=75)))
+    fc.ns.UI.Toggle()
+    yield fc
+    assert list(fc.lua.globals().WowStub.printed.values()) == []
+
+
+def shown_items(fc, page):
+    return list(fc.ns.UI.PageFrame(page).list["items"].values())
+
+
+def test_profession_page_header_steps_and_shopping(prof):
+    prof.ns.UI.Open("profession", 197)
+    shown = texts(prof)
+    for t in ("your skill: 1 / 75", "Cheapest by number of materials", "NEXT STEPS",
+              "1 → 26   Make 25 × ", "Bolt of Linen Cloth", "SHOPPING LIST", "Linen Cloth", "have 7 / need 50"):
+        assert t in shown, (t, shown)
+    assert title(prof) == "Tailoring"
+    for t in ("Full path 1-300", "All recipes", "Trainers"):
+        button(prof, t)
+
+
+def test_step_recipe_name_opens_the_recipe(prof):
+    prof.ns.UI.Open("profession", 197)
+    p = link_piece(prof, "Bolt of Linen Cloth", "recipe")
+    p.Click(p)
+    assert current(prof) == ("recipe", 2963)
+
+
+def test_full_path_button_toggles_the_list_and_its_label(prof):
+    # keep Linen Cloak useful to the end, so the whole path is longer than three steps
+    prof.lua.execute("local r = FCData.recipes[2387]; r.yellow = 26; r.grey = 300; r.spell = nil")
+    prof.ns.UI.Open("profession", 197)
+    short = len(shown_items(prof, "profession"))
+    b = button(prof, "Full path 1-300")
+    b.Click(b)
+    assert len(shown_items(prof, "profession")) > short
+    assert "FULL PATH TO 300" in texts(prof) and "NEXT STEPS" not in texts(prof)
+    assert "from Classic, not rechecked" in texts(prof)
+    b = button(prof, "Next steps only")
+    b.Click(b)
+    assert len(shown_items(prof, "profession")) == short
+    button(prof, "Full path 1-300")
+    assert "NEXT STEPS" in texts(prof)
+
+
+def test_all_recipes_opens_the_crafting_page_with_the_profession_chosen(prof):
+    prof.ns.UI.Open("profession", 197)
+    b = button(prof, "All recipes")
+    b.Click(b)
+    assert current(prof) == ("crafting",)
+    f = prof.ns.UI.PageFrame("crafting")
+    assert f.profession == 197
+    assert sorted(i.name for i in items_of(f.all)) == ["Bolt of Linen Cloth", "Linen Cloak"]
+    # a second choice reaches an already built page, and plain opening keeps the last choice
+    prof.ns.UI.Open("profession", 186)
+    b = button(prof, "All recipes")
+    b.Click(b)
+    assert f.profession == 186
+
+
+def test_trainers_button_lists_trainers_nearest_first(prof):
+    prof.ns.UI.Open("profession", 197)
+    assert "TRAINERS" not in texts(prof)
+    b = button(prof, "Trainers")
+    b.Click(b)
+    assert "TRAINERS" in texts(prof)
+    first = prof.ns.ProfessionView.Build(197, prof.ns.State.Get()).trainers[1]
+    link_piece(prof, first.name, "npc")
+    b = button(prof, "Trainers")
+    b.Click(b)
+    assert "TRAINERS" not in texts(prof)
+
+
+def test_trainers_not_recorded_sentence(prof):
+    prof.lua.execute("FCData.trainers[197] = nil")
+    prof.ns.UI.Open("profession", 197)
+    b = button(prof, "Trainers")
+    b.Click(b)
+    assert "No trainers recorded yet." in texts(prof)
+
+
+def test_profession_not_learned_shows_only_header_and_buttons(prof):
+    prof.ns.UI.Open("profession", 171)
+    shown = texts(prof)
+    assert "You have not learned this profession" in shown
+    assert "NEXT STEPS" not in shown and "SHOPPING LIST" not in shown
+    assert prof.lua.execute("local ns, t = ...; return ns.UI.PageFrame('profession').fullButton:IsShown()",
+                            prof.ns) is False
+    button(prof, "All recipes")
+    button(prof, "Trainers")
+    assert "TRAINERS" in shown        # the one thing worth showing before the profession is learned
+
+
+def test_gathering_page_lists_nodes_with_zone_links(prof):
+    # the small pack has no source for a vein, so give Copper Ore one
+    prof.lua.execute("""
+        FCData.objs[4001] = { name = "Copper Vein" }
+        FCData.sources[4002] = { nodes = { { obj = 4001, pct = 100 } }, zones = { { map = 1411, n = 30 } } }
+    """)
+    prof.ns.UI.Open("profession", 186)
+    shown = texts(prof)
+    assert "your skill: 70 / 75" in shown and "NODES" in shown
+    assert "from Classic, not rechecked" in shown
+    view = prof.ns.ProfessionView.Build(186, prof.ns.State.Get())
+    copper = view.gather[1]
+    assert copper.name == "Copper Vein" and len(copper.zones) > 0
+    assert "Copper Vein   skill 1   " in shown
+    zone = prof.ns.Data.maps[copper.zones[1]].name
+    p = link_piece(prof, zone, "zone")
+    p.Click(p)
+    assert current(prof) == ("zone", copper.zones[1])
+    button_count = len([t for t in texts(prof) if t == "Full path 1-300"])
+    assert button_count == 0
+
+
+def test_skinning_and_fishing_lines(prof):
+    prof.game(Professions=lambda: prof.lua.table(
+        prof.lua.table(skillLine=393, name="Skinning", skill=100, max=150),
+        prof.lua.table(skillLine=356, name="Fishing", skill=1, max=75)))
+    prof.ns.State.Refresh()
+    prof.ns.UI.Open("profession", 393)
+    assert "Skin beasts up to level 20" in texts(prof)
+    prof.ns.UI.Open("profession", 356)
+    assert "Fishing areas are not covered yet." in texts(prof)
+
+
+def test_professions_index_lists_all_twelve_own_first(prof):
+    prof.ns.UI.Open("professions")
+    assert title(prof) == "Professions"
+    rows = shown_items(prof, "professions")
+    assert len(rows) == 12
+    first = rows[0]
+    assert (first.parts[1].text, first.note) == ("Tailoring", "1 / 75")
+    assert rows[1].parts[1].text == "Mining" and rows[1].note == "70 / 75"
+    assert rows[2].note is None
+    p = link_piece(prof, "Alchemy", "profession")
+    p.Click(p)
+    assert current(prof) == ("profession", 171)
+
+
+def test_nav_professions_entry_opens_the_index(prof):
+    nav = [b for b in prof.ns.UI.navButtons.values() if b.label.GetText(b.label) == "Professions"][0]
+    nav.Click(nav)
+    assert current(prof) == ("professions",)
+    assert len(shown_items(prof, "professions")) == 12
+
+
+def test_unknown_profession_says_not_recorded(prof):
+    prof.ns.UI.Open("profession", 999999)
+    assert "Nothing recorded for this profession yet." in texts(prof)
+
+
+def test_refresh_after_a_bag_change_reuses_the_path_and_frames(prof):
+    UI = prof.ns.UI
+    UI.Open("profession", 197)
+    b = button(prof, "Trainers")
+    b.Click(b)
+    builds = prof.ns.ProfessionView._builds
+    assert builds >= 1
+    frames = len(g(prof).WowStub.frames)
+    prof.game(BagCount=lambda i: {2589: 40}.get(i, 0))
+    for _ in range(3):
+        UI.Refresh()
+    assert prof.ns.ProfessionView._builds == builds
+    assert len(g(prof).WowStub.frames) == frames
+    assert "have 40 / need 50" in texts(prof)
