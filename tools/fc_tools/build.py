@@ -113,7 +113,9 @@ def assemble(inputs: dict, records: dict[int, Recipe]) -> dict:
             (fdb[1] if fdb and len(fdb) > 1 else None)
         items[item] = {"name": name, "quality": quality}
 
-    places = build_sources(db, mats | recipe_items)
+    buy_prices = {i: (int(r["BuyPrice"] or 0), int(r["VendorStackCount"] or 0))
+                  for i, r in sparse.items()}
+    places = build_sources(db, mats | recipe_items, buy_prices)
     gather, _ = _gather(inputs["gathering"], db)
     overrides = {int(k): v for k, v in inputs["path_overrides"].items()}
     meta = {"build": inputs["build"], "built": datetime.date.today().isoformat(),
@@ -198,6 +200,11 @@ def write_report(pack: dict, recipe_report: list[str], inputs: dict, sizes: dict
     spotless = [n for n in vendor_ids if not npcs.get(n, {}).get("spots")]
     lines += ["", f"## Vendors with no map spot ({len(spotless)} of {len(vendor_ids)})", ""]
     lines += [f"- {n} {npcs.get(n, {}).get('name') or '(no name)'}" for n in spotless] or ["- none"]
+    sold = [s for s in pack["sources"].values() if s.get("vendors")]
+    priced = sum(1 for s in sold if "vendorPrice" in s)
+    lines += ["", "## Vendor prices from the game table", "",
+              f"{len(sold)} vendor-sold items: {priced} with a vendorPrice, "
+              f"{len(sold) - priced} without (BuyPrice 0 or not in ItemSparse)."]
     passed, total = self_check(inputs["db"])
     lines += ["", "## Conversion self-check", "",
               f"{passed} of {total} NPCs with both spm and spw ({100 * passed / total:.1f}%) have "

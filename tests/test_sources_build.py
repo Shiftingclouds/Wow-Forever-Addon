@@ -126,3 +126,23 @@ def test_self_check_counts_npcs_whose_converted_spawn_matches_the_map_spot():
           "spw": {"c1": [[0, -9800.0, 0.0]], "c2": [[0, -9800.0, 0.0]]},
           "spf": {"Zones": ZONES}}
     assert self_check(db) == (1, 2)
+
+
+def test_vendor_price_from_the_game_table(db):
+    src = build_sources(db, {3371}, buy_prices={3371: (20, 5)})["sources"][3371]
+    assert src["vendorPrice"] == 4                           # ceil(20 / 5)
+    assert src["vendors"][0]["price"] == 4                   # per-vendor price unchanged (vendx)
+
+
+def test_no_vendor_price_without_vendors(db):
+    src = build_sources(db, {2589}, buy_prices={2589: (100, 1)})["sources"][2589]
+    assert "vendorPrice" not in src
+
+
+def test_no_vendor_price_when_buy_price_is_zero(db):
+    src = build_sources(db, {3371}, buy_prices={3371: (0, 5)})["sources"][3371]
+    assert "vendorPrice" not in src
+
+
+def test_vendor_stack_count_zero_counts_as_one(db):
+    assert build_sources(db, {2320}, buy_prices={2320: (10, 0)})["sources"][2320]["vendorPrice"] == 10

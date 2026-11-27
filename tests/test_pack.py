@@ -64,3 +64,4 @@ def test_real_pack_loads_in_lua_5_1():
     assert count(d.npcs) > 500 and count(d.maps) > 40
     assert count(d.trainers) >= 10
     assert d.recipes[2963].name == "Bolt of Linen Cloth"
+    assert d.sources[2320].vendorPrice == 10 and d.sources[3371].vendorPrice == 4

@@ -146,8 +146,12 @@ def self_check(db: dict) -> tuple[int, int]:
     return passed, total
 
 
-def build_sources(db: dict, item_ids: set[int]) -> dict:
+def build_sources(db: dict, item_ids: set[int],
+                  buy_prices: dict[int, tuple[int, int]] | None = None) -> dict:
+    """`buy_prices`: item -> (BuyPrice, VendorStackCount) from the game's ItemSparse table; an item
+    with vendors and a BuyPrice above 0 gets `vendorPrice`, the copper price of one unit."""
     places = Places(db)
+    buy_prices = buy_prices or {}
     sources: dict[int, dict] = {}
     for item in sorted(item_ids):
         src: dict = {}
@@ -160,6 +164,9 @@ def build_sources(db: dict, item_ids: set[int]) -> dict:
             vendors.append(entry)
         if vendors:
             src["vendors"] = vendors
+            buy, stack = buy_prices.get(item, (0, 1))
+            if buy > 0:
+                src["vendorPrice"] = math.ceil(buy / max(1, stack))
         for table, field, kind in (("drop", "drops", "npc"), ("skin", "skins", "npc"),
                                    ("odrop", "nodes", "obj")):
             flat = db.get(table, {}).get(item)
