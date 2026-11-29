@@ -92,6 +92,13 @@ UI.RegisterPage("zone", {
         for _, c in ipairs(f.chips) do c:MarkSelected(c.key == f.filter) end
         local items = {}
         if f.filter == "all" then
+            -- real steps from where you stand: flight paths, boats, the last walk
+            if not view.here then
+                for _, row in ipairs(ns.Travel.Rows({ map = id, x = view.center.x, y = view.center.y, name = view.title },
+                    ns.State.Get())) do
+                    items[#items + 1] = row
+                end
+            end
             ns.List.Section(items, "GATHERING HERE", gatherRows(view.gather))
         end
         for _, g in ipairs(GROUPS) do

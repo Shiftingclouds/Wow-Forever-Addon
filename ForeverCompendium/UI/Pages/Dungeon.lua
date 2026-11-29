@@ -131,6 +131,13 @@ UI.RegisterPage("dungeon", {
         drawMap(f)
 
         local items = {}
+        -- real steps to the entrance, unless you are inside already
+        if e and ns.Dungeon.Current() ~= id then
+            for _, row in ipairs(ns.Travel.Rows({ map = e.map, x = e.x, y = e.y, name = "the entrance of " .. rec.name },
+                ns.State.Get())) do
+                items[#items + 1] = row
+            end
+        end
         ns.List.Section(items, "BOSSES, IN ORDER", stepRows(view))
         local hints = {}
         for _, hint in ipairs(rec.hints or {}) do hints[#hints + 1] = { kind = "text", text = hint.text } end

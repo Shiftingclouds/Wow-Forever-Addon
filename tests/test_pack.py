@@ -142,7 +142,7 @@ def test_toc_names_the_data_files_in_order():
     import re
     base = [re.sub(r"_\d+$", "", f[:-4]) for f in _toc_files()]
     collapsed = [b for i, b in enumerate(base) if i == 0 or b != base[i - 1]]
-    assert collapsed == ["Meta", "Recipes", "Items", "Sources", "Places", "Dungeons"]
+    assert collapsed == ["Meta", "Recipes", "Items", "Sources", "Places", "Dungeons", "Travel"]
 
 
 @pytest.mark.skipif(not PACK.is_dir(), reason="ForeverCompendium_Data has not been built")
@@ -178,3 +178,17 @@ def test_the_data_addon_ships_the_dungeon_routes_licence():
     assert "Dungeons.lua" in (folder / "ForeverCompendium_Data.toc").read_text(encoding="utf-8")
     text = (folder / "LICENSE-ForeverDungeonRoutes.txt").read_text(encoding="utf-8")
     assert "MIT License" in text and "Checkov23" in text
+
+
+@pytest.mark.skipif(not PACK.is_dir(), reason="ForeverCompendium_Data has not been built")
+def test_real_pack_carries_the_flight_points_and_their_connections():
+    d, _ = _real_pack()
+    taxi = d["taxi"]
+    stormwind = taxi[2]
+    assert (stormwind.name, stormwind.c, stormwind.side) == ("Stormwind, Elwynn", 1415, "A")
+    assert len(list(taxi.keys())) >= 60
+    assert len(list(d["taxiPaths"][2].values())) >= 3, "Stormwind flies to several places"
+    kinds = {link.kind for link in d["travelLinks"].values()}
+    assert kinds == {"boat", "zeppelin", "tram"}
+    for link in d["travelLinks"].values():
+        assert taxi[link.a] is not None and taxi[link.b] is not None

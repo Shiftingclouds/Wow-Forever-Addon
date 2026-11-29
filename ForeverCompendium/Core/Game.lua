@@ -194,6 +194,31 @@ function Game.MapArt(uiMap)
         tileWidth = tw, tileHeight = th, width = w, height = h }
 end
 
+-- "Name-Realm" of the character, or nil.
+function Game.Character()
+    local ok, name = call("UnitName", "player")
+    if not ok or type(name) ~= "string" or name == "" then return nil end
+    local ok2, realm = call("GetRealmName")
+    return name .. "-" .. ((ok2 and type(realm) == "string") and realm or "")
+end
+
+-- The ids of the flight points the open flight map shows as known (where the
+-- character is, and everywhere reachable from there). Empty when no flight
+-- map is open or the client does not say.
+function Game.TaxiNodes()
+    local ids = {}
+    local ok, map = call("C_Map.GetBestMapForUnit", "player")
+    if not ok or not map then return ids end
+    local ok2, nodes = call("C_TaxiMap.GetAllTaxiNodes", map)
+    if not ok2 or type(nodes) ~= "table" then return ids end
+    for i = 1, #nodes do
+        local n = nodes[i]
+        -- state 2 is "unreachable": not learned, or no known way there
+        if type(n) == "table" and type(n.nodeID) == "number" and n.state ~= 2 then ids[#ids + 1] = n.nodeID end
+    end
+    return ids
+end
+
 -- The profession window is open between these two events.
 local windowOpen = false
 ns.On("TRADE_SKILL_SHOW", function() windowOpen = true end)

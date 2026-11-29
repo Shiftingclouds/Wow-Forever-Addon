@@ -53,6 +53,14 @@ UI.RegisterPage("npc", {
         f.lines[1]:SetText(view.sub)
         f.lines[2]:SetText("")
         local items = {}
+        -- real steps to the first place it is found
+        local first = view.places and view.places[1]
+        if first and first.map and first.x and first.y then
+            for _, row in ipairs(ns.Travel.Rows({ map = first.map, x = first.x, y = first.y, name = view.title },
+                ns.State.Get())) do
+                items[#items + 1] = row
+            end
+        end
         ns.List.Section(items, "WHERE", placeRows(view.places, view.title))
         ns.List.Section(items, "DROPS", itemRows(view.drops, chance))
         ns.List.Section(items, "SKINNING", itemRows(view.skins, chance))

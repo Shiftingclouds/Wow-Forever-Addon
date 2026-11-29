@@ -74,6 +74,15 @@ for _, event in ipairs({
     ns.On(event, scheduleRefresh)
 end
 
+-- A flight master's map is the only time the game lists the flight points
+-- the character knows: remember them for travel routes.
+ns.On("TAXIMAP_OPENED", function()
+    if ns.Travel and ns.Game and ns.Game.TaxiNodes then
+        local ids = ns.Game.TaxiNodes()
+        if #ids > 0 then ns.Travel.Learn(ids) end
+    end
+end)
+
 SLASH_FOREVERCOMPENDIUM1 = "/fc"
 -- /fc opens or closes the window; /fc minimap hides or shows the minimap
 -- button; /fc helper turns the profession helper off or on; /fc helper reset

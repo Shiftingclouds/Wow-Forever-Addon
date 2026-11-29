@@ -961,6 +961,154 @@ t[3371]={vendorPrice=4,vendors={{npc=66},{npc=777},{npc=843},{npc=844},{npc=958}
 t[250375]={drops={{npc=1134,pct=0},{npc=2975,pct=0}}}
 t[250376]={vendorPrice=1875,vendors={{npc=248196},{npc=256729}}}
 end)()
+D.taxi = D.taxi or {}
+;(function() local t = D.taxi
+t[2]={c=1415,name="Stormwind, Elwynn",side="A",x=-8832.8,y=478.6}
+t[4]={c=1415,name="Sentinel Hill, Westfall",side="A",x=-10628.9,y=1036.7}
+t[5]={c=1415,name="Lakeshire, Redridge",side="A",x=-9429.1,y=-2231.4}
+t[6]={c=1415,name="Ironforge, Dun Morogh",side="A",x=-4821.8,y=-1155.4}
+t[7]={c=1415,name="Menethil Harbor, Wetlands",side="A",x=-3792.3,y=-783.3}
+t[8]={c=1415,name="Thelsamar, Loch Modan",side="A",x=-5421.9,y=-2930}
+t[10]={c=1415,name="The Sepulcher, Silverpine Forest",side="H",x=478.9,y=1536.6}
+t[11]={c=1415,name="Undercity, Tirisfal",side="H",x=1568.6,y=268}
+t[12]={c=1415,name="Darkshire, Duskwood",side="A",x=-10515.5,y=-1261.7}
+t[13]={c=1415,name="Tarren Mill, Hillsbrad",side="H",x=-0.1,y=-859.9}
+t[14]={c=1415,name="Southshore, Hillsbrad",side="A",x=-711.5,y=-515.5}
+t[16]={c=1415,name="Refuge Pointe, Arathi",side="A",x=-1240.5,y=-2515.1}
+t[17]={c=1415,name="Hammerfall, Arathi",side="H",x=-916.3,y=-3496.9}
+t[18]={c=1415,name="Booty Bay, Stranglethorn",side="H",x=-14444.3,y=509.6}
+t[19]={c=1415,name="Booty Bay, Stranglethorn",side="A",x=-14473,y=464.1}
+t[20]={c=1415,name="Grom'gol, Stranglethorn",side="H",x=-12414.2,y=146.3}
+t[21]={c=1415,name="Kargath, Badlands",side="H",x=-6634,y=-2180.1}
+t[22]={c=1414,name="Thunder Bluff, Mulgore",side="H",x=-1197.2,y=29.7}
+t[23]={c=1414,name="Orgrimmar, Durotar",side="H",x=1677.6,y=-4315.7}
+t[25]={c=1414,name="Crossroads, The Barrens",side="H",x=-441.8,y=-2596.1}
+t[26]={c=1414,name="Auberdine, Darkshore",side="A",x=6341.4,y=557.7}
+t[27]={c=1414,name="Rut'theran Village, Teldrassil",side="A",x=8643.6,y=841}
+t[28]={c=1414,name="Astranaar, Ashenvale",side="A",x=2827.3,y=-289.2}
+t[29]={c=1414,name="Sun Rock Retreat, Stonetalon Mountains",side="H",x=966.6,y=1040.3}
+t[30]={c=1414,name="Freewind Post, Thousand Needles",side="H",x=-5407.7,y=-2414.3}
+t[31]={c=1414,name="Thalanaar, Feralas",side="A",x=-4491.9,y=-775.9}
+t[32]={c=1414,name="Theramore, Dustwallow Marsh",side="A",x=-3825.4,y=-4516.6}
+t[33]={c=1414,name="Stonetalon Peak, Stonetalon Mountains",side="A",x=2681.1,y=1461.7}
+t[37]={c=1414,name="Nijel's Point, Desolace",side="A",x=139.2,y=1325.8}
+t[38]={c=1414,name="Shadowprey Village, Desolace",side="H",x=-1767.6,y=3263.9}
+t[39]={c=1414,name="Gadgetzan, Tanaris",side="A",x=-7224,y=-3734.6}
+t[40]={c=1414,name="Gadgetzan, Tanaris",side="H",x=-7048.9,y=-3780.4}
+t[41]={c=1414,name="Feathermoon, Feralas",side="A",x=-4373.8,y=3338.6}
+t[42]={c=1414,name="Camp Mojache, Feralas",side="H",x=-4419.9,y=199.3}
+t[43]={c=1415,name="Aerie Peak, The Hinterlands",side="A",x=283.7,y=-2002.8}
+t[44]={c=1414,name="Valormok, Azshara",side="H",x=3661.5,y=-4390.4}
+t[45]={c=1415,name="Nethergarde Keep, Blasted Lands",side="A",x=-11112.2,y=-3435.7}
+t[48]={c=1414,name="Bloodvenom Post, Felwood",side="H",x=5068.4,y=-337.2}
+t[49]={c=1414,name="Moonglade",side="A",x=7458.5,y=-2487.2}
+t[52]={c=1414,name="Everlook, Winterspring",side="A",x=6799.2,y=-4742.4}
+t[53]={c=1414,name="Everlook, Winterspring",side="H",x=6813.1,y=-4611.1}
+t[55]={c=1414,name="Brackenwall Village, Dustwallow Marsh",side="H",x=-3147.4,y=-2842.2}
+t[56]={c=1415,name="Stonard, Swamp of Sorrows",side="H",x=-10457,y=-3279.2}
+t[58]={c=1414,name="Zoram'gar Outpost, Ashenvale",side="H",x=3374.7,y=997}
+t[61]={c=1414,name="Splintertree Post, Ashenvale",side="H",x=2302.4,y=-2524.6}
+t[62]={c=1414,name="Nighthaven, Moonglade",side="A",x=7793.6,y=-2403.5}
+t[63]={c=1414,name="Nighthaven, Moonglade",side="H",x=7787.7,y=-2404.1}
+t[64]={c=1414,name="Talrendis Point, Azshara",side="A",x=2722,y=-3880.6}
+t[65]={c=1414,name="Talonbranch Glade, Felwood",side="A",x=6205.9,y=-1949.6}
+t[66]={c=1415,name="Chillwind Camp, Western Plaguelands",side="A",x=931.3,y=-1430.1}
+t[67]={c=1415,name="Light's Hope Chapel, Eastern Plaguelands",side="A",x=2271.1,y=-5340.8}
+t[68]={c=1415,name="Light's Hope Chapel, Eastern Plaguelands",side="H",x=2327.4,y=-5286.9}
+t[69]={c=1414,name="Moonglade",side="H",x=7470.4,y=-2123.4}
+t[70]={c=1415,name="Flame Crest, Burning Steppes",side="H",x=-7504,y=-2187.5}
+t[71]={c=1415,name="Morgan's Vigil, Burning Steppes",side="A",x=-8364.6,y=-2738.4}
+t[72]={c=1414,name="Cenarion Hold, Silithus",side="H",x=-6811.4,y=836.7}
+t[73]={c=1414,name="Cenarion Hold, Silithus",side="A",x=-6761.8,y=772}
+t[74]={c=1415,name="Thorium Point, Searing Gorge",side="A",x=-6552.6,y=-1168.3}
+t[75]={c=1415,name="Thorium Point, Searing Gorge",side="H",x=-6554.9,y=-1100.1}
+t[76]={c=1415,name="Revantusk Village, The Hinterlands",side="H",x=-635.3,y=-4720.5}
+t[77]={c=1414,name="Camp Taurajo, The Barrens",side="H",x=-2380.7,y=-1882.7}
+t[79]={c=1414,name="Marshal's Refuge, Un'Goro Crater",side="B",x=-6113.8,y=-1142.7}
+t[80]={c=1414,name="Ratchet, The Barrens",side="B",x=-894.6,y=-3773}
+t[84]={c=1415,name="Plaguewood Tower, Eastern Plaguelands",side="B",x=2998.7,y=-3050.1}
+t[85]={c=1415,name="Northpass Tower, Eastern Plaguelands",side="B",x=3109.3,y=-4285.1}
+t[86]={c=1415,name="Eastwall Tower, Eastern Plaguelands",side="B",x=2499.2,y=-4742.9}
+t[87]={c=1415,name="Crown Guard Tower, Eastern Plaguelands",side="B",x=1857.6,y=-3658.5}
+t[559]={c=1414,name="Summit of Eternity, Mount Hyjal",side="B",x=5283.2,y=-3306.7}
+t[3203]={c=1415,name="Rog'mar, Riverglades",side="H",x=-7923.7,y=-4783}
+t[3206]={c=1415,name="zzOLDBolder'ok, Riverglades",side="H",x=-6554.9,y=-1100.1}
+t[3207]={c=1415,name="zzOLDRiverglades, Farholde Keep",side="A",x=-711.5,y=-515.5}
+t[3208]={c=1414,name="zzOLDPowderfuse Port, Riverglades",side="B",x=-894.6,y=-3773}
+t[3242]={c=1414,name="Tainted Foothills, Mount Hyjal",side="B",x=4393.5,y=-2836.4}
+t[3276]={c=1415,name="Farholde Keep, Riverglades",side="A",x=-9104.1,y=-4830.5}
+end)()
+D.taxiPaths = D.taxiPaths or {}
+;(function() local t = D.taxiPaths
+t[2]={4,5,6,12,19,45,71}
+t[4]={2,5,12,19}
+t[5]={2,4,12,71,3276}
+t[6]={2,7,8,14,16,43,66,67,74}
+t[7]={6,8,14,16}
+t[8]={6,7,16,3276}
+t[10]={11,13}
+t[11]={10,13,17,21,68,76}
+t[12]={2,4,5,19,45}
+t[13]={10,11,17,76}
+t[14]={6,7,16,43,66}
+t[16]={6,7,8,14,43}
+t[17]={11,13,21,76,3203}
+t[18]={20,21,56}
+t[19]={2,4,12}
+t[20]={18,21,56}
+t[21]={11,17,18,20,56,70,75,3203}
+t[22]={23,25,29,30,38,40,42,44,55,77}
+t[23]={22,25,40,44,48,53,55,61}
+t[25]={22,23,29,30,40,42,44,48,55,58,61,77,80}
+t[26]={27,28,32,33,37,41,49,64,65}
+t[27]={26}
+t[28]={26,33,64}
+t[29]={22,25,38}
+t[30]={22,25,40,42,77}
+t[31]={32,39,41}
+t[32]={26,31,37,39,64,80}
+t[33]={26,28,37}
+t[37]={26,32,33,41}
+t[38]={22,29,42}
+t[39]={31,32,73,79}
+t[40]={22,23,25,30,42,55,72,79}
+t[41]={26,31,37,73}
+t[42]={22,25,30,38,40,72}
+t[43]={6,14,16,66,67}
+t[44]={22,23,25,48,53,61}
+t[45]={2,12,71}
+t[48]={23,25,44,53,69}
+t[49]={26,52,65}
+t[52]={49,64,65,3242}
+t[53]={23,44,48,69,3242}
+t[55]={22,23,25,40}
+t[56]={18,20,21,70,3203}
+t[58]={25,61}
+t[61]={23,25,44,58}
+t[62]={27}
+t[63]={22}
+t[64]={26,28,32,52,65,80}
+t[65]={26,49,52,64}
+t[66]={6,14,43,67}
+t[67]={6,43,66}
+t[68]={11,76}
+t[69]={48,53}
+t[70]={21,56,75,3203}
+t[71]={2,5,45,74,3276}
+t[72]={40,42,79}
+t[73]={39,41,79}
+t[74]={6,71}
+t[75]={21,70}
+t[76]={11,13,17,68}
+t[77]={22,25,30}
+t[79]={39,40,72,73}
+t[80]={25,32,64}
+t[84]={85,86,87}
+t[559]={3242}
+t[3203]={17,21,56,70}
+t[3242]={52,53,559}
+t[3276]={5,8,71}
+end)()
 D.trainers = D.trainers or {}
 ;(function() local t = D.trainers
 t[129]={2326,2327,2329,2798,3181,3373,4211,4591,5150,5759,5939,5943,6094,12920,12939,251977,257007,257018}
@@ -975,6 +1123,18 @@ t[202]={1676,1702,2857,3290,3412,3494,4586,5174,5518,8126,8736,8738,10993,11017,
 t[333]={1317,3011,3345,3606,4213,4616,5157,5695,7949,11065,11066,11067,11068,11070,11071,11072,11073,11074,251978,257004,257020,266881}
 t[356]={1651,1680,1683,1700,2367,2834,3028,3179,3332,3607,4156,4573,5161,5493,5690,5938,5941,7946,12032,12961,14740,251992,255877,257008,260558}
 t[393]={1292,6287,6288,6289,6290,6291,6292,6295,6306,6387,7087,7088,7089,8144,12030,247227,257003,257024,267324,267327,267330,267333,267336}
+end)()
+D.travelLinks = D.travelLinks or {}
+;(function() local t = D.travelLinks
+t[1]={a=7,b=32,kind="boat",side="A"}
+t[2]={a=7,b=26,kind="boat",side="A"}
+t[3]={a=26,b=27,kind="boat",side="A"}
+t[4]={a=18,b=80,kind="boat",side="H"}
+t[5]={a=19,b=80,kind="boat",side="A"}
+t[6]={a=23,b=11,kind="zeppelin",side="H"}
+t[7]={a=23,b=20,kind="zeppelin",side="H"}
+t[8]={a=11,b=20,kind="zeppelin",side="H"}
+t[9]={a=2,b=6,kind="tram",side="A"}
 end)()
 D.usedIn = D.usedIn or {}
 ;(function() local t = D.usedIn

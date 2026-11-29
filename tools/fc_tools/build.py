@@ -13,7 +13,7 @@ import time
 from collections import Counter
 from pathlib import Path
 
-from fc_tools import dungeons, foreverdb, luaout, measure, wago, whatstraining
+from fc_tools import dungeons, foreverdb, luaout, measure, travel, wago, whatstraining
 from fc_tools.recipes import PROFESSIONS, Recipe, build_recipes
 from fc_tools.sources import build_sources, self_check, unlisted_nodes
 
@@ -36,6 +36,7 @@ FILES = {
     "Places.lua": ("npcs", "objs", "maps", "trainers", "npcDrops", "npcSkins", "npcSells",
                    "npcTrains", "mapGather", "mapNpcs"),
     "Dungeons.lua": ("dungeons", "dungeonByInstance"),
+    "Travel.lua": ("taxi", "taxiPaths", "travelLinks"),
 }
 
 
@@ -177,7 +178,25 @@ def assemble(inputs: dict, records: dict[int, Recipe], full: bool = True) -> dic
             "byProfession": by_profession, "byProduct": by_product, "usedIn": used_in,
             "items": items, "gather": gather, "pathOverrides": overrides, **places,
             **_dungeons(full),
+            **_travel(inputs["build"]),
             "_nameless_items": skipped}
+
+
+def _travel(build: str) -> dict:
+    """Flight points, their connections and the sea, air and rail links. The two game tables
+    (TaxiNodes, TaxiPath) are read from the download cache; fetch them with curl when they are
+    missing (wago.tools refuses Python's own downloader):
+        curl -L -o .cache/wago/<build>/TaxiNodes.csv "https://wago.tools/db2/TaxiNodes/csv?build=<build>"
+    Without them the pack has no travel data and pages fall back to a heading and a distance."""
+    nodes, paths = (WAGO_CACHE / build / f"{name}.csv" for name in ("TaxiNodes", "TaxiPath"))
+    if not (nodes.exists() and paths.exists()):
+        print(f"No TaxiNodes.csv / TaxiPath.csv in {WAGO_CACHE / build}: the pack gets no travel data.")
+        return {"taxi": {}, "taxiPaths": {}, "travelLinks": {}}
+    pack, missing = travel.assemble(wago.read_table(nodes), wago.read_table(paths),
+                                    _json(CONTENT / "travel_links.json")["links"])
+    if missing:
+        print("Travel links naming a flight point the game does not have (left out): " + ", ".join(missing))
+    return pack
 
 
 def _dungeons(full: bool) -> dict:

@@ -23,6 +23,7 @@ Core\ProfessionView.lua
 Core\HelperView.lua
 Core\CraftList.lua
 Core\Dungeon.lua
+Core\Travel.lua
 Core\Search.lua
 Core\Nav.lua
 Core\Waypoint.lua
