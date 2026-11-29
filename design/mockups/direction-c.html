@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Look C: Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&amp;family=Literata:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#0f1113}
+body{font:14px/1.5 system-ui,"Segoe UI",sans-serif;color:#c3c8ce;min-width:980px;padding-bottom:48px}
+.top{display:flex;gap:28px;align-items:baseline;padding:16px 40px;border-bottom:1px solid #26292e}
+.top h1{font-size:15px;font-weight:600;color:#fff}
+.top nav{display:flex;gap:18px}
+.top nav a{color:#9aa3ad;text-decoration:none;padding-bottom:3px;border-bottom:2px solid transparent}
+.top nav a:hover{color:#fff}
+.top nav a.here{color:#fff;border-bottom-color:#fff}
+.top .bd{margin-left:auto;display:flex;gap:6px;align-items:center;color:#9aa3ad}
+.top .bd button{font:inherit;color:#c3c8ce;background:#1c1f23;border:1px solid #33383f;padding:2px 10px;cursor:pointer}
+.top .bd button[aria-pressed=true]{color:#fff;border-color:#8b939c}
+.blurb{padding:14px 40px 0;max-width:78ch;color:#a7aeb6}
+.cap{padding:26px 40px 8px;font-weight:600;color:#e6e8eb}
+.cap small{font-weight:400;color:#8b939c;margin-left:8px;font-size:13px}
+.stage{padding:36px 40px;display:flex;justify-content:center;gap:28px;align-items:flex-start;background:linear-gradient(#202c38,#1b2018)}
+body.day .stage{background:linear-gradient(#8ea6b4,#a8975e)}
+:focus-visible{outline:2px solid var(--link,#fff);outline-offset:1px}
+
+/* the window, at its real size */
+.win{position:relative;flex:none;width:880px;height:580px;background:var(--bg);border:1px solid var(--edge);color:var(--text);
+  font:var(--fs) / 1.2 var(--body);display:grid;grid-template:32px 1fr / 160px 1fr;cursor:default}
+.bar{grid-column:1 / 3;display:flex;align-items:center;gap:8px;padding:0 8px 0 12px;background:var(--panel)}
+.bar .name{flex:1;font:16px var(--heading);white-space:nowrap}
+.search{width:220px;height:22px;display:flex;align-items:center;padding:0 8px;background:var(--bg);border:1px solid var(--border);color:var(--dim)}
+.search.typing{color:var(--text);border-color:var(--link)}
+.btn,.chip{font:var(--fs) var(--body);white-space:nowrap;cursor:pointer;flex:none}
+.btn{height:22px;padding:0 10px;color:var(--text);background:var(--btn);border:1px solid var(--btnb)}
+.btn:hover,.btn.hov{background:var(--btnh)}
+.btn.sel{color:var(--accent);border-color:var(--accent)}
+.chip{height:20px;padding:0 8px;color:var(--dim);background:transparent;border:1px solid var(--border)}
+.chip:hover,.chip.hov{color:var(--text);border-color:var(--dim)}
+.chip.on{color:var(--accent);border-color:var(--accent)}
+.nav{background:var(--panel);padding:8px;display:flex;flex-direction:column;gap:4px}
+.navb{height:22px;line-height:22px;padding:0 8px;color:var(--text);text-decoration:none;display:block}
+.navb:hover{background:var(--btnh)}
+.main{padding:8px 12px 4px;display:flex;flex-direction:column;min-width:0}
+.head{height:36px;display:flex;align-items:center;gap:12px;flex:none}
+.title{flex:1;font:20px var(--heading);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.strip{height:20px;margin-top:4px;display:flex;align-items:center;white-space:nowrap;overflow:hidden;flex:none}
+.seg{flex:none;line-height:18px}
+.seg + .seg{margin-left:8px;padding-left:8px;border-left:1px solid var(--border)}
+.seg.last{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.seg .ico{width:16px;height:16px;margin:0 4px;vertical-align:-3px}
+.suggest{height:22px;margin-top:4px;display:flex;gap:8px;align-items:center;flex:none}
+.page{flex:1;margin:8px 0;min-height:0;overflow:hidden}
+.foot{height:28px;display:flex;align-items:center;gap:8px;font-size:11px;color:var(--dim);flex:none}
+.foot span{flex:1}
+.lk{color:var(--link);text-decoration:none;cursor:pointer}
+.lk:hover{text-decoration:underline}
+.lk.q2{color:var(--q2)}
+.dim{color:var(--dim)}
+.ok{color:var(--good)}
+.short{color:var(--bad)}
+.ico{width:20px;height:20px;border:1px solid #77736b;margin-right:6px;vertical-align:-5px;flex:none}
+.ico.q2{border-color:#1eff00}
+
+/* page header and rows */
+.phead{padding:0 8px;flex:none}
+.phead.rec{height:48px}
+.phead.rec .l1{height:22px;display:flex;align-items:center}
+.phead.rec .l1 .it{flex:1}
+.phead.rec .l2{height:26px;display:flex;align-items:center}
+.phead.rec .l2 .sub{flex:1}
+.phead.prof{height:84px}
+.phead.prof .pl{height:18px;line-height:18px}
+.phead.prof .pbar{height:18px;display:flex;align-items:center}
+.pbar b{display:block;width:260px;height:6px;background:var(--alt);border:1px solid var(--border)}
+.pbar i{display:block;height:100%;background:var(--accent)}
+.phead.prof .pbtns{display:flex;gap:4px;margin-top:4px}
+.sk{display:flex}
+.sk b{width:36px;text-align:right;font-weight:400}
+.sk .o{color:var(--o)} .sk .y{color:var(--y)} .sk .g{color:var(--g)} .sk .x{color:var(--x)}
+.ruler{display:none}
+.row{height:24px;display:flex;align-items:center;padding:0 8px;white-space:nowrap}
+.row.colhead{display:none}
+.c-need{width:36px;flex:none}
+.c-item{width:190px;flex:none;overflow:hidden;text-overflow:ellipsis}
+.c-have{width:110px;flex:none}
+.c-src{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.row .chip{margin-left:8px}
+.rng{width:92px;flex:none;font-variant-numeric:tabular-nums}
+.row.sub{padding-left:100px;color:var(--dim)}
+
+/* loose pieces */
+.pieces{width:auto;height:auto;display:flex;grid-template:none;gap:28px;padding:16px;align-items:flex-start}
+.pieces .col{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.pieces .line{display:flex;gap:8px;align-items:center}
+.card{width:292px;background:var(--panel);border:1px solid var(--border);padding:8px}
+.card div{height:18px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .sm{font-size:11px;color:var(--dim)}
+
+.C{--bg:#dcd3bc;--edge:#1a140e;--panel:#33291f;--alt:#cfc5aa;--border:#a3977b;--text:#2a231a;--dim:#675c49;
+  --link:#27407f;--accent:#7a1f25;--good:#2c6e37;--bad:#a12a20;--q2:#1c751c;--o:#e3792f;--y:#e8c93c;--g:#69a64c;--x:#a8a295;
+  --btn:#cfc4a6;--btnb:#8f8266;--btnh:#c2b693;--fs:13px;--body:"Literata",Georgia,serif;--heading:"IM Fell English",Georgia,serif}
+.C .bar{background:linear-gradient(#3e3227,#2b2219);border-bottom:1px solid var(--edge)}
+.C .bar .name{font-size:19px;color:#eadfc7}
+.C .bar .btn{background:#4a3c2e;border-color:#6b5a45;color:#eadfc7}
+.C .bar .btn:hover{background:#574736}
+.C .bar .search{background:#e7dfca;border-color:var(--edge)}
+.C .nav{padding-right:0;gap:3px}
+.C .navb{color:#d2c5a6;background:#43362a;border:1px solid #5a4a39;border-right:0}
+.C .navb:hover{background:#4e4032}
+.C .navb.sel{background:var(--bg);color:var(--text);border-color:var(--bg)}
+.C .title{font-size:25px;line-height:1}
+.C .head{border-bottom:3px double var(--border)}
+.C .phead.rec .l1 .lk{font:17px var(--heading)}
+.C .sk b{width:36px;height:18px;line-height:18px;text-align:center;color:#2a231a;font-size:12px}
+.C .sk .o{background:var(--o);color:#2a231a} .C .sk .y{background:var(--y);color:#2a231a}
+.C .sk .g{background:var(--g);color:#2a231a} .C .sk .x{background:var(--x);color:#2a231a}
+.C .sk .cur{font-weight:600;outline:1px solid var(--text);outline-offset:1px}
+.C .row.h{font:italic 17px var(--heading);color:var(--accent)}
+.C .row.m,.C .row.t{border-bottom:1px solid #c4b99c}
+.C .rng{font-weight:600}
+.C .c-item{width:178px}
+.C .c-have{width:84px}
+.C .card{background:#e7dfca;border-color:#6b5f49}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-bar" viewBox="0 0 20 20"><rect width="20" height="20" fill="#1a1512"/><path d="M3 14 6 7h8l3 7z" fill="#b87333"/><path d="M6 7h8l-1 2H7z" fill="#e0a05a"/></symbol>
+<symbol id="i-flux" viewBox="0 0 20 20"><rect width="20" height="20" fill="#15181a"/><path d="M8 3h4v4l3 7a2 2 0 0 1-2 3H7a2 2 0 0 1-2-3l3-7z" fill="#cfc7a6"/><path d="M6.4 12h7.2l1 2.4a1.6 1.6 0 0 1-1.5 2.1H6.9a1.6 1.6 0 0 1-1.5-2.1z" fill="#8fb36a"/></symbol>
+<symbol id="i-pearl" viewBox="0 0 20 20"><rect width="20" height="20" fill="#14171d"/><circle cx="10" cy="10" r="6" fill="#d6d0e6"/><circle cx="8" cy="8" r="2" fill="#ffffff"/></symbol>
+<symbol id="i-stone" viewBox="0 0 20 20"><rect width="20" height="20" fill="#171615"/><path d="M4 12 6 6l6-2 4 4-1 7-7 1z" fill="#84847e"/><path d="M6 6l6-2 4 4-6 1z" fill="#b2b2aa"/></symbol>
+<symbol id="i-dagger" viewBox="0 0 20 20"><rect width="20" height="20" fill="#15171a"/><path d="M15 3l2 2-8 8-2-2z" fill="#c9ced6"/><path d="M5 10l5 5-1.2 1.2-5-5z" fill="#8a6a3a"/><path d="M6.5 13.5l-3 3" stroke="#e6e0ee" stroke-width="2.6" stroke-linecap="round"/></symbol>
+</defs></svg>
+
+<header class="top">
+  <h1>Forever Compendium: choosing the look</h1>
+  <nav><a href="direction-a.html">A Guildhall</a><a href="direction-b.html">B Slate</a><a href="direction-c.html" class=here>C Ledger</a></nav>
+  <div class="bd">Behind the window:
+    <button type="button" id="night" aria-pressed="true">Night</button>
+    <button type="button" id="day" aria-pressed="false">Day</button></div>
+</header>
+<p class="blurb"><strong style="color:#fff">Look C, Ledger.</strong> A light page inside a dark leather cover, like a craftsman's recipe book: old printed lettering for titles, ruled lines, ink-blue links. The only light option, so try it against the night backdrop too.</p>
+<div class="cap">A recipe page <small>the window at its real size, 880 by 580</small></div>
+<div class="stage">
+<div class="win C">
+  <div class="bar"><span class="name">Forever Compendium</span><div class="search">Search</div><button class="btn">Close</button></div>
+  <div class="nav"><a class="navb" href="#" onclick="return false">Suggested</a><a class="navb sel" href="#" onclick="return false">Crafting</a><a class="navb" href="#" onclick="return false">Professions</a><a class="navb" href="#" onclick="return false">Favourites</a><a class="navb" href="#" onclick="return false">Recent</a></div>
+  <div class="main">
+    <div class="head"><button class="btn">Back</button><div class="title">Pearl-handled Dagger</div><button class="chip on">Favourited</button></div>
+    <div class="strip"><span class="seg"><a class="lk" href="#" onclick="return false">Westfall · Sentinel Hill</a></span><span class="seg">Level 24</span><span class="seg"><a class="lk" href="#" onclick="return false">Blacksmithing 112</a></span><span class="seg"><a class="lk" href="#" onclick="return false">Mining 118</a></span><span class="seg">On: The Defias Brotherhood</span><span class="seg last"><a class="lk" href="#" onclick="return false">Need: 2</a><svg class="ico q2" aria-hidden="true"><use href="#i-pearl"/></svg><a class="lk q2" href="#" onclick="return false">Small Lustrous Pearl</a> · Dropped by <a class="lk" href="#" onclick="return false">Warsong Runner</a> (43%)</span></div>
+    <div class="suggest"><button class="chip">Blacksmithing 112 · next steps</button><button class="chip">Pearl-handled Dagger · 2 materials short</button><button class="chip">Mining 118 · where to gather</button></div>
+    <div class="page"><div class="phead rec"><div class="l1"><span class="it"><svg class="ico q2" aria-hidden="true"><use href="#i-dagger"/></svg><a class="lk q2" href="#" onclick="return false">Pearl-handled Dagger</a></span><button class="btn">Unpin</button></div><div class="l2"><span class="sub"><a class="lk" href="#" onclick="return false">Blacksmithing</a> · makes 1</span><span class="sk"><b class="o cur">85</b><b class="y">115</b><b class="g">130</b><b class="x">145</b></span><span class="ruler"><span>your skill 112</span><span class="track"><i class="o" style="width:72px">85</i><i class="y" style="width:36px">115</i><i class="g" style="width:36px">130</i><i class="x" style="width:36px">145</i><em style="left:64px"></em></span></span></div></div><div class="row h">You need</div><div class="row colhead"><span class="c-need">Need</span><span class="c-item">Material</span><span class="c-have">In your bags</span><span class="c-src">Where it comes from</span></div><div class="row m"><span class="c-need">6</span><span class="c-item"><svg class="ico q1" aria-hidden="true"><use href="#i-bar"/></svg><a class="lk" href="#" onclick="return false">Bronze Bar</a></span><span class="c-have ok">14/6</span><span class="c-src">Made with Mining: <a class="lk" href="#" onclick="return false">Smelt Bronze</a></span></div><div class="row m z"><span class="c-need">1</span><span class="c-item"><svg class="ico q1" aria-hidden="true"><use href="#i-flux"/></svg><a class="lk" href="#" onclick="return false">Strong Flux</a></span><span class="c-have ok">1/1</span><span class="c-src">Sold by <a class="lk" href="#" onclick="return false">Rizz Loosebolt</a>, <a class="lk" href="#" onclick="return false">Alterac Mountains</a></span><button class="chip">Show on map</button></div><div class="row m"><span class="c-need">2</span><span class="c-item"><svg class="ico q2" aria-hidden="true"><use href="#i-pearl"/></svg><a class="lk q2" href="#" onclick="return false">Small Lustrous Pearl</a></span><span class="c-have short">0/2</span><span class="c-src">Dropped by <a class="lk" href="#" onclick="return false">Warsong Runner</a> (43%)</span></div><div class="row m z"><span class="c-need">2</span><span class="c-item"><svg class="ico q1" aria-hidden="true"><use href="#i-stone"/></svg><a class="lk" href="#" onclick="return false">Coarse Grinding Stone</a></span><span class="c-have short">0/2</span><span class="c-src">Made with Blacksmithing: <a class="lk" href="#" onclick="return false">Coarse Grinding Stone</a></span></div><div class="row h">How you learn it</div><div class="row t"><span class="c-src">Trainer, skill 85 · costs 8s · nearest: <a class="lk" href="#" onclick="return false">Brikk Keencraft</a>, <a class="lk" href="#" onclick="return false">Stranglethorn Vale</a></span><button class="chip">Show on map</button></div><div class="row dim">Cost of materials: 20s · Some materials have no price</div></div>
+    <div class="foot"><span>Source: game data + ForeverDB · build 1.60.1.71139</span><button class="btn">Wowhead</button></div>
+  </div>
+</div></div>
+<div class="cap">A profession page</div>
+<div class="stage">
+<div class="win C">
+  <div class="bar"><span class="name">Forever Compendium</span><div class="search">Search</div><button class="btn">Close</button></div>
+  <div class="nav"><a class="navb" href="#" onclick="return false">Suggested</a><a class="navb" href="#" onclick="return false">Crafting</a><a class="navb sel" href="#" onclick="return false">Professions</a><a class="navb" href="#" onclick="return false">Favourites</a><a class="navb" href="#" onclick="return false">Recent</a></div>
+  <div class="main">
+    <div class="head"><button class="btn">Back</button><div class="title">Blacksmithing</div><button class="chip">Favourite</button></div>
+    <div class="strip"><span class="seg"><a class="lk" href="#" onclick="return false">Westfall · Sentinel Hill</a></span><span class="seg">Level 24</span><span class="seg"><a class="lk" href="#" onclick="return false">Blacksmithing 112</a></span><span class="seg"><a class="lk" href="#" onclick="return false">Mining 118</a></span><span class="seg">On: The Defias Brotherhood</span><span class="seg last"><a class="lk" href="#" onclick="return false">Need: 2</a><svg class="ico q2" aria-hidden="true"><use href="#i-pearl"/></svg><a class="lk q2" href="#" onclick="return false">Small Lustrous Pearl</a> · Dropped by <a class="lk" href="#" onclick="return false">Warsong Runner</a> (43%)</span></div>
+    <div class="suggest"><button class="chip">Blacksmithing 112 · next steps</button><button class="chip">Pearl-handled Dagger · 2 materials short</button><button class="chip">Mining 118 · where to gather</button></div>
+    <div class="page"><div class="phead prof"><div class="pl">your skill: 112 / 150</div><div class="pl dim">Cheapest by number of materials</div><div class="pbar"><b><i style="width:74.7%"></i></b></div><div class="pbtns"><button class="btn">Full path 1-300</button><button class="btn">All recipes</button><button class="btn sel">Trainers</button></div></div><div class="row h">Next steps</div><div class="row t"><span class="rng">112 → 125</span><span>Make 14 × <a class="lk" href="#" onclick="return false">Rough Bronze Leggings</a></span></div><div class="row sub"><span class="c-src">Learn it first: Trainer, skill 80 · costs 3s · nearest: <a class="lk" href="#" onclick="return false">Brikk Keencraft</a>, <a class="lk" href="#" onclick="return false">Stranglethorn Vale</a></span></div><div class="row h">Shopping list</div><div class="row m"><span class="c-item"><svg class="ico q1" aria-hidden="true"><use href="#i-bar"/></svg><a class="lk" href="#" onclick="return false">Bronze Bar</a></span><span class="c-src dim">have 14 / need 84</span></div><div class="row t"><span class="rng">125 → 127</span><span>Make 3 × <a class="lk" href="#" onclick="return false">Iron Buckle</a></span></div><div class="row sub"><span class="c-src">Learn it first: Trainer, skill 125 · costs 2s 50c · nearest: <a class="lk" href="#" onclick="return false">Brikk Keencraft</a>, <a class="lk" href="#" onclick="return false">Stranglethorn Vale</a></span></div><div class="row t"><span class="rng">127 → 135</span><span>Make 12 × <a class="lk" href="#" onclick="return false">Golden Skeleton Key</a></span></div><div class="row sub"><span class="c-src">Learn it first: Trainer, skill 125 · costs 2s 50c · nearest: <a class="lk" href="#" onclick="return false">Brikk Keencraft</a>, <a class="lk" href="#" onclick="return false">Stranglethorn Vale</a></span></div><div class="row h">Trainers</div><div class="row t"><span class="c-src"><a class="lk" href="#" onclick="return false">Brikk Keencraft</a>, <a class="lk" href="#" onclick="return false">Stranglethorn Vale</a></span><button class="chip">Show on map</button></div><div class="row t z"><span class="c-src"><a class="lk" href="#" onclick="return false">Aedi Thriceforged</a>, <a class="lk" href="#" onclick="return false">Zephras Isle</a></span><button class="chip">Show on map</button></div><div class="row t"><span class="c-src"><a class="lk" href="#" onclick="return false">Daeann Steelwind</a>, <a class="lk" href="#" onclick="return false">Zephras Isle</a></span><button class="chip">Show on map</button></div></div>
+    <div class="foot"><span>Source: game data + ForeverDB · build 1.60.1.71139</span></div>
+  </div>
+</div></div>
+<div class="cap">Small pieces <small>the hover card, buttons at rest, under the mouse and switched on, the search box in use</small></div>
+<div class="stage">
+<div class="win pieces C">
+  <div class="col">
+    <div class="card"><div><a class="lk q2" href="#" onclick="return false">Small Lustrous Pearl</a></div><div class="sm">Bags 0 · Bank 0</div>
+      <div>Dropped by Warsong Runner (43%)</div><div>Dropped by Warsong Scout (24%)</div>
+      <div>Dropped by Theramore Preserver (12%)</div><div class="sm">+7 more: click to see all</div></div>
+  </div>
+  <div class="col">
+    <div class="line"><button class="btn">Back</button><button class="btn hov">All recipes</button><button class="btn sel">Trainers</button></div>
+    <div class="line"><button class="chip">Favourite</button><button class="chip on">Favourited</button><button class="chip hov">Show on map</button></div>
+    <div class="line"><div class="search typing">linen</div></div>
+  </div>
+  <div class="col">
+    <div class="line"><span class="ok">14/6</span><span class="dim">enough in your bags</span></div>
+    <div class="line"><span class="short">0/2</span><span class="dim">still short</span></div>
+    <div class="line"><a class="lk" href="#" onclick="return false">A link to another page</a></div>
+    <div class="line"><svg class="ico q2" aria-hidden="true"><use href="#i-pearl"/></svg><a class="lk q2" href="#" onclick="return false">An uncommon item</a></div>
+  </div>
+</div></div>
+<p class="blurb">The item pictures here are stand-ins; the game supplies its own. Every name, number and place on these
+pages came out of the addon's real data for a level 24 blacksmith standing in Westfall.</p>
+<script>
+(function () {
+  var night = document.getElementById("night"), day = document.getElementById("day");
+  function set(isDay) {
+    document.body.classList.toggle("day", isDay);
+    day.setAttribute("aria-pressed", isDay); night.setAttribute("aria-pressed", !isDay);
+    try { localStorage.setItem("fc-backdrop", isDay ? "day" : "night"); } catch (e) {}
+  }
+  night.onclick = function () { set(false); };
+  day.onclick = function () { set(true); };
+  try { if (localStorage.getItem("fc-backdrop") === "day") set(true); } catch (e) {}
+})();
+</script>
+</body>
+</html>
