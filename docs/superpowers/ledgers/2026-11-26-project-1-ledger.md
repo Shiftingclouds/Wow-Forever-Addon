@@ -233,3 +233,51 @@ Final fix wave: re-review (opus): all findings addressed (Critical 1, Important 
 Final: minor (deferred): the search results page re-runs the search on every bag-update burst while open (3-11 ms); KnowsSpell costs up to three game calls per unknown recipe on each profession page build; a skill-line table with rank 0 and a positive cap counts as learned.
 RUN COMPLETE: Tasks 1-13, 15-20 and the final fix wave. Head bd13bdc. 476 tests pass. Task 14 (look) deferred by the owner.
 ```
+
+## Commit ids changed on 2026-11-28
+
+Before the first upload to GitHub the author name on every commit was replaced with the GitHub handle, which gives each commit a new id. File contents are unchanged. Ids quoted above are the old ones; this table maps them.
+
+| Old id | New id | Commit |
+|---|---|---|
+| 4c72b06 | 735f5b6 | docs: design and build plan for Forever Compendium |
+| a929bf1 | 27f4357 | chore: repository, Lua test harness, loadable addon |
+| b52ef2f | f6e8e50 | feat: default theme tokens |
+| bb1d12b | 607f3bb | feat: build recipe records from game tables |
+| 3f1d808 | c33d600 | feat: data addon built from game tables and ForeverDB |
+| fea0e5d | ee27a3c | feat: vendor price from the game's ItemSparse table |
+| 87ac226 | 52c1591 | fix: only listed gathering nodes count as nodes and zones |
+| 37556fb | 2da52ff | docs: amend plan for vendor prices and levelling cost rule |
+| 9b22593 | 8a65526 | feat: recipe lookups, difficulty colours, search |
+| 23a535d | 8cd6c52 | feat: where-to-get-it sources with nearest place |
+| 9c7dc5c | 9af496f | feat: material counts and optional Auctionator prices |
+| 0847e6d | 41a5b03 | feat: character state from guarded game reads |
+| 903d0b3 | beea80f | fix: coalescing test counts reads; report errors once per session |
+| 574cb9a | 08268d5 | feat: levelling path, suggestions, strip contents |
+| e641973 | 85d8e4d | feat: window shell, navigation, search, link box, minimap button |
+| 1a94a82 | a8646f1 | docs: add the profession window helper to the design and plan |
+| d7a7f72 | 0a58a3b | fix: buttons sized from full text width; credit Forever Dungeon Routes for the minimap button |
+| 2ed77da | 180dad9 | docs: add wiki-style linking tasks to the design and plan |
+| 03359ae | 7e5703f | feat: creature and zone data for linked pages |
+| b8d3b8e | 90a8989 | docs: full database coverage task; travel routes queued as the next project |
+| 23cd29a | 0ed7826 | feat: full database coverage for items and creatures |
+| 7f01b4a | 14ad45b | fix: drop recipes that depend on nameless items; non-zero exit when a limit is exceeded |
+| a30028c | 5475f59 | feat: links, item, creature and zone views, directions |
+| bf1295b | 4ece888 | feat: linked item, creature and zone pages with hover cards |
+| 096ef2f | 1cf44d3 | fix: hover card follows the item when a list scrolls under the mouse |
+| 0d13950 | 0b78a22 | feat: recipe page and crafting front page |
+| 7034f00 | 6a30d3d | fix: profession and taught-by item are links on the recipe page and crafting rows |
+| 11e14ba | f0bd9fc | test: replace a crafting assertion that could not fail |
+| 3135847 | b4a3c3b | feat: profession page with next steps and gathering |
+| ce2cce6 | 758ac53 | feat: You are here strip, suggested row, show on map |
+| 10ab5a7 | 1da7a38 | fix: open the map through C_Map, fall back from TomTom, quiet non-persistent TomTom waypoints |
+| f4f0a0e | 67ef21c | feat: profession window helper with craft button |
+| 1f0ebba | 2ab73c1 | fix: helper crafts in batches that never pass the recipe's useful range |
+| 1be1bcb | aa6e045 | fix: helper follows profession switches, guards the craft click, advises gatherers |
+| 8c09a32 | 0879dc2 | docs: acceptance checklist and README |
+| bb34b39 | ede1cbc | docs: correct build commands in README; make optional checks actionable |
+| 9ccbbde | 466431d | build: record the side a one-faction creature serves; learn-rule fixture |
+| eac41a7 | fcee4cd | fix: levelling path names only known or trainable recipes; faction, known-recipe and profession reads |
+| ba5e3f9 | 9c89f61 | fix: final review small findings; rebuilt data with creature sides; docs |
+| bd13bdc | 5b6ff16 | test: the real-pack faction check needs creatures with a side |
+| d5f535a | 615b9ba | docs: keep the build ledger with its rulings |
