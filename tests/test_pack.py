@@ -142,7 +142,7 @@ def test_toc_names_the_data_files_in_order():
     import re
     base = [re.sub(r"_\d+$", "", f[:-4]) for f in _toc_files()]
     collapsed = [b for i, b in enumerate(base) if i == 0 or b != base[i - 1]]
-    assert collapsed == ["Meta", "Recipes", "Items", "Sources", "Places"]
+    assert collapsed == ["Meta", "Recipes", "Items", "Sources", "Places", "Dungeons"]
 
 
 @pytest.mark.skipif(not PACK.is_dir(), reason="ForeverCompendium_Data has not been built")
@@ -157,3 +157,24 @@ def test_real_pack_recipes_only_use_named_items_and_lists_only_name_recipes():
     for table in ("byProfession", "byProduct", "usedIn"):
         for _, spells in d[table].items():
             assert all(d.recipes[s] is not None for s in spells.values()), table
+
+
+def test_fixture_carries_one_dungeon_for_the_guide(fc):
+    fc.data()
+    D = fc.ns.Data
+    assert list(D.dungeons.keys()) == ["deadmines"]
+    dm = D.dungeons.deadmines
+    assert dm.name == "Deadmines" and dm.instance == 36
+    assert [f.map for f in dm.floors.values()] == [291, 292]
+    assert dm.stops[1].name == "Rhahk'Zor" and dm.stops[3].note.startswith("Destroy the Shredder")
+    assert list(D.dungeonByInstance[36].values()) == ["deadmines"]
+
+
+def test_the_data_addon_ships_the_dungeon_routes_licence():
+    folder = ROOT / "ForeverCompendium_Data"
+    if not (folder / "ForeverCompendium_Data.toc").exists():
+        import pytest
+        pytest.skip("ForeverCompendium_Data is absent")
+    assert "Dungeons.lua" in (folder / "ForeverCompendium_Data.toc").read_text(encoding="utf-8")
+    text = (folder / "LICENSE-ForeverDungeonRoutes.txt").read_text(encoding="utf-8")
+    assert "MIT License" in text and "Checkov23" in text

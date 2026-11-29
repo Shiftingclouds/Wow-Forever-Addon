@@ -99,5 +99,7 @@ Every data file is stamped with the game build it was checked against (shown in 
 ## Credits and licence
 
 - The minimap button is adapted from Forever Dungeon Routes by Checkov23 (MIT licence). Its licence is in `ForeverCompendium/LICENSES/ForeverDungeonRoutes-MIT.txt`.
+- The dungeon routes, boss stops and notes, room names, floors and entrances come from Forever Dungeon Routes by Checkov23 (MIT licence). Its data files are kept unchanged in `vendor/forever-dungeon-routes`, and the data addon ships its licence as `LICENSE-ForeverDungeonRoutes.txt`. Its hand-drawn maps of the new Forever dungeons are not used; they belong to their artist.
+- Showing the player's position on a dungeon map uses the game's own position layer (`UnitPositionFrame`), a technique seen in OpenMap (MIT licence). No code was copied.
 - The fonts are Encode Sans Condensed and Encode Sans Semi Condensed by The Encode Project Authors, used unchanged under the SIL Open Font Licence 1.1. The licence is in `ForeverCompendium/Fonts/OFL.txt`.
 - Forever Compendium itself is licensed under GPL-3.0 (see `LICENSE`; the addon folder ships the same text as `ForeverCompendium/LICENSE.txt`).

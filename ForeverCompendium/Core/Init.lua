@@ -78,7 +78,8 @@ SLASH_FOREVERCOMPENDIUM1 = "/fc"
 -- /fc opens or closes the window; /fc minimap hides or shows the minimap
 -- button; /fc helper turns the profession helper off or on; /fc helper reset
 -- forgets where the helper was dragged, so it sits beside the profession window
--- again; /fc <text> opens the search results for text.
+-- again; /fc dungeon turns the dungeon guide off or on; /fc <text> opens the
+-- search results for text.
 -- Without the UI (it failed to load) /fc still answers with the version.
 SlashCmdList["FOREVERCOMPENDIUM"] = function(msg)
     local text = (msg or ""):match("^%s*(.-)%s*$")
@@ -91,6 +92,11 @@ SlashCmdList["FOREVERCOMPENDIUM"] = function(msg)
         ns.DB().helperPos = nil
         ns.Print("Profession helper position reset.")
         if ns.UI and ns.UI.Helper then ns.UI.Helper.Refresh() end
+    elseif text:lower() == "dungeon" then
+        local db = ns.DB()
+        db.dungeonGuide = db.dungeonGuide == false   -- on unless turned off
+        ns.Print(db.dungeonGuide and "Dungeon guide is on." or "Dungeon guide is off.")
+        if ns.UI and ns.UI.DungeonGuide then ns.UI.DungeonGuide.Check() end
     elseif not ns.UI then
         ns.Print("Forever Compendium " .. ns.VERSION)
     elseif text == "" then

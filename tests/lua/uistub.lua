@@ -334,6 +334,36 @@ function Frame:CreateFontString(name, layer)
     return t
 end
 
+function Frame:CreateLine(name, layer)
+    local t = newWidget("Line", name, self)
+    t.layer = layer
+    return t
+end
+function Frame:SetClipsChildren(on) self.clips = on end
+
+-- A line region: two end points given as offsets from an anchor.
+local Line = merge(Layered)
+function Line:SetStartPoint(point, rel, x, y) checkPoint(point); self.from = { point, rel, x or 0, y or 0 } end
+function Line:SetEndPoint(point, rel, x, y) checkPoint(point); self.to = { point, rel, x or 0, y or 0 } end
+function Line:SetThickness(n) self.thickness = n end
+function Line:SetColorTexture(r, g, b, a) self.color = { r, g, b, a } end
+
+-- The game's own position layer: it draws units on a map by itself. The stub
+-- records what it was asked to show. UIStub.noPositionLayer = true makes
+-- creating one fail, as on a client without it.
+local UnitPosition = merge(Frame)
+function UnitPosition:SetUiMapID(map) self.uiMap = map end
+function UnitPosition:GetUiMapID() return self.uiMap end
+function UnitPosition:ClearUnits() self.units, self.finalized = {}, false end
+function UnitPosition:AddUnit(unit, texture, width, height, r, g, b, a, sublevel, showFacing)
+    if type(unit) ~= "string" or type(width) ~= "number" then error("AddUnit(unit, texture, width, height, ...)", 2) end
+    self.units = self.units or {}
+    self.units[#self.units + 1] = { unit = unit, texture = texture, width = width, height = height,
+        color = { r, g, b, a }, sublevel = sublevel, showFacing = showFacing }
+end
+function UnitPosition:FinalizeUnits() self.finalized = true end
+function UnitPosition:IsProtected() return false end
+
 local Backdrop = {}
 function Backdrop:SetBackdrop(b) self.backdrop = b end
 function Backdrop:SetBackdropColor(r, g, b, a) self.backdropColor = { r, g, b, a } end
@@ -408,6 +438,8 @@ local TYPES = {
         "OnHorizontalScroll", "OnScrollRangeChanged")) },
     GameTooltip = { methods = GameTooltipType, scripts = merge(FRAME_SCRIPTS, set("OnTooltipCleared")) },
     Texture = { methods = Texture, scripts = REGION_SCRIPTS, region = true },
+    Line = { methods = Line, scripts = REGION_SCRIPTS, region = true },
+    UnitPositionFrame = { methods = UnitPosition, scripts = FRAME_SCRIPTS },
     FontString = { methods = FontString, scripts = REGION_SCRIPTS, region = true },
 }
 
@@ -473,6 +505,9 @@ function UIStub.FindButton(root, text)
 end
 
 function CreateFrame(frameType, name, parent, template)
+    if frameType == "UnitPositionFrame" and UIStub.noPositionLayer then
+        error("CreateFrame: Unknown frame type 'UnitPositionFrame'", 2)
+    end
     if template ~= nil and UIStub.missingTemplates[template] then
         error("CreateFrame: Couldn't find inherited node " .. tostring(template), 2)
     end
@@ -522,8 +557,32 @@ local function recordMap(name, ...)
 end
 
 function InCombatLockdown() return UIStub.inCombat end
+
+-- Dungeons. UIStub.instance = an instance ID while inside one; UIStub.subzone
+-- = the room name under the minimap; UIStub.units[unit] = true for group
+-- members that exist; UIStub.mapArt[uiMap] = { layerWidth, layerHeight,
+-- tileWidth, tileHeight, tiles = { fileIDs } } for floors the game has a map of.
+UIStub.instance, UIStub.subzone, UIStub.units, UIStub.mapArt, UIStub.bestMap = nil, "", {}, {}, nil
+function IsInInstance() return UIStub.instance ~= nil, UIStub.instance and "party" or "none" end
+function GetInstanceInfo()
+    if not UIStub.instance then return "Azeroth", "none", 0, "", 0, 0, false, 0 end
+    return "A Dungeon", "party", 1, "Normal", 5, 0, false, UIStub.instance
+end
+function GetSubZoneText() return UIStub.subzone end
+function UnitExists(unit) return UIStub.units[unit] and true or false end
 function OpenWorldMap(map) recordMap("OpenWorldMap", map) end
 C_Map = {
+    GetBestMapForUnit = function() return UIStub.bestMap end,
+    GetMapArtLayers = function(map)
+        local art = UIStub.mapArt[map]
+        if not art then return {} end
+        return { { layerWidth = art.layerWidth, layerHeight = art.layerHeight, tileWidth = art.tileWidth,
+            tileHeight = art.tileHeight } }
+    end,
+    GetMapArtLayerTextures = function(map, layer)
+        local art = UIStub.mapArt[map]
+        return art and layer == 1 and art.tiles or {}
+    end,
     OpenWorldMap = function(map) recordMap("C_Map.OpenWorldMap", map) end,
     CanSetUserWaypointOnMap = function(map)
         recordMap("CanSetUserWaypointOnMap", map)

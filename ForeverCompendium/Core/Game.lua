@@ -152,6 +152,48 @@ function Game.Zone()
     return zone
 end
 
+-- The ID of the instance the character is inside (GetInstanceInfo's eighth
+-- value), or nil outside one.
+function Game.Instance()
+    local ok, inside = call("IsInInstance")
+    if not ok or not inside then return nil end
+    local res = { call("GetInstanceInfo") }
+    if res[1] and type(res[9]) == "number" then return res[9] end
+    return nil
+end
+
+-- The room or area name the game shows under the minimap, or "".
+function Game.SubZone()
+    local ok, text = call("GetSubZoneText")
+    if ok and type(text) == "string" and text ~= "" then return text end
+    ok, text = call("GetMinimapZoneText")
+    if ok and type(text) == "string" then return text end
+    return ""
+end
+
+function Game.UnitExists(unit)
+    local ok, exists = call("UnitExists", unit)
+    return ok and exists and true or false
+end
+
+-- The game's own map picture of a map level, as tiles in rows:
+-- { tiles = { file IDs }, cols, rows, tileWidth, tileHeight, width, height },
+-- or nil when the game has no art for it.
+function Game.MapArt(uiMap)
+    local ok, layers = call("C_Map.GetMapArtLayers", uiMap)
+    local layer = ok and type(layers) == "table" and layers[1]
+    if type(layer) ~= "table" then return nil end
+    local w, h, tw, th = layer.layerWidth, layer.layerHeight, layer.tileWidth, layer.tileHeight
+    if not (type(w) == "number" and type(h) == "number" and type(tw) == "number" and type(th) == "number")
+        or w <= 0 or tw <= 0 or th <= 0 then
+        return nil
+    end
+    local ok2, tiles = call("C_Map.GetMapArtLayerTextures", uiMap, 1)
+    if not ok2 or type(tiles) ~= "table" or #tiles == 0 then return nil end
+    return { tiles = tiles, cols = math.ceil(w / tw), rows = math.ceil(h / th),
+        tileWidth = tw, tileHeight = th, width = w, height = h }
+end
+
 -- The profession window is open between these two events.
 local windowOpen = false
 ns.On("TRADE_SKILL_SHOW", function() windowOpen = true end)

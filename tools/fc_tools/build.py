@@ -13,7 +13,7 @@ import time
 from collections import Counter
 from pathlib import Path
 
-from fc_tools import foreverdb, luaout, measure, wago, whatstraining
+from fc_tools import dungeons, foreverdb, luaout, measure, wago, whatstraining
 from fc_tools.recipes import PROFESSIONS, Recipe, build_recipes
 from fc_tools.sources import build_sources, self_check, unlisted_nodes
 
@@ -25,6 +25,7 @@ FDB_CACHE = ROOT / ".cache" / "foreverdb"
 OUT_DIR = ROOT / "ForeverCompendium_Data"
 CONTENT = ROOT / "content"
 WT_LICENSE = ROOT / "vendor" / "whats-training" / "LICENSE"
+FDR_DIR = ROOT / "vendor" / "forever-dungeon-routes"   # Forever Dungeon Routes data files, MIT
 MAX_FILE_BYTES = 3_500_000  # a data file that would grow past this continues in <name>_2.lua, ...
 # file -> the FCData tables it holds, in load order
 FILES = {
@@ -34,6 +35,7 @@ FILES = {
     "Sources.lua": ("sources",),
     "Places.lua": ("npcs", "objs", "maps", "trainers", "npcDrops", "npcSkins", "npcSells",
                    "npcTrains", "mapGather", "mapNpcs"),
+    "Dungeons.lua": ("dungeons", "dungeonByInstance"),
 }
 
 
@@ -174,7 +176,15 @@ def assemble(inputs: dict, records: dict[int, Recipe], full: bool = True) -> dic
             "recipes": {s: _recipe_record(r) for s, r in records.items()},
             "byProfession": by_profession, "byProduct": by_product, "usedIn": used_in,
             "items": items, "gather": gather, "pathOverrides": overrides, **places,
+            **_dungeons(full),
             "_nameless_items": skipped}
+
+
+def _dungeons(full: bool) -> dict:
+    """The dungeon guide's tables, from the vendored Forever Dungeon Routes data; the test
+    fixture carries one dungeon."""
+    built = dungeons.assemble(FDR_DIR, only=None if full else {"deadmines"})
+    return {"dungeons": built, "dungeonByInstance": dungeons.by_instance(built)}
 
 
 def write_addon(pack: dict, inputs: dict, out_dir: Path = OUT_DIR) -> dict[str, int]:
@@ -199,6 +209,7 @@ def write_addon(pack: dict, inputs: dict, out_dir: Path = OUT_DIR) -> dict[str, 
     for lic in foreverdb.licence_files(inputs["fdb_dir"]):
         shutil.copyfile(lic, out_dir / lic.name)
     shutil.copyfile(WT_LICENSE, out_dir / "LICENSE-WhatsTraining.txt")
+    shutil.copyfile(FDR_DIR / "LICENSE.txt", out_dir / "LICENSE-ForeverDungeonRoutes.txt")
     return {p.name: p.stat().st_size for p in sorted(out_dir.iterdir())}
 
 

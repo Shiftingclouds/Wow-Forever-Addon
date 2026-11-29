@@ -20,6 +20,7 @@ local NAV = {
     { label = "Suggested", page = "home" },
     { label = "Crafting", page = "crafting" },
     { label = "Professions", page = "professions" },
+    { label = "Dungeons", page = "dungeons" },
     { label = "Favourites", page = "favourites" },
     { label = "Recent", page = "recent" },
 }

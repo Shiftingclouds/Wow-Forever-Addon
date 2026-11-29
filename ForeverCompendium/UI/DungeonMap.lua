@@ -1,0 +1,206 @@
+local ADDON, ns = ...
+
+-- A dungeon floor drawn as a map: the game's own map art, the route, the
+-- bosses as numbered markers, and where the player and the group stand.
+--
+-- An addon cannot read the player's position inside a dungeon. The game can
+-- draw it, though: a "UnitPositionFrame" is a map layer of the game's own
+-- that shows units where they stand on a given map. One is laid exactly over
+-- this map, so the marker appears on our route without the addon ever
+-- learning where it is. (The technique is the one OpenMap uses, MIT licence.)
+-- It needs the game to have a map of the floor; where it has none, or the
+-- layer cannot be made, the map says so and the route is still drawn.
+local UI = ns.UI or {}
+ns.UI = UI
+local Map = {}
+UI.DungeonMap = Map
+
+local ASPECT = 668 / 1002                       -- height / width of every floor map
+local DOT = "Interface\\WorldMap\\WorldMapPartyIcon"   -- a round marker, not a pointing arrow
+local PLAYER_SIZE, GROUP_SIZE, MARKER = 18, 12, 16
+local NO_MAP = "The game has no map of this floor, so your position cannot be shown: follow the steps."
+local NO_LAYER = "The game will not draw your position here: follow the steps."
+
+local function floorInfo(view, floor)
+    for i = 1, #view.floors do
+        if view.floors[i].map == floor then return view.floors[i] end
+    end
+    return nil
+end
+
+-- The game's map art, as a grid of tiles scaled to the map's width.
+local function drawArt(m, art)
+    local count = 0
+    if art then
+        local scale = m:GetWidth() / art.width
+        local size = art.tileWidth * scale
+        for i = 1, #art.tiles do
+            local tile = m.tiles[i]
+            if not tile then
+                tile = m:CreateTexture(nil, "BACKGROUND")
+                m.tiles[i] = tile
+            end
+            local col, row = (i - 1) % art.cols, math.floor((i - 1) / art.cols)
+            tile:ClearAllPoints()
+            tile:SetPoint("TOPLEFT", m, "TOPLEFT", col * size, -row * art.tileHeight * scale)
+            tile:SetSize(size, art.tileHeight * scale)
+            tile:SetTexture(art.tiles[i])
+            tile:Show()
+            count = i
+        end
+    end
+    for i = count + 1, #m.tiles do m.tiles[i]:Hide() end
+    m.card:SetShown(art == nil)   -- a plain card behind the route when there is no art
+end
+
+-- The route lines of this floor: the main route bright, side paths dim.
+local function drawRoute(m, view, floor)
+    local W = ns.Widgets
+    local w, h = m:GetWidth(), m:GetHeight()
+    local used = 0
+    for _, path in ipairs(view.paths) do
+        if path.floor == floor then
+            local main = path.kind == "main"
+            local pts = path.pts
+            for j = 1, #pts - 3, 2 do
+                used = used + 1
+                local line = m.lines[used]
+                if not line then
+                    line = m:CreateLine(nil, "ARTWORK")
+                    m.lines[used] = line
+                end
+                line:SetStartPoint("TOPLEFT", m, pts[j] * w, -pts[j + 1] * h)
+                line:SetEndPoint("TOPLEFT", m, pts[j + 2] * w, -pts[j + 3] * h)
+                line:SetThickness(main and 2 or 1)
+                line:SetColorTexture(W.Color(main and "accent" or "textDim"))
+                line:Show()
+            end
+        end
+    end
+    for i = used + 1, #m.lines do m.lines[i]:Hide() end
+end
+
+local function buildMarker(m)
+    local W = ns.Widgets
+    local k = CreateFrame("Frame", nil, m)
+    k:SetSize(MARKER, MARKER)
+    k.shape = W.Rounded(k, "tag", "bg", "btnBorder")
+    k.label = W.Text(k, "")
+    W.Font(k.label, "strong", "small")
+    k.label:SetPoint("CENTER", k, "CENTER", 0, 0)
+    return k
+end
+
+-- The stops on this floor, numbered as in the step list: done ones green,
+-- the next one bright, the rest plain.
+local function drawStops(m, view, floor)
+    local W = ns.Widgets
+    local w, h = m:GetWidth(), m:GetHeight()
+    local used = 0
+    for _, step in ipairs(view.steps) do
+        if step.floor == floor then
+            used = used + 1
+            local k = m.markers[used]
+            if not k then
+                k = buildMarker(m)
+                m.markers[used] = k
+            end
+            k.done, k.target = step.done, step.index == view.target
+            k.label:SetText(tostring(step.index))
+            if k.done then
+                k.shape:Color("bg", "okLine")
+                k.label:SetTextColor(W.Color("good"))
+            elseif k.target then
+                k.shape:Color("accent", "white")
+                k.label:SetTextColor(W.Color("bg"))
+            else
+                k.shape:Color("bg", "btnBorderHover")
+                k.label:SetTextColor(W.Color("text"))
+            end
+            k:ClearAllPoints()
+            k:SetPoint("CENTER", m, "TOPLEFT", step.x * w, -step.y * h)
+            k:Show()
+        end
+    end
+    for i = used + 1, #m.markers do m.markers[i]:Hide() end
+end
+
+-- Ask the game to draw the player and the group on this floor's map. True
+-- when it is doing so.
+local function drawPosition(m, floor)
+    if not m.position and not m.positionFailed then
+        local ok, layer = pcall(CreateFrame, "UnitPositionFrame", nil, m)
+        if ok and layer then
+            m.position = layer
+            pcall(function()
+                layer:SetAllPoints(m)
+                layer:EnableMouse(false)
+                layer:SetFrameLevel(m:GetFrameLevel() + 10)   -- over the route and the markers
+            end)
+        else
+            m.positionFailed = true
+        end
+    end
+    local layer = m.position
+    if not layer then return false end
+    local W = ns.Widgets
+    local ok = pcall(function()
+        layer:SetUiMapID(floor)
+        layer:ClearUnits()
+        local r, g, b = W.Color("warn")
+        layer:AddUnit("player", DOT, PLAYER_SIZE, PLAYER_SIZE, r, g, b, 1, 7, false)
+        r, g, b = W.Color("accent")
+        for i = 1, 4 do
+            local unit = "party" .. i
+            if ns.Game.UnitExists(unit) then
+                layer:AddUnit(unit, DOT, GROUP_SIZE, GROUP_SIZE, r, g, b, 1, 6, false)
+            end
+        end
+        layer:FinalizeUnits()
+        layer:Show()
+    end)
+    if not ok then
+        pcall(layer.Hide, layer)
+        m.position, m.positionFailed = nil, true
+    end
+    return ok
+end
+
+-- Draw floor `floor` of a Dungeon view (Dungeon.View or Dungeon.Preview).
+local function draw(m, view, floor)
+    m.floor = floor
+    local info = floorInfo(view, floor)
+    local art = info and not info.picture and ns.Game.MapArt(floor) or nil
+    drawArt(m, art)
+    drawRoute(m, view, floor)
+    drawStops(m, view, floor)
+    local shown = false
+    if art then
+        shown = drawPosition(m, floor)
+    elseif m.position then
+        m.position:Hide()
+    end
+    m.where:SetText(art and NO_LAYER or NO_MAP)
+    m.where:SetShown(not shown)
+end
+
+-- A map `width` wide (its height follows). Methods: Draw(view, floor).
+-- Fields: floor, tiles, lines, markers, position (the game's layer, or nil),
+-- where (the line shown when the position cannot be drawn).
+function Map.Create(parent, width)
+    local W, S = ns.Widgets, ns.Theme.space
+    local m = CreateFrame("Frame", nil, parent)
+    m:SetSize(width, width * ASPECT)
+    m:SetClipsChildren(true)
+    m.card = CreateFrame("Frame", nil, m)
+    m.card:SetAllPoints(m)
+    m.card.shape = W.Rounded(m.card, "card", "panel", "edgeTop")
+    m.tiles, m.lines, m.markers = {}, {}, {}
+    m.where = W.Text(m, "", true)
+    W.Font(m.where, "body", "small")
+    m.where:SetPoint("BOTTOMLEFT", m, "BOTTOMLEFT", S.s, S.xs)
+    m.where:SetPoint("BOTTOMRIGHT", m, "BOTTOMRIGHT", -S.s, S.xs)
+    m.where:SetWordWrap(true)
+    m.Draw = draw
+    return m
+end

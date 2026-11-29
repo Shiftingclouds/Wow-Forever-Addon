@@ -106,6 +106,22 @@ The strip is the single line along the bottom of the window, to the right of the
 - [ ] Open a material you carry, such as a cloth. `USED IN, AT YOUR SKILL` lists the recipes you know (with their colour) or can learn now; the `All uses` button adds the rest, each saying `needs <profession> <skill>` or `not your profession`.
 - [ ] Open a city's zone page. People are grouped as `TRAINERS`, `VENDORS` and `CREATURES` with a count, and each line says what the person is for (`Sells Coarse Thread, Fine Thread, +3 more`). Those useful to your professions come first and end with `(for <profession>)`. The `Trainers`, `Vendors` and `Creatures` buttons narrow the page.
 
+## The dungeon guide (added 2026-11-29)
+
+Use a classic dungeon such as Deadmines or Ragefire Chasm.
+
+- [ ] Walk in. A panel appears with the dungeon's name, `0 / N bosses`, the first boss, and a map of the floor with the route and numbered boss markers.
+- [ ] **The important one:** is there a round marker on that map where you are standing, and does it move as you walk? If there is no marker, read the small line at the bottom of the map and tell me what it says.
+- [ ] Is the map picture the right one for the dungeon, and does the route line follow the corridors you can walk?
+- [ ] Kill the first boss. Its marker turns green, the count goes up, and the panel moves to the next boss with `Go:` and, for some bosses, `Tip:`.
+- [ ] `Done, next step` ticks a boss by hand; `Back` undoes it.
+- [ ] In a dungeon with named rooms (Deadmines: the Mast Room), the panel says `You are in: Mast Room` when you enter it.
+- [ ] Walk onto the next floor of a dungeon. After the boss before it is ticked, the map changes to that floor.
+- [ ] With a group: do the other players show as smaller markers?
+- [ ] The `x` hides the panel until you next enter a dungeon. `/fc dungeon` turns it off and on.
+- [ ] Click `Dungeons` in the Compendium's menu, then a dungeon. It lists every boss in order and shows the map; `Show on map` marks the entrance on the world map.
+- [ ] In one of the new Forever dungeons the panel shows the steps but no map picture and no marker. That is expected for now.
+
 ## The look
 
 The window should match `design\mockups\chosen-look.html` (open it in a browser to compare).
