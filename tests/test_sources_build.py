@@ -366,3 +366,35 @@ def test_source_record_names_the_hand_entered_gathering_skills(tmp_path):
     assert len(entry) == 1
     assert "Classic" in entry[0]["feeds"] + entry[0]["licence"] and "by hand" in entry[0]["note"]
     assert "not rechecked" in entry[0]["note"]
+
+
+def _sparse_row(name, quality, sell="", slot=""):
+    return {"Display_lang": name, "OverallQualityID": str(quality), "SellPrice": sell, "InventoryType": slot}
+
+
+def test_items_carry_what_a_vendor_pays_and_whether_they_disenchant():
+    """Owner request 2026-11-29: show what a craft sells for and whether it can be disenchanted."""
+    from fc_tools.build import assemble_items
+    sparse = {
+        1: _sparse_row("Silk Cloth", 1, sell="150", slot="0"),
+        2: _sparse_row("Green Silk Armor", 2, sell="2500", slot="5"),      # uncommon chest: disenchants
+        3: _sparse_row("White Linen Shirt", 1, sell="20", slot="4"),       # common: never
+        4: _sparse_row("Stylish Green Shirt", 2, sell="900", slot="4"),    # a shirt: never, whatever its quality
+        5: _sparse_row("Small Silk Pack", 2, sell="2000", slot="18"),      # a bag: never
+        6: _sparse_row("Quest Thing", 1, sell="0", slot="0"),
+        7: _sparse_row("Old Table Row", 3),                                 # columns empty
+    }
+    items = assemble_items({"item": {}}, sparse, extra=range(1, 8), all_items=False)
+    assert items[1] == {"name": "Silk Cloth", "quality": 1, "sell": 150}
+    assert items[2] == {"name": "Green Silk Armor", "quality": 2, "sell": 2500, "de": True}
+    assert items[3] == {"name": "White Linen Shirt", "quality": 1, "sell": 20}
+    assert items[4] == {"name": "Stylish Green Shirt", "quality": 2, "sell": 900}
+    assert items[5] == {"name": "Small Silk Pack", "quality": 2, "sell": 2000}
+    assert items[6] == {"name": "Quest Thing", "quality": 1}
+    assert items[7] == {"name": "Old Table Row", "quality": 3}
+
+
+def test_a_table_without_the_new_columns_still_builds():
+    from fc_tools.build import assemble_items
+    sparse = {1: {"Display_lang": "Silk Cloth", "OverallQualityID": "1"}}
+    assert assemble_items({"item": {}}, sparse, extra=[1], all_items=False)[1] == {"name": "Silk Cloth", "quality": 1}

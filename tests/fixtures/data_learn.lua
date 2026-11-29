@@ -21,19 +21,19 @@ t[186]={{name="Copper Vein",skill=1},{name="Tin Vein",skill=65},{name="Incendici
 end)()
 D.items = D.items or {}
 ;(function() local t = D.items
-t[765]={name="Silverleaf",quality=1}
-t[785]={name="Mageroyal",quality=1}
-t[2447]={name="Peacebloom",quality=1}
-t[2449]={name="Earthroot",quality=1}
-t[2454]={name="Elixir of Minor Strength",quality=1,req=1}
-t[2455]={name="Minor Mana Potion",quality=1,req=5}
-t[3356]={name="Kingsblood",quality=1}
-t[3371]={name="Empty Vial",quality=1}
-t[5997]={name="Elixir of Minor Defense",quality=1,req=1}
-t[250339]={name="Minor Mageblood Elixir",quality=1,req=5}
-t[250340]={name="Lesser Mageblood Elixir",quality=1,req=25}
+t[765]={name="Silverleaf",quality=1,sell=10}
+t[785]={name="Mageroyal",quality=1,sell=20}
+t[2447]={name="Peacebloom",quality=1,sell=10}
+t[2449]={name="Earthroot",quality=1,sell=20}
+t[2454]={name="Elixir of Minor Strength",quality=1,req=1,sell=20}
+t[2455]={name="Minor Mana Potion",quality=1,req=5,sell=10}
+t[3356]={name="Kingsblood",quality=1,sell=30}
+t[3371]={name="Empty Vial",quality=1,sell=1}
+t[5997]={name="Elixir of Minor Defense",quality=1,req=1,sell=5}
+t[250339]={name="Minor Mageblood Elixir",quality=1,req=5,sell=25}
+t[250340]={name="Lesser Mageblood Elixir",quality=1,req=25,sell=50}
 t[250375]={name="Recipe: Minor Mageblood Elixir",quality=1,req=1}
-t[250376]={name="Recipe: Lesser Mageblood Elixir",quality=1,req=1}
+t[250376]={name="Recipe: Lesser Mageblood Elixir",quality=1,req=1,sell=375}
 end)()
 D.mapGather = D.mapGather or {}
 ;(function() local t = D.mapGather
@@ -144,7 +144,7 @@ end)()
 D.meta = D.meta or {}
 ;(function() local t = D.meta
 t.build="1.60.1.71139"
-t.built="2026-11-26"
+t.built="2026-11-29"
 t.foreverdb="20e125359d02111d"
 end)()
 D.npcDrops = D.npcDrops or {}

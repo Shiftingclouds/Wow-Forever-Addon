@@ -97,6 +97,15 @@ The strip is the single line along the bottom of the window, to the right of the
 - [ ] Close the profession window. The panel disappears.
 - [ ] Type `/fc helper`. Chat says `Profession helper is off.` and the panel stops appearing. Type `/fc helper` again. Chat says `Profession helper is on.` and the panel returns when you open a profession window.
 
+## Advice and filters (added after the first in-game session, 2026-11-29)
+
+- [ ] Open your profession's page. The next steps read like a levelling guide: one recipe for a stretch of skill, then the next, never back to an earlier one. Under the skill line it says `Cheapest and easiest, by auction and vendor prices` (with Auctionator) or `by vendor prices and estimated values` (without).
+- [ ] The path starts with the material your profession makes for itself where there is one (bolts of cloth for a tailor), and does not ask for things another profession has to make for you, or for rare drops, when a plainer recipe is available. Tell me any step that looks wrong, with your skill at the time.
+- [ ] Click `Crafting`. It opens on your own profession, on `Gives skill`: only recipes you can make from your bags right now that still give a skill point. `Can make now`, `Recipes I know` and `All recipes` widen the list. `All professions` lists every recipe in the game.
+- [ ] Each row shows how many you can make (`3x`), what one craft sells for (`auction` when Auctionator has a price, else `vendor`), and `Disenchants` when the product can be disenchanted. Compare two or three sell values with the game.
+- [ ] Open a material you carry, such as a cloth. `USED IN, AT YOUR SKILL` lists the recipes you know (with their colour) or can learn now; the `All uses` button adds the rest, each saying `needs <profession> <skill>` or `not your profession`.
+- [ ] Open a city's zone page. People are grouped as `TRAINERS`, `VENDORS` and `CREATURES` with a count, and each line says what the person is for (`Sells Coarse Thread, Fine Thread, +3 more`). Those useful to your professions come first and end with `(for <profession>)`. The `Trainers`, `Vendors` and `Creatures` buttons narrow the page.
+
 ## The look
 
 The window should match `design\mockups\chosen-look.html` (open it in a browser to compare).

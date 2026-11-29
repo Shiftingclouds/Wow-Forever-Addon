@@ -108,7 +108,7 @@ def test_skinning_and_fishing(fc_gather, state):
 def test_cost_mode(fc, state):
     fc.game(BagCount=lambda i: 0, TotalCount=lambda i: 0, KnowsSpell=lambda s: s in (2963, 2387))
     s = state(professions=[(197, "Tailoring", 1, 75)])
-    assert fc.ns.ProfessionView.Build(197, s).costMode == "count"
+    assert fc.ns.ProfessionView.Build(197, s).costMode == "estimate"
     fc.lua.execute(AUCTIONATOR)
     assert fc.ns.ProfessionView.Build(197, s).costMode == "price"
 

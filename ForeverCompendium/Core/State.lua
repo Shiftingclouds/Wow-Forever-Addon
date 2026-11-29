@@ -88,6 +88,11 @@ function State.Profession(skillLine)
 end
 
 -- { [spellID] = true } for this profession's recipes the character knows.
+-- Does the character know this one recipe? (State.Known asks about a whole profession.)
+function State.Knows(spell)
+    return read("KnowsSpell", false, spell) and true or false
+end
+
 function State.Known(skillLine)
     local known = {}
     local data = ns.Data

@@ -101,12 +101,13 @@ def test_zone_view_and_directions(fc, state):
 
 def test_zone_npc_roles_sorted(fc, state):
     roles = lambda: [(r.npc, r.role) for r in fc.ns.EntityView.Zone(1429, state()).npcs.values()]
-    assert roles() == [(1, "vendor"), (2, "vendor")]
+    # trainers first (2 also teaches Tailoring), then vendors, then creatures; by name within each
+    assert roles() == [(2, "vendor"), (1, "vendor")]
     fc.ns.Data.mapNpcs[1429] = fc.lua.table_from([7, 2, 1])
-    assert roles() == [(1, "vendor"), (2, "vendor"), (7, "drops items")]
+    assert roles() == [(2, "vendor"), (1, "vendor"), (7, "drops items")]
     fc.ns.Data.npcSells[1] = None
     fc.ns.Data.npcTrains[1] = 197
-    assert roles() == [(2, "vendor"), (1, "trainer"), (7, "drops items")]
+    assert roles() == [(1, "trainer"), (2, "vendor"), (7, "drops items")]
 
 
 def test_directions_same_continent_with_a_missing_rect(fc, state):
@@ -201,7 +202,7 @@ def test_zone_lists_the_other_sides_vendors_and_trainers_last(fc, state):
     # 7 only drops items: never marked or moved
     assert rows("A") == [(2, "vendor"), (7, "drops items"), (1, "vendor (Horde)")]
     assert rows("H") == [(1, "vendor"), (7, "drops items"), (2, "vendor (Alliance)")]
-    assert rows(None) == [(1, "vendor"), (2, "vendor"), (7, "drops items")]
+    assert rows(None) == [(2, "vendor"), (1, "vendor"), (7, "drops items")]   # 2 is a trainer too: trainers first
 
 
 # Final fix, small 3: the continent is the top of the chain below the world map ---------------

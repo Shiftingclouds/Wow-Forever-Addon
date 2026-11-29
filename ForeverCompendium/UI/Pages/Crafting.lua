@@ -1,84 +1,94 @@
 local ADDON, ns = ...
 
--- The crafting front page: what you can make right now from what is in your
--- bags, then every recipe, narrowed by a profession chip and a filter box.
+-- The Crafting page: one list of recipes, narrowed three ways.
+--   Profession chips: the character's own professions, then "All professions".
+--     It opens on the character's first profession.
+--   View chips: "Gives skill" (what the bags can make that still gives a skill
+--     point; the view it opens on), "Can make now", "Recipes I know",
+--     "All recipes".
+--   A name filter box.
+-- Each row: the recipe (a link), how many the bags can make (or "not
+-- learned"), what one craft sells for, whether the product can be
+-- disenchanted, and the skill numbers in the recipe's colour at the
+-- character's skill. Rows come from Core/CraftList.lua.
 local UI = ns.UI
 
 local DOT = " \194\183 "
-local NO_PROFESSIONS = "You have no crafting professions yet."
-local NOTHING_NOW = "Nothing you can make from your bags right now."
-local MAKE_ROWS = 4
+local ALL_PROFESSIONS = "All professions"
+local NO_PROFESSIONS = "You have no crafting professions yet, so this lists every recipe."
+local MODE_LABEL = { skill = "Gives skill", make = "Can make now", known = "Recipes I know", all = "All recipes" }
+local EMPTY = {
+    skill = "Nothing in your bags gives a skill point right now. \"Can make now\" shows what you can still make;"
+        .. " the profession page says what to make next.",
+    make = "Nothing you can make from your bags right now.",
+    known = "You know no recipes here yet.",
+    all = "No recipe matches.",
+}
+local COLS = { numbers = 130, de = 80, sell = 110, times = 76 }
 
--- Every recipe, by name. Built once per data table, then only filtered.
-local cacheFor, cache
+-- The list ------------------------------------------------------------------------------
 
-local function allRecipes()
-    local data = ns.Data
-    if cacheFor == data and cache then return cache end
-    local list = {}
-    for spell in pairs(data and data.recipes or {}) do
-        local r = ns.Recipes.Get(spell)
-        local prof = data.professions and data.professions[r.skillLine]
-        local name = r.name or ("Recipe " .. tostring(spell))
-        list[#list + 1] = { spell = spell, name = name, lower = name:lower(), rec = r,
-            skillLine = r.skillLine, profession = prof and prof.name or "",
-            professionParts = { prof and { text = prof.name, page = "profession", id = r.skillLine }
-                or { text = "" } } }
+local function cell(row, width, anchorTo, dim)
+    local S = ns.Theme.space
+    local fs = ns.Widgets.Text(row, "", dim)
+    if anchorTo then
+        fs:SetPoint("RIGHT", anchorTo, "LEFT", -S.s, 0)
+    else
+        fs:SetPoint("RIGHT", row, "RIGHT", -S.s, 0)
     end
-    table.sort(list, function(a, b)
-        if a.lower ~= b.lower then return a.lower < b.lower end
-        return a.spell < b.spell
-    end)
-    cacheFor, cache = data, list
-    return list
+    fs:SetWidth(width)
+    fs:SetJustifyH("RIGHT")
+    fs:SetWordWrap(false)
+    return fs
 end
-
-local function filtered(skillLine, text)
-    local all = allRecipes()
-    if skillLine == nil and text == "" then return all end
-    local out = {}
-    for i = 1, #all do
-        local e = all[i]
-        if (skillLine == nil or e.skillLine == skillLine)
-            and (text == "" or e.lower:find(text, 1, true)) then
-            out[#out + 1] = e
-        end
-    end
-    return out
-end
-
--- The all-recipes list ------------------------------------------------------------
 
 local function buildRow(list)
     local W, S, L = ns.Widgets, ns.Theme.space, ns.Theme.layout
     local row = CreateFrame("Frame", nil, list)
-    row.numbers = W.Text(row, "")
-    row.numbers:SetPoint("RIGHT", row, "RIGHT", -S.s, 0)
-    row.numbers:SetWidth(L.numbersCol)
-    row.numbers:SetJustifyH("RIGHT")
-    row.numbers:SetWordWrap(false)
+    row.numbers = cell(row, COLS.numbers)
+    row.de = cell(row, COLS.de, row.numbers, true)
+    row.sell = cell(row, COLS.sell, row.de)
+    row.times = cell(row, COLS.times, row.sell)
     row.profession = W.LinkText(row, nil)
-    row.profession:SetPoint("RIGHT", row.numbers, "LEFT", -S.s, 0)
+    row.profession:SetPoint("RIGHT", row.times, "LEFT", -S.s, 0)
     row.profession:SetWidth(L.professionCol)
     row.name = W.LinkText(row, nil)
     row.name:SetPoint("LEFT", row, "LEFT", S.s, 0)
-    row.name:SetPoint("RIGHT", row.profession, "LEFT", -S.s, 0)
     return row
 end
 
--- Coloured by the character's skill in the recipe's profession (list.skills,
--- filled when the page is shown); plain text colour without the profession.
-local function fillRow(row, e)
-    local skill = row:GetParent().skills[e.skillLine]
-    row.name:SetParts({ { text = e.name, page = "recipe", id = e.spell } })
-    row.profession:SetParts(e.professionParts)
-    local r = e.rec
-    row.numbers:SetText(r.yellow .. DOT .. r.green .. DOT .. r.grey)
-    local colour = skill and ns.Recipes.Colour(r, skill) or "text"
-    row.numbers:SetTextColor(ns.Widgets.Color(colour))
+local function sellText(e)
+    if not e.sell then return "" end
+    return ns.Prices.Format(e.sell) .. (e.sellHow == "auction" and " auction" or " vendor")
 end
 
--- Filter box ------------------------------------------------------------------------
+-- list.wide: every profession is listed, so each row names its profession.
+local function fillRow(row, e)
+    local W, S = ns.Widgets, ns.Theme.space
+    local wide = row:GetParent().wide
+    row.name:SetParts({ { text = e.name, page = "recipe", id = e.spell } })
+    row.profession:SetShown(wide)
+    if wide then row.profession:SetParts(e.professionParts) end
+    row.name:ClearAllPoints()
+    row.name:SetPoint("LEFT", row, "LEFT", S.s, 0)
+    row.name:SetPoint("RIGHT", wide and row.profession or row.times, "LEFT", -S.s, 0)
+
+    if e.times > 0 then
+        row.times:SetText(e.times .. "x")
+        row.times:SetTextColor(W.Color("text"))
+    else
+        -- a recipe of one of the character's professions that is not learned yet
+        row.times:SetText((e.colour ~= nil and not e.known) and "not learned" or "")
+        row.times:SetTextColor(W.Color("textDim"))
+    end
+    row.sell:SetText(sellText(e))
+    row.de:SetText(e.de and "Disenchants" or "")
+    local r = e.rec
+    row.numbers:SetText(r.yellow .. DOT .. r.green .. DOT .. r.grey)
+    row.numbers:SetTextColor(W.Color(e.colour or "textDim"))
+end
+
+-- Filter box ------------------------------------------------------------------------------
 
 local function buildFilterBox(f)
     local T, W = ns.Theme, ns.Widgets
@@ -120,109 +130,147 @@ local function buildFilterBox(f)
     return box
 end
 
--- Profession chips: All, the character's own professions, then the rest ------------
+-- Chips ------------------------------------------------------------------------------------
 
-local function buildChips(f)
+local function hasRecipes(skillLine)
     local data = ns.Data
-    f.chips = {}
-    f.chipOrder = {}
-    local lines = {}
-    for skillLine, p in pairs(data and data.professions or {}) do
-        if data.byProfession and data.byProfession[skillLine] then
-            lines[#lines + 1] = { skillLine = skillLine, name = p.name or tostring(skillLine) }
-        end
-    end
-    table.sort(lines, function(a, b) return a.name < b.name end)
-    f.chips[0] = ns.Widgets.Chip(f.chipArea, "All", function() f:SetProfession(nil) end)
-    for _, p in ipairs(lines) do
-        f.chips[p.skillLine] = ns.Widgets.Chip(f.chipArea, p.name, function() f:SetProfession(p.skillLine) end)
-        f.chipOrder[#f.chipOrder + 1] = p.skillLine
-    end
+    return data and data.byProfession and data.byProfession[skillLine] ~= nil
 end
 
--- Place the chips in rows that wrap at the page's width.
-local function layoutChips(f, state)
-    local S, L = ns.Theme.space, ns.Theme.layout
-    local own, order = {}, { 0 }
+local function professionName(skillLine)
+    local data = ns.Data
+    local p = data and data.professions and data.professions[skillLine]
+    return p and p.name or ("Profession " .. tostring(skillLine))
+end
+
+-- The profession chips, left to right: the character's own professions, the
+-- chosen one when it is not theirs, then "All professions". Chips are reused.
+local function layoutProfessionChips(f, state)
+    local S = ns.Theme.space
+    local order, seen = {}, {}
     for _, p in ipairs(state.professions) do
-        if f.chips[p.skillLine] and not own[p.skillLine] then
-            own[p.skillLine] = true
+        if hasRecipes(p.skillLine) and not seen[p.skillLine] then
+            seen[p.skillLine] = true
             order[#order + 1] = p.skillLine
         end
     end
-    for _, skillLine in ipairs(f.chipOrder) do
-        if not own[skillLine] then order[#order + 1] = skillLine end
+    if f.profession ~= nil and not seen[f.profession] and hasRecipes(f.profession) then
+        order[#order + 1] = f.profession
     end
-    local avail = f:GetWidth()
-    if avail <= 0 then avail = ns.Theme.window.width end
-    local x, y = 0, 0
-    for _, skillLine in ipairs(order) do
-        local chip = f.chips[skillLine]
-        local w = chip:GetWidth()
-        if x > 0 and x + w > avail then x, y = 0, y + L.button + S.xs end
+    order[#order + 1] = false   -- "All professions"
+    local x = 0
+    for i, skillLine in ipairs(order) do
+        local chip = f.professionChips[i]
+        if not chip then
+            chip = ns.Widgets.Button(f.chipArea, "", function(self) f:SetProfession(self.skillLine) end)
+            f.professionChips[i] = chip
+        end
+        chip.skillLine = skillLine or nil
+        chip:SetLabel(skillLine and professionName(skillLine) or ALL_PROFESSIONS)
+        chip:MarkSelected(chip.skillLine == f.profession)
         chip:ClearAllPoints()
-        chip:SetPoint("TOPLEFT", f.chipArea, "TOPLEFT", x, -y)
-        x = x + w + S.xs
+        chip:SetPoint("TOPLEFT", f.chipArea, "TOPLEFT", x, 0)
+        chip:Show()
+        x = x + chip:GetWidth() + S.xs
+    end
+    for i = #order + 1, #f.professionChips do f.professionChips[i]:Hide() end
+end
+
+local function buildModeChips(f)
+    local S, L = ns.Theme.space, ns.Theme.layout
+    local x = 0
+    for i, mode in ipairs(ns.CraftList.MODES) do
+        local chip = ns.Widgets.Chip(f.chipArea, MODE_LABEL[mode], function() f:SetMode(mode) end)
+        chip.mode = mode
+        chip:SetPoint("TOPLEFT", f.chipArea, "TOPLEFT", x, -(L.button + S.xs))
+        x = x + chip:GetWidth() + S.xs
+        f.modeChips[i] = chip
     end
 end
 
-local function markChips(f)
-    for skillLine, chip in pairs(f.chips) do
-        chip:MarkSelected((f.profession or 0) == skillLine)
-    end
-end
-
--- The page ------------------------------------------------------------------------------
+-- The page -----------------------------------------------------------------------------------
 
 local function buildPage(parent)
     local W, T = ns.Widgets, ns.Theme
     local S, L = T.space, T.layout
     local f = CreateFrame("Frame", nil, parent)
-    f.profession, f.text = nil, ""
-    f.skills = {}
-
-    local y = 0
-    f.makeHeading = W.Heading(f, "What you can make right now")
-    f.makeHeading:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -y)
-    y = y + T.size.heading + S.s
-    f.canMake = ns.List.Links(f)
-    f.canMake:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -y)
-    f.canMake:SetPoint("TOPRIGHT", f, "TOPRIGHT", 0, -y)
-    f.canMake:SetHeight(MAKE_ROWS * T.rowHeight)
-    f.canMake.empty = W.Text(f, "", true)
-    f.canMake.empty:SetPoint("TOPLEFT", f.canMake, "TOPLEFT", S.s, -S.xs)
-    y = y + MAKE_ROWS * T.rowHeight + S.s
-
-    f.allHeading = W.Heading(f, "All recipes")
-    f.allHeading:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -y)
-    f.filterBox = buildFilterBox(f)
-    f.filterBox:SetPoint("TOPRIGHT", f, "TOPRIGHT", 0, -y)
-    y = y + L.button + S.xs
+    f.profession, f.mode, f.text = nil, "skill", ""
+    f.professionChips, f.modeChips = {}, {}
 
     f.chipArea = CreateFrame("Frame", nil, f)
-    f.chipArea:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -y)
-    f.chipArea:SetPoint("TOPRIGHT", f, "TOPRIGHT", 0, -y)
+    f.chipArea:SetPoint("TOPLEFT", f, "TOPLEFT", 0, 0)
+    f.chipArea:SetPoint("TOPRIGHT", f, "TOPRIGHT", 0, 0)
     f.chipArea:SetHeight(2 * L.button + S.xs)
-    y = y + 2 * L.button + 2 * S.xs
-    buildChips(f)
+    buildModeChips(f)
+    f.filterBox = buildFilterBox(f)
+    f.filterBox:SetPoint("TOPRIGHT", f, "TOPRIGHT", 0, -(L.button + S.xs))
 
-    f.all = ns.List.Create(f, T.rowHeight, buildRow, fillRow)
-    f.all.skills = f.skills
-    f.all:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -y)
-    f.all:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 0, 0)
-    f.all.empty = W.Text(f, "No recipe matches.", true)
-    f.all.empty:SetPoint("TOPLEFT", f.all, "TOPLEFT", S.s, -S.xs)
+    local y = 2 * L.button + 2 * S.xs
+    f.note = W.Text(f, "", true)
+    f.note:SetPoint("TOPLEFT", f, "TOPLEFT", S.s, -y)
+    f.note:SetPoint("TOPRIGHT", f, "TOPRIGHT", -S.s, -y)
+    f.note:SetWordWrap(false)
 
-    -- narrow the all-recipes list; a new filter starts it at the top
+    -- column captions, over the columns of the rows
+    local captions = CreateFrame("Frame", nil, f)
+    f.captions = captions
+    captions:SetHeight(L.line)
+    local inset = L.scrollBar + S.xs
+    local last
+    for _, c in ipairs({ { COLS.numbers, "Yellow" .. DOT .. "green" .. DOT .. "grey" }, { COLS.de, "" },
+        { COLS.sell, "One craft sells for" }, { COLS.times, "Can make" } }) do
+        local fs = W.Text(captions, c[2], true)
+        W.Font(fs, "body", "small")
+        if last then
+            fs:SetPoint("RIGHT", last, "LEFT", -S.s, 0)
+        else
+            fs:SetPoint("RIGHT", captions, "RIGHT", -S.s - inset, 0)
+        end
+        fs:SetWidth(c[1])
+        fs:SetJustifyH("RIGHT")
+        fs:SetWordWrap(false)
+        last = fs
+    end
+
+    f.list = ns.List.Create(f, T.rowHeight, buildRow, fillRow)
+    f.list:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 0, 0)
+    f.empty = W.Text(f, "", true)
+    f.empty:SetPoint("TOPLEFT", f.list, "TOPLEFT", S.s, -S.xs)
+    f.empty:SetPoint("RIGHT", f.list, "RIGHT", -S.s, 0)
+    f.empty:SetWordWrap(true)
+
+    -- the note (shown only without professions) pushes the captions and the list down
+    function f:Place(withNote)
+        local top = y + (withNote and (L.line + S.xs) or 0)
+        self.note:SetShown(withNote)
+        self.captions:ClearAllPoints()
+        self.captions:SetPoint("TOPLEFT", self, "TOPLEFT", 0, -top)
+        self.captions:SetPoint("TOPRIGHT", self, "TOPRIGHT", 0, -top)
+        self.list:ClearAllPoints()
+        self.list:SetPoint("TOPLEFT", self, "TOPLEFT", 0, -top - L.line - S.xs)
+        self.list:SetPoint("BOTTOMRIGHT", self, "BOTTOMRIGHT", 0, 0)
+    end
+    f:Place(false)
+
+    -- fill the list for the chosen profession, view and filter; toTop starts it at the top
     function f:Apply(toTop)
-        local items = filtered(self.profession, self.text)
-        self.all:SetItems(items)
-        self.all.empty:SetShown(#items == 0)
-        if toTop then self.all:ScrollToTop() end
-        markChips(self)
+        local state = ns.State.Get()
+        layoutProfessionChips(self, state)
+        for _, chip in ipairs(self.modeChips) do chip:MarkSelected(chip.mode == self.mode) end
+        local items = ns.CraftList.Build(state, self.mode, self.profession, self.text)
+        self.list.wide = self.profession == nil
+        self.list:SetItems(items)
+        if toTop then self.list:ScrollToTop() end
+        self.empty:SetText(EMPTY[self.mode])
+        self.empty:SetShown(#items == 0)
     end
     function f:SetProfession(skillLine)
         self.profession = skillLine
+        if skillLine == nil then self.mode = "all" end   -- every profession: browse every recipe
+        self:Apply(true)
+    end
+    function f:SetMode(mode)
+        self.mode = mode
         self:Apply(true)
     end
     function f:SetFilter(text)
@@ -232,20 +280,8 @@ local function buildPage(parent)
     return f
 end
 
-local function showMakeable(f, state)
-    local items = {}
-    for _, r in ipairs(ns.RecipeView.CanMake(state)) do
-        items[#items + 1] = { text = r.name, page = "recipe", id = r.spell,
-            note = r.times .. (r.times == 1 and " craft" or " crafts") }
-    end
-    f.canMake:SetItems(items)
-    local note = ""
-    if #state.professions == 0 then note = NO_PROFESSIONS elseif #items == 0 then note = NOTHING_NOW end
-    f.canMake.empty:SetText(note)
-    f.canMake.empty:SetShown(note ~= "")
-end
-
--- Other pages choose a profession chip before opening this page.
+-- Other pages choose a profession before opening this page ("All recipes" on
+-- a profession page): it opens on every recipe of that profession.
 local chosen
 UI.Crafting = {
     Choose = function(skillLine) chosen = skillLine end,
@@ -258,13 +294,27 @@ UI.RegisterPage("crafting", {
     build = buildPage,
     show = function(f)
         local state = ns.State.Get()
-        for k in pairs(f.skills) do f.skills[k] = nil end
-        for _, p in ipairs(state.professions) do f.skills[p.skillLine] = p.skill end
-        layoutChips(f, state)
-        showMakeable(f, state)
-        local picked = chosen
-        chosen = nil
-        if picked ~= nil then f.profession = picked end
-        f:Apply(picked ~= nil)
+        local own
+        for _, p in ipairs(state.professions) do
+            if hasRecipes(p.skillLine) then
+                own = own or p.skillLine
+            end
+        end
+        f.note:SetText(own and "" or NO_PROFESSIONS)
+        f:Place(own == nil)
+        local toTop = false
+        if not f.started then
+            -- the first time: the character's first profession and what gives skill
+            f.started = true
+            f.profession, f.mode = own, own and "skill" or "all"
+            toTop = true
+        end
+        if own == nil and f.mode ~= "all" then f.mode = "all" end
+        if chosen ~= nil then
+            f.profession, f.mode = chosen, "all"
+            chosen = nil
+            toTop = true
+        end
+        f:Apply(toTop)
     end,
 })

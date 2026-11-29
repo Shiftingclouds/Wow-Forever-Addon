@@ -2,6 +2,9 @@ local ADDON, ns = ...
 
 -- The item page: how many you have and the price; where to get it, the
 -- recipes that make it and the recipes that use it. Every name is a link.
+-- The "used in" list knows the character: each recipe says whether they know
+-- it, can learn it, or need more skill, and two chips switch between the uses
+-- at their skill (shown first) and every use.
 local UI = ns.UI
 
 local DOT = " \194\183 "
@@ -17,6 +20,24 @@ local function recipeRows(recipes)
             parts[3] = { text = r.profession, page = "profession", id = r.skillLine }
         end
         rows[i] = { kind = "links", parts = parts }
+    end
+    return rows
+end
+
+-- Rows for the recipes that use the item; onlyMine keeps those the character
+-- knows or can learn at their skill.
+local function useRows(recipes, onlyMine)
+    local rows = {}
+    for i = 1, #recipes do
+        local r = recipes[i]
+        if r.atMySkill or not onlyMine then
+            local parts = { { text = r.name, page = "recipe", id = r.spell } }
+            if r.profession then
+                parts[2] = { text = DOT }
+                parts[3] = { text = r.profession, page = "profession", id = r.skillLine }
+            end
+            rows[#rows + 1] = { kind = "links", parts = parts, note = r.note }
+        end
     end
     return rows
 end
@@ -48,13 +69,34 @@ UI.RegisterPage("item", {
         f.icon = ns.Widgets.Icon(f.header, nil)
         f.icon:SetPoint("TOPLEFT", f.header, "TOPLEFT", S.s, -L.cardPad)
         f:SetTextLeft(S.s + L.icon + S.s)
+        -- which uses to list: at the character's skill, or all of them
+        f.chips = {}
+        f.chips[2] = ns.Widgets.Chip(f.header, "All uses", function()
+            f.onlyMine = false
+            ns.UI.Refresh()
+        end)
+        f.chips[2]:SetPoint("BOTTOMRIGHT", f.header, "BOTTOMRIGHT", -S.s, L.cardPad)
+        f.chips[1] = ns.Widgets.Chip(f.header, "At my skill", function()
+            f.onlyMine = true
+            ns.UI.Refresh()
+        end)
+        f.chips[1]:SetPoint("RIGHT", f.chips[2], "LEFT", -S.xs, 0)
         return f
     end,
     show = function(f, id)
         local view = ns.EntityView.Item(id, ns.State.Get())
         if not view.known then
+            for _, c in ipairs(f.chips) do c:Hide() end
             f:Fill(id, nil, NOT_RECORDED)
             return
+        end
+        -- another item starts on the uses at the character's skill, when there are any
+        if f.shownID ~= id then f.onlyMine = true end
+        local canNarrow = view.usedInMine > 0 and view.usedInMine < #view.usedIn
+        local onlyMine = f.onlyMine and view.usedInMine > 0
+        for i, c in ipairs(f.chips) do
+            c:SetShown(canNarrow)
+            c:MarkSelected((i == 1) == onlyMine)
         end
         f.icon:SetItem(id)
         f.lines[1]:SetText(view.haveText)
@@ -64,7 +106,11 @@ UI.RegisterPage("item", {
         local items = {}
         ns.List.Section(items, "WHERE TO GET IT", sourceRows(view.sources))
         ns.List.Section(items, "MADE BY", recipeRows(view.madeBy))
-        ns.List.Section(items, "USED IN", recipeRows(view.usedIn))
+        local heading = "USED IN (" .. #view.usedIn .. ")"
+        if onlyMine and canNarrow then
+            heading = "USED IN, AT YOUR SKILL (" .. view.usedInMine .. " OF " .. #view.usedIn .. ")"
+        end
+        ns.List.Section(items, heading, useRows(view.usedIn, onlyMine and canNarrow))
         f:Fill(id, items)
     end,
     wowhead = function(id)

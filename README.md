@@ -72,6 +72,10 @@ Copy both addon folders into the game. The default target is `C:\Program Files (
 
 The addon is two folders: `ForeverCompendium` (the code) and `ForeverCompendium_Data` (the generated data, loaded on demand). The design is in `docs/superpowers/specs/`.
 
+### How the levelling path is chosen
+
+`Core/Path.lua` plans the whole path at once: the cheapest way from the character's skill to the end, where changing recipe costs something, so it stays with one recipe over a stretch of skill and never returns to one it left. What a material is worth comes from `Prices.Estimate`: a vendor's price; else the cheaper of its auction price (with Auctionator) and what its own materials are worth; else four times what a vendor pays for it. A material the profession makes for itself (bolts) is free while each craft is certain to give a point. Each extra kind of material adds a quarter, and a recipe needing another crafting profession's product with no auction price is a last resort.
+
 ### The look
 
 The look is "black glass": solid black panels in a metal rim, rounded cards, red and green count tags. Its rules are in `DESIGN_MEMORY.md`, and `design/mockups/chosen-look.html` shows the target in a browser. Colours, sizes and image names live in `design/tokens.json`, mirrored by `ForeverCompendium/UI/Theme.lua`; change both together.

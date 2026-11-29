@@ -21,6 +21,7 @@ Core\EntityView.lua
 Core\RecipeView.lua
 Core\ProfessionView.lua
 Core\HelperView.lua
+Core\CraftList.lua
 Core\Search.lua
 Core\Nav.lua
 Core\Waypoint.lua

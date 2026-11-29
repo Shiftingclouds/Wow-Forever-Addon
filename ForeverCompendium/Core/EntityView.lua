@@ -50,6 +50,52 @@ local function vendorPriceText(itemID)
   return nil
 end
 
+local HOW = { trainer = "trainer", vendor = "vendor", drop = "drop", quest = "quest" }
+
+-- The recipes that use an item, seen from the character: for a recipe of one
+-- of their professions, whether they know it (and its colour at their skill),
+-- can learn it at their skill, or need more skill first. Rows: recipeRows
+-- plus mine, known, atMySkill (known, or learnable at their skill), note.
+-- Known first, then learnable, then the rest of their professions, then other
+-- professions; by name within each. Without professions: plain rows by name.
+local function useRows(recipes, state)
+  local rows = recipeRows(recipes)
+  local mine, any = {}, false
+  local profs = state and state.professions
+  for i = 1, profs and #profs or 0 do
+    mine[profs[i].skillLine] = profs[i].skill or 0
+    any = true
+  end
+  for i = 1, #rows do
+    local row, r = rows[i], recipes[i]
+    row.mine, row.known, row.atMySkill, row.note, row.rank = false, false, false, "", 4
+    local skill = mine[r.skillLine]
+    if skill ~= nil then
+      row.mine = true
+      row.known = ns.State.Knows(r.spell)
+      if row.known then
+        row.atMySkill, row.rank = true, 1
+        row.note = "you know it \194\183 " .. ns.Recipes.Colour(r, skill)
+      elseif r.learn and r.learn > skill then
+        row.rank = 3
+        row.note = "needs " .. (row.profession or "skill") .. " " .. r.learn
+      else
+        row.atMySkill, row.rank = true, 2
+        local how = r.how and r.how[1]
+        row.note = "not learned" .. (how and (" (" .. (HOW[how] or how) .. ")") or "")
+      end
+    elseif any then
+      row.note = "not your profession"
+    end
+  end
+  table.sort(rows, function(a, b)
+    if a.rank ~= b.rank then return a.rank < b.rank end
+    if a.name ~= b.name then return a.name < b.name end
+    return a.spell < b.spell
+  end)
+  return rows
+end
+
 function EntityView.Item(itemID, state)
   local rec = record("items", itemID)
   local view = { known = rec ~= nil, id = itemID }
@@ -61,7 +107,11 @@ function EntityView.Item(itemID, state)
     view.sources[i].parts = ns.Links.Parts(view.sources[i])
   end
   view.madeBy = recipeRows(ns.Recipes.Making(itemID))
-  view.usedIn = recipeRows(ns.Recipes.UsedIn(itemID))
+  view.usedIn = useRows(ns.Recipes.UsedIn(itemID), state)
+  view.usedInMine = 0   -- how many the character knows or can learn at their skill
+  for i = 1, #view.usedIn do
+    if view.usedIn[i].atMySkill then view.usedInMine = view.usedInMine + 1 end
+  end
   if rec and rec.req then view.req = "Requires level " .. rec.req end
   local copper, from = ns.Prices.Cost(itemID)
   if copper then
@@ -210,6 +260,97 @@ local function roleOf(npcID)
   return "drops items"
 end
 
+local GROUP_ORDER = { trainer = 1, vendor = 2, creature = 3 }
+local MAX_NAMED = 3    -- item names in a vendor's line
+local MAX_DROPS = 2    -- item names in a creature's line
+
+-- Is the item a material of a recipe of one of the character's professions?
+-- Returns that profession's skill line, or nil. `seen` remembers answers.
+local function usefulFor(item, mine, seen)
+  local hit = seen[item]
+  if hit == nil then
+    hit = false
+    local users = ns.Recipes.UsedIn(item)
+    for i = 1, #users do
+      if mine[users[i].skillLine] then
+        hit = users[i].skillLine
+        break
+      end
+    end
+    seen[item] = hit
+  end
+  return hit or nil
+end
+
+local function isMaterial(item)
+  local used = data("usedIn")
+  return used ~= nil and used[item] ~= nil
+end
+
+-- "A, B, C, +2 more" from item ids: what the character's professions use
+-- first, then other crafting materials, then by name.
+-- Also the profession (skill line) one of the items is useful for, or nil.
+local function namedItems(items, limit, mine, seen)
+  local list, forLine = {}, nil
+  for i = 1, #items do
+    local item = items[i]
+    local line = usefulFor(item, mine, seen)
+    list[#list + 1] = { name = ns.Recipes.ItemName(item), material = isMaterial(item), mine = line ~= nil }
+    forLine = forLine or line
+  end
+  table.sort(list, function(a, b)
+    if a.mine ~= b.mine then return a.mine end
+    if a.material ~= b.material then return a.material end
+    return a.name < b.name
+  end)
+  local names = {}
+  for i = 1, math.min(#list, limit) do names[i] = list[i].name end
+  local text = table.concat(names, ", ")
+  if #list > limit then text = text .. ", +" .. (#list - limit) .. " more" end
+  return text, forLine
+end
+
+-- What a person or creature is for: group, a one-line description, and
+-- whether it is useful to one of the character's professions (mine: set of
+-- their skill lines).
+local function describe(npcID, npc, mine, seen)
+  local parts, forLine = {}, nil
+  local trains = data("npcTrains")
+  local line = trains and trains[npcID]
+  local sells = data("npcSells")
+  local stock = sells and sells[npcID]
+  local group = (line and "trainer") or ((stock and #stock > 0) and "vendor") or "creature"
+  if line then
+    parts[#parts + 1] = (professionName(line) or "Profession") .. " trainer"
+    if mine[line] then forLine = line end
+  end
+  if stock and #stock > 0 then
+    local text, useful = namedItems(stock, MAX_NAMED, mine, seen)
+    parts[#parts + 1] = (#parts > 0 and "sells " or "Sells ") .. text
+    forLine = forLine or useful
+  end
+  if group == "creature" then
+    local lo, hi = npc and npc.min, npc and npc.max
+    if lo and hi and lo ~= hi then
+      parts[#parts + 1] = "Level " .. lo .. "-" .. hi
+    elseif lo or hi then
+      parts[#parts + 1] = "Level " .. (lo or hi)
+    end
+    local drops = data("npcDrops")
+    local flat = drops and drops[npcID]
+    if flat and #flat > 0 then
+      local items = {}
+      for i = 1, #flat, 2 do items[#items + 1] = flat[i] end
+      local text, useful = namedItems(items, MAX_DROPS, mine, seen)
+      parts[#parts + 1] = (#parts > 0 and "drops " or "Drops ") .. text
+      forLine = forLine or useful
+    end
+  end
+  local what = table.concat(parts, " \194\183 ")
+  if forLine and group ~= "trainer" then what = what .. " (for " .. (professionName(forLine) or "your profession") .. ")" end
+  return group, what, forLine ~= nil
+end
+
 function EntityView.Zone(uiMap, state)
   local rec = record("maps", uiMap)
   if not rec then return nil end
@@ -241,26 +382,38 @@ function EntityView.Zone(uiMap, state)
     view.gather[#view.gather + 1] = { item = g[i], name = ns.Recipes.ItemName(g[i]), n = g[i + 1] }
   end
 
+  -- People and creatures: what each is for, so nobody has to be clicked to
+  -- find out. group: "trainer", "vendor" or "creature". mine: useful to one of
+  -- the character's professions (their trainer, or sells or drops something
+  -- their recipes use); those come first within a group. Vendors and trainers
+  -- serving only the other faction are listed last, named so.
   view.npcs = {}
+  view.groups = { trainer = 0, vendor = 0, creature = 0 }
   local list = data("mapNpcs")
   list = list and list[uiMap]
-  -- vendors and trainers serving only the other faction are listed last, named so
   local faction = factionOf(state)
+  local mine, useful = {}, {}
+  local profs = state and state.professions
+  for i = 1, profs and #profs or 0 do mine[profs[i].skillLine] = true end
   for i = 1, list and #list or 0 do
     local id = list[i]
     local npc = record("npcs", id)
     local row = { npc = id, name = npc and npc.name or ("NPC " .. tostring(id)), role = roleOf(id) }
+    row.group, row.what, row.mine = describe(id, npc, mine, useful)
     row.note = row.role
     local side = npc and npc.side
     if faction and side and side ~= faction and PEOPLE[row.role] then
       row.other = true
       row.note = row.role .. " (" .. SIDE_NAME[side] .. ")"
+      row.what = row.what .. " (" .. SIDE_NAME[side] .. " only)"
     end
+    view.groups[row.group] = view.groups[row.group] + 1
     view.npcs[#view.npcs + 1] = row
   end
   table.sort(view.npcs, function(a, b)
     if (a.other or false) ~= (b.other or false) then return not a.other end
-    if a.role ~= b.role then return ROLE_ORDER[a.role] < ROLE_ORDER[b.role] end
+    if a.group ~= b.group then return GROUP_ORDER[a.group] < GROUP_ORDER[b.group] end
+    if a.mine ~= b.mine then return a.mine end
     if a.name ~= b.name then return a.name < b.name end
     return a.npc < b.npc
   end)

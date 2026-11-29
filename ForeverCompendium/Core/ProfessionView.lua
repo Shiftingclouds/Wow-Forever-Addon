@@ -207,11 +207,21 @@ end
 local pathCache = {}
 local cacheData
 
+-- How the path judges cost: what each material is worth (Prices.Estimate),
+-- looked up once per item. "price" when Auctionator supplies auction prices,
+-- "estimate" when it is vendor prices and estimated values only.
 local function costFunction()
-  if ns.Prices.Available() then
-    return "price", function(item) return (ns.Prices.Cost(item)) end
+  local memo = {}
+  local function costOf(item)
+    local m = memo[item]
+    if m == nil then
+      local cost, how = ns.Prices.Estimate(item)
+      m = { cost, how }
+      memo[item] = m
+    end
+    return m[1], m[2]
   end
-  return "count", function() return 1 end
+  return ns.Prices.Available() and "price" or "estimate", costOf
 end
 
 local function unknownLearnCount(skillLine, known)
@@ -255,7 +265,8 @@ function ProfessionView.Build(skillLine, state)
     or "You have not learned this profession"
   local costMode, costOf = costFunction()
   view.costMode = costMode
-  view.costLine = costMode == "price" and "Cheapest by price" or "Cheapest by number of materials"
+  view.costLine = costMode == "price" and "Cheapest and easiest, by auction and vendor prices"
+    or "Cheapest and easiest, by vendor prices and estimated values"
   if not mine then return view end
 
   if view.kind == "gather" then

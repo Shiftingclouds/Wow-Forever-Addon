@@ -24,19 +24,19 @@ t[186]={{name="Copper Vein",skill=1},{name="Tin Vein",skill=65},{name="Incendici
 end)()
 D.items = D.items or {}
 ;(function() local t = D.items
-t[765]={name="Silverleaf",quality=1}
-t[785]={name="Mageroyal",quality=1}
-t[1251]={name="Linen Bandage",quality=1}
-t[2320]={name="Coarse Thread",quality=1}
-t[2447]={name="Peacebloom",quality=1}
-t[2449]={name="Earthroot",quality=1}
-t[2454]={name="Elixir of Minor Strength",quality=1,req=1}
-t[2455]={name="Minor Mana Potion",quality=1,req=5}
-t[2570]={name="Linen Cloak",quality=1,req=1}
-t[2589]={name="Linen Cloth",quality=1}
-t[2996]={name="Bolt of Linen Cloth",quality=1}
-t[3371]={name="Empty Vial",quality=1}
-t[247786]={name="Mote of Magic",quality=1}
+t[765]={name="Silverleaf",quality=1,sell=10}
+t[785]={name="Mageroyal",quality=1,sell=20}
+t[1251]={name="Linen Bandage",quality=1,sell=10}
+t[2320]={name="Coarse Thread",quality=1,sell=2}
+t[2447]={name="Peacebloom",quality=1,sell=10}
+t[2449]={name="Earthroot",quality=1,sell=20}
+t[2454]={name="Elixir of Minor Strength",quality=1,req=1,sell=20}
+t[2455]={name="Minor Mana Potion",quality=1,req=5,sell=10}
+t[2570]={name="Linen Cloak",quality=1,req=1,sell=11}
+t[2589]={name="Linen Cloth",quality=1,sell=13}
+t[2996]={name="Bolt of Linen Cloth",quality=1,sell=40}
+t[3371]={name="Empty Vial",quality=1,sell=1}
+t[247786]={name="Mote of Magic",quality=1,sell=1}
 t[273458]={name="Enchant Bracer - Inferior Stamina",quality=1,req=1}
 end)()
 D.mapGather = D.mapGather or {}
@@ -143,7 +143,7 @@ end)()
 D.meta = D.meta or {}
 ;(function() local t = D.meta
 t.build="1.60.1.71139"
-t.built="2026-11-26"
+t.built="2026-11-29"
 t.foreverdb="20e125359d02111d"
 end)()
 D.npcDrops = D.npcDrops or {}

@@ -2,11 +2,21 @@ local ADDON, ns = ...
 
 -- The profession levelling path and its shopping list. Game-free: reads
 -- ns.Data at call time and never raises when it is missing.
+--
+-- The path is planned as a whole, not one skill point at a time: it is the
+-- cheapest way from the start to the end where changing recipe costs
+-- something, so it stays with a recipe over a range of skill (as a levelling
+-- guide does) and moves on only when the next recipe is clearly worth it.
 local Path = {}
 ns.Path = Path
 
 local ceil = math.ceil
 local EPS = 1e-9
+local HUGE = math.huge
+
+-- Changing recipe must save at least this many skill points' worth of the
+-- cheapest craft at that skill, or the path stays where it is.
+local SWITCH_POINTS = 4
 
 -- Classic rank caps; the page labels these "from Classic, not rechecked".
 local RANKS = { { 75, "Journeyman" }, { 150, "Expert" }, { 225, "Artisan" } }
@@ -51,66 +61,245 @@ local function distinct(recipe)
   return recipe.mats and #recipe.mats / 2 or 0
 end
 
--- The recipe to craft at skill s, or nil when nothing learnable is useful.
--- recipes: the profession's recipe records (fetched once per Build).
-local function pick(skillLine, s, known, costOf, recipes)
+-- Does the recipe make a material that other recipes of the same profession
+-- need (bolts of cloth, for a tailor)?
+local function makesAMaterial(recipe)
+  if recipe.makes == nil then return false end
+  local users = ns.Recipes.UsedIn(recipe.makes)
+  for i = 1, #users do
+    if users[i].skillLine == recipe.skillLine and users[i].spell ~= recipe.spell then return true end
+  end
+  return false
+end
+
+-- Easiest, not only cheapest: every kind of material beyond the first that
+-- has to be gathered, farmed or bought from players adds a quarter to what a
+-- recipe is taken to cost. Vendor goods are not counted (they are a short
+-- walk away); a material this profession makes counts as one kind; a
+-- material only another profession can make counts as two.
+local EXTRA_KIND = 0.25
+
+-- A recipe that needs something only another crafting profession can make
+-- (an alchemist's elixir in a tailor's gloves), with no auction price to say
+-- what buying it costs, is a last resort: it is taken to cost this many times
+-- more, so it is on the path only when little else gives skill.
+local LAST_RESORT = 10
+
+local function vendorSold(item)
+  local data = ns.Data
+  local src = data and data.sources and data.sources[item]
+  return src ~= nil and (src.vendorPrice ~= nil or (src.vendors ~= nil and #src.vendors > 0))
+end
+
+-- Who makes a material: "own" (this recipe's profession), "gather" (a
+-- gathering profession: smelted bars), "other" (another crafting profession),
+-- or nil when nobody makes it.
+local function madeBy(item, skillLine)
+  local makers = ns.Recipes.Making(item)
+  if #makers == 0 then return nil end
+  local data = ns.Data
+  local gathered = false
+  for i = 1, #makers do
+    local line = makers[i].skillLine
+    if line == skillLine then return "own" end
+    local prof = data and data.professions and data.professions[line]
+    if prof and prof.kind == "gather" then gathered = true end
+  end
+  return gathered and "gather" or "other"
+end
+
+-- kinds of material that are not vendor goods, and whether one of them is
+-- another crafter's product with no auction price (howOf(item): how its
+-- cost is known).
+local function kindsOf(recipe, howOf)
+  local kinds, lastResort = 0, false
+  local mats = recipe.mats or {}
+  for m = 1, #mats, 2 do
+    local item = mats[m]
+    if not vendorSold(item) then
+      local maker = madeBy(item, recipe.skillLine)
+      kinds = kinds + (maker == "other" and 2 or 1)
+      if maker == "other" and howOf(item) ~= "auction" then lastResort = true end
+    end
+  end
+  return kinds, lastResort
+end
+
+-- What one craft of each recipe costs: the sum of its materials at
+-- costOf(item). A material with no cost is charged the dearest unit cost
+-- among the profession's materials (1 when none has one), so recipes with and
+-- without known costs still compare.
+local function craftCosts(recipes, costOf)
+  local unit, how, dearest = {}, {}, 0
+  local function unitOf(item)
+    if unit[item] == nil then
+      local c, known
+      if costOf then c, known = costOf(item) end
+      unit[item], how[item] = c or false, known
+      if c and c > dearest then dearest = c end
+    end
+    return unit[item]
+  end
+  local function howOf(item)
+    unitOf(item)
+    return how[item]
+  end
+  for i = 1, #recipes do
+    local mats = recipes[i].mats or {}
+    for m = 1, #mats, 2 do unitOf(mats[m]) end
+  end
+  local cache = {}
+  return function(recipe)
+    local cost = cache[recipe.spell]
+    if cost == nil then
+      cost = 0
+      local mats = recipe.mats or {}
+      for m = 1, #mats, 2 do
+        cost = cost + (mats[m + 1] or 1) * (unitOf(mats[m]) or (dearest > 0 and dearest or 1))
+      end
+      local kinds, lastResort = kindsOf(recipe, howOf)
+      cost = cost * (1 + EXTRA_KIND * math.max(0, kinds - 1))
+      if lastResort then cost = cost * LAST_RESORT end
+      cache[recipe.spell] = cost
+    end
+    return cost
+  end
+end
+
+-- The recipes that may be crafted for skill at s: an override when one is
+-- set and still gives skill, else every orange or yellow candidate.
+local function usableAt(skillLine, s, known, recipes)
   local over = overrideAt(skillLine, s)
   if over then
     local r = ns.Recipes.Get(over)
-    if r and ns.Recipes.Chance(r, s) > 0 then return r end
+    if r and ns.Recipes.Chance(r, s) > 0 then return { r } end
   end
-
-  -- A material with no cost is charged the dearest unit cost among the
-  -- candidates' materials (1 when none is priced), so priced and unpriced compare.
-  local candidates, dearest, unit = {}, 0, {}
+  local list = {}
   for i = 1, #recipes do
     local r = recipes[i]
     local colour = ns.Recipes.Colour(r, s)
     if (colour == "orange" or colour == "yellow") and candidate(r, s, known) then
-      candidates[#candidates + 1] = r
-      local mats = r.mats or {}
-      for m = 1, #mats, 2 do
-        local item = mats[m]
-        if unit[item] == nil then
-          local c = costOf and costOf(item)
-          unit[item] = c or false
-          if c and c > dearest then dearest = c end
+      list[#list + 1] = r
+    end
+  end
+  return list
+end
+
+-- Is recipe r at `score` a better choice than `best` at `bestScore`? On an
+-- exact tie: a known recipe first, then fewer kinds of material, then the lower id.
+local function better(r, score, best, bestScore, known)
+  if best == nil or score < bestScore - EPS then return true end
+  if score > bestScore + EPS then return false end
+  local rk, bk = (known and known[r.spell]) and true or false, (known and known[best.spell]) and true or false
+  if rk ~= bk then return rk end
+  local dn, bn = distinct(r), distinct(best)
+  return dn < bn or (dn == bn and r.spell < best.spell)
+end
+
+-- Plan skill points from..stop-1. point[s] = { list = usable recipes, cost =
+-- { [spell] = expected cost of one skill point with that recipe } }.
+-- Returns { [s] = recipe } minimising the total expected cost plus a penalty
+-- for every change of recipe.
+local function plan(from, stop, point, known)
+  local total, least, penalty = {}, {}, {}
+  for s = stop - 1, from, -1 do
+    local p, t = point[s], {}
+    -- the cheapest craft that costs something sets the size of the penalty
+    -- (free crafts would make changing recipe free too)
+    local cheapest = HUGE
+    for i = 1, #p.list do
+      local c = p.cost[p.list[i].spell]
+      if c > 0 and c < cheapest then cheapest = c end
+    end
+    if cheapest == HUGE then cheapest = penalty[s + 1] and penalty[s + 1] / SWITCH_POINTS or 0 end
+    penalty[s] = SWITCH_POINTS * cheapest
+    local nextTotal, nextLeast = total[s + 1], least[s + 1]
+    local best, bestScore
+    for i = 1, #p.list do
+      local r = p.list[i]
+      local rest = 0
+      if nextTotal then
+        rest = math.min(nextTotal[r.spell] or HUGE, nextLeast.score + penalty[s + 1])
+      end
+      local score = p.cost[r.spell] + rest
+      t[r.spell] = score
+      if better(r, score, best, bestScore, known) then best, bestScore = r, score end
+    end
+    total[s], least[s] = t, { recipe = best, score = bestScore }
+  end
+
+  local chosen, current = {}, nil
+  for s = from, stop - 1 do
+    local keep = current and total[s][current.spell]
+    if not (keep and keep <= least[s].score + penalty[s] + EPS) then current = least[s].recipe end
+    chosen[s] = current
+  end
+
+  -- Never come back to a recipe: when the plan leaves one for a short bargain
+  -- and returns, it stays with the recipe through the gap instead (as long as
+  -- the recipe still gives skill there). A few crafts cost more; the advice
+  -- reads as one run.
+  local last = {}
+  for s = from, stop - 1 do
+    local spell = chosen[s].spell
+    local before = last[spell]
+    if before and before < s - 1 then
+      local fits = true
+      for g = before + 1, s - 1 do
+        if point[g].cost[spell] == nil then fits = false break end
+      end
+      if fits then
+        for g = before + 1, s - 1 do
+          last[chosen[g].spell] = nil
+          chosen[g] = chosen[s]
         end
       end
     end
+    last[spell] = s
   end
-  if dearest == 0 then dearest = 1 end
-
-  local isKnown = function(r) return (known and known[r.spell]) and true or false end
-  local best, bestScore
-  for i = 1, #candidates do
-    local r = candidates[i]
-    local mats, cost = r.mats or {}, 0
-    for m = 1, #mats, 2 do
-      cost = cost + (mats[m + 1] or 1) * (unit[mats[m]] or dearest)
-    end
-    local score = cost / ns.Recipes.Chance(r, s)
-    local better = best == nil or score < bestScore - EPS
-    if not better and score <= bestScore + EPS then
-      -- exact tie: a known recipe first, then fewer kinds of material, then the lower id
-      local rk, bk = isKnown(r), isKnown(best)
-      if rk ~= bk then
-        better = rk
-      else
-        local dn, bn = distinct(r), distinct(best)
-        better = dn < bn or (dn == bn and r.spell < best.spell)
-      end
-    end
-    if better then best, bestScore = r, score end
-  end
-  return best
+  return chosen
 end
 
 -- Steps from skill `from` to `to`: { kind = "craft", from, to, spell, crafts,
 -- unknown = true when the character does not know the recipe yet },
 -- { kind = "rank", at, name }, and at most one closing { kind = "trainer", at }.
+-- costOf(item) -> what one of a material costs (nil: not known), and how
+-- that is known ("vendor", "auction", "crafted", "estimate"; may be nil).
 function Path.Build(skillLine, from, to, known, costOf, max)
   local recipes = ns.Recipes.ForProfession(skillLine)
+  local costFor = craftCosts(recipes, costOf)
+  local isMaterial = {}
+  local function material(r)
+    if isMaterial[r.spell] == nil then isMaterial[r.spell] = makesAMaterial(r) end
+    return isMaterial[r.spell]
+  end
+
+  -- what can be crafted at each skill, up to the first skill where nothing can
+  local point, stop = {}, to
+  for s = from, to - 1 do
+    local list = usableAt(skillLine, s, known, recipes)
+    if #list == 0 then
+      stop = s
+      break
+    end
+    -- The expected cost of one skill point. Making a material the profession
+    -- needs anyway (bolts, for a tailor) costs nothing while every craft is
+    -- certain to give a point: the skill comes free with work that has to be
+    -- done. Once it is no longer certain, the extra crafts are paid for.
+    local cost = {}
+    for i = 1, #list do
+      local r = list[i]
+      local chance = ns.Recipes.Chance(r, s)
+      if chance >= 1 - EPS and material(r) then
+        cost[r.spell] = 0
+      else
+        cost[r.spell] = costFor(r) / chance
+      end
+    end
+    point[s] = { list = list, cost = cost }
+  end
+  local chosen = plan(from, stop, point, known)
+
   local steps, current, sum = {}, nil, 0
   local function close()
     if current then
@@ -125,7 +314,7 @@ function Path.Build(skillLine, from, to, known, costOf, max)
       close()
       steps[#steps + 1] = { kind = "rank", at = s, name = name }
     end
-    local r = pick(skillLine, s, known, costOf, recipes)
+    local r = chosen[s]
     if not r then
       close()
       steps[#steps + 1] = { kind = "trainer", at = s }
@@ -143,16 +332,28 @@ function Path.Build(skillLine, from, to, known, costOf, max)
   return steps
 end
 
+-- What the steps need in all, largest first. What an earlier step makes is
+-- taken off what a later step needs (the bolts made first are the bolts the
+-- robes use), so the list is what has to be brought in from outside.
 function Path.Shopping(steps)
-  local need, order = {}, {}
+  local need, order, made = {}, {}, {}
   for _, step in ipairs(steps) do
     local r = step.kind == "craft" and ns.Recipes.Get(step.spell)
     if r and r.mats then
       for m = 1, #r.mats, 2 do
         local item = r.mats[m]
-        if not need[item] then need[item] = 0; order[#order + 1] = item end
-        need[item] = need[item] + (r.mats[m + 1] or 1) * step.crafts
+        local wanted = (r.mats[m + 1] or 1) * step.crafts
+        local fromEarlier = math.min(made[item] or 0, wanted)
+        if fromEarlier > 0 then made[item] = made[item] - fromEarlier end
+        wanted = wanted - fromEarlier
+        if wanted > 0 then
+          if not need[item] then need[item] = 0; order[#order + 1] = item end
+          need[item] = need[item] + wanted
+        end
       end
+    end
+    if r and r.makes then
+      made[r.makes] = (made[r.makes] or 0) + step.crafts * (r.makesCount or 1)
     end
   end
   local rows = {}

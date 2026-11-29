@@ -12,7 +12,7 @@ def test_helper_for_a_new_tailor(fc, state):
     fc.game(BagCount=lambda i: 12 if i == 2589 else 0, TotalCount=lambda i: 12 if i == 2589 else 0,
             KnowsSpell=lambda s: s in (2963, 2387))
     v = fc.ns.HelperView.Build(197, state(professions=[(197, "Tailoring", 1, 75)], open=197))
-    assert v.title == "Tailoring 1 / 75" and v.costMode == "count"
+    assert v.title == "Tailoring 1 / 75" and v.costMode == "estimate"
     n = v.now
     assert (n.kind, n.spell, n.crafts, n.canMake, n.craftCount) == ("craft", 2963, 25, 6, 6)
     assert n.text == "Make 25 × Bolt of Linen Cloth"
@@ -52,9 +52,11 @@ def test_helper_price_mode_with_auctionator(fc, state):
     fc.game(BagCount=lambda i: 0, TotalCount=lambda i: 0, KnowsSpell=lambda s: True)
     v = fc.ns.HelperView.Build(197, state(professions=[(197, "Tailoring", 1, 75)], open=197))
     assert v.costMode == "price"
-    assert v.now.spell == 2387      # priced: 1 bolt (120) + 1 thread (vendor 10) beats 2 linen (240)
-    bolt = [r for r in v.details.values() if r.item == 2996][0]
-    assert bolt.price == "Auctionator: 1s 20c each"
+    # Bolts first: the cloaks need them anyway, so while each bolt is certain to give a
+    # point they are free skill (was: the cloak, by comparing 130 against 240 copper).
+    assert v.now.spell == 2963
+    linen = [r for r in v.details.values() if r.item == 2589][0]
+    assert linen.price == "Auctionator: 1s 20c each"
     assert v.total.startswith("Materials still to buy: ") and "no price" not in v.total
 
 
@@ -90,7 +92,7 @@ def test_helper_reuses_the_cached_path_after_a_bag_change(fc, state):
 def test_profession_view_steps(fc, state):
     fc.game(BagCount=lambda i: 0, TotalCount=lambda i: 0, KnowsSpell=lambda s: s in (2963, 2387))
     steps, mode = fc.ns.ProfessionView.Steps(197, state(professions=[(197, "Tailoring", 1, 75)]))
-    assert mode == "count" and steps[1].spell == 2963 and steps[1].crafts == 25
+    assert mode == "estimate" and steps[1].spell == 2963 and steps[1].crafts == 25
     assert fc.ns.ProfessionView.Steps(197, state(professions=[])) is None
     assert fc.ns.ProfessionView.Steps(999999, state(professions=[(999999, "X", 1, 75)])) is None
 

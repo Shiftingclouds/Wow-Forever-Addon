@@ -91,10 +91,27 @@ def _gather(gathering: dict, db: dict) -> tuple[dict, list[str]]:
     return out, dropped
 
 
+# What an enchanter can disenchant: armour and weapons of uncommon, rare or epic quality.
+# Slots are ItemSparse.InventoryType; shirts (4), bags (18), tabards (19), ammunition (24) and
+# quivers (27) are left out. A few such items are flagged "cannot be disenchanted" in the game;
+# that flag is not read, so the page says "can probably be disenchanted".
+DISENCHANT_QUALITIES = {2, 3, 4}
+DISENCHANT_SLOTS = {1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 20, 21, 22, 23, 25, 26, 28}
+
+
+def _number(row, column) -> int:
+    """An integer column of a table row; 0 when the row or the column is missing or empty."""
+    value = row.get(column) if row else None
+    try:
+        return int(value) if value not in (None, "") else 0
+    except ValueError:
+        return 0
+
+
 def assemble_items(db: dict, sparse: dict | None = None, extra=(), skipped: list | None = None,
                    all_items: bool = True) -> dict[int, dict]:
     """Every item in ForeverDB's `item` table plus the `extra` ids (recipe materials, products and
-    recipe items): {id: {name, quality, req}}. The name comes from the game table ItemSparse first,
+    recipe items): {id: {name, quality, req, sell, de}}. The name comes from the game table ItemSparse first,
     else ForeverDB; an item with no name in either is left out and appended to `skipped`.
     With `all_items` False only the `extra` ids are considered (the test fixture)."""
     sparse = sparse or {}
@@ -109,7 +126,13 @@ def assemble_items(db: dict, sparse: dict | None = None, extra=(), skipped: list
             continue
         quality = int(row["OverallQualityID"]) if row and row["OverallQualityID"] != "" else             (fdb[1] if fdb and len(fdb) > 1 else None)
         req = fdb[2] if fdb and len(fdb) > 2 and isinstance(fdb[2], int) and fdb[2] > 0 else None
-        items[item] = {"name": name, "quality": quality, **({"req": req} if req else {})}
+        record = {"name": name, "quality": quality, **({"req": req} if req else {})}
+        sell = _number(row, "SellPrice")
+        if sell > 0:
+            record["sell"] = sell          # copper a vendor pays for one
+        if quality in DISENCHANT_QUALITIES and _number(row, "InventoryType") in DISENCHANT_SLOTS:
+            record["de"] = True            # armour or a weapon of uncommon quality or better
+        items[item] = record
     return items
 
 

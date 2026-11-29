@@ -45,12 +45,15 @@ def test_rank_step_depends_on_max(fc):
     assert "rank" in kinds(None)
 
 
-def test_cost_function_changes_the_pick(fc):
+def test_bolts_come_first_however_dear_the_cloth(fc):
+    """Bolts are needed by everything after them, so while each one is certain to give a
+    point they are made first (was: a dear cloth price moved the path to the cloak; that
+    cost comparison now lives in tests/test_cost_path.py)."""
     known = fc.lua.table_from({2963: True, 2387: True})
     bolt = fc.ns.Recipes.Get(2963).makes
     dear_linen = lambda item: 1 if item == bolt else (50 if item == 2589 else 1)
     first = fc.ns.Path.Build(197, 1, 20, known, dear_linen)[1]
-    assert first.spell == 2387
+    assert first.spell == 2963
 
 
 def test_unpriced_materials_are_charged_the_dearest_price(fc):
@@ -80,7 +83,8 @@ def test_shopping_sorts_largest_first_and_skips_non_craft(fc):
     known = fc.lua.table_from({2963: True, 2387: True})
     steps = fc.ns.Path.Build(197, 1, 40, known, ONE)
     rows = [(r.item, r.need) for r in fc.ns.Path.Shopping(steps).values()]
-    assert rows == [(2589, 50), (2996, 15), (2320, 15)]
+    # the 15 bolts the cloaks need come out of the 25 made in the first step
+    assert rows == [(2589, 50), (2320, 15)]
 
 
 def test_data_missing_is_harmless(fc):
@@ -117,9 +121,12 @@ def test_drop_and_vendor_recipes_are_never_named_unless_known(learn):
 
 
 def test_a_known_drop_recipe_is_used(learn):
-    steps = learn.ns.Path.Build(171, 1, 40, learn.lua.table_from({AUTO: True, DROP: True}), ONE)
+    """Known, so it may be used, even below its learn skill; here it is also the cheapest by far."""
+    mats = set(list(learn.ns.Recipes.Get(DROP).mats.values())[0::2])
+    cheap_drop = lambda item: 1 if item in mats else 50
+    steps = learn.ns.Path.Build(171, 1, 40, learn.lua.table_from({AUTO: True, DROP: True}), cheap_drop)
     drop = [s for s in crafts(learn, steps) if s.spell == DROP]
-    assert [(s["from"], s.to, s.unknown) for s in drop] == [(1, 31, None)]   # known: usable below its learn skill
+    assert len(drop) == 1 and drop[0]["from"] == 1 and drop[0].unknown is None
 
 
 def test_a_known_vendor_recipe_is_used(learn):

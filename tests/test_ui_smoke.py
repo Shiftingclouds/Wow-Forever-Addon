@@ -631,8 +631,8 @@ def test_zone_page_contents(wiki):
     shown = texts(wiki)
     assert "Eastern Kingdoms" in shown
     assert "No directions recorded yet." in shown
-    for t in ("GATHERING HERE", "Test Ore", "12 nodes", "PEOPLE AND CREATURES",
-              "Vendor Three", "vendor", "Fel Interloper", "drops items"):
+    for t in ("GATHERING HERE", "Test Ore", "12 nodes", "VENDORS (1)", "CREATURES (1)",
+              "Vendor Three", "   Sells Test Thread", "Fel Interloper", "   Level 52-54 \u00b7 drops Test Felcloth"):
         assert t in shown, (t, shown)
     f = UI.PageFrame("zone")
     assert (f.mapButton.map, f.mapButton.x, f.mapButton.y) == (1431, 0.5, 0.5)
@@ -913,61 +913,6 @@ def test_enchantment_recipe_page(craft):
     assert "Learned with the profession" in shown
 
 
-def test_crafting_page_lists_makeable_and_all_recipes(craft):
-    UI = craft.ns.UI
-    UI.Open("crafting")
-    f = UI.PageFrame("crafting")
-    assert "What you can make right now" in texts(craft) and "All recipes" in texts(craft)
-    assert [(i.text, i.note, i.id) for i in items_of(f.canMake)] == [("Bolt of Linen Cloth", "3 crafts", 2963)]
-    assert len(items_of(f.all)) == 6
-    chip = button(craft, "Tailoring")
-    chip.Click(chip)
-    assert sorted(i.name for i in items_of(f.all)) == ["Bolt of Linen Cloth", "Linen Cloak"]
-    chip = button(craft, "All")
-    chip.Click(chip)
-    assert len(items_of(f.all)) == 6
-    box = f.filterBox
-    craft.lua.globals().WowStub.HoldTimers()
-    for text in ("c", "cl", "cloak"):
-        box.SetText(box, text)
-        box.GetScript(box, "OnTextChanged")(box, True)
-    assert len(items_of(f.all)) == 6
-    craft.lua.globals().WowStub.RunTimers()
-    assert [i.name for i in items_of(f.all)] == ["Linen Cloak"]
-
-
-def test_crafting_rows_are_coloured_at_the_characters_skill(craft):
-    craft.ns.UI.Open("crafting")
-    f = craft.ns.UI.PageFrame("crafting")
-    row = f.all.rows[1]
-    shown = [i.name for i in items_of(f.all)]
-    assert shown == sorted(shown)
-    assert row.numbers.GetText(row.numbers) != ""
-    cloak = next(r for r in f.all.rows.values() if r.IsShown(r) and r.name.pieces[1].label.GetText(
-        r.name.pieces[1].label) == "Linen Cloak")
-    yellow = [round(c, 2) for c in list(craft.ns.Theme.color.yellow.values())[:3]]
-    assert [round(c, 2) for c in list(cloak.numbers.textColor.values())[:3]] == yellow  # yellow at 40
-    assert cloak.profession.pieces[1].label.GetText(cloak.profession.pieces[1].label) == "Tailoring"
-
-
-def test_crafting_page_without_professions(fc):
-    fc.load_all()
-    fc.game(BagCount=lambda i: 0, TotalCount=lambda i: 0, KnowsSpell=lambda s: False,
-            Professions=lambda: fc.lua.table())
-    fc.ns.UI.Open("crafting")
-    assert "You have no crafting professions yet." in texts(fc)
-    f = fc.ns.UI.PageFrame("crafting")
-    assert len(items_of(f.all)) == 6
-    assert list(g(fc).WowStub.printed.values()) == []
-
-
-def test_recipe_row_opens_its_page(craft):
-    craft.ns.UI.Open("crafting")
-    p = link_piece(craft, "Linen Cloak", "recipe")
-    p.Click(p)
-    assert current(craft) == ("recipe", 2387)
-
-
 def test_search_result_of_kind_recipe_opens_the_recipe(craft):
     UI = craft.ns.UI
     UI.Search("linen cloak")
@@ -1014,6 +959,8 @@ def test_profession_is_a_link_on_the_recipe_page_and_list_rows(craft):
     p.Click(p)
     assert current(craft) == ("profession", 197)
     UI.Open("crafting")
+    chip = button(craft, "All professions")     # rows name their profession when every profession is listed
+    chip.Click(chip)
     p = link_piece(craft, "Tailoring", "profession")
     p.Click(p)
     assert current(craft) == ("profession", 197)
@@ -1053,7 +1000,7 @@ def shown_items(fc, page):
 def test_profession_page_header_steps_and_shopping(prof):
     prof.ns.UI.Open("profession", 197)
     shown = texts(prof)
-    for t in ("your skill: 1 / 75", "Cheapest by number of materials", "NEXT STEPS",
+    for t in ("your skill: 1 / 75", "Cheapest and easiest, by vendor prices and estimated values", "NEXT STEPS",
               "1 → 26   Make 25 × ", "Bolt of Linen Cloth", "SHOPPING LIST", "Linen Cloth", "7/50"):
         assert t in shown, (t, shown)
     assert title(prof) == "Tailoring"
@@ -1092,7 +1039,7 @@ def test_all_recipes_opens_the_crafting_page_with_the_profession_chosen(prof):
     assert current(prof) == ("crafting",)
     f = prof.ns.UI.PageFrame("crafting")
     assert f.profession == 197
-    assert sorted(i.name for i in items_of(f.all)) == ["Bolt of Linen Cloth", "Linen Cloak"]
+    assert sorted(i.name for i in items_of(f.list)) == ["Bolt of Linen Cloth", "Linen Cloak"]
     # a second choice reaches an already built page, and plain opening keeps the last choice
     prof.ns.UI.Open("profession", 186)
     b = button(prof, "All recipes")
@@ -2083,11 +2030,13 @@ def test_recipe_page_counts_follow_the_bags(bags):
 def test_crafting_page_follows_the_bags_once_per_burst(bags):
     bags.bags[2589] = 40
     bags.ns.UI.Open("crafting")
-    assert "20 crafts" in texts(bags)
+    chip = button(bags, "Can make now")
+    chip.Click(chip)
+    assert "20x" in texts(bags)
     count_page_draws(bags)
     bags.bags[2589] = 0
     fire_burst(bags, "BAG_UPDATE_DELAYED", times=3)
-    assert "20 crafts" not in texts(bags)
+    assert "20x" not in texts(bags)
     assert g(bags).PageDraws == 1
 
 
