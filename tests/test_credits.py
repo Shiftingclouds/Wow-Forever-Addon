@@ -20,3 +20,16 @@ def test_addon_folder_ships_its_own_gpl_licence():
     assert shipped.is_file()
     norm = lambda p: p.read_bytes().replace(b"\r\n", b"\n")
     assert norm(shipped) == norm(ROOT / "LICENSE")
+
+
+def test_bundled_fonts_are_credited_with_their_licence():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "Encode Sans" in readme and "SIL Open Font Licence" in readme
+    assert "ForeverCompendium/Fonts/OFL.txt" in readme
+    licence = (ROOT / "ForeverCompendium" / "Fonts" / "OFL.txt").read_text(encoding="utf-8")
+    assert "SIL Open Font License" in licence and "Encode" in licence
+
+
+def test_readme_says_how_the_images_are_made():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "fc_tools.art" in readme and "ForeverCompendium/Art" in readme

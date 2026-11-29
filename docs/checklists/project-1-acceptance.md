@@ -62,7 +62,7 @@ Use a character with a crafting profession.
 
 ## The "You are here" strip and the suggestions
 
-The strip is the single line across the top of the page area.
+The strip is the single line along the bottom of the window, to the right of the menu.
 
 - [ ] The strip shows your zone, your level and your professions. Walk into another subzone: the zone part of the strip changes within a second.
 - [ ] Open a profession window in the game (for example Tailoring or First Aid). Within a second the first suggestion becomes that profession, and the strip and the `Suggested` page both show it.
@@ -97,6 +97,19 @@ The strip is the single line across the top of the page area.
 - [ ] Close the profession window. The panel disappears.
 - [ ] Type `/fc helper`. Chat says `Profession helper is off.` and the panel stops appearing. Type `/fc helper` again. Chat says `Profession helper is on.` and the panel returns when you open a profession window.
 
+## The look
+
+The window should match `design\mockups\chosen-look.html` (open it in a browser to compare).
+
+- [ ] The window, the panel beside the profession window, and the hover card are solid black. The game does not show through, and no part of the black is lighter than the rest.
+- [ ] Each of those three has a thin metal rim with rounded corners. The corners are smooth, not jagged, blurry, or stretched.
+- [ ] Pages are made of rounded cards with thin pale outlines. On a recipe page, `YOU NEED` and `HOW YOU LEARN IT` are separate cards with a small gap between them, and each card's sides line up from its heading to its last row.
+- [ ] Each material starts with a rounded tag such as `0/2` or `14/6`: red when you are short, green when you have enough. A material you are short of also has a thin red edge on the left of its row.
+- [ ] The recipe page's top card has a tag in words (`2 materials short`, or `You have every material`) and a coloured skill bar with a white mark at your skill.
+- [ ] `Pin` on a recipe page and `Craft` on the panel are the game's own red buttons with gold text. Every other button is dark with a pale outline, and gets brighter under the mouse.
+- [ ] The menu on the left has no boxes around its entries; the page you are on has a soft blue highlight.
+- [ ] Text is a narrow, plain font (not the game's usual serif lettering) and is easy to read at arm's length.
+
 ## Things that should never happen
 
 - [ ] Nothing from the addon is on screen after logging in except the minimap button (unless you hid it).
@@ -109,6 +122,9 @@ The strip is the single line across the top of the page area.
 
 Please answer each of these even when everything looks fine.
 
+- [ ] Are the rounded corners and the rim there at all? If the window has square corners and plain grey lines instead, the images did not load: say so. It still works; I need to change the image format.
+- [ ] Is the text the narrow plain font, or the game's usual lettering? If it is the game's, the fonts did not load: say so.
+- [ ] Change the game's UI scale (Options, Graphics, UI Scale) to its smallest and largest. Do the rim and the card outlines stay clean, or do lines disappear or double up?
 - [ ] How long does the game freeze the first time you open the window after logging in? Count roughly. If it is longer than about two seconds, say so.
 - [ ] Do the Wowhead addresses open the right pages? Open one recipe address, for example `https://www.wowhead.com/forever/spell=2331` (Minor Mana Potion), one item address, for example `https://www.wowhead.com/forever/item=2589` (Linen Cloth), and one creature address from a creature page's `Wowhead` button. Does each open the page it should?
 - [ ] Does the panel appear beside the profession window or on its own somewhere else? Which profession window does the game use (the standard one, or another)? Tell us what you see.

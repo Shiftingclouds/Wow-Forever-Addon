@@ -23,8 +23,8 @@ local function line(fontName, sizeName, colorName)
 end
 
 local function build()
-    frame = CreateFrame("Frame", "ForeverCompendiumHoverCard", UIParent, "BackdropTemplate")
-    ns.Widgets.Backdrop(frame, "panel", "border")
+    frame = CreateFrame("Frame", "ForeverCompendiumHoverCard", UIParent)
+    frame.shape = ns.Widgets.Rounded(frame, "window", "bg")   -- solid, so it reads over anything
     frame:SetFrameStrata("TOOLTIP")
     frame:EnableMouse(false)
     frame:SetClampedToScreen(true)

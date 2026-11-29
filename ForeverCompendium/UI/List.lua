@@ -136,16 +136,41 @@ end
 --   { kind = "links", parts = Links parts, note = ... | nil, map, x, y, label = a place | nil }
 --   { kind = "item", item = itemID, note = ... | nil }
 --   { kind = "text", text = ... }
---   { kind = "material", need = n, item = itemID, haveText = ..., enough = bool,
---     parts = Links parts of where to get it, map, x, y, label = a place | nil }
+--   { kind = "material", item = itemID, haveText = the text of the count tag, enough = bool,
+--     parts = Links parts of where to get it | nil, map, x, y, label = a place | nil }
+-- A heading and the items under it are drawn as one rounded card.
 -- Every row has a Show on map button (row.mapButton), shown when the item has
 -- a place; label names what is there (a vendor, a trainer, a creature).
 local function buildEntryRow(list)
     local W, space = ns.Widgets, ns.Theme.space
+    local L = ns.Theme.layout
     local row = CreateFrame("Frame", nil, list)
+    -- the part of a card this row is: its rounded top (under a gap), its
+    -- middle (fill and two side lines), or its rounded bottom
+    row.top = W.Rounded(row, "cardTop", "panel", "edgeTop", L.cardGap)
+    row.bottom = W.Rounded(row, "cardBottom", "panel", "edgeTop")
+    row.mid = W.Fill(row, "panel", "BACKGROUND")
+    row.mid:SetAllPoints(row)
+    row.midLeft = W.Fill(row, "border", "BORDER")
+    row.midLeft:SetPoint("TOPLEFT", row, "TOPLEFT", 0, 0)
+    row.midLeft:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", 0, 0)
+    row.midLeft:SetWidth(L.border)
+    row.midRight = W.Fill(row, "border", "BORDER")
+    row.midRight:SetPoint("TOPRIGHT", row, "TOPRIGHT", 0, 0)
+    row.midRight:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", 0, 0)
+    row.midRight:SetWidth(L.border)
+    -- a material the character is short of: a red edge and a faint red wash,
+    -- kept inside the rounded corners of the card
+    row.miss = W.Fill(row, "missFill", "ARTWORK")
+    row.miss:SetPoint("TOPLEFT", row, "TOPLEFT", L.border + L.missEdge, -2)
+    row.miss:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -(L.border + L.missEdge), 2)
+    row.missEdge = W.Fill(row, "bad", "ARTWORK")
+    row.missEdge:SetPoint("TOPLEFT", row, "TOPLEFT", L.border, -space.xs)
+    row.missEdge:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", L.border, space.xs)
+    row.missEdge:SetWidth(L.missEdge)
     row.heading = W.Text(row, "", true)
-    W.Font(row.heading, "heading", "body")
-    row.heading:SetPoint("LEFT", row, "LEFT", space.s, 0)
+    W.Font(row.heading, "strong", "small")
+    row.heading:SetPoint("LEFT", row, "LEFT", space.s + space.xs, -L.cardGap / 2)
     row.heading:SetWordWrap(false)
     row.text = W.Text(row, "", true)
     row.text:SetPoint("LEFT", row, "LEFT", space.s, 0)
@@ -161,36 +186,44 @@ local function buildEntryRow(list)
     row.links:SetPoint("RIGHT", row.note, "LEFT", -space.s, 0)
     row.itemButton = W.ItemButton(row, nil)
     row.itemButton:SetPoint("LEFT", row, "LEFT", space.s, 0)
-    -- material row: need, item, have, where to get it (the place button is at the right edge)
-    local L = ns.Theme.layout
-    row.needText = W.Text(row, "")
-    row.needText:SetPoint("LEFT", row, "LEFT", space.s, 0)
-    row.needText:SetWidth(L.needCol)
-    row.needText:SetWordWrap(false)
+    -- material row: the have/need tag, the item, where to get it (the place
+    -- button is at the right edge)
+    row.tag = W.Tag(row)
+    row.tag:SetPoint("LEFT", row, "LEFT", space.s + L.missEdge, 0)
     row.matItem = W.ItemButton(row, nil)
-    row.matItem:SetPoint("LEFT", row, "LEFT", space.s + L.needCol, 0)
+    row.matItem:SetPoint("LEFT", row.tag, "RIGHT", space.s, 0)
     row.matItem:SetMaxWidth(L.itemCol)
-    row.haveText = W.Text(row, "")
-    row.haveText:SetPoint("LEFT", row, "LEFT", space.s + L.needCol + L.itemCol + space.s, 0)
-    row.haveText:SetWidth(L.haveCol)
-    row.haveText:SetWordWrap(false)
     row.where = W.LinkText(row, nil)
-    row.where:SetPoint("LEFT", row.haveText, "RIGHT", space.s, 0)
+    row.where:SetPoint("LEFT", row.tag, "RIGHT", space.s + L.itemCol + space.s, 0)
     row.where:SetPoint("RIGHT", row.mapButton, "LEFT", -space.s, 0)
     return row
 end
 
-local function fillEntryRow(row, item)
+local function showSegment(row, segment)
+    row.segment = segment
+    row.top:SetShown(segment == "top")
+    row.bottom:SetShown(segment == "bottom")
+    local mid = segment == "mid"
+    row.mid:SetShown(mid)
+    row.midLeft:SetShown(mid)
+    row.midRight:SetShown(mid)
+end
+
+local function fillEntryRow(row, item, index)
     local kind = item.kind
+    local segments = row:GetParent().segments
+    showSegment(row, segments and segments[index])
     row.heading:SetShown(kind == "heading")
     row.text:SetShown(kind == "text")
     row.links:SetShown(kind == "links")
     row.itemButton:SetShown(kind == "item")
     local material = kind == "material"
-    row.needText:SetShown(material)
+    row.tag:SetShown(material)
     row.matItem:SetShown(material)
-    row.haveText:SetShown(material)
     row.where:SetShown(material)
+    local missing = material and not item.enough
+    row.miss:SetShown(missing)
+    row.missEdge:SetShown(missing)
     row.mapButton:SetPlace(item.map, item.x, item.y, item.label)
     -- the note (and the links ending at it) stop short of a shown map button
     row.note:ClearAllPoints()
@@ -211,16 +244,37 @@ local function fillEntryRow(row, item)
         local room = row:GetWidth() - 3 * ns.Theme.space.s - ns.Widgets.TextWidth(row.note)
         row.itemButton:SetMaxWidth(math.max(0, room))
     elseif material then
-        row.needText:SetText(tostring(item.need) .. "x")
+        row.tag:Set(item.haveText or "", item.enough)
         row.matItem:SetItem(item.item)
-        row.haveText:SetText(item.haveText or "")
-        row.haveText:SetTextColor(ns.Widgets.Color(item.enough and "good" or "text"))
         row.where:SetParts(item.parts)
     end
 end
 
+-- Which part of a card each item is: a heading opens a card ("top"), the
+-- items under it are its "mid" rows and the last one its "bottom". Items
+-- before the first heading are in no card.
+local function cardSegments(items)
+    local segments, inCard = {}, false
+    for i = 1, #items do
+        if items[i].kind == "heading" then
+            inCard = true
+            segments[i] = "top"
+        elseif inCard then
+            local nextItem = items[i + 1]
+            segments[i] = (nextItem == nil or nextItem.kind == "heading") and "bottom" or "mid"
+        end
+    end
+    return segments
+end
+
 function List.Entries(parent)
-    return List.Create(parent, ns.Theme.rowHeight, buildEntryRow, fillEntryRow)
+    local list = List.Create(parent, ns.Theme.rowHeight, buildEntryRow, fillEntryRow)
+    local setItems = list.SetItems
+    function list:SetItems(items)
+        self.segments = cardSegments(items or {})
+        setItems(self, items)
+    end
+    return list
 end
 
 -- items == nil: nothing is recorded, so only emptyText is shown. A new id
@@ -238,7 +292,7 @@ local function fillPage(f, id, items, emptyText)
     f.shownID = id
 end
 
--- The frame of an entity page: a header of two lines (f.lines[1], f.lines[2]),
+-- The frame of an entity page: a header card of two lines (f.lines[1], f.lines[2]),
 -- the entry list, and the sentence shown when nothing is recorded.
 -- Methods: Fill(id, items | nil, emptyText); SetTextLeft(x) moves the header
 -- lines right (to make room for an icon).
@@ -248,8 +302,10 @@ function List.Page(parent)
     local f = CreateFrame("Frame", nil, parent)
     f.header = CreateFrame("Frame", nil, f)
     f.header:SetPoint("TOPLEFT", f, "TOPLEFT", 0, 0)
-    f.header:SetPoint("TOPRIGHT", f, "TOPRIGHT", 0, 0)
+    -- as wide as the rows under it, which leave room for the scroll bar
+    f.header:SetPoint("TOPRIGHT", f, "TOPRIGHT", -(L.scrollBar + S.xs), 0)
     f.header:SetHeight(L.pageHeader)
+    f.header.shape = W.Rounded(f.header, "card", "panel", "edgeTop")
     f.lines = {}
     for i = 1, 2 do
         local fs = W.Text(f.header, "", i > 1)
@@ -259,7 +315,7 @@ function List.Page(parent)
     function f:SetTextLeft(x)
         for i, fs in ipairs(self.lines) do
             fs:ClearAllPoints()
-            fs:SetPoint("TOPLEFT", self.header, "TOPLEFT", x, -(i - 1) * L.line)
+            fs:SetPoint("TOPLEFT", self.header, "TOPLEFT", x, -L.cardPad - (i - 1) * L.line)
             fs:SetPoint("RIGHT", self.header, "RIGHT", -S.s, 0)
         end
     end

@@ -1,8 +1,10 @@
 local ADDON, ns = ...
 
--- The window: title bar with search, left navigation, page header (back,
--- title, favourite), the page area and the footer. Pages register with
--- UI.RegisterPage and are built the first time they are shown.
+-- The window: title bar with search, left navigation (the data source under
+-- it), page header (back, title, favourite), the page area, and a status bar
+-- along the bottom with the "You are here" strip and the Wowhead button.
+-- Pages register with UI.RegisterPage and are built the first time they are
+-- shown.
 local UI = ns.UI or {}
 ns.UI = UI
 
@@ -236,10 +238,10 @@ end
 
 local function buildSearchBox(parent)
     local T, W = ns.Theme, ns.Widgets
-    local box = CreateFrame("EditBox", "ForeverCompendiumSearchBox", parent, "BackdropTemplate")
-    W.Backdrop(box, "bg")
+    local box = CreateFrame("EditBox", "ForeverCompendiumSearchBox", parent)
+    box.shape = W.Rounded(box, "tag", "well", "border")
     box:SetSize(T.layout.search, T.layout.button)
-    box:SetFont(T.font.body, T.size.body, "")
+    W.Font(box, "body", "body")
     box:SetTextColor(W.Color("text"))
     box:SetTextInsets(T.space.s, T.space.s, 0, 0)
     box:SetAutoFocus(false)
@@ -268,8 +270,8 @@ local function build()
     local T, W = ns.Theme, ns.Widgets
     local L, S = T.layout, T.space
 
-    frame = CreateFrame("Frame", "ForeverCompendiumFrame", UIParent, "BackdropTemplate")
-    W.Backdrop(frame, "bg")
+    frame = CreateFrame("Frame", "ForeverCompendiumFrame", UIParent)
+    frame.shape = W.Rounded(frame, "window", "bg")   -- solid black inside the metal rim
     frame:SetSize(T.window.width, T.window.height)
     frame:SetFrameStrata("HIGH")
     frame:SetToplevel(true)
@@ -282,8 +284,9 @@ local function build()
     restorePosition()
     UI.frame = frame
 
-    -- title bar: drag to move; search box and close button on the right
-    local bar = W.Panel(frame, "panel")
+    -- title bar: drag to move; search box and close button on the right.
+    -- Nothing is drawn across it; a bright hairline runs under it.
+    local bar = CreateFrame("Frame", nil, frame)
     bar:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, 0)
     bar:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 0, 0)
     bar:SetHeight(L.titleBar)
@@ -295,23 +298,38 @@ local function build()
         savePosition()
     end)
     UI.titleBar = bar
-    local name = W.Heading(bar, "Forever Compendium")
+    bar.hairline = bar:CreateTexture(nil, "ARTWORK")
+    bar.hairline:SetPoint("BOTTOMLEFT", bar, "BOTTOMLEFT", L.border, 0)
+    bar.hairline:SetPoint("BOTTOMRIGHT", bar, "BOTTOMRIGHT", -L.border, 0)
+    bar.hairline:SetHeight(L.border)
+    if bar.hairline:SetTexture(T.texture.hairline) == false then
+        bar.hairline:SetTexture(T.texture.flat)
+        bar.hairline:SetVertexColor(W.Color("border"))
+    else
+        bar.hairline:SetVertexColor(W.Color("hairline"))
+    end
+    local name = W.Heading(bar, "FOREVER COMPENDIUM")
     name:SetPoint("LEFT", bar, "LEFT", S.m, 0)
+    UI.name = name
     local close = W.Button(bar, "Close", function() frame:Hide() end)
     close:SetPoint("RIGHT", bar, "RIGHT", -S.s, 0)
     UI.closeButton = close
     UI.searchBox = buildSearchBox(bar)
     UI.searchBox:SetPoint("RIGHT", close, "LEFT", -S.s, 0)
 
-    -- left navigation
-    local nav = W.Panel(frame, "panel")
+    -- left navigation: no fill, a thin divider on its right
+    local nav = CreateFrame("Frame", nil, frame)
     nav:SetPoint("TOPLEFT", bar, "BOTTOMLEFT", 0, 0)
     nav:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 0, 0)
     nav:SetWidth(L.nav)
+    nav.divider = W.Fill(nav, "border", "ARTWORK")
+    nav.divider:SetPoint("TOPRIGHT", nav, "TOPRIGHT", 0, 0)
+    nav.divider:SetPoint("BOTTOMRIGHT", nav, "BOTTOMRIGHT", 0, L.border)
+    nav.divider:SetWidth(L.border)
     UI.nav = nav
     UI.navButtons = {}
     for i, entry in ipairs(NAV) do
-        local b = W.Button(nav, entry.label, function() UI.Open(entry.page) end)
+        local b = W.NavButton(nav, entry.label, function() UI.Open(entry.page) end)
         b.page = entry.page
         -- full nav width (wider if the text needs it); text on the left, one anchor only
         b.minWidth = L.nav - 2 * S.s
@@ -319,15 +337,23 @@ local function build()
         b.label:SetPoint("LEFT", b, "LEFT", S.s, 0)
         b.label:SetJustifyH("LEFT")
         b:SetLabel(entry.label)
-        b:SetPoint("TOPLEFT", nav, "TOPLEFT", S.s, -S.s - (i - 1) * (L.button + S.xs))
+        b:SetPoint("TOPLEFT", nav, "TOPLEFT", S.s, -S.s - (i - 1) * (L.navButton + S.xs / 2))
         UI.navButtons[i] = b
     end
+    -- where the data comes from and which game build it was made for
+    UI.footer = W.Text(nav, "", true)
+    W.Font(UI.footer, "body", "small")
+    UI.footer:SetPoint("BOTTOMLEFT", nav, "BOTTOMLEFT", S.s + S.xs, S.m)
+    UI.footer:SetPoint("BOTTOMRIGHT", nav, "BOTTOMRIGHT", -S.s, S.m)
+    UI.footer:SetWordWrap(true)
+    UI.footer:SetJustifyV("BOTTOM")
 
     -- page header: back, title, favourite
     local header = CreateFrame("Frame", nil, frame)
     header:SetPoint("TOPLEFT", nav, "TOPRIGHT", S.m, -S.s)
     header:SetPoint("TOPRIGHT", bar, "BOTTOMRIGHT", -S.m, -S.s)
     header:SetHeight(L.header)
+    UI.header = header
     UI.backButton = W.Button(header, "Back", function() UI.Back() end)
     UI.backButton:SetPoint("LEFT", header, "LEFT", 0, 0)
     UI.starButton = W.Chip(header, "Favourite", function()
@@ -342,32 +368,30 @@ local function build()
     UI.title:SetPoint("LEFT", UI.backButton, "RIGHT", S.m, 0)
     UI.title:SetPoint("RIGHT", UI.starButton, "LEFT", -S.m, 0)
 
-    -- footer: data source and build; Wowhead button when the page has an address
-    local footer = CreateFrame("Frame", nil, frame)
-    footer:SetPoint("BOTTOMLEFT", nav, "BOTTOMRIGHT", S.m, S.xs)
-    footer:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -S.m, S.xs)
-    footer:SetHeight(L.footer)
-    UI.wowheadButton = W.Button(footer, "Wowhead", function()
+    -- status bar along the bottom: the "You are here" strip, and the Wowhead
+    -- button when the page has an address
+    local status = CreateFrame("Frame", nil, frame)
+    status:SetPoint("BOTTOMLEFT", nav, "BOTTOMRIGHT", S.m, S.xs)
+    status:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -S.m, S.xs)
+    status:SetHeight(L.footer)
+    status.divider = W.Fill(status, "border", "ARTWORK")
+    status.divider:SetPoint("TOPLEFT", status, "TOPLEFT", -S.m, 0)
+    status.divider:SetPoint("TOPRIGHT", status, "TOPRIGHT", S.m - L.border, 0)
+    status.divider:SetHeight(L.border)
+    UI.statusBar = status
+    UI.wowheadButton = W.Button(status, "Wowhead", function()
         if currentURL then UI.ShowLink(currentURL) end
     end)
-    UI.wowheadButton:SetPoint("RIGHT", footer, "RIGHT", 0, 0)
-    UI.footer = W.Text(footer, "", true)
-    W.Font(UI.footer, "body", "small")
-    UI.footer:SetPoint("LEFT", footer, "LEFT", 0, 0)
-    UI.footer:SetPoint("RIGHT", UI.wowheadButton, "LEFT", -S.s, 0)
+    UI.wowheadButton:SetPoint("RIGHT", status, "RIGHT", 0, 0)
+    UI.strip = UI.Strip.Create(status)
+    UI.strip:SetPoint("LEFT", status, "LEFT", 0, 0)
+    UI.strip:SetPoint("RIGHT", UI.wowheadButton, "LEFT", -S.s, 0)
 
-    -- "You are here" strip and the suggested row, above the open page
-    UI.strip = UI.Strip.Create(frame)
-    UI.strip:SetPoint("TOPLEFT", header, "BOTTOMLEFT", 0, -S.xs)
-    UI.strip:SetPoint("TOPRIGHT", header, "BOTTOMRIGHT", 0, -S.xs)
-    UI.suggestRow = UI.SuggestRow.Create(frame)
-    UI.suggestRow:SetPoint("TOPLEFT", UI.strip, "BOTTOMLEFT", 0, -S.xs)
-    UI.suggestRow:SetPoint("TOPRIGHT", UI.strip, "BOTTOMRIGHT", 0, -S.xs)
-
-    -- page area
+    -- page area: right under the title, down to the status bar
     content = CreateFrame("Frame", nil, frame)
-    content:SetPoint("TOPLEFT", UI.suggestRow, "BOTTOMLEFT", 0, -S.s)
-    content:SetPoint("BOTTOMRIGHT", footer, "TOPRIGHT", 0, S.s)
+    content:SetPoint("TOPLEFT", header, "BOTTOMLEFT", 0, -S.xs)
+    content:SetPoint("TOPRIGHT", header, "BOTTOMRIGHT", 0, -S.xs)
+    content:SetPoint("BOTTOM", status, "TOP", 0, S.s)
     UI.content = content
     UI.message = W.Text(content, "")
     UI.message:SetPoint("TOPLEFT", content, "TOPLEFT", 0, 0)
@@ -382,24 +406,21 @@ local function build()
     if ns.Nav.Current() == nil then ns.Nav.Push("home") end
 end
 
--- Draw the strip and the suggested row from the character's state; hidden
--- while the data addon is missing.
+-- Draw the strip from the character's state; hidden while the data addon is
+-- missing. (Suggestions are the cards of the Suggested page.)
 local function drawAwareness()
     local usable = not dataMissing()
     UI.strip:SetShown(usable)
-    UI.suggestRow:SetShown(usable)
     if not usable then return end
-    for _, part in ipairs({ UI.strip, UI.suggestRow }) do
-        local ok, err = pcall(part.Refresh, part)
-        if not ok then
-            ns.ReportOnce("awareness|" .. tostring(err),
-                "Forever Compendium: error drawing the strip: " .. tostring(err))
-        end
+    local ok, err = pcall(UI.strip.Refresh, UI.strip)
+    if not ok then
+        ns.ReportOnce("awareness|" .. tostring(err),
+            "Forever Compendium: error drawing the strip: " .. tostring(err))
     end
 end
 
 -- Build on first use, load the data addon if it is not loaded, show the
--- window; the strip and suggested row are drawn when it opens.
+-- window; the strip is drawn when it opens.
 local function ensureWindow()
     if not frame then build() end
     loadData()
@@ -434,8 +455,8 @@ function UI.Back()
     if page ~= nil then render(page, id) end
 end
 
--- Redraw the strip, the suggested row and the current page (the character
--- changed while the window is open). Nothing is drawn while it is closed.
+-- Redraw the strip and the current page (the character changed while the
+-- window is open). Nothing is drawn while it is closed.
 function UI.Refresh()
     if not (frame and frame:IsShown()) then return end
     drawAwareness()
@@ -457,8 +478,8 @@ ns.State.OnChange(function() UI.Refresh() end)
 
 -- Bag counts and known recipes are not part of the state's change check: when
 -- the bags change or a recipe is learned, the open window redraws itself (strip
--- and suggested row included), once per burst like the state refresh. Nothing
--- runs while it is closed.
+-- included), once per burst like the state refresh. Nothing runs while it is
+-- closed.
 local REDRAW_DELAY = 0.2
 local redrawPending = false
 local function scheduleRedraw()

@@ -1,7 +1,9 @@
 local ADDON, ns = ...
 
--- Small building blocks every page uses. Flat panels and 1-pixel borders;
--- every colour, size and font comes from ns.Theme.
+-- Small building blocks every page uses. The look is "black glass": rounded
+-- shapes on solid black, drawn from a few small images that stretch without
+-- distorting their corners. Every colour, size, font and image comes from
+-- ns.Theme.
 local Widgets = {}
 ns.Widgets = Widgets
 
@@ -10,12 +12,133 @@ function Widgets.Color(name)
     return c[1], c[2], c[3], c[4]
 end
 
--- Fill a BackdropTemplate frame with a theme colour and a 1-pixel border.
-function Widgets.Backdrop(frame, colorName, borderName)
-    local flat = ns.Theme.texture.flat
-    frame:SetBackdrop({ bgFile = flat, edgeFile = flat, edgeSize = ns.Theme.layout.border })
-    frame:SetBackdropColor(Widgets.Color(colorName or "panel"))
-    frame:SetBackdropBorderColor(Widgets.Color(borderName or "border"))
+-- Rounded shapes -----------------------------------------------------------------
+
+-- Load an image as a nine-slice texture: `margin` pixels of each corner keep
+-- their size, the rest stretches. False when the client cannot do that or the
+-- image does not load; the caller then draws square corners instead.
+local function sliced(tex, path, margin)
+    if not tex.SetTextureSliceMargins then return false end
+    if tex:SetTexture(path) == false then return false end
+    tex:SetTextureSliceMargins(margin, margin, margin, margin)
+    return true
+end
+
+local function unslice(tex)
+    if tex.ClearTextureSlice then tex:ClearTextureSlice() end
+    tex:SetTexture(ns.Theme.texture.flat)
+end
+
+-- One-pixel lines along a frame's edges, for when the outline image is not
+-- there; `open` names a side to leave out.
+local function flatEdges(frame, open, inset)
+    local flat, px = ns.Theme.texture.flat, ns.Theme.layout.border
+    local edges = {}
+    for _, side in ipairs({ "top", "bottom", "left", "right" }) do
+        if side ~= open then
+            local e = frame:CreateTexture(nil, "BORDER")
+            e:SetTexture(flat)
+            if side == "top" or side == "bottom" then
+                local at = side == "top" and "TOP" or "BOTTOM"
+                local y = side == "top" and -inset or 0
+                e:SetPoint(at .. "LEFT", frame, at .. "LEFT", 0, y)
+                e:SetPoint(at .. "RIGHT", frame, at .. "RIGHT", 0, y)
+                e:SetHeight(px)
+            else
+                local at = side == "left" and "LEFT" or "RIGHT"
+                e:SetPoint("TOP" .. at, frame, "TOP" .. at, 0, -inset)
+                e:SetPoint("BOTTOM" .. at, frame, "BOTTOM" .. at, 0, 0)
+                e:SetWidth(px)
+            end
+            edges[side] = e
+        end
+    end
+    return edges
+end
+
+local BACKING_INSET = 4   -- inside the curve of an 11-pixel corner
+
+local Shape = {}
+Shape.__index = Shape
+
+-- Tint the fill and the outline with theme colours; nil leaves one as it is.
+-- An outline with its own colours (the window rim) is never tinted.
+function Shape:Color(fillName, lineName)
+    if fillName then
+        self.fill:SetVertexColor(Widgets.Color(fillName))
+        if self.backing then self.backing:SetVertexColor(Widgets.Color(fillName)) end
+    end
+    if lineName and not self.plain then
+        if self.line then self.line:SetVertexColor(Widgets.Color(lineName)) end
+        if self.edges then
+            for _, e in pairs(self.edges) do e:SetVertexColor(Widgets.Color(lineName)) end
+        end
+    end
+end
+
+function Shape:SetShown(on)
+    self.fill:SetShown(on)
+    if self.backing then self.backing:SetShown(on) end
+    if self.line then self.line:SetShown(on) end
+    if self.edges then
+        for _, e in pairs(self.edges) do e:SetShown(on) end
+    end
+end
+
+-- Draw one of Theme.shape on a frame, behind its content: a fill in
+-- fillName and, when lineName is given (or the shape has its own outline),
+-- an outline. Returns the shape: shape:Color(fillName, lineName),
+-- shape:SetShown(on); shape.rounded is false when it fell back to square
+-- corners (shape.edges are its one-pixel lines then). topInset starts the
+-- shape that many pixels below the top of the frame.
+function Widgets.Rounded(frame, shapeName, fillName, lineName, topInset)
+    local T = ns.Theme
+    local def = T.shape[shapeName]
+    local s = setmetatable({ rounded = true, plain = def.plain and true or false }, Shape)
+    local inset = topInset or 0
+    local function cover(tex)
+        tex:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, -inset)
+        tex:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, 0)
+    end
+    if s.plain then
+        -- A window must never be see-through: a plain rectangle in the same
+        -- colour sits under the rounded fill, inset so it stays inside the
+        -- rounded corners. If the image fails without saying so, text still
+        -- has its black behind it.
+        local back = BACKING_INSET
+        s.backing = frame:CreateTexture(nil, "BACKGROUND", nil, -1)
+        s.backing:SetTexture(T.texture.flat)
+        s.backing:SetPoint("TOPLEFT", frame, "TOPLEFT", back, -inset - back)
+        s.backing:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -back, back)
+        s.backing:SetVertexColor(Widgets.Color(fillName or "clear"))
+    end
+    s.fill = frame:CreateTexture(nil, "BACKGROUND")
+    cover(s.fill)
+    local ok = sliced(s.fill, T.texture[def.fill], def.slice)
+    if lineName ~= nil or s.plain then
+        s.line = frame:CreateTexture(nil, "BORDER")
+        cover(s.line)
+        ok = sliced(s.line, T.texture[def.line], def.slice) and ok
+    end
+    if not ok then
+        s.rounded = false
+        unslice(s.fill)
+        if s.line then
+            s.line:Hide()
+            s.line = nil
+            s.edges = flatEdges(frame, def.open, inset)
+        end
+    end
+    s.fill:SetVertexColor(Widgets.Color(fillName or "clear"))
+    if s.plain then
+        if s.line then s.line:SetVertexColor(Widgets.Color("white")) end
+        if s.edges then
+            for _, e in pairs(s.edges) do e:SetVertexColor(Widgets.Color("rimFlat")) end
+        end
+    else
+        s:Color(nil, lineName)
+    end
+    return s
 end
 
 -- A flat texture in a theme colour.
@@ -26,13 +149,29 @@ function Widgets.Fill(frame, colorName, layer)
     return tex
 end
 
-function Widgets.Font(fontString, fontName, sizeName)
-    fontString:SetFont(ns.Theme.font[fontName], ns.Theme.size[sizeName], "")
+-- Text -------------------------------------------------------------------------------
+
+-- The bundled fonts cover Latin-script languages only.
+local OTHER_SCRIPTS = { ruRU = true, koKR = true, zhCN = true, zhTW = true }
+
+local function gameFont()
+    return STANDARD_TEXT_FONT or ns.Theme.font.fallback
 end
 
+-- Set a theme font. The game font is used instead when the client language
+-- is one the bundled fonts do not cover, or when the bundled one does not load.
+function Widgets.Font(fontString, fontName, sizeName)
+    local size = ns.Theme.size[sizeName]
+    local locale = GetLocale and GetLocale()
+    if OTHER_SCRIPTS[locale] or not fontString:SetFont(ns.Theme.font[fontName], size, "") then
+        fontString:SetFont(gameFont(), size, "")
+    end
+end
+
+-- A card: a rounded panel with a brighter top edge.
 function Widgets.Panel(parent, colorName)
-    local frame = CreateFrame("Frame", nil, parent, "BackdropTemplate")
-    Widgets.Backdrop(frame, colorName or "panel")
+    local frame = CreateFrame("Frame", nil, parent)
+    frame.shape = Widgets.Rounded(frame, "card", colorName or "panel", "edgeTop")
     return frame
 end
 
@@ -53,25 +192,54 @@ function Widgets.Text(parent, text, dim)
     return label(parent, text, "body", "body", dim and "textDim" or "text")
 end
 
--- The full width of a font string's text, not cut to the region it is drawn in.
+-- The full width of a font string, not cut to the region it is drawn in.
 function Widgets.TextWidth(fontString)
     if fontString.GetUnboundedStringWidth then return fontString:GetUnboundedStringWidth() end
     return fontString:GetStringWidth()
 end
 
--- A flat button with a text label. Methods: SetLabel(text), MarkSelected(on).
+-- Buttons ----------------------------------------------------------------------------
+
+-- How each kind of button is drawn: at rest, under the mouse, and selected.
+local STYLE = {
+    -- plain dark glass
+    button = { shape = "button", size = "body", height = "button", text = "text",
+        fill = "btn", line = "btnBorder", hoverFill = "btnHover", hoverLine = "btnBorderHover",
+        selLine = "accent", selText = "accent" },
+    -- small and fully rounded, for minor actions ("Show on map", "Favourite")
+    chip = { shape = "tag", size = "small", height = "button", text = "textDim",
+        fill = "clear", line = "border", hoverFill = "panelAlt", hoverLine = "btnBorderHover",
+        hoverText = "text", selLine = "accent", selText = "accent" },
+    -- the main action, drawn by us when the red game button is not available
+    main = { shape = "button", size = "body", height = "button", text = "warn",
+        fill = "btn", line = "btnBorder", hoverFill = "btnHover", hoverLine = "btnBorderHover" },
+    -- a menu entry: no outline, a soft highlight when chosen
+    nav = { shape = "button", size = "body", height = "navButton", text = "textDim",
+        fill = "clear", hoverFill = "panelAlt", hoverText = "text",
+        selFill = "selected", selText = "white" },
+}
+
+-- A button with a text label. Methods: SetLabel(text), MarkSelected(on).
 -- The label is anchored at one point only, so its width never depends on the
--- button's; the button is sized from the label (at least b.minWidth).
-local function makeButton(parent, text, onClick, sizeName, colorName)
+-- button width; the button is sized from the label (at least b.minWidth).
+local function makeButton(parent, text, onClick, styleName)
     local space = ns.Theme.space
-    local b = CreateFrame("Button", nil, parent, "BackdropTemplate")
-    b.colorName = colorName
-    Widgets.Backdrop(b, colorName)
-    b:SetHeight(ns.Theme.layout.button)
+    local style = STYLE[styleName]
+    local b = CreateFrame("Button", nil, parent)
+    b.shape = Widgets.Rounded(b, style.shape, style.fill, style.line)
+    b:SetHeight(ns.Theme.layout[style.height])
     b:RegisterForClicks("LeftButtonUp")
-    b.label = label(b, "", "body", sizeName, "text")
+    b.label = label(b, "", "body", style.size, style.text)
     b.label:SetPoint("CENTER", b, "CENTER", 0, 0)
     b.label:SetJustifyH("CENTER")
+
+    -- hover: under the mouse; a selected button keeps its selected colours
+    local function paint(self, hover)
+        local sel = self.selected
+        self.shape:Color((sel and style.selFill) or (hover and style.hoverFill) or style.fill,
+            (sel and style.selLine) or (hover and style.hoverLine) or style.line)
+        self.label:SetTextColor(Widgets.Color((sel and style.selText) or (hover and style.hoverText) or style.text))
+    end
 
     function b:SetLabel(newText)
         self.label:SetText(newText or "")
@@ -81,18 +249,11 @@ local function makeButton(parent, text, onClick, sizeName, colorName)
 
     function b:MarkSelected(on)
         self.selected = on and true or false
-        self:SetBackdropBorderColor(Widgets.Color(on and "accent" or "border"))
-        self.label:SetTextColor(Widgets.Color(on and "accent" or "text"))
+        paint(self, false)
     end
 
-    b:SetScript("OnEnter", function(self)
-        self:SetBackdropColor(Widgets.Color("panelAlt"))
-        self:SetBackdropBorderColor(Widgets.Color("accent"))
-    end)
-    b:SetScript("OnLeave", function(self)
-        self:SetBackdropColor(Widgets.Color(self.colorName))
-        self:SetBackdropBorderColor(Widgets.Color(self.selected and "accent" or "border"))
-    end)
+    b:SetScript("OnEnter", function(self) paint(self, true) end)
+    b:SetScript("OnLeave", function(self) paint(self, false) end)
     b:SetScript("OnClick", function(self, mouse)
         if onClick then onClick(self, mouse) end
     end)
@@ -101,11 +262,148 @@ local function makeButton(parent, text, onClick, sizeName, colorName)
 end
 
 function Widgets.Button(parent, text, onClick)
-    return makeButton(parent, text, onClick, "body", "panel")
+    return makeButton(parent, text, onClick, "button")
 end
 
 function Widgets.Chip(parent, text, onClick)
-    return makeButton(parent, text, onClick, "small", "panelAlt")
+    return makeButton(parent, text, onClick, "chip")
+end
+
+function Widgets.NavButton(parent, text, onClick)
+    return makeButton(parent, text, onClick, "nav")
+end
+
+-- The one main action on a screen (Pin, Craft): the red raised button of the
+-- game itself, with gold text. Methods: SetLabel(text); SetEnabled comes with
+-- the game button, which also draws its own disabled look. On a client
+-- without that button it is one of ours with gold text.
+function Widgets.RedButton(parent, text, onClick)
+    local space = ns.Theme.space
+    local ok, b = pcall(CreateFrame, "Button", nil, parent, "UIPanelButtonTemplate")
+    if not ok then
+        -- a client without that template: a plain button with gold text instead
+        return makeButton(parent, text, onClick, "main")
+    end
+    b:SetHeight(ns.Theme.layout.button)
+    function b:SetLabel(newText)
+        self:SetText(newText or "")
+        self.label = self:GetFontString()
+        local width = (self.label and Widgets.TextWidth(self.label) or 0) + 2 * space.m
+        self:SetWidth(math.max(width, self.minWidth or 0))
+    end
+    b:SetScript("OnClick", function(self, mouse)
+        if onClick then onClick(self, mouse) end
+    end)
+    b:SetLabel(text)
+    return b
+end
+
+-- Tags --------------------------------------------------------------------------------
+
+-- A rounded tag for a count ("0/2") or a short status ("2 materials short"):
+-- green when there is enough, red when short. The text always carries the
+-- numbers or words, so colour is never the only signal. Method: Set(text, enough).
+-- It is at least a column wide (so tags line up) and grows for longer text.
+function Widgets.Tag(parent)
+    local L, space = ns.Theme.layout, ns.Theme.space
+    local t = CreateFrame("Frame", nil, parent)
+    t:SetSize(L.tagWidth, L.tag)
+    t.shape = Widgets.Rounded(t, "tag", "okFill", "okLine")
+    t.label = label(t, "", "strong", "small", "good")
+    t.label:SetPoint("CENTER", t, "CENTER", 0, 0)
+    t.label:SetJustifyH("CENTER")
+    t.label:SetWordWrap(false)
+    function t:Set(text, enough)
+        local kind = enough and "ok" or "short"
+        self.label:SetText(text or "")
+        self.label:SetTextColor(Widgets.Color(enough and "good" or "bad"))
+        self.shape:Color(kind .. "Fill", kind .. "Line")
+        self:SetWidth(math.max(L.tagWidth, math.ceil(Widgets.TextWidth(self.label)) + 2 * space.s))
+    end
+    return t
+end
+
+-- A thin progress bar. Method: Set(fraction), 0 to 1.
+function Widgets.Progress(parent)
+    local bar = CreateFrame("Frame", nil, parent)
+    bar:SetHeight(ns.Theme.layout.progress)
+    bar.track = Widgets.Fill(bar, "panelAlt", "BACKGROUND")
+    bar.track:SetAllPoints(bar)
+    bar.fill = Widgets.Fill(bar, "accent", "ARTWORK")
+    bar.fill:SetPoint("TOPLEFT", bar, "TOPLEFT", 0, 0)
+    bar.fill:SetPoint("BOTTOMLEFT", bar, "BOTTOMLEFT", 0, 0)
+    function bar:Set(fraction)
+        self.fraction = math.min(math.max(fraction or 0, 0), 1)
+        self.fill:SetWidth(math.max(self:GetWidth() * self.fraction, 0.001))
+    end
+    bar:SetScript("OnSizeChanged", function(self) self:Set(self.fraction) end)
+    return bar
+end
+
+-- Skill ruler ---------------------------------------------------------------------------
+
+local RULER = { "orange", "yellow", "green", "grey" }
+
+local function round(n)
+    return math.floor(n + 0.5)
+end
+
+-- The four skill numbers of a recipe as a coloured bar: each colour as wide
+-- as its range, its starting skill above it, and a white mark at the
+-- character skill. Method: Set(colours, skill), colours = { orange = n,
+-- yellow = n, green = n, grey = n }; skill nil shows no mark. Hidden when a
+-- number is not recorded.
+function Widgets.SkillRuler(parent)
+    local L, space = ns.Theme.layout, ns.Theme.space
+    local r = CreateFrame("Frame", nil, parent)
+    r:SetHeight(L.line)
+    r.bar = CreateFrame("Frame", nil, r)
+    r.bar:SetSize(L.ruler, L.rulerBar)
+    r.bar:SetPoint("BOTTOMRIGHT", r, "BOTTOMRIGHT", 0, 0)
+    r.caption = label(r, "", "body", "small", "textDim")
+    r.caption:SetWordWrap(false)
+    r.caption:SetPoint("BOTTOMRIGHT", r.bar, "BOTTOMLEFT", -space.s, -space.xs)
+    r.segments, r.numbers = {}, {}
+    for i, name in ipairs(RULER) do
+        r.segments[i] = Widgets.Fill(r.bar, name, "ARTWORK")
+        r.segments[i]:SetHeight(L.rulerBar)
+        r.numbers[i] = label(r, "", "body", "small", name)
+        r.numbers[i]:SetWordWrap(false)
+    end
+    r.marker = Widgets.Fill(r.bar, "white", "OVERLAY")
+    r.marker:SetSize(L.rulerMark, L.rulerBar + 2 * space.xs)
+
+    function r:Set(colours, skill)
+        local at = {}
+        for i, name in ipairs(RULER) do at[i] = colours and colours[name] end
+        if not (at[1] and at[2] and at[3] and at[4]) or at[4] < at[1] then
+            self:Hide()
+            return
+        end
+        self:Show()
+        local perPoint = L.ruler / (at[4] + L.rulerTail - at[1])
+        local x = 0
+        for i = 1, #RULER do
+            local finish = i < #RULER and round((at[i + 1] - at[1]) * perPoint) or L.ruler
+            local seg, num = self.segments[i], self.numbers[i]
+            seg:ClearAllPoints()
+            seg:SetPoint("LEFT", self.bar, "LEFT", x, 0)
+            seg:SetWidth(math.max(finish - x, 0))
+            num:SetText(tostring(at[i]))
+            num:ClearAllPoints()
+            num:SetPoint("BOTTOMLEFT", self.bar, "TOPLEFT", x, 1)
+            x = math.max(finish, x)
+        end
+        self.caption:SetText(skill and ("your skill " .. skill) or "")
+        self.marker:SetShown(skill ~= nil)
+        if skill then
+            local mark = math.min(math.max(round((skill - at[1]) * perPoint), 0), L.ruler - L.rulerMark)
+            self.marker:ClearAllPoints()
+            self.marker:SetPoint("LEFT", self.bar, "LEFT", mark, 0)
+        end
+        self:SetWidth(L.ruler + (skill and (space.s + math.ceil(Widgets.TextWidth(self.caption))) or 0))
+    end
+    return r
 end
 
 -- Item icons: a blank square until the game has the item, then its icon.

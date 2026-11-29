@@ -82,10 +82,10 @@ end
 
 local function buildFilterBox(f)
     local T, W = ns.Theme, ns.Widgets
-    local box = CreateFrame("EditBox", nil, f, "BackdropTemplate")
-    W.Backdrop(box, "bg")
+    local box = CreateFrame("EditBox", nil, f)
+    box.shape = W.Rounded(box, "tag", "well", "border")
     box:SetSize(T.layout.search, T.layout.button)
-    box:SetFont(T.font.body, T.size.body, "")
+    W.Font(box, "body", "body")
     box:SetTextColor(W.Color("text"))
     box:SetTextInsets(T.space.s, T.space.s, 0, 0)
     box:SetAutoFocus(false)

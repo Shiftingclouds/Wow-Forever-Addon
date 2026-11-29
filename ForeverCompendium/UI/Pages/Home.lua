@@ -48,16 +48,16 @@ local CARDS = 3
 -- opens its page.
 local function card(parent)
     local W, S = ns.Widgets, ns.Theme.space
-    local c = CreateFrame("Button", nil, parent, "BackdropTemplate")
-    W.Backdrop(c, "panelAlt")
+    local c = CreateFrame("Button", nil, parent)
+    c.shape = W.Rounded(c, "card", "panel", "edgeTop")
     c:SetHeight(ns.Theme.layout.card)
     c:RegisterForClicks("LeftButtonUp")
     c.label = W.Heading(c, "")
     c.label:SetWordWrap(false)
     c.label:SetPoint("LEFT", c, "LEFT", S.m, 0)
     c.label:SetPoint("RIGHT", c, "RIGHT", -S.m, 0)
-    c:SetScript("OnEnter", function(self) self:SetBackdropBorderColor(W.Color("accent")) end)
-    c:SetScript("OnLeave", function(self) self:SetBackdropBorderColor(W.Color("border")) end)
+    c:SetScript("OnEnter", function(self) self.shape:Color(nil, "accent") end)
+    c:SetScript("OnLeave", function(self) self.shape:Color(nil, "edgeTop") end)
     c:SetScript("OnClick", function(self)
         if self.page then ns.UI.Open(self.page, self.id) end
     end)

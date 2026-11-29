@@ -855,7 +855,7 @@ def test_recipe_page_contents(craft):
     UI.Open("recipe", 2387)
     shown = texts(craft)
     for t in ("Tailoring", " · makes 1", "YOU NEED", "Bolt of Linen Cloth", "Coarse Thread",
-              "0/1 (+4 in bank)", "3/1", "HOW YOU LEARN IT", "Known", "[35]", "47", "60"):
+              "0/1 (+4 in bank)", "3/1", "HOW YOU LEARN IT", "Known", "your skill 40", "35", "47", "60"):
         assert t in shown, (t, shown)
     assert title(craft) == "Linen Cloak"
     assert any(t.startswith("Sold by ") for t in shown)
@@ -945,7 +945,8 @@ def test_crafting_rows_are_coloured_at_the_characters_skill(craft):
     assert row.numbers.GetText(row.numbers) != ""
     cloak = next(r for r in f.all.rows.values() if r.IsShown(r) and r.name.pieces[1].label.GetText(
         r.name.pieces[1].label) == "Linen Cloak")
-    assert [round(c, 2) for c in list(cloak.numbers.textColor.values())[:3]] == [1.0, 1.0, 0.0]  # yellow at 40
+    yellow = [round(c, 2) for c in list(craft.ns.Theme.color.yellow.values())[:3]]
+    assert [round(c, 2) for c in list(cloak.numbers.textColor.values())[:3]] == yellow  # yellow at 40
     assert cloak.profession.pieces[1].label.GetText(cloak.profession.pieces[1].label) == "Tailoring"
 
 
@@ -1053,7 +1054,7 @@ def test_profession_page_header_steps_and_shopping(prof):
     prof.ns.UI.Open("profession", 197)
     shown = texts(prof)
     for t in ("your skill: 1 / 75", "Cheapest by number of materials", "NEXT STEPS",
-              "1 → 26   Make 25 × ", "Bolt of Linen Cloth", "SHOPPING LIST", "Linen Cloth", "have 7 / need 50"):
+              "1 → 26   Make 25 × ", "Bolt of Linen Cloth", "SHOPPING LIST", "Linen Cloth", "7/50"):
         assert t in shown, (t, shown)
     assert title(prof) == "Tailoring"
     for t in ("Full path 1-300", "All recipes", "Trainers"):
@@ -1204,7 +1205,7 @@ def test_refresh_after_a_bag_change_reuses_the_path_and_frames(prof):
         UI.Refresh()
     assert prof.ns.ProfessionView._builds == builds
     assert len(g(prof).WowStub.frames) == frames
-    assert "have 40 / need 50" in texts(prof)
+    assert "40/50" in texts(prof)
 
 
 # You are here strip, suggested row, show on map (Task 13) ------------------------------------
@@ -1326,17 +1327,24 @@ def test_strip_is_one_line_cut_at_its_width(here):
         assert lbl.wordWrap is False
 
 
-def test_suggested_row_shows_chips_that_open_their_pages(here):
+def test_home_cards_show_every_suggestion_and_open_their_pages(here):
+    """The row of suggestion buttons above every page is gone (black glass look):
+    the Suggested page's cards are where suggestions live."""
     UI = here.ns.UI
     here.ns.DB().pinnedRecipe = 2387
     here.ns.State.Refresh()
-    row = UI.suggestRow
-    assert shown(here, row) == ["Linen Cloak · 2 materials short", "Tailoring 30 · next steps"]
-    chip = piece(here, row, "Tailoring 30 · next steps")
-    chip.Click(chip)
+
+    def cards():
+        UI.Open("home")
+        home = UI.PageFrame("home")
+        return {c.label.GetText(c.label): c for c in home.cards.values() if c.IsShown(c)}
+
+    assert list(cards()) == ["Linen Cloak · 2 materials short", "Tailoring 30 · next steps"]
+    card = cards()["Tailoring 30 · next steps"]
+    card.Click(card)
     assert current(here) == ("profession", 197)
-    chip = piece(here, row, "Linen Cloak · 2 materials short")
-    chip.Click(chip)
+    card = cards()["Linen Cloak · 2 materials short"]
+    card.Click(card)
     assert current(here) == ("recipe", 2387)
 
 
@@ -1351,14 +1359,14 @@ def test_home_page_shows_the_suggestions_as_cards(here):
     assert current(here) == ("profession", 197)
 
 
-def test_strip_and_row_hidden_without_the_data_addon(fc):
+def test_strip_hidden_without_the_data_addon(fc):
     fc.load_all(data_addon=False)
     fc.ns.UI.Toggle()
     UI = fc.ns.UI
-    assert UI.strip.IsShown(UI.strip) is False and UI.suggestRow.IsShown(UI.suggestRow) is False
+    assert UI.strip.IsShown(UI.strip) is False
 
 
-def test_strip_and_row_reuse_their_frames(here):
+def test_strip_and_home_cards_reuse_their_frames(here):
     UI = here.ns.UI
     here.ns.DB().pinnedRecipe = 2387
     here.ns.State.Refresh()

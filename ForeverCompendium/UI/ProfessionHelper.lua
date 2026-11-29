@@ -109,8 +109,7 @@ local function buildRow()
     local W = ns.Widgets
     local row = {}
     row.item = W.ItemButton(frame, nil)
-    row.numbers = W.Text(frame, "")
-    row.numbers:SetJustifyH("RIGHT")
+    row.tag = W.Tag(frame)
     row.where = W.LinkText(frame, nil)
     row.price = small(W.Text(frame, "", true), "textDim")
     return row
@@ -118,8 +117,8 @@ end
 
 local function build()
     local T, W = ns.Theme, ns.Widgets
-    frame = CreateFrame("Frame", "ForeverCompendiumHelper", UIParent, "BackdropTemplate")
-    W.Backdrop(frame, "bg")
+    frame = CreateFrame("Frame", "ForeverCompendiumHelper", UIParent)
+    frame.shape = W.Rounded(frame, "window", "bg")   -- solid black inside the metal rim
     frame:SetWidth(T.layout.helper)
     frame:SetFrameStrata("MEDIUM")   -- like the game's own panels
     frame:SetClampedToScreen(true)
@@ -144,9 +143,11 @@ local function build()
         Helper.Hide()
     end)
     frame.help = W.Chip(frame, "?", toggleDetails)
+    frame.progress = W.Progress(frame)
     frame.now = W.LinkText(frame, nil)
     frame.sub = small(W.Text(frame, "", true), "textDim")
-    frame.craft = W.Button(frame, "", craftClicked)
+    frame.craft = W.RedButton(frame, "", craftClicked)   -- the one main action
+    frame.craft.minWidth = T.layout.helper / 2
     frame.missing = small(W.Text(frame, MISSING, true), "bad")
     frame.next = W.LinkText(frame, nil)
     frame.full = W.LinkText(frame, nil)
@@ -179,8 +180,7 @@ local function drawCraft(now, y)
     end
     local count = now.craftCount or 0
     b:SetLabel(string.format(CRAFT_LABEL, count))
-    b:SetEnabled(count > 0)
-    b.label:SetTextColor(ns.Widgets.Color(count > 0 and "text" or "textDim"))
+    b:SetEnabled(count > 0)   -- the game button draws its own disabled look
     b:ClearAllPoints()
     b:SetPoint("TOPLEFT", frame, "TOPLEFT", T.space.s, y - T.space.xs)
     b:Show()
@@ -206,7 +206,7 @@ local function drawDetails(view, y)
     local L, pad = T.layout, T.space.s
     local details = view.details
     local visible = math.min(#details, rowsThatFit(y))
-    local numbersWidth = 2 * L.numberCell
+    local numbersWidth = L.tagWidth + T.space.s
     for i = 1, math.max(#details, #frame.rows) do
         local row = frame.rows[i]
         local d = details[i]
@@ -220,12 +220,10 @@ local function drawDetails(view, y)
             row.item:ClearAllPoints()
             row.item:SetPoint("TOPLEFT", frame, "TOPLEFT", pad, y)
             row.item:Show()
-            row.numbers:SetText(d.have .. "/" .. d.need)
-            row.numbers:SetTextColor(W.Color(d.short > 0 and "text" or "good"))
-            row.numbers:ClearAllPoints()
-            row.numbers:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -pad, y)
-            row.numbers:SetWidth(numbersWidth)
-            row.numbers:Show()
+            row.tag:Set(d.have .. "/" .. d.need, d.short <= 0)
+            row.tag:ClearAllPoints()
+            row.tag:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -pad, y - (L.icon - L.tag) / 2)
+            row.tag:Show()
             y = y - L.icon
             row.where:SetParts(d.source and ns.Links.Parts(d.source) or { { text = d.where } })
             y = line(row.where, y)
@@ -237,7 +235,7 @@ local function drawDetails(view, y)
             end
         elseif row then
             row.item:Hide()
-            row.numbers:Hide()
+            row.tag:Hide()
             row.where:Hide()
             row.price:Hide()
         end
@@ -261,7 +259,7 @@ end
 local function hideDetails()
     for _, row in ipairs(frame.rows) do
         row.item:Hide()
-        row.numbers:Hide()
+        row.tag:Hide()
         row.where:Hide()
         row.price:Hide()
     end
@@ -286,6 +284,15 @@ local function draw(view)
     frame.title:SetPoint("LEFT", frame, "TOPLEFT", S.s, -S.s - L.button / 2)
     frame.title:SetPoint("RIGHT", frame.help, "LEFT", -S.s, 0)
     local y = -S.s - L.button - S.xs
+
+    -- skill progress, when the view knows the skill and its cap
+    local mine = ns.State.Profession(view.skillLine)
+    if mine and (mine.max or 0) > 0 then
+        y = line(frame.progress, y, L.progress + S.s)
+        frame.progress:Set(mine.skill / mine.max)
+    else
+        frame.progress:Hide()
+    end
 
     frame.now:SetParts(view.now.parts)
     y = line(frame.now, y)

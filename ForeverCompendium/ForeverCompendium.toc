@@ -29,7 +29,6 @@ UI\Widgets.lua
 UI\HoverCard.lua
 UI\List.lua
 UI\Strip.lua
-UI\SuggestRow.lua
 UI\Window.lua
 UI\Link.lua
 UI\MinimapButton.lua

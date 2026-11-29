@@ -34,17 +34,17 @@ UI.RegisterPage("zone", {
         local S, L = ns.Theme.space, ns.Theme.layout
         local f = ns.List.Page(parent)
         f.mapButton = ns.Widgets.MapButton(f.header)
-        f.mapButton:SetPoint("TOPRIGHT", f.header, "TOPRIGHT", -S.s, 0)
+        f.mapButton:SetPoint("TOPRIGHT", f.header, "TOPRIGHT", -S.s, -L.cardPad)
         -- the header lines end where the button begins, so it never covers them
         for i, fs in ipairs(f.lines) do
             fs:ClearAllPoints()
-            fs:SetPoint("TOPLEFT", f.header, "TOPLEFT", S.s, -(i - 1) * L.line)
+            fs:SetPoint("TOPLEFT", f.header, "TOPLEFT", S.s, -L.cardPad - (i - 1) * L.line)
             fs:SetPoint("RIGHT", f.mapButton, "LEFT", -S.s, 0)
         end
         -- levels and continent, with the continent as a link
         f.lines[1]:Hide()
         f.subLine = ns.Widgets.LinkText(f.header, nil)
-        f.subLine:SetPoint("TOPLEFT", f.header, "TOPLEFT", S.s, 0)
+        f.subLine:SetPoint("TOPLEFT", f.header, "TOPLEFT", S.s, -L.cardPad)
         f.subLine:SetPoint("RIGHT", f.mapButton, "LEFT", -S.s, 0)
         return f
     end,

@@ -23,3 +23,35 @@ def test_theme_matches_tokens(fc):
     assert fc.ns.Theme.rowHeight == tokens["rowHeight"]
     assert fc.ns.Theme.window.width == tokens["window"]["width"]
     assert fc.ns.Theme.window.height == tokens["window"]["height"]
+
+
+def test_the_chosen_look_is_black_glass(fc):
+    tokens = _tokens()
+    assert tokens["chosen"].startswith("black glass")
+    assert tokens["color"]["bg"] == [0.004, 0.004, 0.008, 1.0], "solid, near-pure black"
+    assert tokens["rowHeight"] == 26
+
+
+def test_theme_shapes_match_tokens_and_name_real_images(fc):
+    fc.load("ForeverCompendium/UI/Theme.lua")
+    tokens = _tokens()
+    theme = fc.ns.Theme
+    assert set(tokens["shape"]) == {"window", "card", "cardTop", "cardBottom", "tag", "button"}
+    for name, shape in tokens["shape"].items():
+        got = theme.shape[name]
+        assert {k: got[k] for k in shape} == shape, name
+        assert len(list(got.keys())) == len(shape), name
+        for part in ("fill", "line"):
+            path = tokens["texture"][shape[part]]
+            assert path.startswith("Interface\AddOns\ForeverCompendium\Art\\"), path
+            assert (ROOT / "ForeverCompendium" / "Art" / path.rsplit("\\", 1)[1]).is_file(), path
+
+
+def test_bundled_fonts_exist_with_their_licence(fc):
+    tokens = _tokens()
+    assert tokens["font"]["fallback"] == "Fonts\FRIZQT__.TTF", "the game's own font"
+    for name in ("body", "strong", "heading"):
+        path = tokens["font"][name]
+        assert path.startswith("Interface\AddOns\ForeverCompendium\Fonts\\"), path
+        assert (ROOT / "ForeverCompendium" / "Fonts" / path.rsplit("\\", 1)[1]).is_file(), path
+    assert (ROOT / "ForeverCompendium" / "Fonts" / "OFL.txt").is_file()

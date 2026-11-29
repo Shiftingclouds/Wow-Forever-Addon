@@ -46,7 +46,7 @@ UI.RegisterPage("item", {
         local S, L = ns.Theme.space, ns.Theme.layout
         local f = ns.List.Page(parent)
         f.icon = ns.Widgets.Icon(f.header, nil)
-        f.icon:SetPoint("TOPLEFT", f.header, "TOPLEFT", S.s, 0)
+        f.icon:SetPoint("TOPLEFT", f.header, "TOPLEFT", S.s, -L.cardPad)
         f:SetTextLeft(S.s + L.icon + S.s)
         return f
     end,

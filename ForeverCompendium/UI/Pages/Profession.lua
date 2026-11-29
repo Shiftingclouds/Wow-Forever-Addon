@@ -1,8 +1,9 @@
 local ADDON, ns = ...
 
--- The profession page (the character's skill, the next steps with a shopping
--- list, the whole path, trainers, and for gathering professions the nodes and
--- where they are) and the index of all professions. Every name is a link.
+-- The profession page (a summary card with the character's skill and its
+-- progress bar, then cards for the next steps, the shopping list, the whole
+-- path, trainers, and for gathering professions the nodes and where they are)
+-- and the index of all professions. Every name is a link.
 local UI = ns.UI
 
 local NOT_RECORDED = "Nothing recorded for this profession yet."
@@ -17,8 +18,10 @@ end
 
 -- Rows -----------------------------------------------------------------------------------
 
+-- The steps, then the shopping list for the first craft step as its own
+-- card: each material with a have/need tag.
 local function stepRows(items, view, steps)
-    local shown = false
+    local crafts = false
     for i = 1, #steps do
         local step = steps[i]
         items[#items + 1] = { kind = "links", parts = step.parts }
@@ -28,16 +31,16 @@ local function stepRows(items, view, steps)
         elseif step.sub then
             items[#items + 1] = { kind = "text", text = step.sub }
         end
-        if step.kind == "craft" and not shown and #view.shopping > 0 then
-            shown = true
-            items[#items + 1] = { kind = "heading", text = "SHOPPING LIST" }
-            for _, row in ipairs(view.shopping) do
-                items[#items + 1] = { kind = "item", item = row.item,
-                    note = "have " .. row.have .. " / need " .. row.need }
-            end
-        end
+        crafts = crafts or step.kind == "craft"
     end
     if #steps == 0 then items[#items + 1] = { kind = "text", text = NO_STEPS } end
+    if crafts and #view.shopping > 0 then
+        items[#items + 1] = { kind = "heading", text = "SHOPPING LIST" }
+        for _, row in ipairs(view.shopping) do
+            items[#items + 1] = { kind = "material", item = row.item,
+                haveText = row.have .. "/" .. row.need, enough = row.have >= row.need }
+        end
+    end
 end
 
 local function gatherRows(view)
@@ -80,7 +83,7 @@ local function placeButtons(f, buttons)
     local x = S.s
     for _, b in ipairs(buttons) do
         b:ClearAllPoints()
-        b:SetPoint("TOPLEFT", f.header, "TOPLEFT", x, -(3 * L.line + S.xs))
+        b:SetPoint("TOPLEFT", f.header, "TOPLEFT", x, -(L.cardPad + 3 * L.line + S.xs))
         x = x + b:GetWidth() + S.xs
     end
 end
@@ -92,6 +95,9 @@ local function render(f, skillLine)
         return
     end
     local gather = view.kind == "gather"
+    local mine = ns.State.Profession(skillLine)
+    f.progress:SetShown(mine ~= nil and (mine.max or 0) > 0)
+    if f.progress:IsShown() then f.progress:Set(mine.skill / mine.max) end
     local lines = f.lines
     lines[1]:SetText(view.header)
     local label = f.full and view.fullLabel or view.label
@@ -127,7 +133,10 @@ UI.RegisterPage("profession", {
     build = function(parent)
         local W, S, L = ns.Widgets, ns.Theme.space, ns.Theme.layout
         local f = ns.List.Page(parent)
-        f.header:SetHeight(3 * L.line + L.button + S.s)
+        f.header:SetHeight(2 * L.cardPad + 3 * L.line + L.button + S.xs)
+        f.progress = W.Progress(f.header)
+        f.progress:SetPoint("TOPRIGHT", f.header, "TOPRIGHT", -S.s, -L.cardPad - S.xs)
+        f.progress:SetWidth(L.linkWidth / 2)
         f.lines[3] = W.Text(f.header, "", true)
         f.lines[3]:SetWordWrap(false)
         f:SetTextLeft(S.s)

@@ -11,7 +11,13 @@
 --
 -- It proves the addon's own logic runs; it cannot prove a game function is
 -- used the way the game expects.
-UIStub = { requested = {}, icons = {}, cursor = { 0, 0 }, onLoadData = nil, loadCalls = 0 }
+-- UIStub.missingTextures[path] = true makes Texture:SetTexture(path) fail (it
+-- returns false, as in the game); UIStub.missingFonts[path] = true does the
+-- same for SetFont; UIStub.missingTemplates[name] = true makes CreateFrame
+-- with that template raise. UIStub.TextureMethods is the texture method table, so a
+-- test can take a method away to stand for an older client.
+UIStub = { requested = {}, icons = {}, cursor = { 0, 0 }, onLoadData = nil, loadCalls = 0,
+    missingTextures = {}, missingFonts = {}, missingTemplates = {} }
 
 local function merge(...)
     local out = {}
@@ -219,7 +225,15 @@ function Layered:GetDrawLayer() return self.layer end
 function Layered:SetVertexColor(r, g, b, a) self.color = { r, g, b, a } end
 
 local Texture = merge(Layered)
-function Texture:SetTexture(t) self.texture = t end
+function Texture:SetTexture(t)
+    if t ~= nil and UIStub.missingTextures[t] then self.texture = nil; return false end
+    self.texture = t
+    return true
+end
+function Texture:SetTextureSliceMargins(l, t, r, b) self.slice = { l, t, r, b } end
+function Texture:SetTextureSliceMode(mode) self.sliceMode = mode end
+function Texture:ClearTextureSlice() self.slice = nil end
+UIStub.TextureMethods = Texture
 function Texture:GetTexture() return self.texture end
 function Texture:SetColorTexture(r, g, b, a) self.texture = "color"; self.color = { r, g, b, a } end
 function Texture:SetTexCoord(...) self.texCoord = { ... } end
@@ -231,6 +245,7 @@ function Texture:SetBlendMode(m) self.blend = m end
 local FontInstance = {}
 function FontInstance:SetFont(path, size, flags)
     if type(path) ~= "string" or type(size) ~= "number" then error("SetFont(path, size, flags)", 2) end
+    if UIStub.missingFonts[path] then return false end
     self.font = { path, size, flags }
     return true
 end
@@ -339,6 +354,19 @@ function Button:SetPushedTexture(t) self.pushed = t end
 function Button:LockHighlight() end
 function Button:UnlockHighlight() end
 
+-- The game's red button (UIPanelButtonTemplate): its own text, set with SetText.
+local PanelButton = {}
+function PanelButton:SetText(text)
+    if not self.Text then
+        self.Text = newWidget("FontString", nil, self)
+        self.Text:SetFontObject("GameFontNormal")
+    end
+    self.Text:SetText(text)
+end
+function PanelButton:GetText() return self.Text and self.Text:GetText() or "" end
+function PanelButton:GetFontString() return self.Text end
+function PanelButton:GetTextWidth() return self.Text and self.Text:GetUnboundedStringWidth() or 0 end
+
 local EditBox = merge(Frame, FontInstance)
 function EditBox:SetText(text)
     setText(self, text)
@@ -386,10 +414,13 @@ local TYPES = {
 local metatables = {}
 local function metatableFor(kind, template)
     local backdrop = template ~= nil and tostring(template):find("BackdropTemplate") ~= nil
-    local key = kind .. (backdrop and "+Backdrop" or "")
+    local panel = template ~= nil and tostring(template):find("UIPanelButtonTemplate") ~= nil
+    if panel and kind ~= "Button" then error("UIPanelButtonTemplate is a Button template", 3) end
+    local key = kind .. (backdrop and "+Backdrop" or "") .. (panel and "+Panel" or "")
     if not metatables[key] then
         local methods = TYPES[kind].methods
         if backdrop then methods = merge(methods, Backdrop) end
+        if panel then methods = merge(methods, PanelButton) end
         metatables[key] = { __index = methods }
     end
     return metatables[key]
@@ -442,6 +473,9 @@ function UIStub.FindButton(root, text)
 end
 
 function CreateFrame(frameType, name, parent, template)
+    if template ~= nil and UIStub.missingTemplates[template] then
+        error("CreateFrame: Couldn't find inherited node " .. tostring(template), 2)
+    end
     local w = newWidget(frameType, name, parent, template)
     w.template = template
     WowStub.frames[#WowStub.frames + 1] = w
