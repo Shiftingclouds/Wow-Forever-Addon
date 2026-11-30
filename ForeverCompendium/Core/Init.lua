@@ -87,7 +87,8 @@ SLASH_FOREVERCOMPENDIUM1 = "/fc"
 -- /fc opens or closes the window; /fc minimap hides or shows the minimap
 -- button; /fc helper turns the profession helper off or on; /fc helper reset
 -- forgets where the helper was dragged, so it sits beside the profession window
--- again; /fc dungeon turns the dungeon guide off or on; /fc <text> opens the
+-- again; /fc dungeon turns the dungeon guide off or on; /fc copy makes a
+-- right-click copy a Wowhead address at once instead of showing it; /fc <text> opens the
 -- search results for text.
 -- Without the UI (it failed to load) /fc still answers with the version.
 SlashCmdList["FOREVERCOMPENDIUM"] = function(msg)
@@ -101,6 +102,12 @@ SlashCmdList["FOREVERCOMPENDIUM"] = function(msg)
         ns.DB().helperPos = nil
         ns.Print("Profession helper position reset.")
         if ns.UI and ns.UI.Helper then ns.UI.Helper.Refresh() end
+    elseif text:lower() == "copy" then
+        local db = ns.DB()
+        db.copyDirect = not db.copyDirect
+        ns.Print(db.copyDirect
+            and "Wowhead addresses now go straight to your clipboard when you right-click a name. If nothing is copied, type /fc copy again."
+            or "Wowhead addresses are shown in a box again.")
     elseif text:lower() == "dungeon" then
         local db = ns.DB()
         db.dungeonGuide = db.dungeonGuide == false   -- on unless turned off

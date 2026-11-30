@@ -66,6 +66,29 @@ local function place(anchor, width)
     end
 end
 
+-- The game's own tooltip for the item (its stats and description), under our
+-- card. The game knows these; nothing is copied into the addon.
+local function showGameTooltip(itemID)
+    local tip = _G.GameTooltip
+    if type(tip) ~= "table" or not tip.SetItemByID then return end
+    pcall(function()
+        tip:SetOwner(frame, "ANCHOR_NONE")
+        tip:ClearAllPoints()
+        tip:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", 0, -ns.Theme.space.xs)
+        tip:SetItemByID(itemID)
+        tip:Show()
+    end)
+end
+
+-- Hide the game's tooltip, but only while it is still ours.
+local function hideGameTooltip()
+    local tip = _G.GameTooltip
+    if type(tip) ~= "table" or not frame then return end
+    pcall(function()
+        if tip:IsOwned(frame) then tip:Hide() end
+    end)
+end
+
 function Card.Show(anchor, itemID)
     if not frame then build() end
     local T = ns.Theme
@@ -95,10 +118,12 @@ function Card.Show(anchor, itemID)
     place(anchor, width)
     owner = anchor
     frame:Show()
+    showGameTooltip(itemID)
 end
 
 function Card.Hide()
     owner = nil
+    hideGameTooltip()
     if frame then frame:Hide() end
 end
 

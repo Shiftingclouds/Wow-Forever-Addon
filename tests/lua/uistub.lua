@@ -422,7 +422,11 @@ function ScrollFrame:GetVerticalScrollRange() return 0 end
 function ScrollFrame:UpdateScrollChildRect() end
 
 local GameTooltipType = merge(Frame)
-function GameTooltipType:SetOwner(owner, anchor) self.owner = owner end
+UIStub.GameTooltipMethods = GameTooltipType
+function GameTooltipType:SetOwner(owner, anchor) self.owner, self.item = owner, nil end
+function GameTooltipType:GetOwner() return self.owner end
+function GameTooltipType:IsOwned(frame) return self.owner == frame end
+function GameTooltipType:SetItemByID(itemID) self.item = itemID end
 function GameTooltipType:SetText(text) self.lines = { text } end
 function GameTooltipType:AddLine(text) self.lines = self.lines or {}; self.lines[#self.lines + 1] = text end
 function GameTooltipType:ClearLines() self.lines = {} end
@@ -557,6 +561,9 @@ local function recordMap(name, ...)
 end
 
 function InCombatLockdown() return UIStub.inCombat end
+
+-- The clipboard: UIStub.clipboard is what was copied last.
+function CopyToClipboard(text) UIStub.clipboard = text end
 
 -- The game's panel manager: UIStub.panels[slot] = the window shown in that
 -- slot ("left", "center", "right", "doublewide", "fullscreen").

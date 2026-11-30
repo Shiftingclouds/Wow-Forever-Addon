@@ -42,10 +42,30 @@ function UI.WowheadFor(page, id)
     return nil
 end
 
--- A right-click on a name: its Wowhead address, ready to copy.
+-- Copy an address straight to the clipboard, when the player has turned that
+-- on (/fc copy) and this client has the function. True when it was asked to.
+local function copied(url)
+    if ns.DB().copyDirect ~= true then return false end
+    local fn = _G.CopyToClipboard
+    if type(fn) ~= "function" then return false end
+    return (pcall(fn, url))
+end
+
+-- Hand an address to the player: copied at once and said so, or shown in the
+-- box, ready to copy. (The game cannot open a web browser. With the helper in
+-- tools/ running on the PC, copying an address opens it there.)
+function UI.GiveAddress(url)
+    if not url then return end
+    if copied(url) then
+        if UI.Notice then UI.Notice("Copied. Paste it into your browser.") end
+    else
+        UI.ShowLink(url)
+    end
+end
+
+-- A right-click on a name: its Wowhead address.
 function UI.ShowWowhead(page, id)
-    local url = UI.WowheadFor(page, id)
-    if url then UI.ShowLink(url) end
+    UI.GiveAddress(UI.WowheadFor(page, id))
 end
 
 local box

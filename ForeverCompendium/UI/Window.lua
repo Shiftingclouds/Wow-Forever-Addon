@@ -389,7 +389,7 @@ local function build()
     status.divider:SetHeight(L.border)
     UI.statusBar = status
     UI.wowheadButton = W.Button(status, "Wowhead", function()
-        if currentURL then UI.ShowLink(currentURL) end
+        if currentURL then UI.GiveAddress(currentURL) end
     end)
     UI.wowheadButton:SetPoint("RIGHT", status, "RIGHT", 0, 0)
     UI.strip = UI.Strip.Create(status)
@@ -436,6 +436,24 @@ local function ensureWindow()
     local opening = not frame:IsShown()
     frame:Show()
     if opening then drawAwareness() end
+end
+
+local HINT = "Right-click any name for its Wowhead page."
+local NOTICE_SECONDS = 4
+local noticeTicket = 0
+
+-- Say something short where the Wowhead hint is, for a few seconds.
+function UI.Notice(text)
+    if not UI.wowheadHint then return end
+    noticeTicket = noticeTicket + 1
+    local mine = noticeTicket
+    UI.wowheadHint:SetText(text)
+    UI.wowheadHint:SetTextColor(ns.Widgets.Color("good"))
+    C_Timer.After(NOTICE_SECONDS, function()
+        if mine ~= noticeTicket then return end
+        UI.wowheadHint:SetText(HINT)
+        UI.wowheadHint:SetTextColor(ns.Widgets.Color("textDim"))
+    end)
 end
 
 -- Public -------------------------------------------------------------------------
