@@ -16,7 +16,12 @@ end
 
 local function haveText(m)
     local text = m.bags .. "/" .. m.need
-    if m.bank > 0 then text = text .. " (+" .. m.bank .. " in bank)" end
+    local alts = m.alts or 0
+    if alts > 0 then
+        text = text .. " (+" .. (m.bank + alts) .. " bank/alts)"
+    elseif m.bank > 0 then
+        text = text .. " (+" .. m.bank .. " in bank)"
+    end
     return text
 end
 

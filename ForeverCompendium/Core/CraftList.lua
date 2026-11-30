@@ -4,7 +4,9 @@ local ADDON, ns = ...
 -- never raises when it is missing.
 --
 -- Four views of the recipes:
---   "skill"  what the bags can make right now that still gives a skill point
+--   "skill"  every known recipe that still gives a skill point: first what the
+--            bags can make now, then what the bank and alts could make, then
+--            what there are no materials for
 --   "make"   everything the bags can make right now
 --   "known"  every recipe the character knows
 --   "all"    every recipe, known or not
@@ -46,16 +48,20 @@ local function entries()
   return byLine
 end
 
--- How many times the bags can make a recipe (0 when it has no materials).
-local function timesFromBags(r)
+-- How many times a recipe can be made from the bags, and how many more with
+-- what is stored in the bank and on alts (0, 0 when it has no materials).
+local function crafts(r)
   local mats = r.mats
-  if not mats or #mats == 0 then return 0 end
-  local times
+  if not mats or #mats == 0 then return 0, 0 end
+  local fromBags, fromAll
   for i = 1, #mats, 2 do
-    local crafts = math.floor(ns.Counts.Have(mats[i]).bags / (mats[i + 1] or 1))
-    if times == nil or crafts < times then times = crafts end
+    local have, per = ns.Counts.Have(mats[i]), mats[i + 1] or 1
+    local bags = math.floor(have.bags / per)
+    local all = math.floor((have.bags + have.bank + (have.alts or 0)) / per)
+    if fromBags == nil or bags < fromBags then fromBags = bags end
+    if fromAll == nil or all < fromAll then fromAll = all end
   end
-  return times or 0
+  return fromBags or 0, math.max(0, (fromAll or 0) - (fromBags or 0))
 end
 
 -- What one craft's products sell for: the auction price when Auctionator has
@@ -73,8 +79,13 @@ local function byName(a, b)
   return a.spell < b.spell
 end
 
--- Skill-ups first (orange, yellow, green, then grey), then the most crafts, then by name.
+-- What can be made from the bags first, then what the bank and alts could
+-- make, then what there are no materials for; within each, skill-ups first
+-- (orange, yellow, green, then grey), then the most crafts, then by name.
 local function byUse(a, b)
+  local ga = (a.times > 0 and 1) or (a.stored > 0 and 2) or 3
+  local gb = (b.times > 0 and 1) or (b.stored > 0 and 2) or 3
+  if ga ~= gb then return ga < gb end
   local ra, rb = RANK[a.colour] or 5, RANK[b.colour] or 5
   if ra ~= rb then return ra < rb end
   if a.times ~= b.times then return a.times > b.times end
@@ -85,7 +96,8 @@ end
 -- profession). text: lower-case name filter, "" for none. Each row:
 --   spell, name, skillLine, profession, professionParts, rec (the recipe),
 --   known (the character knows it), times (crafts the bags allow; 0 when not
---   known), colour at the character's skill (nil without the profession),
+--   known), stored (more crafts the bank and alts would allow),
+--   colour at the character's skill (nil without the profession),
 --   sell, sellHow (see sellValue), de (the product can be disenchanted).
 function CraftList.Build(state, mode, skillLine, text)
   local rows = {}
@@ -115,17 +127,18 @@ function CraftList.Build(state, mode, skillLine, text)
         if text == "" or e.lower:find(text, 1, true) then
           local isKnown = known[e.spell] and true or false
           local colour = skill ~= nil and ns.Recipes.Colour(e.rec, skill) or nil
-          local times = isKnown and timesFromBags(e.rec) or 0
+          local times, stored = 0, 0
+          if isKnown then times, stored = crafts(e.rec) end
           local keep = mode == "all"
             or (mode == "known" and isKnown)
             or (mode == "make" and isKnown and times >= 1)
-            or (mode == "skill" and isKnown and times >= 1 and colour ~= nil and colour ~= "grey")
+            or (mode == "skill" and isKnown and colour ~= nil and colour ~= "grey")
           if keep then
             local sell, sellHow = sellValue(e)
             rows[#rows + 1] = {
               spell = e.spell, name = e.name, lower = e.lower, skillLine = e.skillLine, rec = e.rec,
               profession = e.profession, professionParts = e.professionParts,
-              known = isKnown, times = times, colour = colour,
+              known = isKnown, times = times, stored = stored, colour = colour,
               sell = sell, sellHow = sellHow, de = e.de,
             }
           end

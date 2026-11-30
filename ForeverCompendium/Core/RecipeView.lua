@@ -139,7 +139,7 @@ local function matRows(r, state)
     local source = ns.Sources.For(item, zone, state and state.faction)[1]
     local row = {
       item = item, name = ns.Recipes.ItemName(item), need = need,
-      bags = have.bags, bank = have.bank, short = math.max(0, need - have.bags),
+      bags = have.bags, bank = have.bank, alts = have.alts or 0, short = math.max(0, need - have.bags),
       source = source, where = source and source.text or NO_SOURCE,
     }
     if source then

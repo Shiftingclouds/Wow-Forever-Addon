@@ -126,6 +126,29 @@ local function itemCount(itemID, includeBank)
 end
 
 function Game.BagCount(itemID) return itemCount(itemID, false) end
+
+-- How many of an item the player's other characters hold (bags, bank and
+-- mail). The game does not say; Syndicator (the inventory tracker that comes
+-- with Baganator) does, through its public API. 0 without it.
+local ALT_FIELDS = { "bags", "bank", "mail" }
+function Game.AltCount(itemID)
+    local syndicator = _G.Syndicator
+    local api = type(syndicator) == "table" and syndicator.API
+    local fn = type(api) == "table" and api.GetInventoryInfoByItemID
+    if type(fn) ~= "function" then return 0 end
+    local ok, info = pcall(fn, itemID, true, true)   -- same realm, same faction: what can be mailed over
+    if not ok or type(info) ~= "table" or type(info.characters) ~= "table" then return 0 end
+    local _, me = call("UnitName", "player")
+    local total = 0
+    for _, c in ipairs(info.characters) do
+        if type(c) == "table" and c.character ~= me then
+            for _, field in ipairs(ALT_FIELDS) do
+                if type(c[field]) == "number" then total = total + c[field] end
+            end
+        end
+    end
+    return total
+end
 function Game.TotalCount(itemID) return itemCount(itemID, true) end
 
 function Game.Zone()

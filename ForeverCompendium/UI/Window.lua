@@ -150,7 +150,8 @@ local function showPage(def, page, id)
         updateStar(page, id)
         UI.starButton:Show()
     end
-    local url = def.wowhead and def.wowhead(id)
+    -- the page's own address, else the one its kind of thing has
+    local url = (def.wowhead and def.wowhead(id)) or UI.WowheadFor(page, id)
     if url then
         currentURL = url
         UI.wowheadButton:Show()
@@ -348,6 +349,13 @@ local function build()
     UI.footer:SetPoint("BOTTOMRIGHT", nav, "BOTTOMRIGHT", -S.s, S.m)
     UI.footer:SetWordWrap(true)
     UI.footer:SetJustifyV("BOTTOM")
+    -- how to reach Wowhead from anything on a page
+    UI.wowheadHint = W.Text(nav, "Right-click any name for its Wowhead page.", true)
+    W.Font(UI.wowheadHint, "body", "small")
+    UI.wowheadHint:SetPoint("BOTTOMLEFT", UI.footer, "TOPLEFT", 0, S.m)
+    UI.wowheadHint:SetPoint("BOTTOMRIGHT", UI.footer, "TOPRIGHT", 0, S.m)
+    UI.wowheadHint:SetWordWrap(true)
+    UI.wowheadHint:SetJustifyV("BOTTOM")
 
     -- page header: back, title, favourite
     local header = CreateFrame("Frame", nil, frame)

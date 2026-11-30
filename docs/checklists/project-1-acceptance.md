@@ -132,6 +132,14 @@ Use a classic dungeon such as Deadmines or Ragefire Chasm.
 - [ ] A creature's page and a dungeon's page show the same kind of steps, to the creature and to the dungeon entrance.
 - [ ] Walking steps are straight lines. Tell me any that send you through a mountain badly enough to be useless.
 
+## Bank, alts and Wowhead (added 2026-11-29)
+
+- [ ] `Crafting`, `Gives skill`: recipes you can make from your bags come first (`3x`), then ones you could make with what is in your bank or on other characters (`+2 stored`), then ones you have no materials for (`need materials`). Check one `stored` number against your bank and an alt.
+- [ ] Alt counts need the Syndicator addon (it comes with Baganator) and each alt to have been logged in once since it was installed. Without it, only this character's bags and bank are counted.
+- [ ] Right-click any name anywhere in the Compendium: an item, a creature, a recipe, a profession, a zone. A small box appears with its Wowhead address selected. Press Ctrl+C, paste it into your browser. Does the page that opens match?
+- [ ] Zones and dungeons open a Wowhead search for their name instead of the page itself. Is the right page the first result?
+- [ ] The `Wowhead` button at the bottom right appears on every page about one thing.
+
 ## The look
 
 The window should match `design\mockups\chosen-look.html` (open it in a browser to compare).

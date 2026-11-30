@@ -100,7 +100,7 @@ end
 local function buildLinkRow(list)
     local W, space = ns.Widgets, ns.Theme.space
     local row = CreateFrame("Button", nil, list)
-    row:RegisterForClicks("LeftButtonUp")
+    row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     row.hover = W.Fill(row, "panelAlt", "BACKGROUND")
     row.hover:SetAllPoints(row)
     row.hover:Hide()
@@ -114,9 +114,14 @@ local function buildLinkRow(list)
     row.label:SetPoint("RIGHT", row.note, "LEFT", -space.s, 0)
     row:SetScript("OnEnter", function(self) self.hover:Show() end)
     row:SetScript("OnLeave", function(self) self.hover:Hide() end)
-    row:SetScript("OnClick", function(self)
+    row:SetScript("OnClick", function(self, button)
         local item = self.item
-        if item and item.page then ns.UI.Open(item.page, item.id) end
+        if not (item and item.page) then return end
+        if button == "RightButton" then
+            ns.UI.ShowWowhead(item.page, item.id)
+        else
+            ns.UI.Open(item.page, item.id)
+        end
     end)
     return row
 end

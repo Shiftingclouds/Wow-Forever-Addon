@@ -13,6 +13,41 @@ function UI.WowheadURL(kind, id)
     return WOWHEAD .. kind .. "=" .. string.format("%d", id)
 end
 
+-- A page of the Compendium as a Wowhead address: recipes, items, creatures and
+-- professions by their number; zones and dungeons by a search for their name
+-- (Wowhead numbers those differently from the game's maps). nil for pages
+-- that are not about one thing.
+local function searchFor(name)
+    if type(name) ~= "string" or name == "" then return nil end
+    local q = name:gsub("[^%w%-%._~ ]", function(c) return string.format("%%%02X", string.byte(c)) end):gsub(" ", "+")
+    return WOWHEAD .. "search?q=" .. q
+end
+
+local BY_NUMBER = { recipe = "spell", item = "item", npc = "npc", profession = "skill" }
+
+function UI.WowheadFor(page, id)
+    local kind = BY_NUMBER[page]
+    if kind then
+        if type(id) ~= "number" then return nil end
+        return WOWHEAD .. kind .. "=" .. string.format("%d", id)
+    end
+    local data = ns.Data
+    if page == "zone" then
+        local rec = data and data.maps and id ~= nil and data.maps[id]
+        return rec and searchFor(rec.name) or nil
+    elseif page == "dungeon" then
+        local rec = ns.Dungeon and ns.Dungeon.Get(id)
+        return rec and searchFor(rec.name) or nil
+    end
+    return nil
+end
+
+-- A right-click on a name: its Wowhead address, ready to copy.
+function UI.ShowWowhead(page, id)
+    local url = UI.WowheadFor(page, id)
+    if url then UI.ShowLink(url) end
+end
+
 local box
 
 local function selectAll()
@@ -59,7 +94,8 @@ local function build()
     edit:SetScript("OnMouseUp", function() selectAll() end)
     box.edit = edit
 
-    box.hint = W.Text(box, "Press Ctrl+C, then Escape", true)
+    -- the game cannot open a web browser; copying the address is the nearest thing
+    box.hint = W.Text(box, "Press Ctrl+C, then paste it into your web browser. Escape closes this.", true)
     box.hint:SetPoint("TOPLEFT", edit, "BOTTOMLEFT", 0, -S.s)
 
     local close = W.Button(box, "Close", function() box:Hide() end)

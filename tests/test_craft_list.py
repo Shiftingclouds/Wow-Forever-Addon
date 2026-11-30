@@ -26,9 +26,11 @@ def cl(fc, state):
     return fc
 
 
-def test_gives_skill_lists_only_what_the_bags_can_make_and_still_gives_skill(cl):
+def test_gives_skill_lists_every_known_recipe_that_still_gives_skill(cl):
+    """Was: only what the bags can make. The owner asked to see the ones without materials too
+    (tests/test_wowhead_and_stock.py has the order and the bank and alt counts)."""
     rows = cl.rows("skill")
-    assert [(r.spell, r.times, r.colour, r.known) for r in rows] == [(BOLT, 3, "green", True)]
+    assert [(r.spell, r.times, r.colour, r.known) for r in rows] == [(BOLT, 3, "green", True), (CLOAK, 0, "yellow", True)]
 
 
 def test_a_grey_recipe_is_not_a_skill_up_but_can_still_be_made(cl):

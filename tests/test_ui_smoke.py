@@ -185,7 +185,7 @@ def test_show_link_selects_the_address(ui):
     assert box.IsShown(box) is True
     assert box.edit.GetText(box.edit) == url
     assert box.edit.highlighted is True and box.edit.focused is True
-    assert box.hint.GetText(box.hint) == "Press Ctrl+C, then Escape"
+    assert box.hint.GetText(box.hint) == "Press Ctrl+C, then paste it into your web browser. Escape closes this."
     box.edit.SetText(box.edit, "typed over")
     box.edit.GetScript(box.edit, "OnTextChanged")(box.edit, True)
     assert box.edit.GetText(box.edit) == url
@@ -636,7 +636,9 @@ def test_zone_page_contents(wiki):
         assert t in shown, (t, shown)
     f = UI.PageFrame("zone")
     assert (f.mapButton.map, f.mapButton.x, f.mapButton.y) == (1431, 0.5, 0.5)
-    assert UI.wowheadButton.IsShown(UI.wowheadButton) is False
+    # zones have no number on Wowhead that matches the game's maps: the button searches by name
+    UI.wowheadButton.Click(UI.wowheadButton)
+    assert UI.linkBox.edit.GetText(UI.linkBox.edit) == "https://www.wowhead.com/forever/search?q=Duskwood"
 
 
 def test_link_text_of_a_vendor_source(wiki):

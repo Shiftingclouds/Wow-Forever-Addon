@@ -16,10 +16,12 @@ local function count(fnName, itemID)
   return 0
 end
 
+-- bags: in this character's bags; bank: in their bank; alts: on the player's
+-- other characters (bags, bank and mail), when an inventory addon knows.
 function Counts.Have(itemID)
   local bags = count("BagCount", itemID)
   local total = count("TotalCount", itemID)
-  return { bags = bags, bank = max(0, total - bags) }
+  return { bags = bags, bank = max(0, total - bags), alts = count("AltCount", itemID) }
 end
 
 -- One row per material: { item, need, have, short }; have is bags only.

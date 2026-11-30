@@ -20,7 +20,7 @@ AUC_OK = ('Auctionator = { API = { v1 = { GetAuctionPriceByItemID = function(id,
 def test_have_and_missing(fc):
     fc.game(BagCount=lambda i: {2996: 0, 2320: 3}.get(i, 0),
             TotalCount=lambda i: {2996: 4, 2320: 3}.get(i, 0))
-    assert dict(fc.ns.Counts.Have(2996)) == {"bags": 0, "bank": 4}
+    assert dict(fc.ns.Counts.Have(2996)) == {"bags": 0, "bank": 4, "alts": 0}
     rows = list(fc.ns.Counts.Missing(fc.ns.Recipes.Get(2387), 2).values())
     assert [(r.need, r.have, r.short) for r in rows] == [(2, 0, 2), (2, 3, 0)]
     assert [r.item for r in rows] == [2996, 2320]
@@ -34,19 +34,19 @@ def test_missing_defaults_to_one_craft(fc):
 
 def test_counts_without_game(fc):
     fc.ns.Game = None
-    assert dict(fc.ns.Counts.Have(2996)) == {"bags": 0, "bank": 0}
+    assert dict(fc.ns.Counts.Have(2996)) == {"bags": 0, "bank": 0, "alts": 0}
     rows = list(fc.ns.Counts.Missing(fc.ns.Recipes.Get(2387), 1).values())
     assert [r.have for r in rows] == [0, 0]
 
 
 def test_counts_game_functions_missing(fc):
     fc.ns.Game = fc.lua.table()
-    assert dict(fc.ns.Counts.Have(2996)) == {"bags": 0, "bank": 0}
+    assert dict(fc.ns.Counts.Have(2996)) == {"bags": 0, "bank": 0, "alts": 0}
 
 
 def test_bank_never_negative(fc):
     fc.game(BagCount=lambda i: 5, TotalCount=lambda i: 2)
-    assert dict(fc.ns.Counts.Have(2996)) == {"bags": 5, "bank": 0}
+    assert dict(fc.ns.Counts.Have(2996)) == {"bags": 5, "bank": 0, "alts": 0}
 
 
 def test_missing_without_recipe(fc):

@@ -52,7 +52,7 @@ def test_it_opens_on_what_gives_a_skill_up(craft):
     f = page(craft)
     assert chip_texts(f.modeChips.values()) == ["Gives skill", "Can make now", "Recipes I know", "All recipes"]
     assert f.mode == "skill" and next(iter(f.modeChips.values())).selected is True
-    assert names(f) == ["Bolt of Linen Cloth"], "3 from the bags, still green at 40; no bolts for the cloak"
+    assert names(f) == ["Bolt of Linen Cloth", "Linen Cloak"], "what the bags can make first; the cloak has no bolts"
 
 
 def test_a_row_shows_crafts_colour_and_what_it_sells_for(craft):

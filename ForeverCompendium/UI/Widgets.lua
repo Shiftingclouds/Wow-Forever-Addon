@@ -477,13 +477,19 @@ end
 local function buildPiece(frame)
     local p = CreateFrame("Button", nil, frame)
     p:SetHeight(ns.Theme.layout.line)
-    p:RegisterForClicks("LeftButtonUp")
+    p:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     p.label = label(p, "", "body", "body", "text")
     p.label:SetWordWrap(false)
     p.label:SetPoint("LEFT", p, "LEFT", 0, 0)
     p.label:SetPoint("RIGHT", p, "RIGHT", 0, 0)
-    p:SetScript("OnClick", function(self)
-        if self.page then ns.UI.Open(self.page, self.id) end
+    -- left: its page in the Compendium; right: its Wowhead address
+    p:SetScript("OnClick", function(self, button)
+        if not self.page then return end
+        if button == "RightButton" then
+            ns.UI.ShowWowhead(self.page, self.id)
+        else
+            ns.UI.Open(self.page, self.id)
+        end
     end)
     p:SetScript("OnEnter", function(self)
         if self.page then self.label:SetTextColor(Widgets.Color("text")) end
@@ -564,7 +570,7 @@ function Widgets.ItemButton(parent, itemID)
     local L, S = ns.Theme.layout, ns.Theme.space
     local b = CreateFrame("Button", nil, parent)
     b:SetHeight(L.icon)
-    b:RegisterForClicks("LeftButtonUp")
+    b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     b.icon = Widgets.Icon(b, nil)
     b.icon:SetPoint("LEFT", b, "LEFT", 0, 0)
     b.name = label(b, "", "body", "body", "accent")
@@ -602,8 +608,13 @@ function Widgets.ItemButton(parent, itemID)
     b:SetScript("OnHide", function(self)
         if ns.UI.HoverCard.Owner() == self then ns.UI.HoverCard.Hide() end
     end)
-    b:SetScript("OnClick", function(self)
-        if self.itemID ~= nil then ns.UI.Open("item", self.itemID) end
+    b:SetScript("OnClick", function(self, button)
+        if self.itemID == nil then return end
+        if button == "RightButton" then
+            ns.UI.ShowWowhead("item", self.itemID)
+        else
+            ns.UI.Open("item", self.itemID)
+        end
     end)
     b:SetItem(itemID)
     return b

@@ -3,12 +3,13 @@ local ADDON, ns = ...
 -- The Crafting page: one list of recipes, narrowed three ways.
 --   Profession chips: the character's own professions, then "All professions".
 --     It opens on the character's first profession.
---   View chips: "Gives skill" (what the bags can make that still gives a skill
---     point; the view it opens on), "Can make now", "Recipes I know",
---     "All recipes".
+--   View chips: "Gives skill" (every recipe you know that still gives a skill
+--     point, what you can make first; the view it opens on), "Can make now",
+--     "Recipes I know", "All recipes".
 --   A name filter box.
--- Each row: the recipe (a link), how many the bags can make (or "not
--- learned"), what one craft sells for, whether the product can be
+-- Each row: the recipe (a link), how many the bags can make and how many more
+-- the bank and alts would allow ("stored"), or "need materials" or "not
+-- learned"; what one craft sells for, whether the product can be
 -- disenchanted, and the skill numbers in the recipe's colour at the
 -- character's skill. Rows come from Core/CraftList.lua.
 local UI = ns.UI
@@ -18,13 +19,12 @@ local ALL_PROFESSIONS = "All professions"
 local NO_PROFESSIONS = "You have no crafting professions yet, so this lists every recipe."
 local MODE_LABEL = { skill = "Gives skill", make = "Can make now", known = "Recipes I know", all = "All recipes" }
 local EMPTY = {
-    skill = "Nothing in your bags gives a skill point right now. \"Can make now\" shows what you can still make;"
-        .. " the profession page says what to make next.",
+    skill = "Nothing you know gives a skill point here any more. The profession page says what to learn next.",
     make = "Nothing you can make from your bags right now.",
     known = "You know no recipes here yet.",
     all = "No recipe matches.",
 }
-local COLS = { numbers = 130, de = 80, sell = 110, times = 76 }
+local COLS = { numbers = 130, de = 80, sell = 110, times = 110 }
 
 -- The list ------------------------------------------------------------------------------
 
@@ -73,12 +73,19 @@ local function fillRow(row, e)
     row.name:SetPoint("LEFT", row, "LEFT", S.s, 0)
     row.name:SetPoint("RIGHT", wide and row.profession or row.times, "LEFT", -S.s, 0)
 
+    -- "stored" is what the bank and the player's other characters hold
     if e.times > 0 then
-        row.times:SetText(e.times .. "x")
-        row.times:SetTextColor(W.Color("text"))
+        row.times:SetText(e.times .. "x" .. (e.stored > 0 and (" (+" .. e.stored .. " stored)") or ""))
+        row.times:SetTextColor(W.Color("good"))
+    elseif e.stored > 0 then
+        row.times:SetText("+" .. e.stored .. " stored")
+        row.times:SetTextColor(W.Color("warn"))
+    elseif e.known then
+        row.times:SetText("need materials")
+        row.times:SetTextColor(W.Color("textDim"))
     else
         -- a recipe of one of the character's professions that is not learned yet
-        row.times:SetText((e.colour ~= nil and not e.known) and "not learned" or "")
+        row.times:SetText(e.colour ~= nil and "not learned" or "")
         row.times:SetTextColor(W.Color("textDim"))
     end
     row.sell:SetText(sellText(e))
@@ -218,7 +225,7 @@ local function buildPage(parent)
     local inset = L.scrollBar + S.xs
     local last
     for _, c in ipairs({ { COLS.numbers, "Yellow" .. DOT .. "green" .. DOT .. "grey" }, { COLS.de, "" },
-        { COLS.sell, "One craft sells for" }, { COLS.times, "Can make" } }) do
+        { COLS.sell, "One craft sells for" }, { COLS.times, "Can make (stored: bank, alts)" } }) do
         local fs = W.Text(captions, c[2], true)
         W.Font(fs, "body", "small")
         if last then
