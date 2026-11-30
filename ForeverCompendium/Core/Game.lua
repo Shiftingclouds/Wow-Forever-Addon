@@ -260,6 +260,25 @@ end
 -- The game's profession window, when one is shown. Only read, never changed.
 local PROFESSION_FRAMES = { "ProfessionsFrame", "TradeSkillFrame", "CraftFrame" }
 
+local PANEL_SLOTS = { "doublewide", "left", "center", "right", "fullscreen" }
+
+-- The game's own windows that are open in its panel slots (a character sheet,
+-- a spellbook, a profession window of whatever name), as frames.
+function Game.OpenPanels()
+    local list = {}
+    for i = 1, #PANEL_SLOTS do
+        local ok, f = call("GetUIPanel", PANEL_SLOTS[i])
+        if ok and type(f) == "table" and f.IsShown then
+            local ok2, shown = pcall(f.IsShown, f)
+            if ok2 and shown then list[#list + 1] = f end
+        end
+    end
+    return list
+end
+
+-- The profession window: one of the names it is known by, else (the game
+-- may call it something else) the open panel that reaches furthest right,
+-- so a panel placed beside it is beside everything.
 function Game.ProfessionFrame()
     for i = 1, #PROFESSION_FRAMES do
         local f = _G[PROFESSION_FRAMES[i]]
@@ -268,7 +287,14 @@ function Game.ProfessionFrame()
             if ok and shown then return f end
         end
     end
-    return nil
+    local best, bestRight
+    for _, f in ipairs(Game.OpenPanels()) do
+        local ok, right = pcall(f.GetRight, f)
+        if ok and type(right) == "number" and (bestRight == nil or right > bestRight) then
+            best, bestRight = f, right
+        end
+    end
+    return best
 end
 
 function Game.TrackedQuestTitle()

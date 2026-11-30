@@ -319,7 +319,7 @@ function Frame:GetFrameStrata() return self.strata or "MEDIUM" end
 function Frame:SetFrameLevel(l) self.level = l end
 function Frame:GetFrameLevel() return self.level or 1 end
 function Frame:SetToplevel(on) self.toplevel = on end
-function Frame:Raise() end
+function Frame:Raise() self.raised = true end
 function Frame:SetHitRectInsets() end
 function Frame:SetID(id) self.id = id end
 function Frame:GetID() return self.id or 0 end
@@ -557,6 +557,11 @@ local function recordMap(name, ...)
 end
 
 function InCombatLockdown() return UIStub.inCombat end
+
+-- The game's panel manager: UIStub.panels[slot] = the window shown in that
+-- slot ("left", "center", "right", "doublewide", "fullscreen").
+UIStub.panels = {}
+function GetUIPanel(slot) return UIStub.panels[slot] end
 
 -- Dungeons. UIStub.instance = an instance ID while inside one; UIStub.subzone
 -- = the room name under the minimap; UIStub.units[unit] = true for group

@@ -31,8 +31,8 @@ local function savePosition()
     ns.DB().helperPos = { x = frame:GetLeft(), y = frame:GetTop() }
 end
 
--- Beside the profession window, unless the player has moved the panel; it
--- keeps the saved place then (kept on screen).
+-- Beside the profession window (never over it), unless the player has moved
+-- the panel; it keeps the saved place then (kept on screen).
 local function place()
     if frame.dragging then return end
     frame:ClearAllPoints()
@@ -44,13 +44,31 @@ local function place()
         frame:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x, y)
         return
     end
+    local S = ns.Theme.space
+    local screen, width = UIParent:GetWidth(), frame:GetWidth()
     local window = ns.Game.ProfessionFrame()
+    local ok, left, right, top
     if window then
-        frame:SetPoint("TOPLEFT", window, "TOPRIGHT", ns.Theme.space.s, 0)
+        ok, left, right, top = pcall(function()
+            -- the window may be scaled: turn its edges into screen units
+            local scale = window:GetEffectiveScale() / UIParent:GetEffectiveScale()
+            return window:GetLeft() * scale, window:GetRight() * scale, window:GetTop() * scale
+        end)
+    end
+    if ok and left and right and top then
+        -- to the right of the window; to its left when the right has no room;
+        -- against the screen's right edge when neither side has
+        local x = right + S.s
+        if x + width > screen then
+            x = left - S.s - width
+            if x < 0 then x = screen - width end
+        end
+        frame:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x, top)
     else
-        -- no window to sit beside: its top a quarter of the screen above the centre,
-        -- so the details grow it downward here too
-        frame:SetPoint("TOP", UIParent, "CENTER", 0, UIParent:GetHeight() / 4)
+        -- no window to sit beside: the right edge of the screen, out of the
+        -- way of the game's windows (they open from the left); its top a
+        -- quarter of the screen above the centre, so the details grow it downward
+        frame:SetPoint("TOPRIGHT", UIParent, "BOTTOMRIGHT", -S.xl, UIParent:GetHeight() * 3 / 4)
     end
 end
 
@@ -120,7 +138,9 @@ local function build()
     frame = CreateFrame("Frame", "ForeverCompendiumHelper", UIParent)
     frame.shape = W.Rounded(frame, "window", "bg")   -- solid black inside the metal rim
     frame:SetWidth(T.layout.helper)
-    frame:SetFrameStrata("MEDIUM")   -- like the game's own panels
+    -- in front of the game's own windows: the profession window must never cover it
+    frame:SetFrameStrata("HIGH")
+    frame:SetToplevel(true)
     frame:SetClampedToScreen(true)
     frame:SetMovable(true)
     frame:SetDontSavePosition(true)
@@ -365,6 +385,7 @@ local function refresh()
     if not frame then build() end
     draw(view)
     frame:Show()
+    frame:Raise()
 end
 
 function Helper.Refresh()

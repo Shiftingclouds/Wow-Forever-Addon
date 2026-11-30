@@ -1727,9 +1727,7 @@ def test_panel_sits_beside_the_profession_window(helper):
     pf = g(helper).UIStub.MakeProfessionFrame()
     open_window(helper)
     p = panel(helper)
-    point, rel, rel_point, x, y = p.GetPoint(p, 1)
-    assert (point, rel_point, x, y) == ("TOPLEFT", "TOPRIGHT", helper.ns.Theme.space.s, 0)
-    assert helper.lua.execute("local p = ...; return select(2, p:GetPoint(1)) == ProfessionsFrame", p) is True
+    # placed on the screen beside the window (not anchored to it: see tests/test_helper_place.py)
     assert p.GetLeft(p) == pf.GetRight(pf) + 8 and p.GetTop(p) == pf.GetTop(pf)
 
 
@@ -1887,10 +1885,12 @@ def test_title_profession_opens_its_page(helper):
     assert current(helper) == ("profession", 197)
 
 
-def test_panel_strata_is_medium(helper):
+def test_panel_is_in_front_of_the_games_windows(helper):
+    """Was MEDIUM, "like the game's own panels"; the owner found it half hidden behind the
+    profession window, so it is one layer up now."""
     open_window(helper)
     p = panel(helper)
-    assert p.GetFrameStrata(p) == "MEDIUM"
+    assert p.GetFrameStrata(p) == "HIGH"
 
 
 def test_trade_skill_list_update_refreshes_the_panel(helper):
@@ -2126,8 +2126,8 @@ def test_slash_helper_reset_attaches_the_panel_to_the_window_again(helper):
     assert p.GetPoint(p, 1)[2] == "BOTTOMLEFT"
     G.SlashCmdList.FOREVERCOMPENDIUM("helper reset")
     assert helper.ns.DB().helperPos is None and helper.ns.DB().helper is True
-    point, rel, rel_point, x, y = p.GetPoint(p, 1)
-    assert (point, rel_point) == ("TOPLEFT", "TOPRIGHT")
+    pf = G.ProfessionsFrame
+    assert p.GetLeft(p) == pf.GetRight(pf) + 8 and p.GetTop(p) == pf.GetTop(pf), "beside the window again"
     assert list(G.WowStub.printed.values()) == ["Profession helper position reset."]
     G.WowStub.printed = helper.lua.table()
 
