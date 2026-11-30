@@ -1,0 +1,234 @@
+"""The Settings page and the small conveniences added with it (2026-11-29, "add themes and
+qol improvements"): everything that was a slash command to remember is a button here."""
+import pytest
+
+
+@pytest.fixture
+def ui(fc):
+    fc.load_all()
+    fc.lua.globals().WowStub.Fire("PLAYER_LOGIN")
+    return fc
+
+
+def g(fc):
+    return fc.lua.globals()
+
+
+def printed(fc):
+    return list(g(fc).WowStub.printed.values())
+
+
+def settings(fc):
+    fc.ns.UI.Open("settings")
+    return fc.ns.UI.PageFrame("settings")
+
+
+def button(fc, page, text):
+    b = g(fc).UIStub.FindButton(page, text)
+    assert b is not None, (text, list(g(fc).UIStub.Texts(page).values()))
+    return b
+
+
+def texts(fc, root):
+    return list(g(fc).UIStub.Texts(root).values())
+
+
+# Getting there -----------------------------------------------------------------------------
+
+def test_settings_is_the_last_entry_in_the_menu(ui):
+    g(ui).SlashCmdList.FOREVERCOMPENDIUM("")
+    labels = [b.label.text for b in ui.ns.UI.navButtons.values()]
+    assert labels[-1] == "Settings" and labels[0] == "Suggested"
+    ui.ns.UI.navButtons[len(labels)].scripts.OnClick(ui.ns.UI.navButtons[len(labels)], "LeftButton")
+    assert ui.ns.UI.title.text == "Settings"
+    assert not ui.ns.UI.starButton.IsShown(ui.ns.UI.starButton), "not something to favourite"
+    assert [r.page for r in ui.ns.Nav.Recents().values()].count("settings") == 0
+
+
+def test_slash_fc_settings_opens_it(ui):
+    g(ui).SlashCmdList.FOREVERCOMPENDIUM(" Settings ")
+    assert ui.ns.UI.title.text == "Settings" and ui.ns.UI.frame.IsShown(ui.ns.UI.frame)
+    assert printed(ui) == []
+
+
+# Themes --------------------------------------------------------------------------------------
+
+def test_the_page_offers_every_theme_and_marks_the_one_in_use(ui):
+    page = settings(ui)
+    shown = texts(ui, page)
+    assert "THEME" in shown
+    for name in ("Black Glass", "Warcraft Dark", "Slate", "Arcane", "High Contrast"):
+        assert name in shown
+    assert button(ui, page, "Black Glass").selected is True
+    assert not button(ui, page, "Slate").selected
+    assert ui.ns.Themes.glass.note in shown, "one line saying what the theme in use is like"
+
+
+def test_clicking_a_theme_switches_at_once(ui):
+    page = settings(ui)
+    button(ui, page, "Warcraft Dark").Click(button(ui, page, "Warcraft Dark"))
+    assert ui.ns.Theme.current == "warcraft" and ui.ns.DB().theme == "warcraft"
+    assert button(ui, page, "Warcraft Dark").selected is True
+    assert not button(ui, page, "Black Glass").selected
+    assert ui.ns.Themes.warcraft.note in texts(ui, page)
+    assert printed(ui) == []
+
+
+# Size ----------------------------------------------------------------------------------------
+
+def test_size_buttons_scale_the_window_and_what_pops_out_of_it(ui):
+    page = settings(ui)
+    assert "SIZE" in texts(ui, page)
+    assert button(ui, page, "100%").selected is True
+    b = button(ui, page, "125%")
+    b.Click(b)
+    assert ui.ns.UI.frame.scale == 1.25
+    assert ui.ns.DB().window.scale == 1.25
+    assert button(ui, page, "125%").selected is True and not button(ui, page, "100%").selected
+    ui.ns.UI.HoverCard.Show(ui.ns.UI.frame, 2589)
+    assert ui.ns.UI.HoverCard.frame.scale == 1.25
+    ui.ns.UI.ShowLink("https://www.wowhead.com/forever/item=2589")
+    assert g(ui).ForeverCompendiumLinkBox.scale == 1.25
+
+
+def test_a_size_saved_by_hand_shows_no_button_as_chosen_but_is_kept(ui):
+    ui.ns.DB().window.scale = 1.4
+    page = settings(ui)
+    for label in ("90%", "100%", "110%", "125%"):
+        assert not button(ui, page, label).selected
+    assert ui.ns.UI.Scale() == 1.4
+
+
+# Options -------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("label,key,on_by_default", [
+    ("Profession helper", "helper", True),
+    ("Dungeon guide", "dungeonGuide", True),
+    ("Copy Wowhead addresses straight to the clipboard", "copyDirect", False),
+])
+def test_an_option_is_one_click(ui, label, key, on_by_default):
+    page = settings(ui)
+    first, second = (": on", ": off") if on_by_default else (": off", ": on")
+    b = button(ui, page, label + first)
+    assert b.selected is on_by_default
+    b.Click(b)
+    b = button(ui, page, label + second)
+    assert b.selected is (not on_by_default)
+    assert ui.ns.DB()[key] is (not on_by_default)
+    b.Click(b)
+    assert button(ui, page, label + first) is not None
+    assert ui.ns.DB()[key] is on_by_default
+    assert printed(ui) == [], "the button shows the change; chat stays quiet"
+
+
+def test_the_minimap_button_option(ui):
+    page = settings(ui)
+    b = button(ui, page, "Minimap button: on")
+    b.Click(b)
+    assert ui.ns.DB().minimapHidden is True
+    assert button(ui, page, "Minimap button: off").selected is False
+
+
+def test_options_follow_what_a_slash_command_changed(ui):
+    page = settings(ui)
+    g(ui).SlashCmdList.FOREVERCOMPENDIUM("helper")
+    ui.ns.UI.Refresh()
+    assert button(ui, page, "Profession helper: off") is not None
+
+
+def test_reset_buttons(ui):
+    db = ui.ns.DB()
+    db.helperPos = ui.lua.table_from({"x": 10, "y": 20})
+    db.window.x, db.window.y = 30, 400
+    page = settings(ui)
+    b = button(ui, page, "Reset helper position")
+    b.Click(b)
+    assert ui.ns.DB().helperPos is None
+    b = button(ui, page, "Reset window position")
+    b.Click(b)
+    assert ui.ns.DB().window.x is None and ui.ns.DB().window.y is None
+    point = ui.ns.UI.frame.points[1]
+    assert (point[1], point[3]) == ("CENTER", "CENTER")
+
+
+# Slash commands ---------------------------------------------------------------------------------
+
+def test_slash_fc_theme_takes_a_name(ui):
+    slash = g(ui).SlashCmdList.FOREVERCOMPENDIUM
+    slash("theme slate")
+    assert ui.ns.Theme.current == "slate" and printed(ui)[-1] == "Theme: Slate."
+    slash("theme High Contrast")
+    assert ui.ns.Theme.current == "contrast" and printed(ui)[-1] == "Theme: High Contrast."
+    slash("theme war")
+    assert ui.ns.Theme.current == "warcraft", "the start of a name is enough"
+    slash("theme purple")
+    assert ui.ns.Theme.current == "warcraft", "unknown: nothing changes"
+    assert printed(ui)[-1] == "Themes: Black Glass, Warcraft Dark, Slate, Arcane, High Contrast. Type /fc theme and a name."
+
+
+def test_slash_fc_theme_alone_opens_settings(ui):
+    g(ui).SlashCmdList.FOREVERCOMPENDIUM("theme")
+    assert ui.ns.UI.title.text == "Settings"
+
+
+def test_slash_fc_help_lists_the_commands(ui):
+    g(ui).SlashCmdList.FOREVERCOMPENDIUM("help")
+    lines = printed(ui)
+    assert lines[0] == "Forever Compendium " + ui.ns.VERSION
+    joined = "\n".join(lines)
+    for command in ("/fc", "/fc <text>", "/fc settings", "/fc theme <name>", "/fc helper", "/fc dungeon",
+                    "/fc minimap", "/fc copy", "/fc help"):
+        assert any(line.startswith(command + " ") for line in lines[1:]), (command, joined)
+    assert len(lines) <= 12
+
+
+# Shift-click links an item in chat ---------------------------------------------------------------
+
+@pytest.fixture
+def shift(ui):
+    ui.game(ItemLink=lambda item: "|Hitem:%d|h[Thing]|h" % item)
+    g(ui).UIStub.shift = True
+    g(ui).SlashCmdList.FOREVERCOMPENDIUM("")
+    return ui
+
+
+def item_button(fc):
+    return fc.lua.execute("local ns = ...; return ns.Widgets.ItemButton(ns.UI.content, 2589)", fc.ns)
+
+
+def test_shift_click_on_an_item_puts_its_link_in_the_chat_box(shift):
+    g(shift).UIStub.chatOpen = True
+    b = item_button(shift)
+    before = shift.ns.UI.Current()
+    b.Click(b, "LeftButton")
+    assert list(g(shift).UIStub.chatLinks.values()) == ["|Hitem:2589|h[Thing]|h"]
+    assert shift.ns.UI.Current() == before, "it links; it does not also open the item's page"
+
+
+def test_shift_click_with_no_chat_box_open_says_what_to_do(shift):
+    g(shift).UIStub.chatOpen = False
+    g(shift).WowStub.HoldTimers()        # the notice is taken down again after a few seconds
+    b = item_button(shift)
+    b.Click(b, "LeftButton")
+    assert shift.ns.UI.wowheadHint.text == "Open the chat box first, then Shift-click the item."
+    assert printed(shift) == []
+
+
+def test_a_plain_click_still_opens_the_item(shift):
+    g(shift).UIStub.shift = False
+    b = item_button(shift)
+    b.Click(b, "LeftButton")
+    assert tuple(shift.ns.UI.Current()) == ("item", 2589)
+    assert g(shift).UIStub.chatLinks is None or list(g(shift).UIStub.chatLinks.values()) == []
+
+
+def test_shift_click_works_on_item_names_inside_a_line_of_links(shift):
+    g(shift).UIStub.chatOpen = True
+    line = shift.lua.execute("""
+        local ns = ...
+        return ns.Widgets.LinkText(ns.UI.content, { { text = "Linen Cloth", page = "item", id = 2589 },
+            { text = "Tailoring", page = "profession", id = 197 } })""", shift.ns)
+    line.pieces[1].Click(line.pieces[1], "LeftButton")
+    assert list(g(shift).UIStub.chatLinks.values()) == ["|Hitem:2589|h[Thing]|h"]
+    line.pieces[2].Click(line.pieces[2], "LeftButton")
+    assert tuple(shift.ns.UI.Current()) == ("profession", 197), "only items have a chat link"

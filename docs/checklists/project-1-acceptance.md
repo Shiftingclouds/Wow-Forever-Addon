@@ -153,8 +153,23 @@ The window should match `design\mockups\chosen-look.html` (open it in a browser 
 - [ ] Each material starts with a rounded tag such as `0/2` or `14/6`: red when you are short, green when you have enough. A material you are short of also has a thin red edge on the left of its row.
 - [ ] The recipe page's top card has a tag in words (`2 materials short`, or `You have every material`) and a coloured skill bar with a white mark at your skill.
 - [ ] `Pin` on a recipe page and `Craft` on the panel are the game's own red buttons with gold text. Every other button is dark with a pale outline, and gets brighter under the mouse.
-- [ ] The menu on the left has no boxes around its entries; the page you are on has a soft blue highlight.
+- [ ] The menu on the left has no boxes around its entries; the page you are on has a soft highlight in the theme's colour (blue in Black Glass).
 - [ ] Text is a narrow, plain font (not the game's usual serif lettering) and is easy to read at arm's length.
+
+## Themes, Settings and small conveniences (added 2026-11-29)
+
+After installing this version, close the game fully and start it again once (a new file was added).
+
+- [ ] `Settings` is the last entry in the menu on the left. `/fc settings` opens it too.
+- [ ] Under `THEME`, click each of `Black Glass`, `Warcraft Dark`, `Slate`, `Arcane`, `High Contrast`. The whole window changes colour at once, with nothing left in the old colours: the menu, cards, buttons, tags, text. The button of the theme in use is outlined.
+- [ ] With a theme other than Black Glass on, open the other pages, the panel beside the profession window, an item's hover card and (in a dungeon) the dungeon guide. They are all in the new theme. Tell the builder about anything that stayed blue or black.
+- [ ] Every theme is easy to read. Red and green count tags and the orange, yellow, green and grey skill colours look the same in every theme.
+- [ ] Log out and back in. The theme you chose is still on.
+- [ ] Under `SIZE`, click `125%` and `90%`. The window grows and shrinks with its top left corner staying put, and the hover card follows. `100%` puts it back.
+- [ ] Under `OPTIONS`, each button says `: on` or `: off` and changes with one click: the profession helper, the dungeon guide, the minimap button, and copying Wowhead addresses. Nothing is printed in chat.
+- [ ] `Reset window position` puts the window back in the middle of the screen. `Reset helper position` puts the panel back beside the profession window.
+- [ ] Open the chat box (press Enter), then hold Shift and click an item's name in the Compendium. The item's link appears in what you are typing. Without the chat box open, a short line under the menu tells you to open it first.
+- [ ] `/fc help` lists the commands. `/fc theme slate` changes the theme and says so.
 
 ## Things that should never happen
 

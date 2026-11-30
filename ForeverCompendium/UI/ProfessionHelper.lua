@@ -118,7 +118,7 @@ end
 
 local function small(fs, colorName)
     ns.Widgets.Font(fs, "body", "small")
-    fs:SetTextColor(ns.Widgets.Color(colorName))
+    ns.Widgets.TextColor(fs, colorName)
     fs:SetWordWrap(false)
     return fs
 end

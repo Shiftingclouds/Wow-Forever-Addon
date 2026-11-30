@@ -32,6 +32,8 @@ The look of Forever Compendium, chosen by the owner on 2026-11-29. Reference pag
 
 ## Color
 
+The values below are the Black Glass theme, the base. Four more themes (Warcraft Dark, Slate, Arcane, High Contrast) change the background, text, accent and the structural tints; they never change the semantic or game colours. The owner asked for themes on 2026-11-29 without naming any, so these four are the builder's picks and may be replaced.
+
 - **Background:** `#010102`, solid.
 - **Text:** `#f2f4f7`; dim `#9aa3b0`.
 - **Links and accent:** ice blue `#7fc8ff`.

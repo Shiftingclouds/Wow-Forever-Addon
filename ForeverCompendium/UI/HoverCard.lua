@@ -16,7 +16,7 @@ local frame, owner
 local function line(fontName, sizeName, colorName)
     local fs = frame:CreateFontString(nil, "OVERLAY")
     ns.Widgets.Font(fs, fontName, sizeName)
-    fs:SetTextColor(ns.Widgets.Color(colorName))
+    ns.Widgets.TextColor(fs, colorName)
     fs:SetJustifyH("LEFT")
     fs:SetWordWrap(false)
     return fs
@@ -31,6 +31,7 @@ local function build()
     frame:Hide()
     frame.texts = {}   -- reused font strings, one per line, in order
     Card.frame = frame
+    if ns.UI.ScaleWith then ns.UI.ScaleWith(frame) end
 end
 
 -- The i-th line, built the first time it is needed.
@@ -48,7 +49,7 @@ local function setLine(i, style, text)
     end
     local s = STYLE[style]
     ns.Widgets.Font(fs, s[1], s[2])
-    fs:SetTextColor(ns.Widgets.Color(s[3]))
+    ns.Widgets.TextColor(fs, s[3])
     fs:SetText(text)
     fs:Show()
     return fs

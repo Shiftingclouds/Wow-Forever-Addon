@@ -63,6 +63,19 @@ function UI.GiveAddress(url)
     end
 end
 
+-- A Shift-click on an item: its link goes into the chat box being typed in.
+-- True when Shift was down (the click is then used up, whatever came of it).
+function UI.ShiftLink(itemID)
+    if itemID == nil or not ns.Game.ShiftDown() then return false end
+    local link = ns.Game.ItemLink(itemID)
+    if not link then
+        if UI.Notice then UI.Notice("The game has not loaded that item yet. Try again in a moment.", "warn") end
+    elseif not ns.Game.InsertChatLink(link) then
+        if UI.Notice then UI.Notice("Open the chat box first, then Shift-click the item.", "warn") end
+    end
+    return true
+end
+
 -- A right-click on a name: its Wowhead address.
 function UI.ShowWowhead(page, id)
     UI.GiveAddress(UI.WowheadFor(page, id))
@@ -88,6 +101,7 @@ local function build()
     box:EnableMouse(true)
     box:Hide()
     tinsert(UISpecialFrames, "ForeverCompendiumLinkBox")
+    if UI.ScaleWith then UI.ScaleWith(box) end
 
     local heading = W.Heading(box, "Web address")
     heading:SetPoint("TOPLEFT", box, "TOPLEFT", S.m, -S.m)
@@ -98,7 +112,7 @@ local function build()
     edit:SetPoint("RIGHT", box, "RIGHT", -S.m, 0)
     edit:SetHeight(L.button)
     W.Font(edit, "body", "body")
-    edit:SetTextColor(W.Color("text"))
+    W.TextColor(edit, "text")
     edit:SetTextInsets(S.s, S.s, 0, 0)
     edit:SetAutoFocus(false)
     edit:SetScript("OnEscapePressed", function() box:Hide() end)

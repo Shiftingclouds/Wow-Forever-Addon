@@ -12,6 +12,70 @@ function Widgets.Color(name)
     return c[1], c[2], c[3], c[4]
 end
 
+-- Painting ------------------------------------------------------------------------
+
+-- Every colour is set through one of the three painters below, by the
+-- colour's name. The name is remembered with the text, image or line, so a
+-- change of theme can paint everything again in the new theme's colours,
+-- whatever state it is in (a button under the mouse stays a hovered button).
+-- Never set a colour directly: it would keep the old theme's colour.
+local painted = setmetatable({}, { __mode = "k" })   -- region -> { painter, colour name }
+
+local function remember(region, painter, name)
+    local rec = painted[region]
+    if not rec then
+        rec = {}
+        painted[region] = rec
+    end
+    rec[1], rec[2] = painter, name
+end
+
+function Widgets.TextColor(region, name)
+    remember(region, Widgets.TextColor, name)
+    region:SetTextColor(Widgets.Color(name))
+end
+
+function Widgets.VertexColor(region, name)
+    remember(region, Widgets.VertexColor, name)
+    region:SetVertexColor(Widgets.Color(name))
+end
+
+function Widgets.LineColor(region, name)
+    remember(region, Widgets.LineColor, name)
+    region:SetColorTexture(Widgets.Color(name))
+end
+
+-- Things that draw with colour numbers of their own (the dots on the dungeon
+-- map) ask to be told when the theme changes.
+local repainters = {}
+function Widgets.OnRepaint(fn)
+    repainters[#repainters + 1] = fn
+end
+
+function Widgets.Repaint()
+    local list = {}
+    for region, rec in pairs(painted) do list[#list + 1] = { region, rec[1], rec[2] } end
+    for i = 1, #list do list[i][2](list[i][1], list[i][3]) end
+    for i = 1, #repainters do ns.Guarded("repaint", repainters[i]) end
+end
+
+-- Change theme now: the colours, everything already on screen, and the saved
+-- setting. Returns the id of the theme in use (Black Glass for an unknown one).
+function Widgets.SetTheme(id)
+    local applied = ns.Themes.Apply(id)
+    ns.DB().theme = applied
+    Widgets.Repaint()
+    return applied
+end
+
+-- Use the theme saved in the settings, if it is not the one in use.
+function Widgets.UseSavedTheme()
+    local want = ns.DB().theme
+    if want ~= nil and want ~= ns.Theme.current then Widgets.SetTheme(want) end
+end
+-- the saved settings are there by login
+ns.On("PLAYER_LOGIN", Widgets.UseSavedTheme)
+
 -- Rounded shapes -----------------------------------------------------------------
 
 -- Load an image as a nine-slice texture: `margin` pixels of each corner keep
@@ -62,16 +126,17 @@ local Shape = {}
 Shape.__index = Shape
 
 -- Tint the fill and the outline with theme colours; nil leaves one as it is.
--- An outline with its own colours (the window rim) is never tinted.
+-- An outline with its own colours (the window rim) keeps them: only the
+-- theme's "rim" tint is laid over it, when the shape is made.
 function Shape:Color(fillName, lineName)
     if fillName then
-        self.fill:SetVertexColor(Widgets.Color(fillName))
-        if self.backing then self.backing:SetVertexColor(Widgets.Color(fillName)) end
+        Widgets.VertexColor(self.fill, fillName)
+        if self.backing then Widgets.VertexColor(self.backing, fillName) end
     end
     if lineName and not self.plain then
-        if self.line then self.line:SetVertexColor(Widgets.Color(lineName)) end
+        if self.line then Widgets.VertexColor(self.line, lineName) end
         if self.edges then
-            for _, e in pairs(self.edges) do e:SetVertexColor(Widgets.Color(lineName)) end
+            for _, e in pairs(self.edges) do Widgets.VertexColor(e, lineName) end
         end
     end
 end
@@ -110,7 +175,7 @@ function Widgets.Rounded(frame, shapeName, fillName, lineName, topInset)
         s.backing:SetTexture(T.texture.flat)
         s.backing:SetPoint("TOPLEFT", frame, "TOPLEFT", back, -inset - back)
         s.backing:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -back, back)
-        s.backing:SetVertexColor(Widgets.Color(fillName or "clear"))
+        Widgets.VertexColor(s.backing, fillName or "clear")
     end
     s.fill = frame:CreateTexture(nil, "BACKGROUND")
     cover(s.fill)
@@ -129,11 +194,11 @@ function Widgets.Rounded(frame, shapeName, fillName, lineName, topInset)
             s.edges = flatEdges(frame, def.open, inset)
         end
     end
-    s.fill:SetVertexColor(Widgets.Color(fillName or "clear"))
+    Widgets.VertexColor(s.fill, fillName or "clear")
     if s.plain then
-        if s.line then s.line:SetVertexColor(Widgets.Color("white")) end
+        if s.line then Widgets.VertexColor(s.line, "rim") end
         if s.edges then
-            for _, e in pairs(s.edges) do e:SetVertexColor(Widgets.Color("rimFlat")) end
+            for _, e in pairs(s.edges) do Widgets.VertexColor(e, "rimFlat") end
         end
     else
         s:Color(nil, lineName)
@@ -145,7 +210,7 @@ end
 function Widgets.Fill(frame, colorName, layer)
     local tex = frame:CreateTexture(nil, layer or "BACKGROUND")
     tex:SetTexture(ns.Theme.texture.flat)
-    tex:SetVertexColor(Widgets.Color(colorName))
+    Widgets.VertexColor(tex, colorName)
     return tex
 end
 
@@ -178,7 +243,7 @@ end
 local function label(parent, text, fontName, sizeName, colorName)
     local fs = parent:CreateFontString(nil, "OVERLAY")
     Widgets.Font(fs, fontName, sizeName)
-    fs:SetTextColor(Widgets.Color(colorName))
+    Widgets.TextColor(fs, colorName)
     fs:SetJustifyH("LEFT")
     fs:SetText(text or "")
     return fs
@@ -238,7 +303,7 @@ local function makeButton(parent, text, onClick, styleName)
         local sel = self.selected
         self.shape:Color((sel and style.selFill) or (hover and style.hoverFill) or style.fill,
             (sel and style.selLine) or (hover and style.hoverLine) or style.line)
-        self.label:SetTextColor(Widgets.Color((sel and style.selText) or (hover and style.hoverText) or style.text))
+        Widgets.TextColor(self.label, (sel and style.selText) or (hover and style.hoverText) or style.text)
     end
 
     function b:SetLabel(newText)
@@ -316,7 +381,7 @@ function Widgets.Tag(parent)
     function t:Set(text, enough)
         local kind = enough and "ok" or "short"
         self.label:SetText(text or "")
-        self.label:SetTextColor(Widgets.Color(enough and "good" or "bad"))
+        Widgets.TextColor(self.label, enough and "good" or "bad")
         self.shape:Color(kind .. "Fill", kind .. "Line")
         self:SetWidth(math.max(L.tagWidth, math.ceil(Widgets.TextWidth(self.label)) + 2 * space.s))
     end
@@ -487,15 +552,15 @@ local function buildPiece(frame)
         if not self.page then return end
         if button == "RightButton" then
             ns.UI.ShowWowhead(self.page, self.id)
-        else
+        elseif not (self.page == "item" and ns.UI.ShiftLink(self.id)) then
             ns.UI.Open(self.page, self.id)
         end
     end)
     p:SetScript("OnEnter", function(self)
-        if self.page then self.label:SetTextColor(Widgets.Color("text")) end
+        if self.page then Widgets.TextColor(self.label, "text") end
     end)
     p:SetScript("OnLeave", function(self)
-        if self.page then self.label:SetTextColor(Widgets.Color("accent")) end
+        if self.page then Widgets.TextColor(self.label, "accent") end
     end)
     return p
 end
@@ -531,7 +596,7 @@ local function setParts(self, parts)
         end
         p.page, p.id = part.page, part.id
         p.label:SetText(part.text or "")
-        p.label:SetTextColor(Widgets.Color(part.page and "accent" or "text"))
+        Widgets.TextColor(p.label, part.page and "accent" or "text")
         p:EnableMouse(part.page ~= nil)
     end
     layoutPieces(self)
@@ -558,7 +623,8 @@ function Widgets.LinkText(parent, parts)
 end
 
 -- An item's icon and name. Hovering shows the hover card, clicking opens the
--- item page. Methods: SetItem(itemID), SetMaxWidth(width) (0: no limit).
+-- item page, a right-click gives its Wowhead address and a Shift-click puts
+-- its link in the chat box. Methods: SetItem(itemID), SetMaxWidth(width) (0: no limit).
 local function sizeItemButton(b)
     local L = ns.Theme.layout
     local width = L.icon + ns.Theme.space.xs + fitWidth(b.name)
@@ -597,11 +663,11 @@ function Widgets.ItemButton(parent, itemID)
     end
 
     b:SetScript("OnEnter", function(self)
-        self.name:SetTextColor(Widgets.Color("text"))
+        Widgets.TextColor(self.name, "text")
         if self.itemID ~= nil then ns.UI.HoverCard.Show(self, self.itemID) end
     end)
     b:SetScript("OnLeave", function(self)
-        self.name:SetTextColor(Widgets.Color("accent"))
+        Widgets.TextColor(self.name, "accent")
         ns.UI.HoverCard.Hide()
     end)
     -- a row scrolled away under the mouse gets no OnLeave
@@ -612,7 +678,7 @@ function Widgets.ItemButton(parent, itemID)
         if self.itemID == nil then return end
         if button == "RightButton" then
             ns.UI.ShowWowhead("item", self.itemID)
-        else
+        elseif not ns.UI.ShiftLink(self.itemID) then
             ns.UI.Open("item", self.itemID)
         end
     end)

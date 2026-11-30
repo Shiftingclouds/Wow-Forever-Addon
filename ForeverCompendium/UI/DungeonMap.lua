@@ -72,7 +72,7 @@ local function drawRoute(m, view, floor)
                 line:SetStartPoint("TOPLEFT", m, pts[j] * w, -pts[j + 1] * h)
                 line:SetEndPoint("TOPLEFT", m, pts[j + 2] * w, -pts[j + 3] * h)
                 line:SetThickness(main and 2 or 1)
-                line:SetColorTexture(W.Color(main and "accent" or "textDim"))
+                W.LineColor(line, main and "accent" or "textDim")
                 line:Show()
             end
         end
@@ -109,13 +109,13 @@ local function drawStops(m, view, floor)
             k.label:SetText(tostring(step.index))
             if k.done then
                 k.shape:Color("bg", "okLine")
-                k.label:SetTextColor(W.Color("good"))
+                W.TextColor(k.label, "good")
             elseif k.target then
                 k.shape:Color("accent", "white")
-                k.label:SetTextColor(W.Color("bg"))
+                W.TextColor(k.label, "bg")
             else
                 k.shape:Color("bg", "btnBorderHover")
-                k.label:SetTextColor(W.Color("text"))
+                W.TextColor(k.label, "text")
             end
             k:ClearAllPoints()
             k:SetPoint("CENTER", m, "TOPLEFT", step.x * w, -step.y * h)

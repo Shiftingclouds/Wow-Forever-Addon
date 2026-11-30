@@ -83,13 +83,41 @@ ns.On("TAXIMAP_OPENED", function()
     end
 end)
 
+-- /fc help
+local HELP = {
+    "/fc  opens or closes the window",
+    "/fc <text>  searches for text",
+    "/fc settings  themes, size and options",
+    "/fc theme <name>  changes the theme",
+    "/fc helper  turns the profession helper off or on (/fc helper reset puts it back beside the profession window)",
+    "/fc dungeon  turns the dungeon guide off or on",
+    "/fc minimap  hides or shows the minimap button",
+    "/fc copy  makes a right-click copy a Wowhead address at once",
+    "/fc help  shows this list",
+}
+
+-- The theme a player means by what they typed: its id, its name, or the start
+-- of either. Nil when nothing fits.
+local function themeNamed(typed)
+    typed = (typed or ""):lower():match("^%s*(.-)%s*$")
+    if typed == "" or not ns.Themes then return nil end
+    for _, id in ipairs(ns.Themes.order) do
+        if id == typed or ns.Themes[id].name:lower() == typed then return id end
+    end
+    for _, id in ipairs(ns.Themes.order) do
+        if id:sub(1, #typed) == typed or ns.Themes[id].name:lower():sub(1, #typed) == typed then return id end
+    end
+    return nil
+end
+
 SLASH_FOREVERCOMPENDIUM1 = "/fc"
 -- /fc opens or closes the window; /fc minimap hides or shows the minimap
 -- button; /fc helper turns the profession helper off or on; /fc helper reset
 -- forgets where the helper was dragged, so it sits beside the profession window
 -- again; /fc dungeon turns the dungeon guide off or on; /fc copy makes a
--- right-click copy a Wowhead address at once instead of showing it; /fc <text> opens the
--- search results for text.
+-- right-click copy a Wowhead address at once instead of showing it; /fc settings
+-- opens the Settings page; /fc theme <name> changes the theme; /fc help lists
+-- all of these; /fc <text> opens the search results for text.
 -- Without the UI (it failed to load) /fc still answers with the version.
 SlashCmdList["FOREVERCOMPENDIUM"] = function(msg)
     local text = (msg or ""):match("^%s*(.-)%s*$")
@@ -113,10 +141,26 @@ SlashCmdList["FOREVERCOMPENDIUM"] = function(msg)
         db.dungeonGuide = db.dungeonGuide == false   -- on unless turned off
         ns.Print(db.dungeonGuide and "Dungeon guide is on." or "Dungeon guide is off.")
         if ns.UI and ns.UI.DungeonGuide then ns.UI.DungeonGuide.Check() end
+    elseif text:lower() == "help" then
+        ns.Print("Forever Compendium " .. ns.VERSION)
+        for _, line in ipairs(HELP) do ns.Print(line) end
     elseif not ns.UI then
         ns.Print("Forever Compendium " .. ns.VERSION)
     elseif text == "" then
         ns.UI.Toggle()
+    elseif text:lower() == "settings" or text:lower() == "theme" then
+        ns.UI.Open("settings")
+    elseif text:lower():match("^theme%s+") then
+        local id = themeNamed(text:match("^%a+%s+(.+)$"))
+        if id then
+            ns.Widgets.SetTheme(id)
+            ns.Print("Theme: " .. ns.Themes[id].name .. ".")
+            ns.UI.Refresh()
+        else
+            local names = {}
+            for i, known in ipairs(ns.Themes.order) do names[i] = ns.Themes[known].name end
+            ns.Print("Themes: " .. table.concat(names, ", ") .. ". Type /fc theme and a name.")
+        end
     elseif text:lower() == "minimap" and ns.UI.ToggleMinimapButton then
         local hidden = ns.UI.ToggleMinimapButton()
         ns.Print(hidden and "Minimap button is hidden." or "Minimap button is shown.")

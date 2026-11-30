@@ -46,3 +46,4 @@ UI\Pages\Recipe.lua
 UI\Pages\Crafting.lua
 UI\Pages\Profession.lua
 UI\Pages\Dungeon.lua
+UI\Pages\Settings.lua

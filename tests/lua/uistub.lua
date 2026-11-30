@@ -562,6 +562,16 @@ end
 
 function InCombatLockdown() return UIStub.inCombat end
 
+-- The Shift key (UIStub.shift) and the chat box: a link goes in only while it
+-- is open (UIStub.chatOpen); UIStub.chatLinks lists what went in.
+function IsShiftKeyDown() return UIStub.shift == true end
+function ChatEdit_InsertLink(link)
+    if not UIStub.chatOpen then return false end
+    UIStub.chatLinks = UIStub.chatLinks or {}
+    UIStub.chatLinks[#UIStub.chatLinks + 1] = link
+    return true
+end
+
 -- The clipboard: UIStub.clipboard is what was copied last.
 function CopyToClipboard(text) UIStub.clipboard = text end
 

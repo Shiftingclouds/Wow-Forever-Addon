@@ -44,7 +44,7 @@ end
 
 local function small(fs, colorName)
     ns.Widgets.Font(fs, "body", "small")
-    fs:SetTextColor(ns.Widgets.Color(colorName))
+    ns.Widgets.TextColor(fs, colorName)
     fs:SetWordWrap(true)
     return fs
 end
@@ -223,3 +223,6 @@ ns.On("ZONE_CHANGED_INDOORS", roomChanged)
 ns.On("GROUP_ROSTER_UPDATE", function()
     if frame and frame:IsShown() then Guide.Refresh() end
 end)
+
+-- the dots on the map are drawn with colour numbers: draw again in a new theme
+ns.Widgets.OnRepaint(function() Guide.Refresh() end)

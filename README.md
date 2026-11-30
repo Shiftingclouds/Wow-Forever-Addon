@@ -23,6 +23,15 @@ The `/fc` commands:
 | `/fc minimap` | Hides or shows the minimap button. |
 | `/fc helper` | Turns the profession helper panel off or on. |
 | `/fc helper reset` | Puts the helper panel back beside the profession window after you dragged it away. |
+| `/fc dungeon` | Turns the dungeon guide off or on. |
+| `/fc copy` | Makes a right-click on a name copy its Wowhead address at once, instead of showing it in a box. |
+| `/fc settings` | Opens the Settings page: theme, size, and the options above as buttons. |
+| `/fc theme <name>` | Changes the theme: `glass`, `warcraft`, `slate`, `arcane` or `contrast`. |
+| `/fc help` | Lists these commands in chat. |
+
+`Settings`, at the bottom of the menu, has all of this as buttons. A theme or size takes effect the moment you click it.
+
+Shift-click an item's name to put its link in the chat box you are typing in. Right-click any name for its Wowhead address.
 
 Nothing is on screen until you open it, and it prints in chat only in reply to something you did: a `/fc` command, or a click on `Show on map` that could not place or show a pin.
 
@@ -77,6 +86,8 @@ The addon is two folders: `ForeverCompendium` (the code) and `ForeverCompendium_
 `Core/Path.lua` plans the whole path at once: the cheapest way from the character's skill to the end, where changing recipe costs something, so it stays with one recipe over a stretch of skill and never returns to one it left. What a material is worth comes from `Prices.Estimate`: a vendor's price; else the cheaper of its auction price (with Auctionator) and what its own materials are worth; else four times what a vendor pays for it. A material the profession makes for itself (bolts) is free while each craft is certain to give a point. Each extra kind of material adds a quarter, and a recipe needing another crafting profession's product with no auction price is a last resort.
 
 ### The look
+
+There are five themes: Black Glass (the base), Warcraft Dark, Slate, Arcane and High Contrast. A theme is a list of the colours it changes, in `UI/Theme.lua` and `design/tokens.json` (a test checks they match and that each theme is readable). Colours are only ever set through `Widgets.TextColor`, `Widgets.VertexColor` and `Widgets.LineColor`, by name: that is what lets a theme change repaint everything already on screen. A test fails if a colour is set any other way.
 
 The look is "black glass": solid black panels in a metal rim, rounded cards, red and green count tags. Its rules are in `DESIGN_MEMORY.md`, and `design/mockups/chosen-look.html` shows the target in a browser. Colours, sizes and image names live in `design/tokens.json`, mirrored by `ForeverCompendium/UI/Theme.lua`; change both together.
 

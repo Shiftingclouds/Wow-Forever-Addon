@@ -194,6 +194,32 @@ function Game.SubZone()
     return ""
 end
 
+-- Is a Shift key held down?
+function Game.ShiftDown()
+    local ok, down = call("IsShiftKeyDown")
+    return ok and down and true or false
+end
+
+-- The game's own link for an item (what Shift-click puts in chat), or nil
+-- while the game has not loaded the item.
+function Game.ItemLink(itemID)
+    local fn = _G.C_Item and _G.C_Item.GetItemInfo or _G.GetItemInfo
+    if type(fn) ~= "function" then return nil end
+    local ok, _, link = pcall(fn, itemID)
+    if ok and type(link) == "string" and link ~= "" then return link end
+    return nil
+end
+
+-- Put a link into the chat box the player is typing in. False when no chat
+-- box is open (or this client has no way to do it).
+function Game.InsertChatLink(link)
+    local util = _G.ChatFrameUtil
+    local fn = (type(util) == "table" and util.InsertLink) or _G.ChatEdit_InsertLink
+    if type(fn) ~= "function" then return false end
+    local ok, inserted = pcall(fn, link)
+    return ok and inserted and true or false
+end
+
 function Game.UnitExists(unit)
     local ok, exists = call("UnitExists", unit)
     return ok and exists and true or false

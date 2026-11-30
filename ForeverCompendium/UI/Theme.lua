@@ -2,6 +2,8 @@ local ADDON, ns = ...
 
 -- The look as values: "black glass", chosen by the owner on 2026-11-29.
 -- Mirrors design/tokens.json; change both together (a test checks they match).
+-- The colours here are the Black Glass theme; ns.Themes (below) holds the
+-- other themes as the colours they change.
 -- Colours are {r, g, b, a} in 0..1; many are white at low strength, drawn over
 -- the solid black background. Sizes and spacing are numbers.
 ns.Theme = {
@@ -28,6 +30,7 @@ ns.Theme = {
         shortFill      = { 1.0, 0.49, 0.42, 0.1 },
         shortLine      = { 1.0, 0.49, 0.42, 0.5 },
         missFill       = { 1.0, 0.49, 0.42, 0.07 },
+        rim            = { 1.0, 1.0, 1.0, 1.0 },   -- tints the window's metal rim; white leaves it as drawn
         rimFlat        = { 0.3, 0.33, 0.37, 1.0 },
         hairline       = { 1.0, 1.0, 1.0, 0.42 },
         white          = { 1.0, 1.0, 1.0, 1.0 },
@@ -90,3 +93,118 @@ ns.Theme = {
         button = { fill = "fill5", line = "line5", slice = 5 },
     },
 }
+
+-- Themes: the same look in other colours. Each lists only the colours it
+-- changes from Black Glass. The colours that carry meaning (the skill colours,
+-- enough and short) are the same in every theme. Themes.Apply(id) writes a
+-- theme into ns.Theme.color in place and returns the id it applied; an id
+-- that is not a theme is Black Glass. Widgets.SetTheme also repaints.
+local base = {}
+for name, c in pairs(ns.Theme.color) do base[name] = { c[1], c[2], c[3], c[4] } end
+ns.Theme.current = "glass"
+
+ns.Themes = {
+    order = { "glass", "warcraft", "slate", "arcane", "contrast" },
+    base = base,
+    glass = {
+        name = "Black Glass",
+        note = "Near-black glass with cool blue names. The look you chose first.",
+        color = {
+        },
+    },
+    warcraft = {
+        name = "Warcraft Dark",
+        note = "Warm black with gold names, after the game's own windows.",
+        color = {
+            bg = { 0.043, 0.031, 0.024, 1.0 },
+            text = { 0.965, 0.937, 0.878, 1.0 },
+            textDim = { 0.706, 0.647, 0.553, 1.0 },
+            accent = { 1.0, 0.82, 0.2, 1.0 },
+            selected = { 1.0, 0.82, 0.2, 0.14 },
+            panel = { 1.0, 0.9, 0.75, 0.03 },
+            panelAlt = { 1.0, 0.9, 0.75, 0.07 },
+            border = { 1.0, 0.86, 0.62, 0.14 },
+            edgeTop = { 1.0, 0.86, 0.62, 0.3 },
+            btn = { 1.0, 0.9, 0.75, 0.08 },
+            btnBorder = { 1.0, 0.86, 0.62, 0.22 },
+            btnHover = { 1.0, 0.9, 0.75, 0.16 },
+            btnBorderHover = { 1.0, 0.86, 0.62, 0.4 },
+            hairline = { 1.0, 0.82, 0.45, 0.5 },
+            rim = { 1.0, 0.86, 0.62, 1.0 },
+            rimFlat = { 0.42, 0.34, 0.22, 1.0 },
+        },
+    },
+    slate = {
+        name = "Slate",
+        note = "Blue-grey, a little lighter and softer than black glass.",
+        color = {
+            bg = { 0.059, 0.073, 0.092, 1.0 },
+            text = { 0.925, 0.941, 0.957, 1.0 },
+            textDim = { 0.62, 0.667, 0.722, 1.0 },
+            accent = { 0.435, 0.816, 0.855, 1.0 },
+            selected = { 0.435, 0.816, 0.855, 0.16 },
+            panel = { 1.0, 1.0, 1.0, 0.035 },
+            panelAlt = { 1.0, 1.0, 1.0, 0.075 },
+            border = { 1.0, 1.0, 1.0, 0.13 },
+            rim = { 0.78, 0.86, 0.95, 1.0 },
+            rimFlat = { 0.33, 0.38, 0.44, 1.0 },
+        },
+    },
+    arcane = {
+        name = "Arcane",
+        note = "Deep violet-black with lilac names.",
+        color = {
+            bg = { 0.035, 0.024, 0.059, 1.0 },
+            text = { 0.953, 0.941, 0.976, 1.0 },
+            textDim = { 0.667, 0.631, 0.741, 1.0 },
+            accent = { 0.757, 0.616, 1.0, 1.0 },
+            selected = { 0.757, 0.616, 1.0, 0.16 },
+            panel = { 0.85, 0.8, 1.0, 0.035 },
+            panelAlt = { 0.85, 0.8, 1.0, 0.075 },
+            border = { 0.85, 0.8, 1.0, 0.14 },
+            edgeTop = { 0.85, 0.8, 1.0, 0.3 },
+            btn = { 0.85, 0.8, 1.0, 0.08 },
+            btnBorder = { 0.85, 0.8, 1.0, 0.2 },
+            btnHover = { 0.85, 0.8, 1.0, 0.16 },
+            btnBorderHover = { 0.85, 0.8, 1.0, 0.38 },
+            hairline = { 0.8, 0.7, 1.0, 0.5 },
+            rim = { 0.82, 0.76, 1.0, 1.0 },
+            rimFlat = { 0.34, 0.3, 0.45, 1.0 },
+        },
+    },
+    contrast = {
+        name = "High Contrast",
+        note = "Pure black, white text and stronger lines, for easier reading.",
+        color = {
+            bg = { 0.0, 0.0, 0.0, 1.0 },
+            text = { 1.0, 1.0, 1.0, 1.0 },
+            textDim = { 0.82, 0.84, 0.87, 1.0 },
+            accent = { 0.55, 0.85, 1.0, 1.0 },
+            selected = { 0.55, 0.85, 1.0, 0.28 },
+            panel = { 1.0, 1.0, 1.0, 0.05 },
+            panelAlt = { 1.0, 1.0, 1.0, 0.12 },
+            border = { 1.0, 1.0, 1.0, 0.34 },
+            edgeTop = { 1.0, 1.0, 1.0, 0.55 },
+            btn = { 1.0, 1.0, 1.0, 0.12 },
+            btnBorder = { 1.0, 1.0, 1.0, 0.45 },
+            btnHover = { 1.0, 1.0, 1.0, 0.22 },
+            btnBorderHover = { 1.0, 1.0, 1.0, 0.8 },
+            hairline = { 1.0, 1.0, 1.0, 0.8 },
+        },
+    },
+}
+
+function ns.Themes.Apply(id)
+    local theme
+    for _, known in ipairs(ns.Themes.order) do
+        if known == id then theme = ns.Themes[known] end
+    end
+    if not theme then id, theme = "glass", ns.Themes.glass end
+    for name, c in pairs(base) do
+        local over = theme.color[name] or c
+        local into = ns.Theme.color[name]
+        into[1], into[2], into[3], into[4] = over[1], over[2], over[3], over[4]
+    end
+    ns.Theme.current = id
+    return id
+end

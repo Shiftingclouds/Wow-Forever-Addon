@@ -76,23 +76,23 @@ local function fillRow(row, e)
     -- "stored" is what the bank and the player's other characters hold
     if e.times > 0 then
         row.times:SetText(e.times .. "x" .. (e.stored > 0 and (" (+" .. e.stored .. " stored)") or ""))
-        row.times:SetTextColor(W.Color("good"))
+        W.TextColor(row.times, "good")
     elseif e.stored > 0 then
         row.times:SetText("+" .. e.stored .. " stored")
-        row.times:SetTextColor(W.Color("warn"))
+        W.TextColor(row.times, "warn")
     elseif e.known then
         row.times:SetText("need materials")
-        row.times:SetTextColor(W.Color("textDim"))
+        W.TextColor(row.times, "textDim")
     else
         -- a recipe of one of the character's professions that is not learned yet
         row.times:SetText(e.colour ~= nil and "not learned" or "")
-        row.times:SetTextColor(W.Color("textDim"))
+        W.TextColor(row.times, "textDim")
     end
     row.sell:SetText(sellText(e))
     row.de:SetText(e.de and "Disenchants" or "")
     local r = e.rec
     row.numbers:SetText(r.yellow .. DOT .. r.green .. DOT .. r.grey)
-    row.numbers:SetTextColor(W.Color(e.colour or "textDim"))
+    W.TextColor(row.numbers, e.colour or "textDim")
 end
 
 -- Filter box ------------------------------------------------------------------------------
@@ -103,7 +103,7 @@ local function buildFilterBox(f)
     box.shape = W.Rounded(box, "tag", "well", "border")
     box:SetSize(T.layout.search, T.layout.button)
     W.Font(box, "body", "body")
-    box:SetTextColor(W.Color("text"))
+    W.TextColor(box, "text")
     box:SetTextInsets(T.space.s, T.space.s, 0, 0)
     box:SetAutoFocus(false)
     box:SetMaxLetters(60)

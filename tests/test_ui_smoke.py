@@ -136,7 +136,7 @@ def test_nav_buttons_open_their_pages(ui):
     names = {}
     for b in UI.navButtons.values():
         names[b.label.GetText(b.label)] = b
-    assert list(names) == ["Suggested", "Crafting", "Professions", "Dungeons", "Favourites", "Recent"]
+    assert list(names) == ["Suggested", "Crafting", "Professions", "Dungeons", "Favourites", "Recent", "Settings"]
     names["Professions"].Click(names["Professions"])
     assert current(ui) == ("professions",)
     names["Recent"].Click(names["Recent"])

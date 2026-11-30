@@ -23,6 +23,7 @@ local NAV = {
     { label = "Dungeons", page = "dungeons" },
     { label = "Favourites", page = "favourites" },
     { label = "Recent", page = "recent" },
+    { label = "Settings", page = "settings" },
 }
 
 BINDING_HEADER_FOREVERCOMPENDIUM = "Forever Compendium"
@@ -95,6 +96,42 @@ end
 local function savePosition()
     local saved = savedWindow()
     saved.x, saved.y, saved.scale = frame:GetLeft(), frame:GetTop(), frame:GetScale()
+end
+
+-- Size ------------------------------------------------------------------------
+
+-- The size setting (1 is 100%). The window and what pops out of it (the
+-- hover card, the address box) follow it; the profession helper and the
+-- dungeon guide keep their own size, so they stay where they were put.
+local scaled = setmetatable({}, { __mode = "k" })
+
+function UI.Scale()
+    local scale = tonumber(savedWindow().scale) or 1
+    return math.min(math.max(scale, MIN_SCALE), MAX_SCALE)
+end
+
+function UI.ScaleWith(other)
+    scaled[other] = true
+    other:SetScale(UI.Scale())
+end
+
+-- Change the size; the window's top left corner stays where it is on screen.
+function UI.SetScale(scale)
+    scale = math.min(math.max(tonumber(scale) or 1, MIN_SCALE), MAX_SCALE)
+    local saved = savedWindow()
+    local old = UI.Scale()
+    local x, y = tonumber(saved.x), tonumber(saved.y)
+    if x and y then saved.x, saved.y = x * old / scale, y * old / scale end
+    saved.scale = scale
+    if frame then restorePosition() end
+    for other in pairs(scaled) do other:SetScale(scale) end
+end
+
+-- Forget where the window was dragged: back to the middle of the screen.
+function UI.ResetPosition()
+    local saved = savedWindow()
+    saved.x, saved.y = nil, nil
+    if frame then restorePosition() end
 end
 
 -- Data ------------------------------------------------------------------------
@@ -244,7 +281,7 @@ local function buildSearchBox(parent)
     box.shape = W.Rounded(box, "tag", "well", "border")
     box:SetSize(T.layout.search, T.layout.button)
     W.Font(box, "body", "body")
-    box:SetTextColor(W.Color("text"))
+    W.TextColor(box, "text")
     box:SetTextInsets(T.space.s, T.space.s, 0, 0)
     box:SetAutoFocus(false)
     box:SetMaxLetters(60)
@@ -271,6 +308,7 @@ end
 local function build()
     local T, W = ns.Theme, ns.Widgets
     local L, S = T.layout, T.space
+    W.UseSavedTheme()
 
     frame = CreateFrame("Frame", "ForeverCompendiumFrame", UIParent)
     frame.shape = W.Rounded(frame, "window", "bg")   -- solid black inside the metal rim
@@ -306,9 +344,9 @@ local function build()
     bar.hairline:SetHeight(L.border)
     if bar.hairline:SetTexture(T.texture.hairline) == false then
         bar.hairline:SetTexture(T.texture.flat)
-        bar.hairline:SetVertexColor(W.Color("border"))
+        W.VertexColor(bar.hairline, "border")
     else
-        bar.hairline:SetVertexColor(W.Color("hairline"))
+        W.VertexColor(bar.hairline, "hairline")
     end
     local name = W.Heading(bar, "FOREVER COMPENDIUM")
     name:SetPoint("LEFT", bar, "LEFT", S.m, 0)
@@ -442,17 +480,18 @@ local HINT = "Right-click any name for its Wowhead page."
 local NOTICE_SECONDS = 4
 local noticeTicket = 0
 
--- Say something short where the Wowhead hint is, for a few seconds.
-function UI.Notice(text)
+-- Say something short where the Wowhead hint is, for a few seconds, in a
+-- theme colour ("good" unless another is named).
+function UI.Notice(text, colorName)
     if not UI.wowheadHint then return end
     noticeTicket = noticeTicket + 1
     local mine = noticeTicket
     UI.wowheadHint:SetText(text)
-    UI.wowheadHint:SetTextColor(ns.Widgets.Color("good"))
+    ns.Widgets.TextColor(UI.wowheadHint, colorName or "good")
     C_Timer.After(NOTICE_SECONDS, function()
         if mine ~= noticeTicket then return end
         UI.wowheadHint:SetText(HINT)
-        UI.wowheadHint:SetTextColor(ns.Widgets.Color("textDim"))
+        ns.Widgets.TextColor(UI.wowheadHint, "textDim")
     end)
 end
 
