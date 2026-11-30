@@ -207,15 +207,20 @@ end
 local pathCache = {}
 local cacheData
 
--- How the path judges cost: what each material is worth (Prices.Estimate),
--- looked up once per item. "price" when Auctionator supplies auction prices,
+-- How the path judges cost: what each material is worth to a character of
+-- this level (Prices.Estimate), looked up once per item. "price" when Auctionator supplies auction prices,
 -- "estimate" when it is vendor prices and estimated values only.
-local function costFunction()
+local costLevel   -- the level the last cost function was made for; part of the path's cache key
+
+local function costFunction(state)
+  local level = state and state.level
+  if type(level) ~= "number" or level <= 0 then level = nil end
+  costLevel = level
   local memo = {}
   local function costOf(item)
     local m = memo[item]
     if m == nil then
-      local cost, how = ns.Prices.Estimate(item)
+      local cost, how = ns.Prices.Estimate(item, level)
       m = { cost, how }
       memo[item] = m
     end
@@ -237,7 +242,7 @@ end
 local function pathFor(skillLine, skill, max, known, costMode, costOf)
   local data = ns.Data
   if cacheData ~= data then pathCache, cacheData = {}, data end
-  local key = table.concat({ skill, max, costMode, knownKey(known) }, "|")
+  local key = table.concat({ skill, max, costMode, tostring(costLevel), knownKey(known) }, "|")
   local hit = pathCache[skillLine]
   if hit and hit.key == key then return hit end
   ProfessionView._builds = ProfessionView._builds + 1
@@ -263,7 +268,7 @@ function ProfessionView.Build(skillLine, state)
   view.learned = mine ~= nil
   view.header = mine and ("your skill: " .. mine.skill .. " / " .. mine.max)
     or "You have not learned this profession"
-  local costMode, costOf = costFunction()
+  local costMode, costOf = costFunction(state)
   view.costMode = costMode
   view.costLine = costMode == "price" and "Cheapest and easiest, by auction and vendor prices"
     or "Cheapest and easiest, by vendor prices and estimated values"
@@ -310,7 +315,7 @@ function ProfessionView.Steps(skillLine, state)
   if not profession(skillLine) then return nil end
   local mine = stateProfession(state, skillLine)
   if not mine then return nil end
-  local costMode, costOf = costFunction()
+  local costMode, costOf = costFunction(state)
   local entry = pathFor(skillLine, mine.skill, mine.max, ns.State.Known(skillLine), costMode, costOf)
   return entry.steps, costMode
 end

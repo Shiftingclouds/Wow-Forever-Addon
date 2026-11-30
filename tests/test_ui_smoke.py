@@ -1798,10 +1798,16 @@ def test_refreshes_reuse_frames_and_the_path(helper):
         helper.bags = {2589: n}
         G.WowStub.Fire("BAG_UPDATE_DELAYED")            # bags alone: the state sees no change
         assert f"{n}/50" in panel_texts(helper), panel_texts(helper)
-        helper.level += 1                               # some other change the state reports
         helper.ns.State.Refresh()
     assert helper.ns.ProfessionView._builds == builds and G.PathBuilds == 0
     assert len(G.WowStub.frames) == frames
+    # a new level can change what is within reach, so that (and only that) works the path out again
+    helper.level += 1
+    helper.ns.State.Refresh()
+    assert helper.ns.ProfessionView._builds == builds + 1
+    builds += 1
+    helper.ns.State.Refresh()
+    assert helper.ns.ProfessionView._builds == builds
     assert "1 → 26 · orange · you can make 10 now" in panel_texts(helper)
     assert "20/50" in panel_texts(helper)
 

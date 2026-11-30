@@ -25,7 +25,12 @@ FCData = {
     [14] = { name = "Mystery", quality = 1 },
     [15] = { name = "Twin Bolt", quality = 1 },
   },
-  sources = { [11] = { vendorPrice = 5, vendors = { { npc = 1, price = 5 } } } },
+  sources = {
+    [10] = { drops = { { npc = 1, pct = 40 } } },
+    [11] = { vendorPrice = 5, vendors = { { npc = 1, price = 5 } } },
+    [13] = { drops = { { npc = 1, pct = 5 } } },
+  },
+  npcs = { [1] = { name = "Low", min = 10, max = 12 } },
   recipes = {
     [100] = { name = "Bolt", skillLine = 1, yellow = 20, grey = 40, learn = 1, how = { "trainer" }, makes = 12, mats = { 10, 2 } },
     [101] = { name = "Twin Bolt", skillLine = 1, yellow = 20, grey = 40, learn = 1, how = { "trainer" }, makes = 15, makesCount = 2, mats = { 10, 2 } },
@@ -100,7 +105,9 @@ end
 FCData = {
   professions = { [1] = { name = "Testing", kind = "craft" } },
   items = {},
-  sources = {},
+  -- every material here is an ordinary drop (one with no known source would be a last resort)
+  sources = { [1000] = { drops = { { npc = 1, pct = 30 } } }, [1100] = { drops = { { npc = 1, pct = 30 } } },
+    [900] = { drops = { { npc = 1, pct = 30 } } }, [100] = { drops = { { npc = 1, pct = 30 } } } },
   recipes = { [201] = rec("A", 20, 40, 1, 1000), [202] = rec("B", 60, 80, 1, 1100), [203] = rec("C", 27, 29, 25, 900) },
   byProfession = { [1] = { 201, 202, 203 } },
   byProduct = {}, usedIn = {},
@@ -177,8 +184,15 @@ def real_runs(fc, skill_line, start, end):
 
 @pytest.mark.parametrize("skill_line", [197, 164, 165, 171, 333, 202])
 def test_no_profession_path_returns_to_a_recipe(real, skill_line):
-    names = [r[0] for r in real_runs(real, skill_line, 1, 300)]
-    assert len(names) == len(set(names)), names
+    """One exception since 2026-11-29: a recipe may be picked up again after a step that makes
+    a material of the same profession (bolts), which is skill for work that has to be done anyway."""
+    runs = real_runs(real, skill_line, 1, 300)
+    names = [r[0] for r in runs]
+    for i, name in enumerate(names):
+        if name in names[:i]:
+            between = names[len(names[:i]) - names[:i][::-1].index(name):i]
+            makes = [real.lua.eval("function(ns, n) for _, r in ipairs(ns.Recipes.ForProfession(%d)) do if r.name == n then return r.makes and #ns.Recipes.UsedIn(r.makes) > 0 end end end" % skill_line)(real.ns, n) for n in between]
+            assert all(makes), (name, between, names)
 
 
 def test_tailoring_no_longer_asks_for_spiders_silk_or_potions(real):
@@ -227,6 +241,8 @@ EASE = """
     FCData.items[20] = { name = "Ore", quality = 1, sell = 10 }
     FCData.items[21] = { name = "Gem", quality = 1, sell = 10 }
     FCData.items[22] = { name = "Elixir", quality = 1, sell = 10 }
+    FCData.sources[20] = { nodes = { { obj = 1, pct = 100 } } }
+    FCData.sources[21] = { drops = { { npc = 1, pct = 10 } } }
     FCData.recipes[400] = { name = "Elixir", skillLine = 2, yellow = 20, grey = 40, makes = 22, mats = { 21, 1 } }
     FCData.byProduct[22] = { 400 }
     FCData.recipes[300] = { name = "Plain", skillLine = 1, yellow = 60, grey = 80, learn = 1, how = { "trainer" }, mats = { 20, %s } }
@@ -276,3 +292,156 @@ def test_bars_smelted_by_a_gathering_profession_are_an_ordinary_material(tiny):
 def test_vendor_goods_do_not_count_as_a_kind(tiny):
     tiny.lua.execute(EASE % ("4", "20, 3, 11, 2"))       # Fiddly: 3 ore and 2 thread from the vendor = 130
     assert picked(tiny) == [301]
+
+
+# Within reach: the owner's report, 2026-11-29 ---------------------------------------------------
+# "for 140 it's telling me to make magecloth, which can't be right" (a level 28 tailor at 137).
+# Two causes: bolts counted as free because recipes 45 skill points away need them, and a cloth
+# that only level 45 creatures drop was valued like any other.
+
+REACH = """
+    FCData.npcs[2] = { name = "High", min = 45, max = 46 }
+    FCData.sources[13] = { drops = { { npc = 2, pct = 40 } } }"""
+
+
+def test_a_drop_from_creatures_far_above_you_is_valued_as_hard_to_get(tiny):
+    tiny.lua.execute(REACH)
+    E = tiny.ns.Prices.Estimate
+    assert tuple(E(13)) == (400, "estimate"), "no level given: its plain value"
+    assert tuple(E(13, 45)) == (400, "estimate") and tuple(E(13, 42)) == (400, "estimate"), "within three levels: farmable"
+    assert tuple(E(13, 28)) == (1600, "estimate"), "level 28 against level 45 creatures: four times as dear"
+    assert tuple(E(10, 28)) == (40, "estimate"), "low creatures drop the cloth: untouched"
+
+
+def test_what_is_made_from_it_is_hard_to_get_too(tiny):
+    tiny.lua.execute(REACH)
+    tiny.lua.execute("FCData.recipes[100].mats = { 13, 2 }")      # the bolt is now made of two Rare Silk
+    assert tuple(tiny.ns.Prices.Estimate(12, 28)) == (3200, "crafted")
+    assert tuple(tiny.ns.Prices.Estimate(12, 60)) == (800, "crafted")
+
+
+def test_an_auction_price_is_a_price_whatever_your_level(tiny):
+    tiny.lua.execute(REACH)
+    auctionator(tiny, {13: 900})
+    assert tuple(tiny.ns.Prices.Estimate(13, 28)) == (900, "auction")
+
+
+def test_a_material_is_only_free_to_make_when_something_uses_it_soon(tiny):
+    """Bolts first is right when the next recipes need bolts; not when the first to need them is 60 points away."""
+    tiny.lua.execute("""
+        FCData.recipes[100].yellow, FCData.recipes[100].grey = 15, 30          -- the bolt: certain until 15
+        FCData.recipes[300] = { name = "Far Robe", skillLine = 1, yellow = 90, grey = 110, learn = 60, how = { "trainer" }, mats = { 12, 1 } }
+        FCData.recipes[301] = { name = "Thread Doll", skillLine = 1, yellow = 60, grey = 80, learn = 1, how = { "trainer" }, mats = { 11, 4 } }
+        FCData.byProfession[1] = { 100, 300, 301 }
+        FCData.usedIn = { [12] = { 300 }, [10] = { 100 }, [11] = { 301 } }""")
+    steps = tiny.lua.eval("function(ns) return ns.Path.Build(1, 1, 40, {}, function(i) return ns.Prices.Estimate(i) end, 300) end")(tiny.ns)
+    assert [s.spell for s in steps.values() if s.kind == "craft"] == [301], "4 thread (20) beats 2 cloth (80); the bolts can wait"
+    tiny.lua.execute("FCData.recipes[300].learn = 20")            # now a robe at 20 needs them
+    steps = tiny.lua.eval("function(ns) return ns.Path.Build(1, 1, 40, {}, function(i) return ns.Prices.Estimate(i) end, 300) end")(tiny.ns)
+    assert [s.spell for s in steps.values() if s.kind == "craft"][0] == 100, "needed within 25 points: free skill, made first"
+
+
+def owner_steps(real, level, state):
+    real.game(KnowsSpell=lambda s: False, BagCount=lambda i: 0, TotalCount=lambda i: 0)
+    steps, _ = real.ns.ProfessionView.Steps(197, state(level=level, professions=[(197, "Tailoring", 137, 150)]))
+    return [(real.ns.Recipes.Get(s.spell).name, s["from"], s.to) for s in steps.values() if s.kind == "craft"]
+
+
+def test_a_level_28_tailor_at_137_is_not_told_to_make_mageweave(real, state):
+    steps = owner_steps(real, 28, state)
+    early = [name for name, start, _ in steps if start < 165]
+    assert early and not any("Mageweave" in name for name in early), steps[:6]
+    assert steps[0][0] in ("Formal White Shirt", "Red Swashbuckler's Shirt", "Silk Headband"), "a silk recipe, from cloth they can get"
+
+
+def test_a_level_50_tailor_may_be(real, state):
+    steps = owner_steps(real, 50, state)
+    assert any("Mageweave" in name for name, _, _ in steps), "it is theirs to farm"
+
+
+def full_path(real, level):
+    cost = "function(item) return ns.Prices.Estimate(item, %d) end" % level
+    steps = real.lua.eval("function(ns) return ns.Path.Build(197, 1, 300, {}, " + cost + ", 300) end")(real.ns)
+    return [(real.ns.Recipes.Get(s.spell).name, s["from"], s.to) for s in steps.values() if s.kind == "craft"]
+
+
+def test_the_full_tailoring_path_keeps_mageweave_for_when_it_is_needed(real):
+    """The whole path from 1, as the "Full path" button shows it: this is where the owner saw it."""
+    early = [(name, start) for name, start, _ in full_path(real, 28) if start < 165 and "Mageweave" in name]
+    assert early == [], early
+    # a level 60 can farm mageweave: for them five cloth a point is a fair price, so it may come early
+    assert any("Mageweave" in name for name, _, _ in full_path(real, 60))
+
+
+# Found by auditing every profession's path (2026-11-29) ----------------------------------------
+
+def test_a_material_the_addon_cannot_say_where_to_get_is_a_last_resort(tiny):
+    """Fish in an alchemist's path: nothing in the data says where it comes from, so the
+    page could not tell the player what to do. Such a recipe is used only when little else is."""
+    tiny.lua.execute("""
+        FCData.items[30] = { name = "Odd Fish", quality = 1, sell = 1 }
+        FCData.recipes[300] = { name = "Fish Oil", skillLine = 1, yellow = 60, grey = 80, learn = 1, how = { "trainer" }, mats = { 30, 2 } }
+        FCData.recipes[301] = { name = "Cloth Wrap", skillLine = 1, yellow = 60, grey = 80, learn = 1, how = { "trainer" }, mats = { 10, 4 } }
+        FCData.byProfession[1] = { 300, 301 }""")
+    assert picked(tiny) == [301], "8 copper of fish against 160 of cloth: still the cloth"
+    auctionator(tiny, {30: 3})
+    assert picked(tiny) == [300], "with an auction price it can simply be bought"
+
+
+def test_skinned_leather_is_a_raw_material_even_though_a_leatherworker_can_also_make_it(tiny):
+    tiny.lua.execute("""
+        FCData.items[31] = { name = "Light Leather", quality = 1, sell = 10 }
+        FCData.sources[31] = { skins = { { npc = 1, pct = 30 } } }
+        FCData.recipes[400] = { name = "Light Leather", skillLine = 2, yellow = 20, grey = 40, makes = 31, mats = { 10, 3 } }
+        FCData.byProduct[31] = { 400 }
+        FCData.recipes[300] = { name = "Goggles", skillLine = 1, yellow = 60, grey = 80, learn = 1, how = { "trainer" }, mats = { 31, 2 } }
+        FCData.recipes[301] = { name = "Cloth Wrap", skillLine = 1, yellow = 60, grey = 80, learn = 1, how = { "trainer" }, mats = { 10, 4 } }
+        FCData.byProfession[1] = { 300, 301 }""")
+    assert picked(tiny) == [300], "2 leather (80) against 4 cloth (160): the leather is skinned, not a last resort"
+
+
+def test_a_material_made_from_something_you_cannot_get_is_not_free_skill(tiny):
+    """Fire Oil (from a fish with no known source) was on the alchemist's path as free skill
+    because one later elixir uses it. Free skill is for work the player can actually do."""
+    tiny.lua.execute("""
+        FCData.items[30] = { name = "Odd Fish", quality = 1, sell = 1 }
+        FCData.items[32] = { name = "Fish Oil", quality = 1, sell = 2 }
+        FCData.recipes[300] = { name = "Fish Oil", skillLine = 1, yellow = 60, grey = 80, learn = 1, how = { "trainer" }, makes = 32, mats = { 30, 2 } }
+        FCData.recipes[301] = { name = "Cloth Wrap", skillLine = 1, yellow = 60, grey = 80, learn = 1, how = { "trainer" }, mats = { 10, 4 } }
+        FCData.recipes[302] = { name = "Fish Elixir", skillLine = 1, yellow = 90, grey = 110, learn = 55, how = { "trainer" }, mats = { 32, 2 } }
+        FCData.byProfession[1] = { 300, 301, 302 }
+        FCData.byProduct[32] = { 300 }
+        FCData.usedIn[32] = { 302 }""")
+    assert picked(tiny) == [301]
+    tiny.lua.execute("FCData.sources[30] = { drops = { { npc = 1, pct = 30 } } }")    # now the fish can be had
+    assert picked(tiny) == [300], "an ordinary material again: the oil is free skill while it is certain"
+
+
+def test_a_recipe_is_a_last_resort_when_its_ingredient_is_made_from_something_you_cannot_get(tiny):
+    """Swim Speed Potion needs Blackmouth Oil, which an alchemist makes from a fish with no
+    known source: one step removed, the same problem."""
+    tiny.lua.execute("""
+        FCData.items[30] = { name = "Odd Fish", quality = 1, sell = 1 }
+        FCData.items[32] = { name = "Fish Oil", quality = 1, sell = 2 }
+        FCData.recipes[300] = { name = "Fish Oil", skillLine = 1, yellow = 20, grey = 30, learn = 1, how = { "trainer" }, makes = 32, mats = { 30, 2 } }
+        FCData.recipes[301] = { name = "Cloth Wrap", skillLine = 1, yellow = 60, grey = 80, learn = 1, how = { "trainer" }, mats = { 10, 4 } }
+        FCData.recipes[302] = { name = "Fish Elixir", skillLine = 1, yellow = 60, grey = 80, learn = 1, how = { "trainer" }, mats = { 32, 1 } }
+        FCData.byProfession[1] = { 300, 301, 302 }
+        FCData.byProduct[32] = { 300 }
+        FCData.usedIn[32] = { 302 }""")
+    assert picked(tiny) == [301]
+    tiny.lua.execute("FCData.sources[30] = { drops = { { npc = 1, pct = 30 } } }")
+    assert picked(tiny) == [302], "with a fish that can be had, the cheap elixir wins"
+
+
+def test_free_bolts_are_not_given_up_just_to_avoid_coming_back_to_a_recipe(real):
+    """Silk bolts are free skill from 100 to 110: the silk recipes need them anyway. The plan
+    left the shoulders for them and came back, and the no-returns rule then threw the ten free
+    points away (about a hundred wool cloth). Free material work is kept; nothing else returns."""
+    path = full_path(real, 28)
+    assert ("Bolt of Silk Cloth", 100, 111) in path, path     # orange to 110: eleven certain points
+    names = [name for name, _, _ in path]
+    again = sorted({name for name in names if names.count(name) > 1})
+    assert again == ["Double-stitched Woolen Shoulders"], again
+    at = names.index("Bolt of Silk Cloth")
+    assert names[at - 1] == names[at + 1] == "Double-stitched Woolen Shoulders"

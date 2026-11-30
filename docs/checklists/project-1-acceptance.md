@@ -105,6 +105,9 @@ The strip is the single line along the bottom of the window, to the right of the
 - [ ] Each row shows how many you can make (`3x`), what one craft sells for (`auction` when Auctionator has a price, else `vendor`), and `Disenchants` when the product can be disenchanted. Compare two or three sell values with the game.
 - [ ] Open a material you carry, such as a cloth. `USED IN, AT YOUR SKILL` lists the recipes you know (with their colour) or can learn now; the `All uses` button adds the rest, each saying `needs <profession> <skill>` or `not your profession`.
 - [ ] Open a city's zone page. People are grouped as `TRAINERS`, `VENDORS` and `CREATURES` with a count, and each line says what the person is for (`Sells Coarse Thread, Fine Thread, +3 more`). Those useful to your professions come first and end with `(for <profession>)`. The `Trainers`, `Vendors` and `Creatures` buttons narrow the page.
+- [ ] The path fits your character's level (added 2026-11-29, after "for 140 it's telling me to make magecloth"). A level 28 tailor at 137 is told to make Formal White Shirts from silk, not Bolts of Mageweave. Materials that only creatures well above your level drop come later, or not at all, unless Auctionator has a price for them.
+- [ ] No step asks for a material the Compendium cannot say where to get (an alchemist is not sent fishing), unless Auctionator has a price for it.
+- [ ] The only time the path comes back to a recipe is after a short run of your profession's own material (silk bolts at 100, between two runs of woollen shoulders). Tell the builder if that reads badly.
 
 ## The dungeon guide (added 2026-11-29)
 

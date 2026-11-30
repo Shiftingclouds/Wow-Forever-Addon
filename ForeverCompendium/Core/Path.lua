@@ -61,13 +61,21 @@ local function distinct(recipe)
   return recipe.mats and #recipe.mats / 2 or 0
 end
 
--- Does the recipe make a material that other recipes of the same profession
--- need (bolts of cloth, for a tailor)?
-local function makesAMaterial(recipe)
+-- Making a material ahead is only free skill when it is used soon: by a
+-- recipe the character can make within this many skill points.
+local SOON = 25
+
+-- Does the recipe make a material (bolts of cloth, for a tailor) that
+-- another recipe of the same profession, one the character knows or can
+-- learn by skill s + SOON, needs?
+local function makesAMaterialSoon(recipe, s, known)
   if recipe.makes == nil then return false end
   local users = ns.Recipes.UsedIn(recipe.makes)
   for i = 1, #users do
-    if users[i].skillLine == recipe.skillLine and users[i].spell ~= recipe.spell then return true end
+    local user = users[i]
+    if user.skillLine == recipe.skillLine and user.spell ~= recipe.spell and candidate(user, s + SOON, known) then
+      return true
+    end
   end
   return false
 end
@@ -79,10 +87,12 @@ end
 -- material only another profession can make counts as two.
 local EXTRA_KIND = 0.25
 
--- A recipe that needs something only another crafting profession can make
--- (an alchemist's elixir in a tailor's gloves), with no auction price to say
--- what buying it costs, is a last resort: it is taken to cost this many times
--- more, so it is on the path only when little else gives skill.
+-- A recipe is a last resort when one of its materials, with no auction price
+-- to say what buying it costs, is either something only another crafting
+-- profession can make (an alchemist's elixir in a tailor's gloves) or
+-- something the data records no source for (fish, in an alchemist's oil:
+-- the page could not say where to get it). It is taken to cost this many
+-- times more, so it is on the path only when little else gives skill.
 local LAST_RESORT = 10
 
 local function vendorSold(item)
@@ -94,9 +104,24 @@ end
 -- Who makes a material: "own" (this recipe's profession), "gather" (a
 -- gathering profession: smelted bars), "other" (another crafting profession),
 -- or nil when nobody makes it.
+-- Is the item gathered from the world (skinned, or from a node)? Then it is
+-- a raw material, whoever else can also make it.
+local function gathered(item)
+  local data = ns.Data
+  local src = data and data.sources and data.sources[item]
+  return src ~= nil and ((src.skins ~= nil and #src.skins > 0) or (src.nodes ~= nil and #src.nodes > 0))
+end
+
+-- Does the data record any way of getting the item from the world?
+local function hasSource(item)
+  local data = ns.Data
+  local src = data and data.sources and data.sources[item]
+  return src ~= nil and ((src.drops ~= nil and #src.drops > 0) or src.world ~= nil or gathered(item))
+end
+
 local function madeBy(item, skillLine)
   local makers = ns.Recipes.Making(item)
-  if #makers == 0 then return nil end
+  if #makers == 0 or gathered(item) then return nil end
   local data = ns.Data
   local gathered = false
   for i = 1, #makers do
@@ -108,18 +133,47 @@ local function madeBy(item, skillLine)
   return gathered and "gather" or "other"
 end
 
--- kinds of material that are not vendor goods, and whether one of them is
--- another crafter's product with no auction price (howOf(item): how its
--- cost is known).
+-- Is this material one that makes a recipe a last resort: not a vendor good,
+-- no auction price (howOf(item) says how its cost is known), and either only
+-- another crafting profession makes it or the data records no source for it?
+-- What such a thing really costs the player is not known.
+-- The same holds one step removed: something this profession makes, when
+-- every way of making it needs such a material (an alchemist's oil, pressed
+-- from a fish the data has no source for).
+local AWKWARD_DEPTH = 3
+
+local function awkward(item, skillLine, howOf, depth)
+  if vendorSold(item) or howOf(item) == "auction" then return false end
+  local maker = madeBy(item, skillLine)
+  if maker == "other" then return true end
+  if maker == nil then return not hasSource(item) end
+  if maker ~= "own" or hasSource(item) then return false end
+  depth = depth or 1
+  if depth >= AWKWARD_DEPTH then return false end
+  local makers = ns.Recipes.Making(item)
+  for i = 1, #makers do
+    if makers[i].skillLine == skillLine then
+      local clean = true
+      local mats = makers[i].mats or {}
+      for m = 1, #mats, 2 do
+        if awkward(mats[m], skillLine, howOf, depth + 1) then clean = false break end
+      end
+      if clean then return false end
+    end
+  end
+  return true
+end
+
+-- kinds of material that are not vendor goods, and whether one of them makes
+-- the recipe a last resort.
 local function kindsOf(recipe, howOf)
   local kinds, lastResort = 0, false
   local mats = recipe.mats or {}
   for m = 1, #mats, 2 do
     local item = mats[m]
     if not vendorSold(item) then
-      local maker = madeBy(item, recipe.skillLine)
-      kinds = kinds + (maker == "other" and 2 or 1)
-      if maker == "other" and howOf(item) ~= "auction" then lastResort = true end
+      kinds = kinds + (madeBy(item, recipe.skillLine) == "other" and 2 or 1)
+      if awkward(item, recipe.skillLine, howOf) then lastResort = true end
     end
   end
   return kinds, lastResort
@@ -148,21 +202,26 @@ local function craftCosts(recipes, costOf)
     local mats = recipes[i].mats or {}
     for m = 1, #mats, 2 do unitOf(mats[m]) end
   end
-  local cache = {}
+  local cache, resort = {}, {}
+  -- returns the cost of one craft, and whether the recipe is a last resort
   return function(recipe)
     local cost = cache[recipe.spell]
     if cost == nil then
       cost = 0
       local mats = recipe.mats or {}
+      local unknown = dearest > 0 and dearest or 1
       for m = 1, #mats, 2 do
-        cost = cost + (mats[m + 1] or 1) * (unitOf(mats[m]) or (dearest > 0 and dearest or 1))
+        -- an awkward material's estimate means little: charge it like one with no cost at all
+        local unit = unitOf(mats[m])
+        if not unit or awkward(mats[m], recipe.skillLine, howOf) then unit = unknown end
+        cost = cost + (mats[m + 1] or 1) * unit
       end
       local kinds, lastResort = kindsOf(recipe, howOf)
       cost = cost * (1 + EXTRA_KIND * math.max(0, kinds - 1))
       if lastResort then cost = cost * LAST_RESORT end
-      cache[recipe.spell] = cost
+      cache[recipe.spell], resort[recipe.spell] = cost, lastResort
     end
-    return cost
+    return cost, resort[recipe.spell]
   end
 end
 
@@ -238,17 +297,20 @@ local function plan(from, stop, point, known)
   -- Never come back to a recipe: when the plan leaves one for a short bargain
   -- and returns, it stays with the recipe through the gap instead (as long as
   -- the recipe still gives skill there). A few crafts cost more; the advice
-  -- reads as one run.
+  -- reads as one run. The exception is a gap of free skill: materials the
+  -- next recipes need anyway (a tailor's bolts) get made when they give
+  -- points for nothing, and the recipe is picked up again after.
   local last = {}
   for s = from, stop - 1 do
     local spell = chosen[s].spell
     local before = last[spell]
     if before and before < s - 1 then
-      local fits = true
+      local fits, free = true, true
       for g = before + 1, s - 1 do
         if point[g].cost[spell] == nil then fits = false break end
+        if point[g].cost[chosen[g].spell] > 0 then free = false end
       end
-      if fits then
+      if fits and not free then
         for g = before + 1, s - 1 do
           last[chosen[g].spell] = nil
           chosen[g] = chosen[s]
@@ -268,11 +330,6 @@ end
 function Path.Build(skillLine, from, to, known, costOf, max)
   local recipes = ns.Recipes.ForProfession(skillLine)
   local costFor = craftCosts(recipes, costOf)
-  local isMaterial = {}
-  local function material(r)
-    if isMaterial[r.spell] == nil then isMaterial[r.spell] = makesAMaterial(r) end
-    return isMaterial[r.spell]
-  end
 
   -- what can be crafted at each skill, up to the first skill where nothing can
   local point, stop = {}, to
@@ -282,18 +339,21 @@ function Path.Build(skillLine, from, to, known, costOf, max)
       stop = s
       break
     end
-    -- The expected cost of one skill point. Making a material the profession
-    -- needs anyway (bolts, for a tailor) costs nothing while every craft is
-    -- certain to give a point: the skill comes free with work that has to be
-    -- done. Once it is no longer certain, the extra crafts are paid for.
+    -- The expected cost of one skill point. Making a material the next
+    -- recipes need anyway (bolts, for a tailor) costs nothing while every
+    -- craft is certain to give a point: the skill comes free with work that
+    -- has to be done. Once it is no longer certain, the extra crafts are paid
+    -- for; and a material nothing needs for a long while yet is paid for too.
+    -- A last-resort recipe is never free: its own materials are the problem.
     local cost = {}
     for i = 1, #list do
       local r = list[i]
       local chance = ns.Recipes.Chance(r, s)
-      if chance >= 1 - EPS and material(r) then
+      local one, lastResort = costFor(r)
+      if chance >= 1 - EPS and not lastResort and makesAMaterialSoon(r, s, known) then
         cost[r.spell] = 0
       else
-        cost[r.spell] = costFor(r) / chance
+        cost[r.spell] = one / chance
       end
     end
     point[s] = { list = list, cost = cost }

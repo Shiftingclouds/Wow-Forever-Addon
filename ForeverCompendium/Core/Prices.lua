@@ -58,10 +58,32 @@ end
 --   else the cheaper of its auction price (when Auctionator is there) and
 --     what its own materials are worth (a bolt is worth its cloth);
 --   else an estimate from what vendors pay for it, so gathered and dropped
---     materials compare sensibly even without Auctionator;
+--     materials compare sensibly even without Auctionator; and when the
+--     character's level is given and only creatures well above it drop the
+--     item, several times that: it is not theirs to farm yet;
 --   else nothing.
 local SELL_FACTOR = 4   -- gathered goods trade at a few times what a vendor pays
 local MAX_DEPTH = 4     -- materials made of materials made of materials
+local REACH = 3         -- creatures up to this many levels above the character can be farmed
+local OUT_OF_REACH = 4  -- an item only higher creatures drop is taken to cost this many times more
+
+-- The level of the lowest creature recorded as dropping (or being skinned
+-- for) an item, or nil when none is recorded.
+local function lowestSource(itemID)
+  local data = ns.Data
+  local src = data and data.sources and data.sources[itemID]
+  local npcs = data and data.npcs
+  if not src or not npcs then return nil end
+  local lowest
+  for _, list in ipairs({ src.drops or {}, src.skins or {} }) do
+    for i = 1, #list do
+      local npc = npcs[list[i].npc]
+      local level = npc and npc.min
+      if type(level) == "number" and (lowest == nil or level < lowest) then lowest = level end
+    end
+  end
+  return lowest
+end
 
 local function auctionPrice(itemID)
   local fn = auctionFn()
@@ -79,7 +101,7 @@ end
 local estimate
 
 -- The cheapest way to make one of the item from its materials, or nil.
-local function craftedCost(itemID, depth, seen)
+local function craftedCost(itemID, depth, seen, level)
   local data = ns.Data
   local makers = data and data.byProduct and data.byProduct[itemID]
   if not makers or depth >= MAX_DEPTH then return nil end
@@ -90,7 +112,7 @@ local function craftedCost(itemID, depth, seen)
     if mats and #mats > 0 then
       local total, complete = 0, true
       for m = 1, #mats, 2 do
-        local c = estimate(mats[m], depth + 1, seen)
+        local c = estimate(mats[m], depth + 1, seen, level)
         if not c then
           complete = false
           break
@@ -106,24 +128,39 @@ local function craftedCost(itemID, depth, seen)
   return best
 end
 
-estimate = function(itemID, depth, seen)
+estimate = function(itemID, depth, seen, level)
   if seen[itemID] then return nil end   -- a recipe that needs its own product
   local v = vendorPrice(itemID)
   if v then return v, "vendor" end
   seen[itemID] = true
   local auction = auctionPrice(itemID)
-  local crafted = craftedCost(itemID, depth, seen)
+  local crafted = craftedCost(itemID, depth, seen, level)
   seen[itemID] = nil
   if auction and (not crafted or auction <= crafted) then return auction, "auction" end
-  if crafted then return crafted, "crafted" end
+  -- what it is worth as something found in the world
   local data = ns.Data
   local item = data and data.items and data.items[itemID]
-  if item and validPrice(item.sell) and item.sell > 0 then return item.sell * SELL_FACTOR, "estimate" end
+  local found
+  if item and validPrice(item.sell) and item.sell > 0 then
+    found = item.sell * SELL_FACTOR
+    local lowest = level and lowestSource(itemID)
+    if lowest and lowest > level + REACH then found = found * OUT_OF_REACH end
+  end
+  if crafted then
+    -- something that is also skinned or gathered (leather, which a
+    -- leatherworker can make from scraps too) is worth the cheaper of the two
+    local src = data and data.sources and data.sources[itemID]
+    local gathered = src and ((src.skins and #src.skins > 0) or (src.nodes and #src.nodes > 0))
+    if gathered and found and found < crafted then return found, "estimate" end
+    return crafted, "crafted"
+  end
+  if found then return found, "estimate" end
   return nil
 end
 
-function Prices.Estimate(itemID)
-  return estimate(itemID, 0, {})
+-- level: the character's level, or nil to leave reach out of it.
+function Prices.Estimate(itemID, level)
+  return estimate(itemID, 0, {}, level)
 end
 
 -- copper|nil, complete. Sum over materials; complete is false when any
