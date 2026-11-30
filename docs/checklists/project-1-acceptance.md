@@ -126,7 +126,8 @@ Use a classic dungeon such as Deadmines or Ragefire Chasm.
 
 - [ ] Open the page of a zone far from you. Above everything else it lists `HOW TO GET THERE` as numbered steps: go to a flight master, fly, then a last stretch on foot. Does the flight it names exist, and is it the one you would take?
 - [ ] `Show on map` on the first step pins the flight master's town.
-- [ ] Open the page of a zone on the other continent. The steps include a boat or zeppelin, marked `(From Classic; check it still runs.)`. **Tell me whether that boat or zeppelin exists in WoW: Forever**, and any that are missing; this list is the least certain thing in the addon.
+- [ ] Open the page of a zone on the other continent. The steps include a boat or zeppelin by its route name, such as `Take the boat (Stormwind - Auberdine).`, with a step before it that pins the dock. Is the dock where the pin says?
+- [ ] The addon decides which faction may use each boat and zeppelin (zeppelins Horde, harbour boats Alliance, goblin boats anyone). Tell me if it ever sends you to one you cannot use, or avoids one you can.
 - [ ] Open a flight master's map once, then look at a route again. It should now use only flight points you have. (Before that it says it is assuming you know them all.)
 - [ ] A creature's page and a dungeon's page show the same kind of steps, to the creature and to the dungeon entrance.
 - [ ] Walking steps are straight lines. Tell me any that send you through a mountain badly enough to be useless.

@@ -1126,15 +1126,27 @@ t[393]={1292,6287,6288,6289,6290,6291,6292,6295,6306,6387,7087,7088,7089,8144,12
 end)()
 D.travelLinks = D.travelLinks or {}
 ;(function() local t = D.travelLinks
-t[1]={a=7,b=32,kind="boat",side="A"}
-t[2]={a=7,b=26,kind="boat",side="A"}
-t[3]={a=26,b=27,kind="boat",side="A"}
-t[4]={a=18,b=80,kind="boat",side="H"}
-t[5]={a=19,b=80,kind="boat",side="A"}
-t[6]={a=23,b=11,kind="zeppelin",side="H"}
-t[7]={a=23,b=20,kind="zeppelin",side="H"}
-t[8]={a=11,b=20,kind="zeppelin",side="H"}
-t[9]={a=2,b=6,kind="tram",side="A"}
+t[1]={c=1414,kind="boat",name="Booty Bay - Ratchet",side="B",tc=1415,tx=-14277.7,ty=582.9,x=-1005.6,y=-3841.6}
+t[2]={c=1415,kind="boat",name="Booty Bay - Ratchet",side="B",tc=1414,tx=-1005.6,ty=-3841.6,x=-14277.7,y=582.9}
+t[3]={c=1415,kind="zeppelin",name="Grom'gol - Orgrimmar",side="H",tc=1414,tx=1360.9,ty=-4631.3,x=-12464,y=231.6}
+t[4]={c=1414,kind="zeppelin",name="Grom'gol - Orgrimmar",side="H",tc=1415,tx=-12464,ty=231.6,x=1360.9,y=-4631.3}
+t[5]={c=1415,kind="boat",name="Menethil Ships",side="A",tc=1414,tx=-4016.4,ty=-4740.6,x=-3905.2,y=-585.8}
+t[6]={c=1414,kind="boat",name="Menethil Ships",side="A",tc=1415,tx=-3905.2,ty=-585.8,x=-4016.4,y=-4740.6}
+t[7]={c=1414,kind="boat",name="Rut'theran - Auberdine",side="A",tc=1414,tx=6594.4,ty=759.8,x=8532,y=1023.7}
+t[8]={c=1414,kind="boat",name="Rut'theran - Auberdine",side="A",tc=1414,tx=8532,ty=1023.7,x=6594.4,y=759.8}
+t[9]={c=1415,kind="zeppelin",name="Orgrimmar Zepplins",side="H",tc=1415,tx=2062.6,ty=235.3,x=-12406.9,y=211.8}
+t[10]={c=1415,kind="zeppelin",name="Orgrimmar Zepplins",side="H",tc=1415,tx=-12406.9,ty=211.8,x=2062.6,y=235.3}
+t[11]={c=1414,kind="zeppelin",name="Orgrimmar Zepplins",side="H",tc=1415,tx=2062.4,ty=293,x=1318.1,y=-4658}
+t[12]={c=1415,kind="zeppelin",name="Orgrimmar Zepplins",side="H",tc=1414,tx=1318.1,ty=-4658,x=2062.4,y=293}
+t[13]={c=1414,kind="boat",name="Feathermoon - Feralas",side="A",tc=1414,tx=-4347.8,ty=2444.4,x=-4197.3,y=3286.6}
+t[14]={c=1414,kind="boat",name="Feathermoon - Feralas",side="A",tc=1414,tx=-4197.3,ty=3286.6,x=-4347.8,y=2444.4}
+t[15]={c=1415,kind="boat",name="Menethil - Southshore - Auberdine",side="A",tc=1415,tx=-1102.6,ty=-554.7,x=-3709.5,y=-575.1}
+t[16]={c=1415,kind="boat",name="Menethil - Southshore - Auberdine",side="A",tc=1414,tx=6406.2,ty=823.1,x=-1102.6,y=-554.7}
+t[17]={c=1414,kind="boat",name="Menethil - Southshore - Auberdine",side="A",tc=1415,tx=-3709.5,ty=-575.1,x=6406.2,y=823.1}
+t[18]={c=1414,kind="boat",name="Steamwheedle Port - Powderfuse Port",side="B",tc=1415,tx=-8232.3,ty=-5800.8,x=-6932.6,y=-4950.8}
+t[19]={c=1415,kind="boat",name="Steamwheedle Port - Powderfuse Port",side="B",tc=1414,tx=-6932.6,ty=-4950.8,x=-8232.3,y=-5800.8}
+t[20]={c=1414,kind="boat",name="Stormwind - Auberdine",side="A",tc=1415,tx=-8654.5,ty=1344.4,x=6548.3,y=942.2}
+t[21]={c=1415,kind="boat",name="Stormwind - Auberdine",side="A",tc=1414,tx=6548.3,ty=942.2,x=-8654.5,y=1344.4}
 end)()
 D.usedIn = D.usedIn or {}
 ;(function() local t = D.usedIn

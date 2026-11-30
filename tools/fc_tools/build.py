@@ -26,6 +26,7 @@ OUT_DIR = ROOT / "ForeverCompendium_Data"
 CONTENT = ROOT / "content"
 WT_LICENSE = ROOT / "vendor" / "whats-training" / "LICENSE"
 FDR_DIR = ROOT / "vendor" / "forever-dungeon-routes"   # Forever Dungeon Routes data files, MIT
+OPENMAP_DIR = ROOT / "vendor" / "openmap"               # OpenMap's places table (transports), MIT
 MAX_FILE_BYTES = 3_500_000  # a data file that would grow past this continues in <name>_2.lua, ...
 # file -> the FCData tables it holds, in load order
 FILES = {
@@ -183,20 +184,18 @@ def assemble(inputs: dict, records: dict[int, Recipe], full: bool = True) -> dic
 
 
 def _travel(build: str) -> dict:
-    """Flight points, their connections and the sea, air and rail links. The two game tables
+    """Flight points, their connections, and the boats and zeppelins. The two game tables
     (TaxiNodes, TaxiPath) are read from the download cache; fetch them with curl when they are
     missing (wago.tools refuses Python's own downloader):
         curl -L -o .cache/wago/<build>/TaxiNodes.csv "https://wago.tools/db2/TaxiNodes/csv?build=<build>"
-    Without them the pack has no travel data and pages fall back to a heading and a distance."""
+    Boats and zeppelins come from OpenMap's data (MIT), kept in vendor/openmap.
+    Without the tables the pack has no travel data and pages fall back to a heading and a distance."""
     nodes, paths = (WAGO_CACHE / build / f"{name}.csv" for name in ("TaxiNodes", "TaxiPath"))
     if not (nodes.exists() and paths.exists()):
         print(f"No TaxiNodes.csv / TaxiPath.csv in {WAGO_CACHE / build}: the pack gets no travel data.")
         return {"taxi": {}, "taxiPaths": {}, "travelLinks": {}}
-    pack, missing = travel.assemble(wago.read_table(nodes), wago.read_table(paths),
-                                    _json(CONTENT / "travel_links.json")["links"])
-    if missing:
-        print("Travel links naming a flight point the game does not have (left out): " + ", ".join(missing))
-    return pack
+    return travel.assemble(wago.read_table(nodes), wago.read_table(paths),
+                           travel.read_transports(OPENMAP_DIR / "Places.lua"))
 
 
 def _dungeons(full: bool) -> dict:
@@ -229,6 +228,7 @@ def write_addon(pack: dict, inputs: dict, out_dir: Path = OUT_DIR) -> dict[str, 
         shutil.copyfile(lic, out_dir / lic.name)
     shutil.copyfile(WT_LICENSE, out_dir / "LICENSE-WhatsTraining.txt")
     shutil.copyfile(FDR_DIR / "LICENSE.txt", out_dir / "LICENSE-ForeverDungeonRoutes.txt")
+    shutil.copyfile(OPENMAP_DIR / "LICENSE.txt", out_dir / "LICENSE-OpenMap.txt")
     return {p.name: p.stat().st_size for p in sorted(out_dir.iterdir())}
 
 

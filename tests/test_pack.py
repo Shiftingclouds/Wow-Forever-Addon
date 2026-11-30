@@ -188,7 +188,8 @@ def test_real_pack_carries_the_flight_points_and_their_connections():
     assert (stormwind.name, stormwind.c, stormwind.side) == ("Stormwind, Elwynn", 1415, "A")
     assert len(list(taxi.keys())) >= 60
     assert len(list(d["taxiPaths"][2].values())) >= 3, "Stormwind flies to several places"
-    kinds = {link.kind for link in d["travelLinks"].values()}
-    assert kinds == {"boat", "zeppelin", "tram"}
-    for link in d["travelLinks"].values():
-        assert taxi[link.a] is not None and taxi[link.b] is not None
+    links = list(d["travelLinks"].values())
+    assert {link.kind for link in links} == {"boat", "zeppelin"}
+    assert "Stormwind - Auberdine" in {link.name for link in links}, "a boat WoW: Forever has and Classic had not"
+    for link in links:
+        assert link.c in (1414, 1415) and link.tc in (1414, 1415) and link.side in ("A", "H", "B")

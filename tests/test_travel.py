@@ -25,7 +25,7 @@ def path(a, b):
 def test_only_flight_points_a_faction_can_use_on_the_two_continents_are_kept():
     rows = [node(1, "Test", 1024), node(2, "Stormwind", 1025, 0, -8832.77, 478.62), node(3, "Orgrimmar", 1026, 1),
             node(4, "Ratchet", 1027, 1), node(5, "Alterac", 1025, 30)]
-    pack, _ = travel.assemble(rows, [], [])
+    pack = travel.assemble(rows, [], [])
     assert set(pack["taxi"]) == {2, 3, 4}
     assert pack["taxi"][2] == {"name": "Stormwind", "c": 1415, "x": -8832.8, "y": 478.6, "side": "A"}
     assert (pack["taxi"][3]["side"], pack["taxi"][3]["c"], pack["taxi"][4]["side"]) == ("H", 1414, "B")
@@ -33,24 +33,38 @@ def test_only_flight_points_a_faction_can_use_on_the_two_continents_are_kept():
 
 def test_connections_are_kept_one_direction_each_between_kept_points_of_one_side():
     rows = [node(2, "A1", 1025), node(3, "A2", 1025), node(4, "H1", 1026), node(9, "Gone", 1024)]
-    pack, _ = travel.assemble(rows, [path(2, 3), path(3, 2), path(2, 3), path(2, 4), path(2, 9)], [])
+    pack = travel.assemble(rows, [path(2, 3), path(3, 2), path(2, 3), path(2, 4), path(2, 9)], [])
     assert pack["taxiPaths"] == {2: [3], 3: [2]}
 
 
-def test_links_name_flight_points_and_pair_up_by_faction():
-    rows = [node(18, "Booty Bay", 1026), node(19, "Booty Bay", 1025), node(80, "Ratchet", 1027, 1),
-            node(7, "Menethil", 1025)]
-    links = [{"a": "Booty Bay", "b": "Ratchet", "kind": "boat"}, {"a": "Menethil", "b": "Nowhere", "kind": "boat"}]
-    pack, missing = travel.assemble(rows, [], links)
-    assert pack["travelLinks"] == {1: {"a": 18, "b": 80, "kind": "boat", "side": "H"},
-                                   2: {"a": 19, "b": 80, "kind": "boat", "side": "A"}}
-    assert missing == ["Nowhere"]
+def transport(kind, name, c, x, y, tc, tx, ty):
+    return {"kind": kind, "name": name, "continent": c, "x": x, "y": y, "to_continent": tc, "to_x": tx, "to_y": ty}
 
 
-def test_the_shipped_links_file_reads():
-    data = json.loads((ROOT / "content" / "travel_links.json").read_text(encoding="utf-8"))
-    assert "not rechecked" in data["note"] and len(data["links"]) >= 6
-    assert all(set(link) == {"a", "b", "kind"} for link in data["links"])
+def test_boats_and_zeppelins_keep_their_docks_and_get_a_side():
+    pack = travel.assemble([], [], [
+        transport("boat", "Stormwind - Auberdine", 0, -8654.5, 1344.4, 1, 6548.3, 942.2),
+        transport("zeppelin", "Grom'gol - Orgrimmar", 0, -12464.0, 231.6, 1, 1360.9, -4631.3),
+        transport("boat", "Booty Bay - Ratchet", 1, -1005.6, -3841.6, 0, -14277.7, 582.9),
+        transport("airship", "Mulgore - Zephras Isle", 1, -802.0, 366.5, 2991, 1952.5, 1019.1),
+    ])
+    links = pack["travelLinks"]
+    assert links[1] == {"kind": "boat", "name": "Stormwind - Auberdine", "c": 1415, "x": -8654.5, "y": 1344.4,
+                        "tc": 1414, "tx": 6548.3, "ty": 942.2, "side": "A"}
+    assert (links[2]["kind"], links[2]["side"]) == ("zeppelin", "H")
+    assert links[3]["side"] == "B", "the goblin boat is anyone's"
+    assert len(links) == 3, "the airship leaves the two continents: left out"
+
+
+def test_the_vendored_transports_are_read_and_keep_their_licence():
+    vendor = ROOT / "vendor" / "openmap"
+    assert "MIT License" in (vendor / "LICENSE.txt").read_text(encoding="utf-8")
+    got = travel.read_transports(vendor / "Places.lua")
+    names = {t["name"] for t in got}
+    assert {"Stormwind - Auberdine", "Booty Bay - Ratchet", "Grom'gol - Orgrimmar"} <= names
+    first = got[0]
+    assert set(first) == {"kind", "name", "continent", "x", "y", "to_continent", "to_x", "to_y"}
+    assert first["kind"] in ("boat", "zeppelin", "airship") and isinstance(first["x"], float)
 
 
 # The route finder ----------------------------------------------------------------------------
@@ -75,7 +89,10 @@ FCData = {
     [5] = { name = "Horde Camp", c = 1415, x = -1100, y = -1100, side = "H" },
   },
   taxiPaths = { [1] = { 3 }, [3] = { 1, 2 }, [2] = { 3 } },
-  travelLinks = { { a = 3, b = 4, kind = "boat", side = "A" } },
+  travelLinks = {
+    { kind = "boat", name = "Cport - Dhaven", c = 1415, x = -1000, y = -9000, tc = 1414, tx = -5000, ty = -5000, side = "A" },
+    { kind = "boat", name = "Cport - Dhaven", c = 1414, x = -5000, y = -5000, tc = 1415, tx = -1000, ty = -9000, side = "A" },
+  },
 }
 """
 
@@ -124,12 +141,45 @@ def test_a_flight_through_other_points_is_one_step(t):
     assert len([s for s in r.steps.values() if s.kind == "fly"]) == 1
 
 
-def test_another_continent_takes_the_boat_and_says_it_is_from_classic(t):
+def test_another_continent_takes_the_boat(t):
     r = t.route((10, 0.10, 0.10), (20, 0.50, 0.52))
     assert texts(r) == [
         "Fly from Aville to Cport.",
-        "Take the boat from Cport to Dhaven. (From Classic; check it still runs.)",
-        "From Dhaven go south, about 200 yards, to the vendor.",
+        "Take the boat (Cport - Dhaven).",
+        "From the dock go south, about 200 yards, to the vendor.",
+    ]
+    assert [s.kind for s in r.steps.values()] == ["fly", "boat", "walk"]
+
+
+def test_a_dock_away_from_the_flight_point_is_a_step_of_its_own(t):
+    t.lua.execute("FCData.travelLinks[1].x = -1400")      # the dock is 400 yards south of Cport
+    r = t.route((10, 0.10, 0.10), (20, 0.50, 0.52))
+    assert texts(r)[:3] == [
+        "Fly from Aville to Cport.",
+        "Go to the dock of the boat (Cport - Dhaven): south, about 400 yards.",
+        "Take the boat (Cport - Dhaven).",
+    ]
+    dock = r.steps[2]
+    assert (dock.map, round(dock.x, 2), round(dock.y, 2)) == (10, 0.90, 0.14), "a pin on the dock"
+
+
+def test_starting_beside_a_dock_goes_straight_to_it(t):
+    r = t.route((10, 0.88, 0.10), (20, 0.50, 0.50))
+    assert texts(r) == [
+        "Go to the dock of the boat (Cport - Dhaven): east, about 200 yards.",
+        "Take the boat (Cport - Dhaven).",
+    ]
+
+
+def test_arriving_by_boat_then_flying_on(t):
+    t.lua.execute("""
+        FCData.taxi[6] = { name = "Efar", c = 1414, x = -9500, y = -9500, side = "A" }
+        FCData.taxiPaths[4] = { 6 }""")
+    r = t.route((10, 0.90, 0.10), (20, 0.95, 0.97))
+    assert texts(r) == [
+        "Take the boat (Cport - Dhaven).",
+        "Fly from Dhaven to Efar.",
+        "From Efar go south, about 200 yards, to the vendor.",
     ]
 
 
@@ -172,7 +222,7 @@ def test_the_time_is_estimated(t):
 def test_points_learned_on_one_continent_do_not_hide_the_other(t):
     """The game lists flight points one continent at a time; a continent never looked at is assumed known."""
     r = t.route((10, 0.10, 0.10), (20, 0.50, 0.52), known=[1, 3])
-    assert "Take the boat from Cport to Dhaven. (From Classic; check it still runs.)" in texts(r)
+    assert "Take the boat (Cport - Dhaven)." in texts(r)
 
 
 def test_learned_points_are_remembered_per_character(t):

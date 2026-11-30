@@ -6,18 +6,19 @@ local ADDON, ns = ...
 -- raises when it is missing.
 --
 -- The world is a small graph: the flight points a faction can use
--- (FCData.taxi), which fly to which (FCData.taxiPaths), and the boats,
--- zeppelins and tram between them (FCData.travelLinks, from Classic and not
--- rechecked). The route is the quickest way through it, with a walk at each
--- end. Walks are straight lines: they know nothing of mountains or walls.
+-- (FCData.taxi), which fly to which (FCData.taxiPaths), and the boats and
+-- zeppelins of WoW: Forever with the docks they leave from and arrive at
+-- (FCData.travelLinks). The route is the quickest way through it, with a
+-- walk at each end and between a dock and a flight master in the same town.
+-- Walks are straight lines: they know nothing of mountains, walls or water.
 local Travel = {}
 ns.Travel = Travel
 
 local WALK, FLY = 8, 30          -- yards a second on foot (or a slow mount), and in the air
-local HOP, LINK = 10, 300        -- seconds lost at each flight point; seconds for a boat, zeppelin or tram
+local HOP, LINK = 10, 300        -- seconds lost at each flight point; seconds for a boat or zeppelin, waiting included
+local TRANSFER = 1200            -- a dock and a flight master within this many yards are one town
 local NEAR = 30                  -- closer than this many yards counts as being there
 local WINDS = { "north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west" }
-local UNCHECKED = " (From Classic; check it still runs.)"
 
 local function maps()
   local data = ns.Data
@@ -88,10 +89,13 @@ local function capital(text)
   return (text:gsub("^%l", string.upper))
 end
 
--- The quickest way from the start to the end over the flight points this
--- side can use (and knows, when `known` is given). Returns the list of hops
--- { kind = "walk" | "fly" | "boat" | "zeppelin" | "tram", from, to } with
--- from/to a flight point id, "S" (start) or "E" (end), and the seconds; or
+-- The quickest way from the start to the end for this side (and, when
+-- `known` is given, over the flight points the character knows). Returns
+--   hops = { { kind = "walk" | "fly" | "boat" | "zeppelin", from, to }, ... },
+--   the seconds it takes, and
+--   place = { [id] = { c, n, w, name, link, leaves } } for every stop: "S"
+--   (start), "E" (end), a flight point id, or a dock ("o" .. i where boat or
+--   zeppelin i leaves, "d" .. i where it arrives; link is its record).
 -- nil when the end cannot be reached.
 local function quickest(start, finish, side, known)
   local data = ns.Data
@@ -102,33 +106,51 @@ local function quickest(start, finish, side, known)
   for id in pairs(known or {}) do
     if taxi[id] then recorded[taxi[id].c] = true end
   end
-  local usable = {}
+  local place = { S = { c = start.c, n = start.n, w = start.w }, E = { c = finish.c, n = finish.n, w = finish.w } }
   for id, node in pairs(taxi) do
     if (node.side == side or node.side == "B") and (known == nil or known[id] or not recorded[node.c]) then
-      usable[id] = node
+      place[id] = { c = node.c, n = node.x, w = node.y, name = node.name }
     end
   end
   -- edges[from] = { { to, seconds, kind }, ... }
-  local edges = { S = {} }
+  local edges = {}
   local function add(from, to, seconds, kind)
     edges[from] = edges[from] or {}
     edges[from][#edges[from] + 1] = { to, seconds, kind }
   end
-  if start.c == finish.c then
-    add("S", "E", yardsBetween(start.n, start.w, finish.n, finish.w) / WALK, "walk")
-  end
-  for id, node in pairs(usable) do
-    if node.c == start.c then add("S", id, yardsBetween(start.n, start.w, node.x, node.y) / WALK, "walk") end
-    if node.c == finish.c then add(id, "E", yardsBetween(node.x, node.y, finish.n, finish.w) / WALK, "walk") end
-    for _, to in ipairs((data.taxiPaths or {})[id] or {}) do
-      local other = usable[to]
-      if other then add(id, to, yardsBetween(node.x, node.y, other.x, other.y) / FLY + HOP, "fly") end
+  for i, link in ipairs(data.travelLinks or {}) do
+    if link.side == side or link.side == "B" then
+      place["o" .. i] = { c = link.c, n = link.x, w = link.y, link = link, leaves = true }
+      place["d" .. i] = { c = link.tc, n = link.tx, w = link.ty, link = link }
+      add("o" .. i, "d" .. i, LINK, link.kind)
     end
   end
-  for _, link in ipairs(data.travelLinks or {}) do
-    if (link.side == side or link.side == "B") and usable[link.a] and usable[link.b] then
-      add(link.a, link.b, LINK, link.kind)
-      add(link.b, link.a, LINK, link.kind)
+  local function walk(from, to)
+    local a, b = place[from], place[to]
+    add(from, to, yardsBetween(a.n, a.w, b.n, b.w) / WALK, "walk")
+  end
+  if start.c == finish.c then walk("S", "E") end
+  for id, p in pairs(place) do
+    if id ~= "S" and id ~= "E" then
+      local arrival, departure = p.link and not p.leaves, p.link and p.leaves
+      -- from the start to anywhere one can leave from; from anywhere one can arrive at to the end
+      if p.c == start.c and not arrival then walk("S", id) end
+      if p.c == finish.c and not departure then walk(id, "E") end
+      if not p.link then
+        for _, to in ipairs((data.taxiPaths or {})[id] or {}) do
+          local other = place[to]
+          if other then add(id, to, yardsBetween(p.n, p.w, other.n, other.w) / FLY + HOP, "fly") end
+        end
+      end
+      -- within a town: from a flight master or an arrival dock to a departure dock or a flight master
+      if not departure then
+        for other, q in pairs(place) do
+          if other ~= id and other ~= "S" and other ~= "E" and q.c == p.c and (p.link or q.link)
+            and not (q.link and not q.leaves) and yardsBetween(p.n, p.w, q.n, q.w) <= TRANSFER then
+            walk(id, other)
+          end
+        end
+      end
     end
   end
 
@@ -154,7 +176,7 @@ local function quickest(start, finish, side, known)
     table.insert(hops, 1, via[at])
     at = via[at].from
   end
-  return hops, best.E
+  return hops, best.E, place
 end
 
 -- A route from one map position to another.
@@ -164,7 +186,7 @@ end
 -- Returns nil when either place is not on a map the data knows, else
 --   { steps = { { kind, text, map, x, y (a pin for the step, when it has one) } },
 --     minutes, assumed (true when `known` was nil) }.
--- kind: "walk", "fly", "boat", "zeppelin", "tram", or "none" for "no route".
+-- kind: "walk", "fly", "boat", "zeppelin", or "none" for "no route".
 function Travel.Route(from, to, side, known)
   if not ns.Data or not from or not to then return nil end
   local c1, n1, w1 = world(from.map, from.x, from.y)
@@ -172,9 +194,9 @@ function Travel.Route(from, to, side, known)
   if not c1 or not c2 then return nil end
   local name = to.name or "it"
   local route = { steps = {}, minutes = 0, assumed = known == nil }
-  local function step(kind, text, node)
+  local function step(kind, text, at)
     local s = { kind = kind, text = text }
-    if node then s.map, s.x, s.y = zoneAt(node.c, node.x, node.y) end
+    if at then s.map, s.x, s.y = zoneAt(at.c, at.n, at.w) end
     route.steps[#route.steps + 1] = s
   end
 
@@ -182,7 +204,7 @@ function Travel.Route(from, to, side, known)
     step("walk", "You are here.")
     return route
   end
-  local hops, seconds = quickest({ c = c1, n = n1, w = w1 }, { c = c2, n = n2, w = w2 }, side, known)
+  local hops, seconds, place = quickest({ c = c1, n = n1, w = w1 }, { c = c2, n = n2, w = w2 }, side, known)
   if not hops then
     local all = maps()
     step("none", capital(name) .. " is on " .. (all[c2].name or "another continent") .. ". You are on "
@@ -190,37 +212,34 @@ function Travel.Route(from, to, side, known)
     return route
   end
   route.minutes = math.max(1, math.floor(seconds / 60 + 0.5))
-  local taxi = ns.Data.taxi
 
   local i = 1
   while i <= #hops do
     local hop = hops[i]
-    if hop.kind == "walk" and hop.from == "S" and hop.to == "E" then
-      local wind, yards = heading(n1, w1, n2, w2)
-      step("walk", capital(name) .. " is " .. wind .. " of you, about " .. yards .. " yards.")
-    elseif hop.kind == "walk" and hop.from == "S" then
-      local node = taxi[hop.to]
-      if yardsBetween(n1, w1, node.x, node.y) >= NEAR then
-        local wind, yards = heading(n1, w1, node.x, node.y)
-        local flying = hops[i + 1] and hops[i + 1].kind == "fly"
-        step("walk", "Go to " .. (flying and "the flight master at " or "") .. node.name .. ": " .. wind
-          .. ", about " .. yards .. " yards.", node)
-      end
-    elseif hop.kind == "walk" then
-      local node = taxi[hop.from]
-      if yardsBetween(node.x, node.y, n2, w2) >= NEAR then
-        local wind, yards = heading(node.x, node.y, n2, w2)
-        step("walk", "From " .. node.name .. " go " .. wind .. ", about " .. yards .. " yards, to " .. name .. ".")
+    local a, b = place[hop.from], place[hop.to]
+    if hop.kind == "walk" then
+      local wind, yards = heading(a.n, a.w, b.n, b.w)
+      if hop.from == "S" and hop.to == "E" then
+        step("walk", capital(name) .. " is " .. wind .. " of you, about " .. yards .. " yards.")
+      elseif yardsBetween(a.n, a.w, b.n, b.w) >= NEAR then
+        if hop.to == "E" then
+          step("walk", "From " .. (a.link and "the dock" or a.name) .. " go " .. wind .. ", about " .. yards
+            .. " yards, to " .. name .. ".")
+        elseif b.link then
+          step("walk", "Go to the dock of the " .. b.link.kind .. " (" .. b.link.name .. "): " .. wind
+            .. ", about " .. yards .. " yards.", b)
+        else
+          step("walk", "Go to the flight master at " .. b.name .. ": " .. wind .. ", about " .. yards .. " yards.", b)
+        end
       end
     elseif hop.kind == "fly" then
       -- several flights in a row are one trip: the game flies you through
       local last = i
       while hops[last + 1] and hops[last + 1].kind == "fly" do last = last + 1 end
-      step("fly", "Fly from " .. taxi[hop.from].name .. " to " .. taxi[hops[last].to].name .. ".", taxi[hop.from])
+      step("fly", "Fly from " .. a.name .. " to " .. place[hops[last].to].name .. ".", a)
       i = last
     else
-      step(hop.kind, "Take the " .. hop.kind .. " from " .. taxi[hop.from].name .. " to " .. taxi[hop.to].name
-        .. "." .. UNCHECKED, taxi[hop.from])
+      step(hop.kind, "Take the " .. hop.kind .. " (" .. a.link.name .. ").", a)
     end
     i = i + 1
   end
@@ -285,7 +304,8 @@ function Travel.Rows(place, state)
   for i = 1, #route.steps do
     local s = route.steps[i]
     local text = (#route.steps > 1 and (i .. ". ") or "") .. s.text
-    local label = s.map and s.text:match("flight master at ([^:]+):") or s.text:match("from ([^%.]-) to ") or nil
+    local label = s.map and (s.text:match("flight master at ([^:]+):") or s.text:match("%((.-)%)")
+      or s.text:match("from ([^%.]-) to ")) or nil
     rows[#rows + 1] = { kind = "links", parts = { { text = text } }, map = s.map, x = s.x, y = s.y, label = label }
   end
   if flies and route.assumed then rows[#rows + 1] = { kind = "text", text = ASSUMED } end
