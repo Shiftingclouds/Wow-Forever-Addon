@@ -13,7 +13,7 @@ import time
 from collections import Counter
 from pathlib import Path
 
-from fc_tools import dungeons, foreverdb, luaout, measure, travel, wago, whatstraining
+from fc_tools import areas, dungeons, foreverdb, luaout, measure, travel, wago, whatstraining
 from fc_tools.recipes import PROFESSIONS, Recipe, build_recipes
 from fc_tools.sources import build_sources, self_check, unlisted_nodes
 
@@ -173,14 +173,30 @@ def assemble(inputs: dict, records: dict[int, Recipe], full: bool = True) -> dic
     overrides = {int(k): v for k, v in inputs["path_overrides"].items()}
     meta = {"build": inputs["build"], "built": datetime.date.today().isoformat(),
             "foreverdb": db.get("meta", {}).get("hash")}
+    guide = _dungeons(full)
+    _areas(inputs["build"], places["maps"], guide["dungeons"])
     return {"meta": meta,
             "professions": {line: {"name": n, "kind": k} for line, (n, k) in PROFESSIONS.items()},
             "recipes": {s: _recipe_record(r) for s, r in records.items()},
             "byProfession": by_profession, "byProduct": by_product, "usedIn": used_in,
             "items": items, "gather": gather, "pathOverrides": overrides, **places,
-            **_dungeons(full),
+            **guide,
             **_travel(inputs["build"]),
             "_nameless_items": skipped}
+
+
+def _areas(build: str, maps: dict, dungeon_records: dict) -> None:
+    """Give zones and dungeons the game's area number, which is their number on Wowhead. The
+    two game tables (UiMapAssignment, AreaTable) are read from the download cache; fetch them
+    with curl when they are missing, as for the travel tables:
+        curl -L -o .cache/wago/<build>/AreaTable.csv "https://wago.tools/db2/AreaTable/csv?build=<build>"
+    Without them the pages keep a Wowhead search by name."""
+    assigned, table = (WAGO_CACHE / build / f"{name}.csv" for name in ("UiMapAssignment", "AreaTable"))
+    if not (assigned.exists() and table.exists()):
+        print(f"No UiMapAssignment.csv / AreaTable.csv in {WAGO_CACHE / build}: zones and dungeons "
+              "get no area number.")
+        return
+    areas.add(maps, dungeon_records, wago.read_table(assigned), wago.read_table(table))
 
 
 def _travel(build: str) -> dict:

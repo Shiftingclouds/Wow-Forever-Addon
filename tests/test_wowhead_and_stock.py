@@ -136,11 +136,19 @@ def test_every_kind_of_page_has_a_wowhead_address(ui):
     assert W("item", 2589) == BASE + "item=2589"
     assert W("npc", 1307) == BASE + "npc=1307"
     assert W("profession", 197) == BASE + "skill=197"
-    assert W("dungeon", "deadmines") == BASE + "search?q=Deadmines"
-    zone = next(iter(ui.ns.Data.maps.keys()))
-    name = ui.ns.Data.maps[zone].name
-    assert W("zone", zone) == BASE + "search?q=" + name.replace(" ", "+").replace("'", "%27")
+    assert W("dungeon", "deadmines") == BASE + "zone=1581"
+    assert ui.ns.Data.maps[1431].name == "Duskwood" and W("zone", 1431) == BASE + "zone=10"
     assert W("crafting", None) is None and W("zone", 999999) is None and W("item", None) is None
+
+
+def test_a_zone_or_dungeon_without_an_area_number_falls_back_to_a_search_by_name(ui):
+    W = ui.ns.UI.WowheadFor
+    ui.ns.Data.maps[1415].area = None                    # a continent: the game gives it no area
+    assert W("zone", 1415) == BASE + "search?q=Eastern+Kingdoms"
+    ui.ns.Data.maps[1449].area = None
+    assert W("zone", 1449) == BASE + "search?q=Un%27Goro+Crater"
+    ui.ns.Data.dungeons.deadmines.area = None
+    assert W("dungeon", "deadmines") == BASE + "search?q=Deadmines"
 
 
 def box_url(ui):
@@ -179,7 +187,7 @@ def test_right_clicking_a_row_in_a_plain_list_works_too(ui):
 
 def test_every_page_with_an_address_shows_the_wowhead_button(ui):
     UI = ui.ns.UI
-    for page, key, want in (("profession", 197, "skill=197"), ("dungeon", "deadmines", "search?q=Deadmines")):
+    for page, key, want in (("profession", 197, "skill=197"), ("dungeon", "deadmines", "zone=1581")):
         UI.Open(page, key)
         assert UI.wowheadButton.IsShown(UI.wowheadButton), page
         UI.wowheadButton.Click(UI.wowheadButton)

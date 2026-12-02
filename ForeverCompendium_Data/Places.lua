@@ -95,59 +95,59 @@ end)()
 D.maps = D.maps or {}
 ;(function() local t = D.maps
 t[947]={name="Azeroth"}
-t[1411]={high=10,low=1,name="Durotar",parent=1414,rect={-1717,1808,-7250,-1962}}
-t[1412]={high=10,low=1,name="Mulgore",parent=1414,rect={-3835,267,-3675,2479}}
-t[1413]={high=25,low=10,name="The Barrens",parent=1414,rect={-5144,1612,-7510,2623}}
+t[1411]={area=14,high=10,low=1,name="Durotar",parent=1414,rect={-1717,1808,-7250,-1962}}
+t[1412]={area=215,high=10,low=1,name="Mulgore",parent=1414,rect={-3835,267,-3675,2479}}
+t[1413]={area=17,high=25,low=10,name="The Barrens",parent=1414,rect={-5144,1612,-7510,2623}}
 t[1414]={name="Kalimdor",parent=947}
 t[1415]={name="Eastern Kingdoms",parent=947}
-t[1416]={high=40,low=30,name="Alterac Mountains",parent=1415,rect={-367,1500,-2017,783}}
-t[1417]={high=40,low=30,name="Arathi Highlands",parent=1415,rect={-2533,-133,-4467,-867}}
-t[1418]={high=45,low=35,name="Badlands",parent=1415,rect={-7548,-5890,-4567,-2079}}
-t[1419]={high=55,low=45,name="Blasted Lands",parent=1415,rect={-12800,-10567,-4592,-1242}}
-t[1420]={high=10,low=1,name="Tirisfal Glades",parent=1415,rect={825,3837,-1485,3033}}
-t[1421]={high=20,low=10,name="Silverpine Forest",parent=1415,rect={-1133,1667,-750,3450}}
-t[1422]={high=58,low=51,name="Western Plaguelands",parent=1415,rect={500,3367,-3883,417}}
-t[1423]={high=60,low=53,name="Eastern Plaguelands",parent=1415,rect={825,3692,-6558,-2256}}
-t[1424]={high=30,low=20,name="Hillsbrad Foothills",parent=1415,rect={-1733,400,-2133,1067}}
-t[1425]={high=50,low=40,name="The Hinterlands",parent=1415,rect={-1100,1467,-5425,-1575}}
-t[1426]={high=10,low=1,name="Dun Morogh",parent=1415,rect={-7160,-3877,-3123,1802}}
-t[1427]={high=50,low=45,name="Searing Gorge",parent=1415,rect={-7587,-6100,-2554,-323}}
-t[1428]={high=58,low=50,name="Burning Steppes",parent=1415,rect={-8983,-7031,-3196,-267}}
-t[1429]={high=10,low=1,name="Elwynn Forest",parent=1415,rect={-10254,-7940,-1935,1535}}
-t[1430]={high=60,low=55,name="Deadwind Pass",parent=1415,rect={-11533,-9867,-3333,-833}}
-t[1431]={high=30,low=18,name="Duskwood",parent=1415,rect={-11517,-9717,-1867,833}}
-t[1432]={high=20,low=10,name="Loch Modan",parent=1415,rect={-6327,-4488,-4752,-1994}}
-t[1433]={high=25,low=15,name="Redridge Mountains",parent=1415,rect={-10023,-8575,-3852,-1681}}
-t[1434]={high=45,low=30,name="Stranglethorn Vale",parent=1415,rect={-15423,-11169,-4160,2221}}
-t[1435]={high=45,low=35,name="Swamp of Sorrows",parent=1415,rect={-11150,-9621,-4517,-2223}}
-t[1436]={high=20,low=10,name="Westfall",parent=1415,rect={-11733,-9400,-483,3017}}
-t[1437]={high=30,low=20,name="Wetlands",parent=1415,rect={-4904,-2148,-4525,-390}}
-t[1438]={high=10,low=1,name="Teldrassil",parent=1414,rect={8438,11831,-1277,3815}}
-t[1439]={high=20,low=10,name="Darkshore",parent=1414,rect={3967,8333,-3608,2942}}
-t[1440]={high=30,low=18,name="Ashenvale",parent=1414,rect={829,4673,-4067,1700}}
-t[1441]={high=35,low=25,name="Thousand Needles",parent=1414,rect={-6900,-3967,-4833,-433}}
-t[1442]={high=27,low=15,name="Stonetalon Mountains",parent=1414,rect={-340,2917,-1637,3246}}
-t[1443]={high=40,low=30,name="Desolace",parent=1414,rect={-2546,452,-262,4233}}
-t[1444]={high=50,low=40,name="Feralas",parent=1414,rect={-7000,-2367,-1508,5442}}
-t[1445]={high=45,low=35,name="Dustwallow Marsh",parent=1414,rect={-5533,-2033,-6225,-975}}
-t[1446]={high=50,low=40,name="Tanaris",parent=1414,rect={-10475,-5875,-7119,-219}}
-t[1447]={high=55,low=45,name="Azshara",parent=1414,rect={1960,5342,-8348,-3277}}
-t[1448]={high=55,low=48,name="Felwood",parent=1414,rect={3300,7133,-4108,1642}}
-t[1449]={high=55,low=48,name="Un'Goro Crater",parent=1414,rect={-8433,-5967,-3167,533}}
-t[1450]={high=60,low=55,name="Moonglade",parent=1414,rect={6952,8492,-3690,-1381}}
-t[1451]={high=60,low=55,name="Silithus",parent=1414,rect={-8281,-5958,-946,2538}}
-t[1452]={high=60,low=53,name="Winterspring",parent=1414,rect={3800,8533,-7417,-317}}
-t[1453]={name="Stormwind City",parent=1415,rect={-9154,-7996,-15,1723}}
-t[1454]={name="Orgrimmar",parent=1414,rect={1338,2274,-5083,-3681}}
-t[1455]={name="Ironforge",parent=1415,rect={-5097,-4569,-1504,-714}}
-t[1456]={name="Thunder Bluff",parent=1414,rect={-1546,-850,-527,517}}
-t[1457]={name="Darnassus",parent=1414,rect={9533,10238,1880,2938}}
-t[1458]={name="Undercity",parent=1415,rect={1238,1878,-86,873}}
-t[1459]={name="Alterac Valley",parent=1424}
-t[2482]={name="Mount Hyjal",parent=1414}
-t[2521]={name="Zephras Isle",parent=947}
-t[2548]={high=44,low=36,name="Riverglades",parent=1415,rect={-9700,-6467,-6742,-1892}}
-t[2652]={name="Shen'dralas",parent=1414}
+t[1416]={area=36,high=40,low=30,name="Alterac Mountains",parent=1415,rect={-367,1500,-2017,783}}
+t[1417]={area=45,high=40,low=30,name="Arathi Highlands",parent=1415,rect={-2533,-133,-4467,-867}}
+t[1418]={area=3,high=45,low=35,name="Badlands",parent=1415,rect={-7548,-5890,-4567,-2079}}
+t[1419]={area=4,high=55,low=45,name="Blasted Lands",parent=1415,rect={-12800,-10567,-4592,-1242}}
+t[1420]={area=85,high=10,low=1,name="Tirisfal Glades",parent=1415,rect={825,3837,-1485,3033}}
+t[1421]={area=130,high=20,low=10,name="Silverpine Forest",parent=1415,rect={-1133,1667,-750,3450}}
+t[1422]={area=28,high=58,low=51,name="Western Plaguelands",parent=1415,rect={500,3367,-3883,417}}
+t[1423]={area=139,high=60,low=53,name="Eastern Plaguelands",parent=1415,rect={825,3692,-6558,-2256}}
+t[1424]={area=267,high=30,low=20,name="Hillsbrad Foothills",parent=1415,rect={-1733,400,-2133,1067}}
+t[1425]={area=47,high=50,low=40,name="The Hinterlands",parent=1415,rect={-1100,1467,-5425,-1575}}
+t[1426]={area=1,high=10,low=1,name="Dun Morogh",parent=1415,rect={-7160,-3877,-3123,1802}}
+t[1427]={area=51,high=50,low=45,name="Searing Gorge",parent=1415,rect={-7587,-6100,-2554,-323}}
+t[1428]={area=46,high=58,low=50,name="Burning Steppes",parent=1415,rect={-8983,-7031,-3196,-267}}
+t[1429]={area=12,high=10,low=1,name="Elwynn Forest",parent=1415,rect={-10254,-7940,-1935,1535}}
+t[1430]={area=41,high=60,low=55,name="Deadwind Pass",parent=1415,rect={-11533,-9867,-3333,-833}}
+t[1431]={area=10,high=30,low=18,name="Duskwood",parent=1415,rect={-11517,-9717,-1867,833}}
+t[1432]={area=38,high=20,low=10,name="Loch Modan",parent=1415,rect={-6327,-4488,-4752,-1994}}
+t[1433]={area=44,high=25,low=15,name="Redridge Mountains",parent=1415,rect={-10023,-8575,-3852,-1681}}
+t[1434]={area=33,high=45,low=30,name="Stranglethorn Vale",parent=1415,rect={-15423,-11169,-4160,2221}}
+t[1435]={area=8,high=45,low=35,name="Swamp of Sorrows",parent=1415,rect={-11150,-9621,-4517,-2223}}
+t[1436]={area=40,high=20,low=10,name="Westfall",parent=1415,rect={-11733,-9400,-483,3017}}
+t[1437]={area=11,high=30,low=20,name="Wetlands",parent=1415,rect={-4904,-2148,-4525,-390}}
+t[1438]={area=141,high=10,low=1,name="Teldrassil",parent=1414,rect={8438,11831,-1277,3815}}
+t[1439]={area=148,high=20,low=10,name="Darkshore",parent=1414,rect={3967,8333,-3608,2942}}
+t[1440]={area=331,high=30,low=18,name="Ashenvale",parent=1414,rect={829,4673,-4067,1700}}
+t[1441]={area=400,high=35,low=25,name="Thousand Needles",parent=1414,rect={-6900,-3967,-4833,-433}}
+t[1442]={area=406,high=27,low=15,name="Stonetalon Mountains",parent=1414,rect={-340,2917,-1637,3246}}
+t[1443]={area=405,high=40,low=30,name="Desolace",parent=1414,rect={-2546,452,-262,4233}}
+t[1444]={area=357,high=50,low=40,name="Feralas",parent=1414,rect={-7000,-2367,-1508,5442}}
+t[1445]={area=15,high=45,low=35,name="Dustwallow Marsh",parent=1414,rect={-5533,-2033,-6225,-975}}
+t[1446]={area=440,high=50,low=40,name="Tanaris",parent=1414,rect={-10475,-5875,-7119,-219}}
+t[1447]={area=16,high=55,low=45,name="Azshara",parent=1414,rect={1960,5342,-8348,-3277}}
+t[1448]={area=361,high=55,low=48,name="Felwood",parent=1414,rect={3300,7133,-4108,1642}}
+t[1449]={area=490,high=55,low=48,name="Un'Goro Crater",parent=1414,rect={-8433,-5967,-3167,533}}
+t[1450]={area=493,high=60,low=55,name="Moonglade",parent=1414,rect={6952,8492,-3690,-1381}}
+t[1451]={area=1377,high=60,low=55,name="Silithus",parent=1414,rect={-8281,-5958,-946,2538}}
+t[1452]={area=618,high=60,low=53,name="Winterspring",parent=1414,rect={3800,8533,-7417,-317}}
+t[1453]={area=1519,name="Stormwind City",parent=1415,rect={-9154,-7996,-15,1723}}
+t[1454]={area=1637,name="Orgrimmar",parent=1414,rect={1338,2274,-5083,-3681}}
+t[1455]={area=1537,name="Ironforge",parent=1415,rect={-5097,-4569,-1504,-714}}
+t[1456]={area=1638,name="Thunder Bluff",parent=1414,rect={-1546,-850,-527,517}}
+t[1457]={area=1657,name="Darnassus",parent=1414,rect={9533,10238,1880,2938}}
+t[1458]={area=1497,name="Undercity",parent=1415,rect={1238,1878,-86,873}}
+t[1459]={area=2597,name="Alterac Valley",parent=1424}
+t[2482]={area=616,name="Mount Hyjal",parent=1414}
+t[2521]={area=16593,name="Zephras Isle",parent=947}
+t[2548]={area=16591,high=44,low=36,name="Riverglades",parent=1415,rect={-9700,-6467,-6742,-1892}}
+t[2652]={area=16651,name="Shen'dralas",parent=1414}
 end)()
 D.npcDrops = D.npcDrops or {}
 ;(function() local t = D.npcDrops

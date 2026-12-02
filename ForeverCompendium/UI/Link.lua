@@ -14,13 +14,22 @@ function UI.WowheadURL(kind, id)
 end
 
 -- A page of the Compendium as a Wowhead address: recipes, items, creatures and
--- professions by their number; zones and dungeons by a search for their name
--- (Wowhead numbers those differently from the game's maps). nil for pages
+-- professions by their number; zones and dungeons by the game's area number
+-- (Wowhead's zone pages use it; the data pack carries it as "area"), or by a
+-- search for their name when the pack has no number for them. nil for pages
 -- that are not about one thing.
 local function searchFor(name)
     if type(name) ~= "string" or name == "" then return nil end
     local q = name:gsub("[^%w%-%._~ ]", function(c) return string.format("%%%02X", string.byte(c)) end):gsub(" ", "+")
     return WOWHEAD .. "search?q=" .. q
+end
+
+local function placeFor(rec)
+    if not rec then return nil end
+    if type(rec.area) == "number" then
+        return WOWHEAD .. "zone=" .. string.format("%d", rec.area)
+    end
+    return searchFor(rec.name)
 end
 
 local BY_NUMBER = { recipe = "spell", item = "item", npc = "npc", profession = "skill" }
@@ -33,11 +42,9 @@ function UI.WowheadFor(page, id)
     end
     local data = ns.Data
     if page == "zone" then
-        local rec = data and data.maps and id ~= nil and data.maps[id]
-        return rec and searchFor(rec.name) or nil
+        return placeFor(data and data.maps and id ~= nil and data.maps[id] or nil)
     elseif page == "dungeon" then
-        local rec = ns.Dungeon and ns.Dungeon.Get(id)
-        return rec and searchFor(rec.name) or nil
+        return placeFor(ns.Dungeon and ns.Dungeon.Get(id) or nil)
     end
     return nil
 end

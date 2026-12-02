@@ -23,7 +23,7 @@ t[36]={"deadmines"}
 end)()
 D.dungeons = D.dungeons or {}
 ;(function() local t = D.dungeons
-t.deadmines={entrance={map=1436,x=0.382,y=0.7748},floors={{map=291,name="Deadmines",yards={559,373}},{map=292,name="Ironclad Cove",yards={499,333}}},hints={{floor=292,text="Gunpowder: fire the cannon at the cove door",x=0.1987,y=0.5317}},instance=36,levels={18,24},name="Deadmines",paths={{floor=291,kind="main",pts={0.2894,0.1004,0.2885,0.1189,0.2849,0.1296,0.2822,0.1317,0.2671,0.1338,0.2556,0.1385,0.2498,0.145,0.2471,0.1518,0.2506,0.2184,0.2578,0.2587,0.2582,0.2698,0.2423,0.3487,0.2452,0.3579,0.2529,0.3717,0.2821,0.4104,0.2976,0.4279,0.3026,0.4374,0.3039,0.451,0.3024,0.464,0.2966,0.4891,0.2887,0.5132,0.2871,0.5275,0.2916,0.5417,0.3063,0.5615,0.3477,0.601,0.3667,0.6132,0.3739,0.6146,0.4534,0.5891,0.4633,0.5889,0.4682,0.593,0.4728,0.6112,0.4766,0.639,0.4765,0.6519,0.4745,0.6629,0.4674,0.6796,0.4396,0.7258,0.4348,0.7415,0.4339,0.7581,0.4348,0.7882,0.4369,0.8043,0.4418,0.8133,0.4626,0.8348,0.507,0.8671,0.5712,0.8737,0.5926,0.882,0.6315,0.9037,0.6459,0.9071,0.6509,0.9057,0.6512,0.8919,0.6457,0.8692,0.6398,0.8539,0.6259,0.8309,0.6193,0.8128,0.6151,0.7891,0.6118,0.7435,0.6091,0.731,0.6042,0.719,0.5973,0.7076,0.5752,0.6772,0.5687,0.6602,0.5651,0.6413,0.5651,0.6368,0.5681,0.6267,0.5832,0.605,0.5963,0.5937,0.6002,0.5924,0.61,0.5935,0.6144,0.5883,0.6168,0.5741,0.6127,0.5475,0.6099,0.508}},{floor=292,kind="main",pts={0.1194,0.6804,0.1181,0.6413,0.1196,0.619,0.1235,0.6062,0.1381,0.5931,0.1523,0.5882,0.1922,0.5829,0.2285,0.5669,0.251,0.5522,0.2752,0.5328,0.3443,0.4834,0.3688,0.476,0.3975,0.4764,0.4076,0.4731,0.4149,0.4589,0.4215,0.4275,0.4299,0.302,0.4332,0.281,0.4374,0.2653,0.4479,0.2453,0.4653,0.2202,0.4856,0.2013,0.5057,0.1894,0.5149,0.1866,0.5245,0.1895,0.5422,0.2066,0.5432,0.2089,0.5424,0.2191,0.5542,0.2547,0.556,0.2676,0.5551,0.2807,0.5515,0.294,0.5451,0.3075,0.5359,0.3339,0.533,0.3467,0.5287,0.3823,0.5276,0.4113,0.5295,0.4455,0.5327,0.4652,0.5397,0.4886,0.5483,0.5062,0.5578,0.5209,0.5631,0.5006,0.5616,0.4746,0.5488,0.4231,0.5465,0.4038,0.5476,0.3744,0.5518,0.344,0.5552,0.3314,0.5606,0.3233,0.5643,0.3224,0.5674,0.3252,0.6019,0.3731,0.6051,0.3895,0.6067,0.4487}},{floor=291,kind="side",pts={0.4652,0.5885,0.4637,0.5827,0.4694,0.5693,0.4764,0.5357,0.4801,0.5238,0.4862,0.512,0.4961,0.5039,0.5069,0.4991,0.5266,0.5019},title="Miner Johnson"},{floor=292,kind="side",pts={0.6055,0.3763,0.6758,0.4012},title="Cookie"}},rooms={{boxes={{291,0.6114,0.6446,134.9,137.5,-3.124},{292,0.124,0.8122,151.1,154,-3.124}},name="Goblin Foundry"},{boxes={{292,0.6057,0.4473,26.9,28,-3.124},{292,0.5609,0.3047,77.8,96.1,-3.124},{292,0.5576,0.5047,76.4,106.2,-3.124},{292,0.5889,0.5203,34.8,31.1,-3.124},{292,0.5587,0.4166,20.5,46.5,-3.124},{292,0.6077,0.3016,63.2,27.7,-3.124},{292,0.6712,0.2853,69.1,58.3,-3.124},{292,0.6038,0.6092,7.8,33.1,-3.124},{292,0.5091,0.3488,88.2,148.8,-3.124},{292,0.5824,0.3895,225,272.8,-3.124},{292,0.5483,0.2535,93.4,98,-3.124},{292,0.5468,0.2374,44.5,51.6,-3.124},{292,0.5252,0.5403,65.3,80.2,-3.124},{292,0.3014,0.4968,98.1,84.3,-3.124},{292,0.7222,0.399,69.5,19.1,-3.124},{292,0.4111,0.3523,147,235.6,-3.124},{292,0.5474,0.4557,74,210.6,-3.124}},name="Ironclad Cove"},{boxes={{291,0.4806,0.8727,117,95.7,-3.124}},name="Mast Room"}},stops={{encounters={2741},floor=291,kind="boss",name="Rhahk'Zor",x=0.3653,y=0.6173},{encounters={3676},floor=291,go="north-east, about 100 yards",kind="rare",name="Miner Johnson",x=0.5266,y=0.5019},{encounters={2742},floor=291,go="south, about 140 yards",kind="boss",name="Sneed's Shredder",note="Destroy the Shredder, then kill Sneed when he jumps out",x=0.5025,y=0.8664},{encounters={2743},floor=291,go="north-east, about 120 yards",kind="boss",name="Gilnid",x=0.6121,y=0.5957},{encounters={2745},floor=292,go="on to Ironclad Cove",kind="boss",name="Mr. Smite",note="Kill his two stealthed Blackguards first: twice in the fight he stuns the whole group",x=0.5527,y=0.2548},{encounters={2744},floor=292,go="south-east, about 50 yards",kind="boss",name="Captain Greenskin",x=0.6055,y=0.3765},{encounters={2746},floor=292,go="east, about 40 yards",kind="optional",name="Cookie",x=0.6758,y=0.4012},{encounters={2747},floor=292,go="south-west, about 40 yards",kind="boss",name="Edwin VanCleef",note="Kill his two Blackguards first; at half health he calls two more",x=0.6067,y=0.4487}}}
+t.deadmines={area=1581,entrance={map=1436,x=0.382,y=0.7748},floors={{map=291,name="Deadmines",yards={559,373}},{map=292,name="Ironclad Cove",yards={499,333}}},hints={{floor=292,text="Gunpowder: fire the cannon at the cove door",x=0.1987,y=0.5317}},instance=36,levels={18,24},name="Deadmines",paths={{floor=291,kind="main",pts={0.2894,0.1004,0.2885,0.1189,0.2849,0.1296,0.2822,0.1317,0.2671,0.1338,0.2556,0.1385,0.2498,0.145,0.2471,0.1518,0.2506,0.2184,0.2578,0.2587,0.2582,0.2698,0.2423,0.3487,0.2452,0.3579,0.2529,0.3717,0.2821,0.4104,0.2976,0.4279,0.3026,0.4374,0.3039,0.451,0.3024,0.464,0.2966,0.4891,0.2887,0.5132,0.2871,0.5275,0.2916,0.5417,0.3063,0.5615,0.3477,0.601,0.3667,0.6132,0.3739,0.6146,0.4534,0.5891,0.4633,0.5889,0.4682,0.593,0.4728,0.6112,0.4766,0.639,0.4765,0.6519,0.4745,0.6629,0.4674,0.6796,0.4396,0.7258,0.4348,0.7415,0.4339,0.7581,0.4348,0.7882,0.4369,0.8043,0.4418,0.8133,0.4626,0.8348,0.507,0.8671,0.5712,0.8737,0.5926,0.882,0.6315,0.9037,0.6459,0.9071,0.6509,0.9057,0.6512,0.8919,0.6457,0.8692,0.6398,0.8539,0.6259,0.8309,0.6193,0.8128,0.6151,0.7891,0.6118,0.7435,0.6091,0.731,0.6042,0.719,0.5973,0.7076,0.5752,0.6772,0.5687,0.6602,0.5651,0.6413,0.5651,0.6368,0.5681,0.6267,0.5832,0.605,0.5963,0.5937,0.6002,0.5924,0.61,0.5935,0.6144,0.5883,0.6168,0.5741,0.6127,0.5475,0.6099,0.508}},{floor=292,kind="main",pts={0.1194,0.6804,0.1181,0.6413,0.1196,0.619,0.1235,0.6062,0.1381,0.5931,0.1523,0.5882,0.1922,0.5829,0.2285,0.5669,0.251,0.5522,0.2752,0.5328,0.3443,0.4834,0.3688,0.476,0.3975,0.4764,0.4076,0.4731,0.4149,0.4589,0.4215,0.4275,0.4299,0.302,0.4332,0.281,0.4374,0.2653,0.4479,0.2453,0.4653,0.2202,0.4856,0.2013,0.5057,0.1894,0.5149,0.1866,0.5245,0.1895,0.5422,0.2066,0.5432,0.2089,0.5424,0.2191,0.5542,0.2547,0.556,0.2676,0.5551,0.2807,0.5515,0.294,0.5451,0.3075,0.5359,0.3339,0.533,0.3467,0.5287,0.3823,0.5276,0.4113,0.5295,0.4455,0.5327,0.4652,0.5397,0.4886,0.5483,0.5062,0.5578,0.5209,0.5631,0.5006,0.5616,0.4746,0.5488,0.4231,0.5465,0.4038,0.5476,0.3744,0.5518,0.344,0.5552,0.3314,0.5606,0.3233,0.5643,0.3224,0.5674,0.3252,0.6019,0.3731,0.6051,0.3895,0.6067,0.4487}},{floor=291,kind="side",pts={0.4652,0.5885,0.4637,0.5827,0.4694,0.5693,0.4764,0.5357,0.4801,0.5238,0.4862,0.512,0.4961,0.5039,0.5069,0.4991,0.5266,0.5019},title="Miner Johnson"},{floor=292,kind="side",pts={0.6055,0.3763,0.6758,0.4012},title="Cookie"}},rooms={{boxes={{291,0.6114,0.6446,134.9,137.5,-3.124},{292,0.124,0.8122,151.1,154,-3.124}},name="Goblin Foundry"},{boxes={{292,0.6057,0.4473,26.9,28,-3.124},{292,0.5609,0.3047,77.8,96.1,-3.124},{292,0.5576,0.5047,76.4,106.2,-3.124},{292,0.5889,0.5203,34.8,31.1,-3.124},{292,0.5587,0.4166,20.5,46.5,-3.124},{292,0.6077,0.3016,63.2,27.7,-3.124},{292,0.6712,0.2853,69.1,58.3,-3.124},{292,0.6038,0.6092,7.8,33.1,-3.124},{292,0.5091,0.3488,88.2,148.8,-3.124},{292,0.5824,0.3895,225,272.8,-3.124},{292,0.5483,0.2535,93.4,98,-3.124},{292,0.5468,0.2374,44.5,51.6,-3.124},{292,0.5252,0.5403,65.3,80.2,-3.124},{292,0.3014,0.4968,98.1,84.3,-3.124},{292,0.7222,0.399,69.5,19.1,-3.124},{292,0.4111,0.3523,147,235.6,-3.124},{292,0.5474,0.4557,74,210.6,-3.124}},name="Ironclad Cove"},{boxes={{291,0.4806,0.8727,117,95.7,-3.124}},name="Mast Room"}},stops={{encounters={2741},floor=291,kind="boss",name="Rhahk'Zor",x=0.3653,y=0.6173},{encounters={3676},floor=291,go="north-east, about 100 yards",kind="rare",name="Miner Johnson",x=0.5266,y=0.5019},{encounters={2742},floor=291,go="south, about 140 yards",kind="boss",name="Sneed's Shredder",note="Destroy the Shredder, then kill Sneed when he jumps out",x=0.5025,y=0.8664},{encounters={2743},floor=291,go="north-east, about 120 yards",kind="boss",name="Gilnid",x=0.6121,y=0.5957},{encounters={2745},floor=292,go="on to Ironclad Cove",kind="boss",name="Mr. Smite",note="Kill his two stealthed Blackguards first: twice in the fight he stuns the whole group",x=0.5527,y=0.2548},{encounters={2744},floor=292,go="south-east, about 50 yards",kind="boss",name="Captain Greenskin",x=0.6055,y=0.3765},{encounters={2746},floor=292,go="east, about 40 yards",kind="optional",name="Cookie",x=0.6758,y=0.4012},{encounters={2747},floor=292,go="south-west, about 40 yards",kind="boss",name="Edwin VanCleef",note="Kill his two Blackguards first; at half health he calls two more",x=0.6067,y=0.4487}}}
 end)()
 D.gather = D.gather or {}
 ;(function() local t = D.gather
@@ -104,54 +104,54 @@ end)()
 D.maps = D.maps or {}
 ;(function() local t = D.maps
 t[947]={name="Azeroth"}
-t[1411]={high=10,low=1,name="Durotar",parent=1414,rect={-1717,1808,-7250,-1962}}
-t[1412]={high=10,low=1,name="Mulgore",parent=1414,rect={-3835,267,-3675,2479}}
-t[1413]={high=25,low=10,name="The Barrens",parent=1414,rect={-5144,1612,-7510,2623}}
+t[1411]={area=14,high=10,low=1,name="Durotar",parent=1414,rect={-1717,1808,-7250,-1962}}
+t[1412]={area=215,high=10,low=1,name="Mulgore",parent=1414,rect={-3835,267,-3675,2479}}
+t[1413]={area=17,high=25,low=10,name="The Barrens",parent=1414,rect={-5144,1612,-7510,2623}}
 t[1414]={name="Kalimdor",parent=947}
 t[1415]={name="Eastern Kingdoms",parent=947}
-t[1416]={high=40,low=30,name="Alterac Mountains",parent=1415,rect={-367,1500,-2017,783}}
-t[1417]={high=40,low=30,name="Arathi Highlands",parent=1415,rect={-2533,-133,-4467,-867}}
-t[1418]={high=45,low=35,name="Badlands",parent=1415,rect={-7548,-5890,-4567,-2079}}
-t[1420]={high=10,low=1,name="Tirisfal Glades",parent=1415,rect={825,3837,-1485,3033}}
-t[1421]={high=20,low=10,name="Silverpine Forest",parent=1415,rect={-1133,1667,-750,3450}}
-t[1424]={high=30,low=20,name="Hillsbrad Foothills",parent=1415,rect={-1733,400,-2133,1067}}
-t[1425]={high=50,low=40,name="The Hinterlands",parent=1415,rect={-1100,1467,-5425,-1575}}
-t[1426]={high=10,low=1,name="Dun Morogh",parent=1415,rect={-7160,-3877,-3123,1802}}
-t[1427]={high=50,low=45,name="Searing Gorge",parent=1415,rect={-7587,-6100,-2554,-323}}
-t[1429]={high=10,low=1,name="Elwynn Forest",parent=1415,rect={-10254,-7940,-1935,1535}}
-t[1431]={high=30,low=18,name="Duskwood",parent=1415,rect={-11517,-9717,-1867,833}}
-t[1432]={high=20,low=10,name="Loch Modan",parent=1415,rect={-6327,-4488,-4752,-1994}}
-t[1433]={high=25,low=15,name="Redridge Mountains",parent=1415,rect={-10023,-8575,-3852,-1681}}
-t[1434]={high=45,low=30,name="Stranglethorn Vale",parent=1415,rect={-15423,-11169,-4160,2221}}
-t[1435]={high=45,low=35,name="Swamp of Sorrows",parent=1415,rect={-11150,-9621,-4517,-2223}}
-t[1436]={high=20,low=10,name="Westfall",parent=1415,rect={-11733,-9400,-483,3017}}
-t[1437]={high=30,low=20,name="Wetlands",parent=1415,rect={-4904,-2148,-4525,-390}}
-t[1438]={high=10,low=1,name="Teldrassil",parent=1414,rect={8438,11831,-1277,3815}}
-t[1439]={high=20,low=10,name="Darkshore",parent=1414,rect={3967,8333,-3608,2942}}
-t[1440]={high=30,low=18,name="Ashenvale",parent=1414,rect={829,4673,-4067,1700}}
-t[1441]={high=35,low=25,name="Thousand Needles",parent=1414,rect={-6900,-3967,-4833,-433}}
-t[1442]={high=27,low=15,name="Stonetalon Mountains",parent=1414,rect={-340,2917,-1637,3246}}
-t[1443]={high=40,low=30,name="Desolace",parent=1414,rect={-2546,452,-262,4233}}
-t[1444]={high=50,low=40,name="Feralas",parent=1414,rect={-7000,-2367,-1508,5442}}
-t[1445]={high=45,low=35,name="Dustwallow Marsh",parent=1414,rect={-5533,-2033,-6225,-975}}
-t[1446]={high=50,low=40,name="Tanaris",parent=1414,rect={-10475,-5875,-7119,-219}}
-t[1447]={high=55,low=45,name="Azshara",parent=1414,rect={1960,5342,-8348,-3277}}
-t[1449]={high=55,low=48,name="Un'Goro Crater",parent=1414,rect={-8433,-5967,-3167,533}}
-t[1450]={high=60,low=55,name="Moonglade",parent=1414,rect={6952,8492,-3690,-1381}}
-t[1451]={high=60,low=55,name="Silithus",parent=1414,rect={-8281,-5958,-946,2538}}
-t[1453]={name="Stormwind City",parent=1415,rect={-9154,-7996,-15,1723}}
-t[1454]={name="Orgrimmar",parent=1414,rect={1338,2274,-5083,-3681}}
-t[1455]={name="Ironforge",parent=1415,rect={-5097,-4569,-1504,-714}}
-t[1456]={name="Thunder Bluff",parent=1414,rect={-1546,-850,-527,517}}
-t[1457]={name="Darnassus",parent=1414,rect={9533,10238,1880,2938}}
-t[1458]={name="Undercity",parent=1415,rect={1238,1878,-86,873}}
-t[2521]={name="Zephras Isle",parent=947}
-t[2548]={high=44,low=36,name="Riverglades",parent=1415,rect={-9700,-6467,-6742,-1892}}
+t[1416]={area=36,high=40,low=30,name="Alterac Mountains",parent=1415,rect={-367,1500,-2017,783}}
+t[1417]={area=45,high=40,low=30,name="Arathi Highlands",parent=1415,rect={-2533,-133,-4467,-867}}
+t[1418]={area=3,high=45,low=35,name="Badlands",parent=1415,rect={-7548,-5890,-4567,-2079}}
+t[1420]={area=85,high=10,low=1,name="Tirisfal Glades",parent=1415,rect={825,3837,-1485,3033}}
+t[1421]={area=130,high=20,low=10,name="Silverpine Forest",parent=1415,rect={-1133,1667,-750,3450}}
+t[1424]={area=267,high=30,low=20,name="Hillsbrad Foothills",parent=1415,rect={-1733,400,-2133,1067}}
+t[1425]={area=47,high=50,low=40,name="The Hinterlands",parent=1415,rect={-1100,1467,-5425,-1575}}
+t[1426]={area=1,high=10,low=1,name="Dun Morogh",parent=1415,rect={-7160,-3877,-3123,1802}}
+t[1427]={area=51,high=50,low=45,name="Searing Gorge",parent=1415,rect={-7587,-6100,-2554,-323}}
+t[1429]={area=12,high=10,low=1,name="Elwynn Forest",parent=1415,rect={-10254,-7940,-1935,1535}}
+t[1431]={area=10,high=30,low=18,name="Duskwood",parent=1415,rect={-11517,-9717,-1867,833}}
+t[1432]={area=38,high=20,low=10,name="Loch Modan",parent=1415,rect={-6327,-4488,-4752,-1994}}
+t[1433]={area=44,high=25,low=15,name="Redridge Mountains",parent=1415,rect={-10023,-8575,-3852,-1681}}
+t[1434]={area=33,high=45,low=30,name="Stranglethorn Vale",parent=1415,rect={-15423,-11169,-4160,2221}}
+t[1435]={area=8,high=45,low=35,name="Swamp of Sorrows",parent=1415,rect={-11150,-9621,-4517,-2223}}
+t[1436]={area=40,high=20,low=10,name="Westfall",parent=1415,rect={-11733,-9400,-483,3017}}
+t[1437]={area=11,high=30,low=20,name="Wetlands",parent=1415,rect={-4904,-2148,-4525,-390}}
+t[1438]={area=141,high=10,low=1,name="Teldrassil",parent=1414,rect={8438,11831,-1277,3815}}
+t[1439]={area=148,high=20,low=10,name="Darkshore",parent=1414,rect={3967,8333,-3608,2942}}
+t[1440]={area=331,high=30,low=18,name="Ashenvale",parent=1414,rect={829,4673,-4067,1700}}
+t[1441]={area=400,high=35,low=25,name="Thousand Needles",parent=1414,rect={-6900,-3967,-4833,-433}}
+t[1442]={area=406,high=27,low=15,name="Stonetalon Mountains",parent=1414,rect={-340,2917,-1637,3246}}
+t[1443]={area=405,high=40,low=30,name="Desolace",parent=1414,rect={-2546,452,-262,4233}}
+t[1444]={area=357,high=50,low=40,name="Feralas",parent=1414,rect={-7000,-2367,-1508,5442}}
+t[1445]={area=15,high=45,low=35,name="Dustwallow Marsh",parent=1414,rect={-5533,-2033,-6225,-975}}
+t[1446]={area=440,high=50,low=40,name="Tanaris",parent=1414,rect={-10475,-5875,-7119,-219}}
+t[1447]={area=16,high=55,low=45,name="Azshara",parent=1414,rect={1960,5342,-8348,-3277}}
+t[1449]={area=490,high=55,low=48,name="Un'Goro Crater",parent=1414,rect={-8433,-5967,-3167,533}}
+t[1450]={area=493,high=60,low=55,name="Moonglade",parent=1414,rect={6952,8492,-3690,-1381}}
+t[1451]={area=1377,high=60,low=55,name="Silithus",parent=1414,rect={-8281,-5958,-946,2538}}
+t[1453]={area=1519,name="Stormwind City",parent=1415,rect={-9154,-7996,-15,1723}}
+t[1454]={area=1637,name="Orgrimmar",parent=1414,rect={1338,2274,-5083,-3681}}
+t[1455]={area=1537,name="Ironforge",parent=1415,rect={-5097,-4569,-1504,-714}}
+t[1456]={area=1638,name="Thunder Bluff",parent=1414,rect={-1546,-850,-527,517}}
+t[1457]={area=1657,name="Darnassus",parent=1414,rect={9533,10238,1880,2938}}
+t[1458]={area=1497,name="Undercity",parent=1415,rect={1238,1878,-86,873}}
+t[2521]={area=16593,name="Zephras Isle",parent=947}
+t[2548]={area=16591,high=44,low=36,name="Riverglades",parent=1415,rect={-9700,-6467,-6742,-1892}}
 end)()
 D.meta = D.meta or {}
 ;(function() local t = D.meta
 t.build="1.60.1.71139"
-t.built="2026-11-29"
+t.built="2026-12-02"
 t.foreverdb="20e125359d02111d"
 end)()
 D.npcDrops = D.npcDrops or {}

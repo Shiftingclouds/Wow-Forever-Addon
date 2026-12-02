@@ -636,7 +636,7 @@ def test_zone_page_contents(wiki):
         assert t in shown, (t, shown)
     f = UI.PageFrame("zone")
     assert (f.mapButton.map, f.mapButton.x, f.mapButton.y) == (1431, 0.5, 0.5)
-    # zones have no number on Wowhead that matches the game's maps: the button searches by name
+    # this zone has no area number in the test data: the button searches by name
     UI.wowheadButton.Click(UI.wowheadButton)
     assert UI.linkBox.edit.GetText(UI.linkBox.edit) == "https://www.wowhead.com/forever/search?q=Duskwood"
 
