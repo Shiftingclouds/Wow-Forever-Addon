@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design draft: soft cards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&amp;family=Encode+Sans+Semi+Condensed:wght@400;600&amp;family=Marcellus&amp;display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#0b0c0e}
+body{font:15px/1.55 "Segoe UI",system-ui,sans-serif;color:#c3c8ce;min-width:1500px;padding-bottom:80px}
+
+/* ---------- the draft page itself ---------- */
+.top{padding:28px 44px 6px;max-width:980px}
+.top h1{font-size:22px;font-weight:600;color:#fff}
+.top p{color:#a7aeb6;margin-top:8px}
+.part{margin-top:34px}
+.part>h2{padding:0 44px;font-size:17px;font-weight:600;color:#fff}
+.part>p{padding:2px 44px 0;max-width:980px;color:#a7aeb6}
+.stage{margin-top:14px;padding:34px 44px 40px;display:flex;gap:30px;align-items:flex-start;overflow-x:auto;
+  background:linear-gradient(172deg,transparent 58%,#2c3320 58.2%,#232a1b 100%),linear-gradient(#22313f,#2f4354 58%,#1b2018)}
+.slot{flex:none}
+.slot>h3{font:600 13px "Segoe UI",system-ui,sans-serif;color:#e9edf1;margin-bottom:10px;text-shadow:0 1px 2px #000}
+.slot>h3 small{display:block;font-weight:400;color:#c9d2da;font-size:12.5px}
+.notes{padding:18px 44px 0;display:grid;grid-template-columns:repeat(2,minmax(0,470px));gap:8px 40px}
+.notes h3{grid-column:1 / -1;font-size:15px;color:#fff;font-weight:600;margin-top:10px}
+.notes dt{color:#e6e9ed;font-weight:600}
+.notes dd{color:#a7aeb6;margin-bottom:8px}
+.notes .was{color:#d99a8f}
+
+/* ---------- tokens of the draft look ---------- */
+.sc{
+  --night:#0e1014;      /* panel: soft black, solid */
+  --card:#191c22;       /* card fill: a clear step up from the panel */
+  --well:#12151a;       /* inset rows */
+  --edge:#2a2f38;       /* quiet one-pixel edges */
+  --ink:#eef1f5; --dim:#9ba4b1;
+  --ice:#7fc8ff;        /* links and the skill bar: ours since Black Glass */
+  --good:#6fd08c; --bad:#ff7d6b; --warn:#ffb454;
+  --o:#ff8040; --y:#ffe14a; --gr:#40bf40; --x:#7a7f86;
+  --q2:#1eff00;
+  font:14px/1.3 "Lato","Segoe UI",sans-serif;color:var(--ink);cursor:default;
+}
+.sc a{color:var(--ice);text-decoration:none}
+.sc a:hover{text-decoration:underline}
+.sc .dim{color:var(--dim)}
+.sc :focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+.coin{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 4px 0 1px;vertical-align:0}
+.coin.g{background:radial-gradient(circle at 35% 30%,#fff3b0,#e0a92a 60%,#8a5f10)}
+.coin.s{background:radial-gradient(circle at 35% 30%,#fff,#b9c0c8 60%,#6f757c)}
+.coin.c{background:radial-gradient(circle at 35% 30%,#ffd0a8,#c8793c 60%,#7a3f18)}
+.ico{flex:none;width:22px;height:22px;border-radius:4px;border:1px solid #3a404a;background:#20242b;display:grid;place-items:center;overflow:hidden}
+.ico svg{width:100%;height:100%;display:block}
+.ico.big{width:38px;height:38px;border-radius:7px}
+
+/* ---------- helper panel (draft width: 340) ---------- */
+.hp{width:340px;background:var(--night);border:1px solid var(--edge);border-radius:14px;padding:12px}
+.hp header{display:flex;align-items:center;gap:9px;padding:0 2px}
+.hp header .name{font-weight:700;font-size:17px;color:var(--ink)}
+.hp header .name:hover{color:var(--ice);text-decoration:none}
+.hp header .sk{font-size:15px;color:var(--dim);font-variant-numeric:tabular-nums}
+.hp header .sk b{color:var(--ink);font-weight:700}
+.hp header .x{margin-left:auto;width:24px;height:24px;border-radius:12px;border:1px solid var(--edge);background:transparent;color:var(--dim);font:700 13px "Lato",sans-serif;cursor:pointer}
+.hp header .x:hover{color:var(--ink);border-color:#56606d}
+.bar{position:relative;height:6px;border-radius:3px;background:#22262e;margin:10px 2px 4px;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--ice);border-radius:3px}
+.bar em{position:absolute;top:0;bottom:0;background:var(--o)}
+.barcap{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);padding:0 2px}
+.barcap b{color:var(--o);font-weight:700}
+
+.card{background:var(--card);border:1px solid var(--edge);border-radius:10px;padding:12px;margin-top:10px}
+.card>.lab{font-size:12.5px;font-weight:700;color:var(--dim);margin-bottom:8px}
+.make{display:flex;align-items:center;gap:10px}
+.make .n{flex:none;font-weight:900;font-size:30px;line-height:1;color:#fff;font-variant-numeric:tabular-nums}
+.make .n small{font-size:17px;font-weight:700;color:var(--dim);margin-left:2px}
+.make .what{min-width:0}
+.make .nm{display:block;font-size:17px;font-weight:700;line-height:1.2}
+.make .to{font-size:13px;color:var(--dim);margin-top:2px}
+.make .to b{color:var(--ink);font-weight:700}
+.chance{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:13px}
+.chance i{flex:none;width:9px;height:9px;border-radius:50%}
+.chance.o i{background:var(--o)} .chance.y i{background:var(--y)} .chance.gr i{background:var(--gr)}
+
+.need{margin-top:12px;border-top:1px solid var(--edge);padding-top:10px}
+.need>.lab{font-size:12.5px;font-weight:700;color:var(--dim);margin-bottom:6px}
+.mat{display:grid;grid-template-columns:22px 1fr auto;gap:2px 8px;align-items:center;padding:6px 8px;border-radius:7px;background:var(--well);margin-top:4px}
+.mat.short{box-shadow:inset 2px 0 0 var(--bad)}
+.mat .mn{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mat .src{grid-column:2 / 4;font-size:12.5px;line-height:1.35;color:var(--dim)}
+.tag{font-size:12.5px;font-weight:700;padding:1px 9px;border-radius:10px;border:1px solid;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag.ok{color:var(--good);border-color:rgba(111,208,140,.4);background:rgba(111,208,140,.08)}
+.tag.short{color:var(--bad);border-color:rgba(255,125,107,.5);background:rgba(255,125,107,.10)}
+
+.verdict{margin-top:10px;font-size:13.5px;line-height:1.4}
+.verdict.bad b{color:var(--bad)} .verdict.good b{color:var(--good)}
+.act{display:flex;align-items:center;gap:10px;margin-top:10px}
+.act span{font-size:13px;color:var(--dim)}
+.red{flex:none;min-width:120px;height:28px;padding:0 16px;border-radius:4px;border:1px solid #2a0705;cursor:pointer;
+  color:#ffd100;font:400 14px "Marcellus","Friz Quadrata TT",Georgia,serif;text-shadow:0 1px 0 #000;
+  background:linear-gradient(180deg,#a82219 0,#7d120c 46%,#5c0a07 54%,#700f0a 100%);
+  box-shadow:inset 0 1px 0 rgba(255,170,120,.5),inset 0 -1px 0 rgba(0,0,0,.55),inset 0 0 0 1px rgba(214,160,60,.22)}
+.red:hover{color:#fff3b0;background:linear-gradient(180deg,#c22a20 0,#93160f 46%,#6f0d09 54%,#84120d 100%)}
+.red[disabled]{color:#8d8474;background:#2a2422;border-color:#1a1614;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);cursor:default;text-shadow:none}
+
+.after{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.after .n{font-weight:900;font-size:17px;color:#fff}
+.after .n small{font-size:13px;font-weight:700;color:var(--dim)}
+.after .nm{font-weight:700;font-size:15px}
+.after .to{font-size:13px;color:var(--dim)}
+.hp footer{display:flex;justify-content:space-between;gap:10px;padding:10px 4px 0;font-size:13px;white-space:nowrap}
+.plain{margin-top:10px;font-size:13.5px;line-height:1.45;color:var(--ink)}
+.pillbtn{margin-top:10px;height:24px;padding:0 12px;border-radius:12px;border:1px solid #3a4250;background:#20242b;color:var(--ink);font:400 13px "Lato",sans-serif;cursor:pointer}
+.pillbtn:hover{border-color:#6b7685;background:#272c35}
+
+/* ---------- the helper as it is today, for comparison ---------- */
+.oldrim{width:300px;padding:1px;border-radius:11px;background:linear-gradient(135deg,#b4bec9 0,#3c424a 20%,#111317 50%,#474e57 80%,#c6cfd9 100%)}
+.old{padding:8px;border-radius:10px;background:#010102;color:#f2f4f7;font:13px/18px "Encode Sans Semi Condensed","Arial Narrow",sans-serif}
+.old .t{display:flex;align-items:center;gap:4px;height:22px}
+.old .t b{font-weight:400;color:#7fc8ff}
+.old .t span{margin-left:auto;display:flex;gap:4px}
+.old .t i{font-style:normal;width:26px;height:20px;border:1px solid rgba(255,255,255,.11);border-radius:10px;text-align:center;line-height:17px;color:#9aa3b0}
+.old .p{height:6px;margin:4px 0 8px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden}
+.old .p i{display:block;height:100%;width:94%;background:#9aa3b0}
+.old a{color:#7fc8ff;text-decoration:none}
+
+/* ---------- main window (real size: 880 x 580) ---------- */
+.win{width:880px;height:580px;background:var(--night);border:1px solid var(--edge);border-radius:14px;display:grid;grid-template:44px 1fr 34px / 168px 1fr;overflow:hidden}
+.win .tb{grid-column:1 / -1;display:flex;align-items:center;gap:10px;padding:0 10px 0 16px;border-bottom:1px solid var(--edge)}
+.win .tb .name{font-weight:700;font-size:16px}
+.win .tb .search{margin-left:auto;width:230px;height:26px;border-radius:13px;background:var(--well);border:1px solid var(--edge);color:var(--dim);display:flex;align-items:center;padding:0 12px;font-size:13px}
+.win .tb .x{width:24px;height:24px;border-radius:12px;border:1px solid var(--edge);background:transparent;color:var(--dim);font:700 13px "Lato",sans-serif;cursor:pointer}
+.win nav{padding:10px 8px;display:flex;flex-direction:column;gap:2px;border-right:1px solid var(--edge)}
+.win nav a{height:30px;line-height:30px;padding:0 12px;border-radius:8px;color:var(--dim);font-size:14px}
+.win nav a:hover{color:var(--ink);background:#171a20;text-decoration:none}
+.win nav a.sel{color:#fff;background:rgba(127,200,255,.15);font-weight:700}
+.win main{padding:12px 14px 0;overflow:hidden;display:flex;flex-direction:column;gap:10px}
+.win .head{display:flex;align-items:center;gap:10px}
+.win .head .title{font-size:21px;font-weight:700;display:flex;align-items:center;gap:10px}
+.win .head .pillbtn{margin-top:0}
+.win .head .fav{margin-left:auto}
+.win .card{margin-top:0}
+.sum{display:grid;grid-template-columns:1fr auto;gap:8px 20px;align-items:center}
+.sum .line{font-size:14px}
+.sum .line b{font-weight:700}
+.badge{display:inline-block;font-size:13px;font-weight:700;padding:2px 11px;border-radius:11px;border:1px solid rgba(255,125,107,.5);background:rgba(255,125,107,.10);color:var(--bad);margin-right:8px}
+.ruler{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--dim)}
+.ruler .track{position:relative;display:flex;height:6px;width:260px;border-radius:3px;overflow:hidden}
+.ruler .track i{display:block;height:100%}
+.ruler .o{background:var(--o);width:38%} .ruler .y{background:var(--y);width:19%} .ruler .gr{background:var(--gr);width:19%} .ruler .x{background:var(--x);width:24%}
+.ruler .wrap{position:relative}
+.ruler .me{position:absolute;top:-4px;left:22%;width:2px;height:14px;background:#fff;border-radius:1px}
+.ruler .ticks{display:flex;justify-content:space-between;width:260px;font-size:11.5px;color:var(--dim);margin-top:3px;font-variant-numeric:tabular-nums}
+.rows .mat{grid-template-columns:86px 22px 160px 1fr auto;gap:0 8px;padding:5px 8px;min-height:32px}
+.rows .mat .src{grid-column:auto;font-size:13.5px}
+.rows .mat .tag{justify-self:start;min-width:74px;text-align:center}
+.rows .mat .pillbtn{margin-top:0;height:22px;font-size:12.5px}
+.win .foot{grid-column:1 / -1;display:flex;align-items:center;gap:14px;padding:0 14px;border-top:1px solid var(--edge);font-size:13px;color:var(--dim)}
+.win .foot .r{margin-left:auto}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-spool" viewBox="0 0 20 20"><rect width="20" height="20" fill="#1b1830"/><rect x="5" y="3" width="10" height="3" rx="1" fill="#c9a36a"/><rect x="5" y="14" width="10" height="3" rx="1" fill="#c9a36a"/><rect x="6.5" y="6" width="7" height="8" fill="#8f7bd6"/><path d="M6.5 8h7M6.5 10h7M6.5 12h7" stroke="#6a58b0" stroke-width=".8"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 20 20"><rect width="20" height="20" fill="#14181f"/><path d="M4 6l9-2 3 2v9l-9 2-3-2z" fill="#5f8fd0"/><path d="M4 6l9-2 3 2-9 2z" fill="#9cc0ee"/><path d="M7 8v9" stroke="#3d6aa8" stroke-width="1"/></symbol>
+<symbol id="i-cloth" viewBox="0 0 20 20"><rect width="20" height="20" fill="#14181f"/><path d="M3 7c4-3 10-3 14 0l-2 8c-3-2-7-2-10 0z" fill="#7aa6dd"/><path d="M5 9c3-2 7-2 10 0" stroke="#cfe2f8" stroke-width="1" fill="none"/></symbol>
+<symbol id="i-silk" viewBox="0 0 20 20"><rect width="20" height="20" fill="#1a1617"/><path d="M4 6l9-2 3 2v9l-9 2-3-2z" fill="#d9d2c0"/><path d="M4 6l9-2 3 2-9 2z" fill="#f4efe2"/><path d="M7 8v9" stroke="#a9a08a" stroke-width="1"/></symbol>
+<symbol id="i-dye" viewBox="0 0 20 20"><rect width="20" height="20" fill="#1a1414"/><path d="M8 3h4v4l3 7a2 2 0 0 1-2 3H7a2 2 0 0 1-2-3l3-7z" fill="#d8d2c4"/><path d="M6.4 12h7.2l1 2.4a1.6 1.6 0 0 1-1.5 2.1H6.9a1.6 1.6 0 0 1-1.5-2.1z" fill="#c8382c"/></symbol>
+<symbol id="i-thread" viewBox="0 0 20 20"><rect width="20" height="20" fill="#16181a"/><circle cx="10" cy="10" r="5.5" fill="#e6e0d2"/><path d="M5.5 8.5c3 1 6 1 9 0M5 11c3 1 7 1 10 0" stroke="#b3ab98" stroke-width=".9" fill="none"/></symbol>
+<symbol id="i-shirt" viewBox="0 0 20 20"><rect width="20" height="20" fill="#1a1313"/><path d="M6 3l4 2 4-2 4 3-2 3-2-1v9H6V8L4 9 2 6z" fill="#c23a30"/><path d="M8 4l2 1 2-1-2 3z" fill="#f0c9a0"/></symbol>
+</defs></svg>
+
+<div class="top">
+  <h1>Design draft: soft cards</h1>
+  <p>A draft of the softer, roomier look from your screenshot, built in the Compendium's own colours and layout, with the wording rewritten so each line answers one question. Nothing in the addon has changed yet. The helper is first because it is what your screenshot shows; one page of the main window follows so you can see the same look carried across.</p>
+</div>
+
+<section class="part">
+  <h2>1 · The profession helper</h2>
+  <p>The first panel is the helper as it is in your game today, at the moment of your screenshot (Tailoring 141). The three after it are the draft, in the three situations the helper meets most.</p>
+  <div class="stage">
+
+    <div class="slot">
+      <h3>Today<small>what your screenshot shows</small></h3>
+      <div class="oldrim"><div class="old">
+        <div class="t"><b>Tailoring</b>&nbsp;141 / 150<span><i>?</i><i>x</i></span></div>
+        <div class="p"><i></i></div>
+        <div>Make 5 × <a href="#">Bolt of Mageweave</a></div>
+        <div>&nbsp;</div>
+        <div><a href="#">Next: 4 × Red Swashbuckler's Shirt</a> (146 → 150)</div>
+        <div><a href="#">Full path</a></div>
+      </div></div>
+    </div>
+
+    <div class="slot">
+      <h3>Draft: short on materials<small>the same moment, Tailoring 141</small></h3>
+      <div class="sc hp">
+        <header><span class="ico"><svg><use href="#i-spool"/></svg></span><a class="name" href="#">Tailoring</a><span class="sk"><b>141</b> / 150</span><button class="x" type="button" aria-label="Close">×</button></header>
+        <div class="bar"><i style="width:94%"></i><em style="left:94%;width:3.3%"></em></div>
+        <div class="barcap"><span>9 points to 150</span><span>this step: <b>+5</b></span></div>
+
+        <div class="card">
+          <div class="lab">Make now</div>
+          <div class="make">
+            <span class="n">5<small>×</small></span>
+            <span class="ico big"><svg><use href="#i-bolt"/></svg></span>
+            <span class="what"><a class="nm" href="#">Bolt of Mageweave</a><div class="to">takes Tailoring from <b>141</b> to <b>146</b></div></span>
+          </div>
+          <div class="chance o"><i></i>A skill point on every craft</div>
+          <div class="need">
+            <div class="lab">Materials for all 5</div>
+            <div class="mat short"><span class="ico"><svg><use href="#i-cloth"/></svg></span><a class="mn" href="#">Mageweave Cloth</a><span class="tag short">5 of 25</span>
+              <span class="src">Drops from <a href="#">Vilebranch Witch Doctor</a>, <a href="#">The Hinterlands</a></span></div>
+          </div>
+          <div class="verdict bad"><b>20 Mageweave Cloth short.</b> About 60<i class="coin s"></i>at the auction house.</div>
+          <div class="act"><button class="red" type="button">Craft 1</button><span>enough for 1 now</span></div>
+        </div>
+
+        <div class="card">
+          <div class="lab">After that</div>
+          <div class="after"><span class="n">4<small>×</small></span><a class="nm" href="#">Red Swashbuckler's Shirt</a><span class="to">146 to 150</span></div>
+        </div>
+        <footer><a href="#">See the whole path</a><span class="dim">auction house prices</span></footer>
+      </div>
+    </div>
+
+    <div class="slot">
+      <h3>Draft: ready to craft<small>five skill points later, Tailoring 146</small></h3>
+      <div class="sc hp">
+        <header><span class="ico"><svg><use href="#i-spool"/></svg></span><a class="name" href="#">Tailoring</a><span class="sk"><b>146</b> / 150</span><button class="x" type="button" aria-label="Close">×</button></header>
+        <div class="bar"><i style="width:97.3%"></i><em style="left:97.3%;width:2.7%"></em></div>
+        <div class="barcap"><span>4 points to 150</span><span>this step: <b>+4</b></span></div>
+
+        <div class="card">
+          <div class="lab">Make now</div>
+          <div class="make">
+            <span class="n">4<small>×</small></span>
+            <span class="ico big"><svg><use href="#i-shirt"/></svg></span>
+            <span class="what"><a class="nm" href="#">Red Swashbuckler's Shirt</a><div class="to">takes Tailoring from <b>146</b> to <b>150</b></div></span>
+          </div>
+          <div class="chance o"><i></i>A skill point on every craft</div>
+          <div class="need">
+            <div class="lab">Materials for all 4</div>
+            <div class="mat"><span class="ico"><svg><use href="#i-silk"/></svg></span><a class="mn" href="#">Bolt of Silk Cloth</a><span class="tag ok">14 of 12</span>
+              <span class="src">You make these: <a href="#">Bolt of Silk Cloth</a></span></div>
+            <div class="mat"><span class="ico"><svg><use href="#i-dye"/></svg></span><a class="mn" href="#">Red Dye</a><span class="tag ok">8 of 8</span>
+              <span class="src">Sold by <a href="#">Mallen Swain</a>, <a href="#">Tarren Mill</a> · 50<i class="coin c"></i>each</span></div>
+            <div class="mat"><span class="ico"><svg><use href="#i-thread"/></svg></span><a class="mn" href="#">Silken Thread</a><span class="tag ok">4 of 4</span>
+              <span class="src">Sold by <a href="#">Mallen Swain</a>, <a href="#">Tarren Mill</a> · 5<i class="coin s"></i>each</span></div>
+          </div>
+          <div class="verdict good"><b>You have everything</b> for all 4.</div>
+          <div class="act"><button class="red" type="button">Craft 4</button></div>
+        </div>
+
+        <div class="card">
+          <div class="lab">After that</div>
+          <div class="after"><span class="nm" style="font-weight:700">Visit a tailoring trainer</span><span class="to">to go past 150</span></div>
+        </div>
+        <footer><a href="#">See the whole path</a><span class="dim">auction house prices</span></footer>
+      </div>
+    </div>
+
+    <div class="slot">
+      <h3>Draft: nothing to craft<small>at the cap, Tailoring 150</small></h3>
+      <div class="sc hp">
+        <header><span class="ico"><svg><use href="#i-spool"/></svg></span><a class="name" href="#">Tailoring</a><span class="sk"><b>150</b> / 150</span><button class="x" type="button" aria-label="Close">×</button></header>
+        <div class="bar"><i style="width:100%"></i></div>
+        <div class="barcap"><span>at the cap</span><span></span></div>
+
+        <div class="card">
+          <div class="lab">Do this now</div>
+          <div class="make">
+            <span class="what"><span class="nm">Visit a tailoring trainer</span><div class="to">learn <b>Expert Tailoring</b> to go past 150</div></span>
+          </div>
+          <div class="plain">Nothing you craft gives skill until you do.</div>
+          <div class="need">
+            <div class="lab">Nearest trainer</div>
+            <div class="mat"><span class="ico"><svg><use href="#i-spool"/></svg></span><a class="mn" href="#">Josef Gregorian</a><span></span>
+              <span class="src"><a href="#">Undercity</a> · needs level 20</span></div>
+          </div>
+          <button class="pillbtn" type="button">Show on map</button>
+        </div>
+
+        <div class="card">
+          <div class="lab">After that</div>
+          <div class="after"><span class="n">6<small>×</small></span><a class="nm" href="#">Crimson Silk Belt</a><span class="to">150 to 156</span></div>
+        </div>
+        <footer><a href="#">See the whole path</a><span></span></footer>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section class="part">
+  <h2>2 · The same look on a page of the main window</h2>
+  <p>The recipe page, at the window's real size. Same structure as today; what changes is the surface (soft black, visible cards, no metal rim), the size of the text, and taller rows.</p>
+  <div class="stage">
+    <div class="slot">
+      <div class="sc win">
+        <div class="tb"><span class="name">Forever Compendium</span><div class="search">Search</div><button class="x" type="button" aria-label="Close">×</button></div>
+        <nav><a href="#">Suggested</a><a class="sel" href="#">Crafting</a><a href="#">Professions</a><a href="#">Dungeons</a><a href="#">Favourites</a><a href="#">Recent</a><a href="#">Settings</a></nav>
+        <main>
+          <div class="head"><button class="pillbtn" type="button">Back</button>
+            <div class="title"><span class="ico big" style="width:32px;height:32px"><svg><use href="#i-shirt"/></svg></span>Red Swashbuckler's Shirt</div>
+            <button class="pillbtn fav" type="button">Favourite</button></div>
+
+          <div class="card sum">
+            <div>
+              <div class="line"><span class="badge">1 material short</span><a href="#">Tailoring</a> recipe · makes 1 · <b>a skill point on every craft</b> until 150</div>
+              <div class="ruler" style="margin-top:10px"><span>your skill 146</span>
+                <span class="wrap"><span class="track"><i class="o"></i><i class="y"></i><i class="gr"></i><i class="x"></i></span><span class="me"></span>
+                <span class="ticks"><span>140</span><span>150</span><span>155</span><span>160</span><span></span></span></span></div>
+            </div>
+            <button class="red" type="button">Pin this recipe</button>
+          </div>
+
+          <div class="card rows">
+            <div class="lab">Materials for 1</div>
+            <div class="mat"><span class="tag ok">14 of 3</span><span class="ico"><svg><use href="#i-silk"/></svg></span><a class="mn" href="#">Bolt of Silk Cloth</a><span class="src">You make these: <a href="#">Bolt of Silk Cloth</a></span><span></span></div>
+            <div class="mat short"><span class="tag short">0 of 2</span><span class="ico"><svg><use href="#i-dye"/></svg></span><a class="mn" href="#">Red Dye</a><span class="src">Sold by <a href="#">Mallen Swain</a>, <a href="#">Tarren Mill</a> · 50<i class="coin c"></i>each</span><button class="pillbtn" type="button">Show on map</button></div>
+            <div class="mat"><span class="tag ok">4 of 1</span><span class="ico"><svg><use href="#i-thread"/></svg></span><a class="mn" href="#">Silken Thread</a><span class="src">Sold by <a href="#">Mallen Swain</a>, <a href="#">Tarren Mill</a> · 5<i class="coin s"></i>each</span><button class="pillbtn" type="button">Show on map</button></div>
+          </div>
+
+          <div class="card rows">
+            <div class="lab">How you learn it</div>
+            <div class="mat" style="grid-template-columns:1fr auto"><span class="src" style="color:var(--ink)">Taught by a trainer at Tailoring 140 · costs 7<i class="coin s"></i>50<i class="coin c"></i> · nearest: <a href="#">Josef Gregorian</a>, <a href="#">Undercity</a></span><button class="pillbtn" type="button">Show on map</button></div>
+          </div>
+
+          <div class="card rows">
+            <div class="lab">Cost</div>
+            <div class="mat" style="grid-template-columns:1fr"><span class="src" style="color:var(--ink)">Materials cost about 19<i class="coin s"></i>for one · sells to a vendor for 3<i class="coin s"></i>75<i class="coin c"></i></span></div>
+          </div>
+        </main>
+        <div class="foot"><span>Tarren Mill, Hillsbrad Foothills</span><span>Level 30</span><a href="#">Tailoring 146</a><span class="r">game data + ForeverDB</span><button class="pillbtn" type="button" style="margin-top:0">Wowhead</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="part">
+  <h2>What I decided, and why</h2>
+  <dl class="notes">
+    <h3>The look</h3>
+    <div><dt>Soft black with cards you can see</dt><dd>The panel is a solid soft black; cards sit one clear step lighter. Today's cards are almost the same black as the window, which is why the helper reads as one dark box.</dd></div>
+    <div><dt>The metal rim is gone</dt><dd>A quiet one-pixel edge and rounder corners instead. This undoes part of Black Glass, so say if you want the rim kept.</dd></div>
+    <div><dt>Bigger text in the game's own font</dt><dd>Names 17, body 14, nothing under 12.5. The draft uses the game's font, so the addon matches the rest of your interface; today it ships its own narrow font at 13. (This page shows a stand-in font.)</dd></div>
+    <div><dt>Our colours, not the other addon's</dt><dd>Ice blue for links and the skill bar, the same red, green and skill colours as now. The feel is borrowed; the layout, colours and wording are the Compendium's own.</dd></div>
+    <div><dt>One red button</dt><dd>Still the game's red button, still one per panel.</dd></div>
+    <div><dt>Helper 340 wide (was 300)</dt><dd>Room for bigger text and a material's source on one line.</dd></div>
+
+    <h3>Clearer than the panel in your screenshot</h3>
+    <div><dt>Counts start from where you are</dt><dd><span class="was">There: "Skill 130 - 145 · about 21 crafts" at skill 141.</span> Here: "5 ×" and "from 141 to 146": what is left, not the whole stretch.</dd></div>
+    <div><dt>One row per material, with numbers</dt><dd><span class="was">There: materials in a sentence, then "Not enough mats in your bags."</span> Here: each material has its own row, a have-of-need tag, and where it comes from.</dd></div>
+    <div><dt>The shortfall is named and priced</dt><dd>"20 Mageweave Cloth short. About 60 silver at the auction house."</dd></div>
+    <div><dt>Skill colours in words</dt><dd><span class="was">There: "yellow - skill-up most times".</span> Here: a coloured dot with "A skill point on every craft" (orange), "on most crafts" (yellow), "now and then" (green).</dd></div>
+    <div><dt>No second opinion in the middle</dt><dd><span class="was">There: a "recipe you know, live from your game" card with its own "guide step" line.</span> Here: one recipe to make now and one after it. Alternatives stay on the profession page.</dd></div>
+    <div><dt>The button says what it will do</dt><dd>"Craft 1" with "enough for 1 now" beside it; when you have everything, "Craft 4".</dd></div>
+    <div><dt>The skill bar shows this step</dt><dd>The orange end of the bar is what this step adds, with "this step: +5" under it.</dd></div>
+    <div><dt>Nothing is cut off</dt><dd>A line that does not fit wraps onto a second line instead of ending in "..."; a list longer than its card scrolls.</dd></div>
+    <div><dt>Materials are always shown</dt><dd>Today they hide behind the "?" button. In the draft that button is gone.</dd></div>
+  </dl>
+</section>
+
+</body>
+</html>
