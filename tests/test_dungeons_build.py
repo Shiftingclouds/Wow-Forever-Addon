@@ -97,3 +97,28 @@ def test_a_fixture_can_ask_for_one_dungeon():
 def test_byInstance_points_at_the_dungeon_key(built):
     index = dungeons.by_instance(built)
     assert index[36] == ["deadmines"]
+
+
+# The game's minimap pictures of a floor ---------------------------------------------------------
+
+def test_a_floor_carries_the_games_minimap_pictures_placed_on_its_map(built):
+    """Forever Dungeon Routes' table (MIT) names the game's own minimap pictures by file number
+    and where each lies on the 1002 x 668 floor map; no picture file is copied. Places are kept
+    as fractions of the map, so they scale with whatever size it is drawn at."""
+    parts = built["ragefire"]["floors"][0]["minimap"]
+    assert len(parts) == 13
+    assert parts[0] == [213057, 0.5464, 0.3469, 0.1732, 0.2599, 0, 1, 1, 1, 0, 0, 1, 0, 0]
+    assert all(len(p) == 14 and isinstance(p[0], int) for p in parts)
+
+
+def test_the_new_dungeons_the_game_has_no_map_of_get_minimap_pictures_too(built):
+    floor = built["ruinsoflordaeron"]["floors"][0]
+    assert floor.get("picture") is True and len(floor["minimap"]) > 3
+    for key in ("alcazprison", "blackmawhold", "drownedcity", "excavationsite", "hallofthanes", "kroldok",
+                "shapersterrace"):
+        assert built[key]["floors"][0].get("minimap"), key
+
+
+def test_a_floor_the_table_does_not_have_carries_none(built):
+    underbelly = built["dalaran"]["floors"][1]
+    assert underbelly["map"] == 1029592 and "minimap" not in underbelly, "The Underbelly"

@@ -7,7 +7,12 @@ keeps what the dungeon guide needs, in English only:
     dungeons[key] = {
       name, instance (GetInstanceInfo's ID), levels = [low, high],
       floors = [{map (uiMapID), name, yards = [width, height], picture = True when the game
-                 has no map of it}],
+                 has no map of it,
+                 minimap = the game's own minimap pictures of the floor, each
+                   [file number, x, y, width, height (fractions of the floor map, y downward),
+                    eight texture coordinates (upper left, lower left, upper right, lower right),
+                    draw level]; from Minimaps.lua, which names the game's files and holds no
+                    picture itself}],
       entrance = {map, x, y} (on the zone map),
       stops = bosses in route order: {kind "boss" | "optional" | "rare", name, floor, x, y,
               encounters = [ids], note, go = which way it is from the stop before},
@@ -24,6 +29,8 @@ from pathlib import Path
 import lupa.lua51 as lupa51
 
 FILES = ("Dungeons.lua", "DefaultRoutes.lua", "Encounters.lua", "Floors.lua", "Rooms.lua", "Entrances.lua")
+OPTIONAL_FILES = ("Minimaps.lua",)   # the pack is built without the minimap pictures when it is absent
+MAP_WIDTH, MAP_HEIGHT = 1002, 668    # the floor map the minimap pictures are placed on, in pixels
 PICTURE_FLOOR = 1_000_000          # floor ids from here up are pictures, not maps of the game
 WINDS = ("north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west")
 
@@ -32,7 +39,9 @@ def _load(vendor_dir):
     lua = lupa51.LuaRuntime(unpack_returned_tuples=True)
     loadstring = lua.eval("loadstring")
     root = lua.table()
-    for name in FILES:
+    for name in FILES + OPTIONAL_FILES:
+        if name in OPTIONAL_FILES and not (Path(vendor_dir) / name).exists():
+            continue
         chunk = loadstring((Path(vendor_dir) / name).read_text(encoding="utf-8"), "@" + name)
         if isinstance(chunk, tuple):
             raise RuntimeError(f"cannot compile {name}: {chunk[1]}")
@@ -52,6 +61,21 @@ def _yards(floor_info):
     if world is None:
         return None
     return [round(world[4] - world[2]), round(world[3] - world[1])]
+
+
+def _minimap(parts):
+    """The minimap pictures of one floor, placed by fractions of the floor map."""
+    out = []
+    for part in _seq(parts):
+        v = _seq(part)
+        if len(v) != 14:
+            continue
+        out.append([int(v[0]),
+                    round(v[1] / MAP_WIDTH, 4), round(v[2] / MAP_HEIGHT, 4),
+                    round(v[3] / MAP_WIDTH, 4), round(v[4] / MAP_HEIGHT, 4),
+                    *[int(c) if float(c).is_integer() else round(c, 4) for c in v[5:13]],
+                    int(v[13])])
+    return out
 
 
 def _go(prev, stop, floors):
@@ -92,6 +116,9 @@ def assemble(vendor_dir, only=None):
                 floor["yards"] = yards
             if fid >= PICTURE_FLOOR:
                 floor["picture"] = True
+            minimap = _minimap(root.MinimapArt[fid]) if root.MinimapArt is not None else []
+            if minimap:
+                floor["minimap"] = minimap
             floors.append(floor)
             by_id[fid] = floor
         route = root.DefaultRoutes[key]

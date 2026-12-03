@@ -176,13 +176,55 @@ def test_without_the_position_layer_the_guide_still_works_and_says_so(dg):
     assert "1 / 6 bosses" in texts(dg, g)
 
 
-def test_a_floor_the_game_has_no_map_of_shows_the_route_on_a_plain_card(dg):
+def shown_minis(m):
+    return [t for t in m.minis.values() if t.IsShown(t)]
+
+
+def test_with_the_games_map_art_no_minimap_picture_is_drawn(dg):
+    m = enter(dg).map
+    assert shown_minis(m) == []
+
+
+def test_without_map_art_the_games_minimap_pictures_make_the_map(dg):
+    """Owner (2026-12-02): "there is no map and there are only lines for dungeons"."""
     dg.lua.execute("UIStub.mapArt[291] = nil")
     m = enter(dg).map
+    parts = list(dg.ns.Data.dungeons.deadmines.floors[1].minimap.values())
+    minis = shown_minis(m)
+    assert len(minis) == len(parts) > 3
     assert [t for t in m.tiles.values() if t.IsShown(t)] == []
+    first, part = minis[0], list(parts[0].values())
+    w, h = m.GetWidth(m), m.GetHeight(m)
+    assert first.texture == part[0], "the game's own file, by number"
+    assert first.GetLeft(first) - m.GetLeft(m) == pytest.approx(part[1] * w)
+    assert m.GetTop(m) - first.GetTop(first) == pytest.approx(part[2] * h)
+    assert (first.GetWidth(first), first.GetHeight(first)) == (pytest.approx(part[3] * w), pytest.approx(part[4] * h))
+    assert list(first.texCoord.values()) == part[5:13]
+    assert len([ln for ln in m.lines.values() if ln.IsShown(ln)]) > 10, "the route is drawn over it"
+    assert m.position.IsShown(m.position) and m.position.uiMap == 291, "the game still knows this floor"
+    assert not m.where.IsShown(m.where)
+
+
+def test_a_new_dungeons_floor_shows_minimap_pictures_but_cannot_show_where_you_are(dg):
+    dg.ns.UI.EnsureData()                        # the data addon loads on demand
+    floor = dg.ns.Data.dungeons.deadmines.floors[1]
+    floor.picture = True                         # as the nine dungeons new in WoW: Forever are
+    m = enter(dg).map
+    assert len(shown_minis(m)) > 3
+    assert m.position is None or not m.position.IsShown(m.position)
+    assert m.where.GetText(m.where) == "The game cannot show where you are on this floor: follow the steps."
+    assert m.where.IsShown(m.where)
+
+
+def test_a_floor_with_no_picture_of_any_kind_shows_the_route_on_a_plain_card(dg):
+    dg.ns.UI.EnsureData()
+    floor = dg.ns.Data.dungeons.deadmines.floors[1]
+    floor.picture, floor.minimap = True, None
+    m = enter(dg).map
+    assert [t for t in m.tiles.values() if t.IsShown(t)] == [] and shown_minis(m) == []
     assert len([ln for ln in m.lines.values() if ln.IsShown(ln)]) > 10
     assert m.position is None or not m.position.IsShown(m.position)
-    assert m.where.IsShown(m.where)
+    assert m.where.IsShown(m.where) and "only the route is drawn" in m.where.GetText(m.where)
 
 
 def test_finishing_the_dungeon(dg):

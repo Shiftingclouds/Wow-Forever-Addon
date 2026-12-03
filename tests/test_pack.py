@@ -193,3 +193,12 @@ def test_real_pack_carries_the_flight_points_and_their_connections():
     assert "Stormwind - Auberdine" in {link.name for link in links}, "a boat WoW: Forever has and Classic had not"
     for link in links:
         assert link.c in (1414, 1415) and link.tc in (1414, 1415) and link.side in ("A", "H", "B")
+
+
+@pytest.mark.skipif(not PACK.is_dir(), reason="ForeverCompendium_Data has not been built")
+def test_real_pack_gives_the_new_dungeons_a_map_from_the_games_minimap_pictures():
+    d, count = _real_pack()
+    ruins = d["dungeons"].ruinsoflordaeron.floors[1]
+    assert ruins.picture is True and count(ruins.minimap) > 3
+    part = ruins.minimap[1]
+    assert count(part) == 14 and isinstance(part[1], int), "a file number of the game, not a picture of ours"

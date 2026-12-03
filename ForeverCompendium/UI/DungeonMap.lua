@@ -3,6 +3,11 @@ local ADDON, ns = ...
 -- A dungeon floor drawn as a map: the game's own map art, the route, the
 -- bosses as numbered markers, and where the player and the group stand.
 --
+-- Where the game has no map art for a floor (the dungeons new in WoW: Forever
+-- have none), the map is made of the game's minimap pictures of it instead:
+-- the data pack says which of the game's files they are and where each lies
+-- (a table from Forever Dungeon Routes, MIT licence; no picture is shipped).
+--
 -- An addon cannot read the player's position inside a dungeon. The game can
 -- draw it, though: a "UnitPositionFrame" is a map layer of the game's own
 -- that shows units where they stand on a given map. One is laid exactly over
@@ -21,6 +26,7 @@ local DOT = "Interface\\WorldMap\\WorldMapPartyIcon"   -- a round marker, not a 
 local PLAYER_SIZE, GROUP_SIZE, MARKER = 18, 12, 16
 local NO_MAP = "The game has no map picture of this floor: only the route is drawn, and your position cannot be shown."
 local NO_LAYER = "The game will not draw your position here: follow the steps."
+local NO_POSITION = "The game cannot show where you are on this floor: follow the steps."
 
 local function floorInfo(view, floor)
     for i = 1, #view.floors do
@@ -52,6 +58,33 @@ local function drawArt(m, art)
     end
     for i = count + 1, #m.tiles do m.tiles[i]:Hide() end
     m.card:SetShown(art == nil)   -- a plain card behind the route when there is no art
+end
+
+-- The game's minimap pictures of the floor, each placed by fractions of the
+-- map: { file, x, y, width, height, eight texture coordinates, draw level }.
+-- Higher parts of a building are drawn over lower ones.
+local function drawMinimap(m, parts)
+    local count = 0
+    if parts then
+        local w, h = m:GetWidth(), m:GetHeight()
+        for i = 1, #parts do
+            local p, t = parts[i], m.minis[i]
+            if not t then
+                t = m:CreateTexture(nil, "BACKGROUND")
+                m.minis[i] = t
+            end
+            -- clear beyond the picture's own edges, where it is turned
+            t:SetTexture(p[1], "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE", "TRILINEAR")
+            t:SetTexCoord(p[6], p[7], p[8], p[9], p[10], p[11], p[12], p[13])
+            t:SetDrawLayer("BACKGROUND", math.max(-8, math.min(7, p[14] or 0)))
+            t:ClearAllPoints()
+            t:SetPoint("TOPLEFT", m, "TOPLEFT", p[2] * w, -p[3] * h)
+            t:SetSize(p[4] * w, p[5] * h)
+            t:Show()
+            count = i
+        end
+    end
+    for i = count + 1, #m.minis do m.minis[i]:Hide() end
 end
 
 -- The route lines of this floor: the main route bright, side paths dim.
@@ -195,22 +228,27 @@ end
 local function draw(m, view, floor)
     m.floor = floor
     local info = floorInfo(view, floor)
-    local art = info and not info.picture and ns.Game.MapArt(floor) or nil
+    -- a "picture" floor is one the game has no map of at all: no art, and no
+    -- map the game could draw a position on
+    local known = info and not info.picture
+    local art = known and ns.Game.MapArt(floor) or nil
+    local minimap = not art and info and info.minimap or nil
     drawArt(m, art)
+    drawMinimap(m, minimap)
     drawRoute(m, view, floor)
     drawStops(m, view, floor)
     local shown = false
-    if art then
+    if known then
         shown = drawPosition(m, floor)
     elseif m.position then
         m.position:Hide()
     end
-    m.where:SetText(art and NO_LAYER or NO_MAP)
+    m.where:SetText(known and NO_LAYER or (minimap and NO_POSITION or NO_MAP))
     m.where:SetShown(not shown)
 end
 
 -- A map `width` wide (its height follows). Methods: Draw(view, floor).
--- Fields: floor, tiles, lines, markers, position (the game's layer, or nil),
+-- Fields: floor, tiles, minis (minimap pictures), lines, markers, position (the game's layer, or nil),
 -- where (the line shown when the position cannot be drawn).
 function Map.Create(parent, width)
     local W, S = ns.Widgets, ns.Theme.space
@@ -220,7 +258,7 @@ function Map.Create(parent, width)
     m.card = CreateFrame("Frame", nil, m)
     m.card:SetAllPoints(m)
     m.card.shape = W.Rounded(m.card, "card", "panel", "edgeTop")
-    m.tiles, m.lines, m.markers = {}, {}, {}
+    m.tiles, m.minis, m.lines, m.markers = {}, {}, {}, {}
     m.where = W.Text(m, "", true)
     W.Font(m.where, "body", "small")
     m.where:SetPoint("BOTTOMLEFT", m, "BOTTOMLEFT", S.s, S.xs)

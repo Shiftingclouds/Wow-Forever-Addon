@@ -158,8 +158,10 @@ def test_a_marker_on_the_map_says_which_boss_it_is_when_pointed_at(win):
     assert not tip.IsShown(tip)
 
 
-def test_a_floor_without_art_says_plainly_that_only_the_route_is_drawn(win):
-    win.UI.Open("dungeon", "deadmines")           # the stub has no map art unless a test gives it
+def test_a_floor_without_any_picture_says_plainly_that_only_the_route_is_drawn(win):
+    floor = win.ns.Data.dungeons.deadmines.floors[1]
+    floor.picture, floor.minimap = True, None    # neither a game map nor minimap pictures
+    win.UI.Open("dungeon", "deadmines")
     m = win.UI.PageFrame("dungeon").map
     assert m.where.IsShown(m.where)
     assert m.where.GetText(m.where) == ("The game has no map picture of this floor: only the route is drawn, "
