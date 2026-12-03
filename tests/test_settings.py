@@ -144,7 +144,7 @@ def test_reset_buttons(ui):
     b = button(ui, page, "Reset helper position")
     b.Click(b)
     assert ui.ns.DB().helperPos is None
-    b = button(ui, page, "Reset window position")
+    b = button(ui, page, "Reset window position and size")
     b.Click(b)
     assert ui.ns.DB().window.x is None and ui.ns.DB().window.y is None
     point = ui.ns.UI.frame.points[1]

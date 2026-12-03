@@ -16,9 +16,10 @@ local Map = {}
 UI.DungeonMap = Map
 
 local ASPECT = 668 / 1002                       -- height / width of every floor map
+Map.ASPECT = ASPECT
 local DOT = "Interface\\WorldMap\\WorldMapPartyIcon"   -- a round marker, not a pointing arrow
 local PLAYER_SIZE, GROUP_SIZE, MARKER = 18, 12, 16
-local NO_MAP = "The game has no map of this floor, so your position cannot be shown: follow the steps."
+local NO_MAP = "The game has no map picture of this floor: only the route is drawn, and your position cannot be shown."
 local NO_LAYER = "The game will not draw your position here: follow the steps."
 
 local function floorInfo(view, floor)
@@ -80,6 +81,26 @@ local function drawRoute(m, view, floor)
     for i = used + 1, #m.lines do m.lines[i]:Hide() end
 end
 
+-- Pointing at a marker names its boss and gives the tip from the step list.
+local function showStep(k)
+    local tip, step = _G.GameTooltip, k.step
+    if not (tip and step) then return end
+    local W = ns.Widgets
+    local r, g, b = W.Color("text")
+    tip:SetOwner(k, "ANCHOR_RIGHT")
+    tip:SetText(step.index .. ". " .. (step.name or ""), r, g, b)
+    if step.note then
+        r, g, b = W.Color("textDim")
+        tip:AddLine(step.note, r, g, b, true)
+    end
+    tip:Show()
+end
+
+local function hideStep(k)
+    local tip = _G.GameTooltip
+    if tip and tip:IsOwned(k) then tip:Hide() end
+end
+
 local function buildMarker(m)
     local W = ns.Widgets
     local k = CreateFrame("Frame", nil, m)
@@ -88,6 +109,9 @@ local function buildMarker(m)
     k.label = W.Text(k, "")
     W.Font(k.label, "strong", "small")
     k.label:SetPoint("CENTER", k, "CENTER", 0, 0)
+    k:EnableMouse(true)
+    k:SetScript("OnEnter", showStep)
+    k:SetScript("OnLeave", hideStep)
     return k
 end
 
@@ -106,6 +130,7 @@ local function drawStops(m, view, floor)
                 m.markers[used] = k
             end
             k.done, k.target = step.done, step.index == view.target
+            k.step = step
             k.label:SetText(tostring(step.index))
             if k.done then
                 k.shape:Color("bg", "okLine")
@@ -202,5 +227,9 @@ function Map.Create(parent, width)
     m.where:SetPoint("BOTTOMRIGHT", m, "BOTTOMRIGHT", -S.s, S.xs)
     m.where:SetWordWrap(true)
     m.Draw = draw
+    -- Another width (the height follows); the caller draws again afterwards.
+    function m:Resize(newWidth)
+        self:SetSize(newWidth, newWidth * ASPECT)
+    end
     return m
 end

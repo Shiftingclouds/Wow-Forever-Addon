@@ -136,7 +136,7 @@ UI.RegisterPage("settings", {
         -- resets
         heading = section(f, "RESET", under, S.l)
         f.resets = {
-            W.Button(f, "Reset window position", function() UI.ResetPosition() end),
+            W.Button(f, "Reset window position and size", function() UI.ResetPosition() end),
             W.Button(f, "Reset helper position", function()
                 ns.DB().helperPos = nil
                 if UI.Helper then UI.Helper.Refresh() end

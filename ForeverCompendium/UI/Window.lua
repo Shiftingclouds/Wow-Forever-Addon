@@ -77,10 +77,23 @@ local function savedWindow()
     return db.window
 end
 
+-- The window is never smaller than the size it was designed at, and never
+-- bigger than the screen.
+local function clampSize(w, h)
+    local T = ns.Theme
+    local scale = math.min(math.max(tonumber(savedWindow().scale) or 1, MIN_SCALE), MAX_SCALE)
+    local maxW = math.max(T.window.width, UIParent:GetWidth() / scale)
+    local maxH = math.max(T.window.height, UIParent:GetHeight() / scale)
+    w = math.min(math.max(tonumber(w) or T.window.width, T.window.width), maxW)
+    h = math.min(math.max(tonumber(h) or T.window.height, T.window.height), maxH)
+    return math.floor(w + 0.5), math.floor(h + 0.5)
+end
+
 local function restorePosition()
     local saved = savedWindow()
     local scale = tonumber(saved.scale)
     if scale then frame:SetScale(math.min(math.max(scale, MIN_SCALE), MAX_SCALE)) end
+    frame:SetSize(clampSize(saved.w, saved.h))
     frame:ClearAllPoints()
     local x, y = tonumber(saved.x), tonumber(saved.y)
     if x and y then
@@ -127,11 +140,25 @@ function UI.SetScale(scale)
     for other in pairs(scaled) do other:SetScale(scale) end
 end
 
--- Forget where the window was dragged: back to the middle of the screen.
+-- Make the window w by h (kept between its first size and the screen's),
+-- remember it, and lay the open page out again for the new room.
+function UI.SetWindowSize(w, h)
+    local saved = savedWindow()
+    saved.w, saved.h = clampSize(w, h)
+    if not frame then return end
+    restorePosition()
+    UI.Refresh()
+end
+
+-- Forget where the window was dragged and how big it was made: back to the
+-- middle of the screen at its first size.
 function UI.ResetPosition()
     local saved = savedWindow()
-    saved.x, saved.y = nil, nil
-    if frame then restorePosition() end
+    saved.x, saved.y, saved.w, saved.h = nil, nil, nil, nil
+    if frame then
+        restorePosition()
+        UI.Refresh()
+    end
 end
 
 -- Data ------------------------------------------------------------------------
@@ -313,6 +340,11 @@ local function build()
     frame = CreateFrame("Frame", "ForeverCompendiumFrame", UIParent)
     frame.shape = W.Rounded(frame, "window", "bg")   -- solid black inside the metal rim
     frame:SetSize(T.window.width, T.window.height)
+    -- the corner grip resizes it; the game keeps it inside these bounds while dragging
+    frame:SetResizable(true)
+    if frame.SetResizeBounds then
+        frame:SetResizeBounds(T.window.width, T.window.height, UIParent:GetWidth(), UIParent:GetHeight())
+    end
     frame:SetFrameStrata("HIGH")
     frame:SetToplevel(true)
     frame:SetClampedToScreen(true)
@@ -429,7 +461,7 @@ local function build()
     UI.wowheadButton = W.Button(status, "Wowhead", function()
         if currentURL then UI.GiveAddress(currentURL) end
     end)
-    UI.wowheadButton:SetPoint("RIGHT", status, "RIGHT", 0, 0)
+    UI.wowheadButton:SetPoint("RIGHT", status, "RIGHT", -S.s, 0)   -- clear of the corner grip
     UI.strip = UI.Strip.Create(status)
     UI.strip:SetPoint("LEFT", status, "LEFT", 0, 0)
     UI.strip:SetPoint("RIGHT", UI.wowheadButton, "LEFT", -S.s, 0)
@@ -445,6 +477,42 @@ local function build()
     UI.message:SetPoint("TOPRIGHT", content, "TOPRIGHT", 0, 0)
     UI.message:SetWordWrap(true)
     UI.message:Hide()
+
+    -- the grip in the bottom right corner: drag it to resize the window
+    local grip = CreateFrame("Frame", nil, frame)
+    grip:SetSize(L.grip, L.grip)
+    grip:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -S.xs, S.xs)   -- inside the rounded corner
+    grip:SetFrameLevel(frame:GetFrameLevel() + 20)
+    grip:EnableMouse(true)
+    grip.lines = {}
+    for i = 1, 3 do
+        local line = grip:CreateLine(nil, "OVERLAY")
+        local d = i * L.grip / 4
+        line:SetStartPoint("BOTTOMRIGHT", grip, -d, 2)
+        line:SetEndPoint("BOTTOMRIGHT", grip, -2, d)
+        line:SetThickness(1)
+        W.LineColor(line, "textDim")
+        grip.lines[i] = line
+    end
+    grip:SetScript("OnEnter", function(self)
+        for _, line in ipairs(self.lines) do W.LineColor(line, "text") end
+    end)
+    grip:SetScript("OnLeave", function(self)
+        for _, line in ipairs(self.lines) do W.LineColor(line, "textDim") end
+    end)
+    grip:SetScript("OnMouseDown", function(_, button)
+        if button ~= "LeftButton" then return end
+        UI.sizing = true
+        frame:StartSizing("BOTTOMRIGHT")
+    end)
+    grip:SetScript("OnMouseUp", function()
+        frame:StopMovingOrSizing()
+        UI.sizing = false
+        local w, h = frame:GetWidth(), frame:GetHeight()
+        savePosition()
+        UI.SetWindowSize(w, h)
+    end)
+    UI.sizeGrip = grip
 
     frame:SetScript("OnHide", function()
         UI.searchBox:ClearFocus()

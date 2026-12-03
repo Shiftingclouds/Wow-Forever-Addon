@@ -54,6 +54,22 @@ local function stepRows(view)
     return rows
 end
 
+-- The map takes just under half the page's width when the window has been
+-- made bigger, as long as it still fits under the header; the steps take the
+-- rest. At the window's first size it is MAP_WIDTH wide.
+local MAP_WIDTH, MAP_SHARE = 330, 0.47
+
+local function layout(f)
+    local S, L = ns.Theme.space, ns.Theme.layout
+    local room = f:GetHeight() - L.pageHeader - L.button - 2 * S.s
+    local width = math.min(f:GetWidth() * MAP_SHARE, room / UI.DungeonMap.ASPECT)
+    width = math.floor(math.max(MAP_WIDTH, width))
+    f.map:Resize(width)
+    f.list:ClearAllPoints()
+    f.list:SetPoint("TOPLEFT", f.header, "BOTTOMLEFT", 0, 0)
+    f.list:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -(width + S.m), 0)
+end
+
 local function drawMap(f)
     local view = f.view
     local floor = view.floors[f.floorIndex] or view.floors[1]
@@ -72,12 +88,9 @@ UI.RegisterPage("dungeon", {
         f.mapButton = W.MapButton(f.header)   -- the entrance, on the world map
         f.mapButton:SetPoint("TOPRIGHT", f.header, "TOPRIGHT", -S.s, -L.cardPad)
         -- the steps on the left, the map on the right
-        local mapWidth = 330
-        f.map = UI.DungeonMap.Create(f, mapWidth)
+        f.map = UI.DungeonMap.Create(f, MAP_WIDTH)
         f.map:SetPoint("TOPRIGHT", f.header, "BOTTOMRIGHT", 0, -(L.button + 2 * S.s))
-        f.list:ClearAllPoints()
-        f.list:SetPoint("TOPLEFT", f.header, "BOTTOMLEFT", 0, 0)
-        f.list:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -(mapWidth + S.m), 0)
+        layout(f)
         f.floorChips = {}
         f.floorIndex = 1
         return f
@@ -94,6 +107,7 @@ UI.RegisterPage("dungeon", {
         local rec = ns.Dungeon.Get(id)
         local S = ns.Theme.space
         f.view = view
+        layout(f)
         if f.shownID ~= id then
             -- another dungeon starts on the floor of its next stop
             f.floorIndex = 1

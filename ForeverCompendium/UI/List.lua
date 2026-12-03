@@ -255,6 +255,55 @@ local function fillEntryRow(row, item, index)
     end
 end
 
+-- A line of text as the lines that fit maxWidth, broken between words; the
+-- lines after the first keep the first one's indent. widthOf(text) measures. A
+-- word wider than a line gets a line to itself; maxWidth 0 (a list not laid
+-- out yet) leaves the text whole.
+function List.WrapText(text, maxWidth, widthOf)
+    text = text or ""
+    if not maxWidth or maxWidth <= 0 or widthOf(text) <= maxWidth then return { text } end
+    local indent, body = text:match("^(%s*)(.*)$")
+    local lines, line = {}, nil
+    for word in body:gmatch("%S+") do
+        local longer = line and (line .. " " .. word) or (indent .. word)
+        if line and widthOf(longer) > maxWidth then
+            lines[#lines + 1] = line
+            line = indent .. word
+        else
+            line = longer
+        end
+    end
+    lines[#lines + 1] = line or text
+    return lines
+end
+
+-- The items as they are drawn: a text item too long for one row becomes
+-- several rows, so nothing is cut off. Every other item is kept as it is.
+local function wrapped(list, items)
+    local space = ns.Theme.space
+    local room = list:GetWidth() - (ns.Theme.layout.scrollBar + space.xs) - 2 * space.s - 2
+    local measure = list.measure
+    local function widthOf(text)
+        measure:SetText(text)
+        return ns.Widgets.TextWidth(measure)
+    end
+    local out = {}
+    for i = 1, #items do
+        local item = items[i]
+        if item.kind == "text" and room > 0 then
+            local lines = List.WrapText(item.text, room, widthOf)
+            if #lines == 1 then
+                out[#out + 1] = item
+            else
+                for j = 1, #lines do out[#out + 1] = { kind = "text", text = lines[j] } end
+            end
+        else
+            out[#out + 1] = item
+        end
+    end
+    return out
+end
+
 -- Which part of a card each item is: a heading opens a card ("top"), the
 -- items under it are its "mid" rows and the last one its "bottom". Items
 -- before the first heading are in no card.
@@ -274,11 +323,27 @@ end
 
 function List.Entries(parent)
     local list = List.Create(parent, ns.Theme.rowHeight, buildEntryRow, fillEntryRow)
+    -- measures text in the rows' own font; never shown
+    list.measure = ns.Widgets.Text(list, "", true)
+    list.measure:Hide()
     local setItems = list.SetItems
     function list:SetItems(items)
-        self.segments = cardSegments(items or {})
-        setItems(self, items)
+        self.source = items or {}
+        self.wrapWidth = self:GetWidth()
+        local drawn = wrapped(self, self.source)
+        self.segments = cardSegments(drawn)
+        setItems(self, drawn)
     end
+    -- a new width wraps the text anew; a new height only shows more rows.
+    -- While the window's grip is being dragged the text waits: wrapping
+    -- measures every line, and the page is laid out again on letting go.
+    list:SetScript("OnSizeChanged", function(self)
+        if self.source and self.wrapWidth ~= self:GetWidth() and not (ns.UI and ns.UI.sizing) then
+            self:SetItems(self.source)
+        else
+            self:Refresh()
+        end
+    end)
     return list
 end
 

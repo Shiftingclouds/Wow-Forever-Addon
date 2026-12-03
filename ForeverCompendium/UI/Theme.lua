@@ -58,7 +58,7 @@ ns.Theme = {
         hoverCard = 320, itemCol = 200, numbersCol = 130, professionCol = 110, numberCell = 36, strip = 20,
         divider = 1, card = 52, helper = 300, helperRows = 6, tag = 18, tagWidth = 54,
         cardGap = 6, cardPad = 6, missEdge = 2, ruler = 150, rulerTail = 15, rulerBar = 4,
-        rulerMark = 2, navButton = 26, progress = 6,
+        rulerMark = 2, navButton = 26, progress = 6, grip = 14,
     },
     texture = {
         -- the images under Art\ are drawn by tools/fc_tools/art.py; the minimap ones are Blizzard art by file ID

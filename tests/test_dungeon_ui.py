@@ -208,9 +208,13 @@ def test_a_dungeon_page_lists_every_step_and_shows_the_map(dg):
     UI.Open("dungeon", "deadmines")
     f = UI.PageFrame("dungeon")
     shown = texts(dg, f)
-    for t in ("1. Rhahk'Zor", "3. Sneed's Shredder", "   Destroy the Shredder, then kill Sneed when he jumps out",
-              "7. Cookie (optional)", "2. Miner Johnson (rare)", "BOSSES, IN ORDER"):
+    for t in ("1. Rhahk'Zor", "3. Sneed's Shredder", "2. Miner Johnson (rare)", "BOSSES, IN ORDER"):
         assert t in shown, (t, shown)
+    # a long tip is wrapped over rows (tests/test_wrap_and_resize.py), so the last steps are
+    # further down the list, which scrolls; the list holds all of it
+    listed = [i.text for i in f.list["items"].values() if i.kind == "text"]
+    assert "7. Cookie (optional)" in listed
+    assert "Destroy the Shredder, then kill Sneed when he jumps out" in " ".join(t.strip() for t in listed)
     assert f.map.floor == 291 and len(shown_markers(f.map)) == 4
     assert [c.label.GetText(c.label) for c in f.floorChips.values() if c.IsShown(c)] == ["Deadmines", "Ironclad Cove"]
     chip = f.floorChips[2]

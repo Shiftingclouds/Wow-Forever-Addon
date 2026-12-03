@@ -313,7 +313,10 @@ function Frame:SetClampRectInsets(...) self.clampInsets = { ... } end
 function Frame:SetMovable(on) self.movable = on end
 function Frame:SetDontSavePosition(on) self.dontSave = on end
 function Frame:StartMoving() self.moving = true end
-function Frame:StopMovingOrSizing() self.moving = false end
+function Frame:StopMovingOrSizing() self.moving, self.sizing = false, nil end
+function Frame:SetResizable(on) self.resizable = on end
+function Frame:SetResizeBounds(minW, minH, maxW, maxH) self.resizeBounds = { minW, minH, maxW, maxH } end
+function Frame:StartSizing(point) self.sizing = point or "BOTTOMRIGHT" end
 function Frame:SetFrameStrata(s) self.strata = s end
 function Frame:GetFrameStrata() return self.strata or "MEDIUM" end
 function Frame:SetFrameLevel(l) self.level = l end
