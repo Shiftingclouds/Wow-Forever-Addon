@@ -1,6 +1,57 @@
 # Design Memory
 
-The look of Forever Compendium, chosen by the owner on 2026-11-29. Reference page: `design/mockups/chosen-look.html`. Build plan: `DESIGN_PLAN.md`.
+Two looks, both chosen by the owner:
+
+- **Night Sky** (2026-12-21) is the direction from now on. It is designed for the Suggested page and the window around it, and not built yet. Reference page: `design/mockups/suggested/index.html`. Build plan: `DESIGN_PLAN.md`.
+- **Black Glass** (2026-11-29) is what the addon shows today, and still rules every page not yet moved. Reference page: `design/mockups/chosen-look.html`. Build plan: `docs/superpowers/plans/2026-11-29-black-glass-look.md`.
+
+Where they disagree, Night Sky wins on the pages it covers.
+
+## Night Sky
+
+### Tone
+
+- **Adjectives:** starry, storybook, colourful, roomy, playful.
+- **Owner's words:** "Love the star background"; small letters "more mystical but still readable"; edges that move "like LED lights do when set to rainbow".
+- **Wanted now, though Black Glass forbids them:** star-field backgrounds, rainbow edges, glows, moving colours, star-filled title lettering, a painting that rises out of its card.
+- **Still avoid:** art hanging outside the window; the hero painting or icons in grey at rest; flashing; text set straight on a bright picture; copying another addon.
+
+### Layout
+
+- **Density:** comfortable. Window 960 by 680; big picture tiles rather than rows.
+- **Order:** the one thing that matters now on top, professions below it, then Favourites and Recent.
+- **In a dungeon the map comes first,** and the sections below fold up. One button brings them back.
+- **Corners:** card 10, button 10, tile 8; search box, Close, tags and small buttons fully round.
+
+### Lettering
+
+- **Titles and headings:** Almendra Bold, 20 to 36.
+- **Everything else:** Philosopher, 13 to 16 (21 for the numbers in the bottom strip). Never smaller than 13.
+- **The addon's name** is filled with stars and has a pale edge.
+- **Menu headings** (Explore, Library) shimmer slowly.
+
+### Colour
+
+- Night violet and blue over near-black `#05040a`; text `#f5f3fc`, dim `#b9b5d3`, links `#c3c9ff`, accent `#b3abff`.
+- **Main button:** violet with a pale edge and white text, one per page. It replaces the red one: "the colors need to match the overall vibe now".
+- **Missing:** rose tag with hollow stars and words ("Need 2 more"). **Have:** a filled gold star.
+- **Rainbow:** `#ff6f9c #ffab5e #ffe27a #7fe6a4 #6cc0ff #b48bff`, for edges and pointed-at icons only.
+
+### Movement
+
+- **Icons:** full colour at rest. Pointed at, a rainbow rolls across them in waves and spills out as a glow: 1.1 s in the menu ("perfect speed"), 1.5 s on larger icons.
+- **Edges:** the top card's edge always runs. Others run only when pointed at; a tile's edge is the boldest.
+- **Large paintings** only fade from colour to colour (2.4 s).
+- **Every movement** can be switched off in Settings.
+
+### Where things go
+
+- The data source line belongs in Settings, not under the menu.
+- The bottom strip should catch the eye: a picture and a colour for each entry.
+
+# Black Glass
+
+The rules below describe the pages not yet moved to Night Sky.
 
 ## Brand Tone
 
@@ -55,9 +106,10 @@ The values below are the Black Glass theme, the base. Four more themes (Warcraft
 
 ## Accessibility Rules
 
-- **Contrast:** body text about 19:1 on the background; nothing below 7:1.
+- **Contrast:** body text about 19:1 on the background; nothing below 7:1. In Night Sky, nothing below 4.5:1.
 - **Colour plus words:** red and green never carry meaning alone; the numbers or words are always there.
 - **Hover:** every clickable thing changes under the mouse.
+- **No flashing:** colours may move, but smoothly. Asked for strobing icons, the owner settled on a fast fade, then on rolling waves.
 - **Overflow:** cut with an ellipsis, never overlap.
 
 ## Repo Conventions

@@ -1,164 +1,149 @@
-# Design Implementation Plan: Forever Compendium look ("Black Glass")
+# Design Implementation Plan: the Suggested page ("Night Sky")
 
-> **Status (2026-11-29): built.** Every step below is done except where the ledger records a ruling: `docs/superpowers/ledgers/2026-11-29-black-glass-ledger.md`. Not yet seen in the game.
+> **Status (2026-12-21): design chosen, nothing built.** The earlier plan, for the Black Glass look, is kept in `docs/superpowers/plans/2026-11-29-black-glass-look.md`.
 
 ## Summary
 
-- **Scope:** the whole addon's look: the Compendium window, every page, the hover card, and the profession helper panel.
-- **Target:** `ForeverCompendium/UI/` (all files), `design/tokens.json`, `ForeverCompendium/UI/Theme.lua`.
-- **Winner:** Variant G from the design lab on 2026-11-29 (the layout of E, redrawn in black glass), then darkened twice at the owner's request.
-- **Reference:** `design/mockups/chosen-look.html`. Open it in a browser; it shows the recipe page, the helper panel, a profession page, and the small pieces at real size. Where this plan and that page disagree, the page wins.
+- **Scope:** the Suggested page and the window around it (title bar, menu, bottom strip). Other pages keep their layout for now.
+- **Target:** `ForeverCompendium/UI/Pages/Home.lua`, `UI/Window.lua`, `UI/Strip.lua`, `UI/Widgets.lua`, `UI/DungeonMap.lua`, `UI/Theme.lua`, `design/tokens.json`.
+- **Winner:** F, the owner's mix of A (stars, menu bars), B (rainbow on hover), C (big pictures) and E (painting rising out of its card), refined over four rounds.
+- **Reference:** `design/mockups/suggested/index.html`. Open it in a browser. Sizes, colours and speeds are in `look.css` there; where this plan and that page disagree, the page wins.
 - **What the owner asked for, in their words:**
-  - "B slate, but I would like a more sleek metallic black glass feel to it"
-  - "the red raised buttons with gold text is nice in their ui"
-  - "I like the clear color coding and mat tracking"
-  - "darker still, it has a gradient where it gets lighter, instead use a metallic or glass finish on top of a very dark black"
-  - "the glassy glint looks too fake just looks like lines. but the dark is better"
-- **Problems this fixes (owner's list):** too cluttered, unclear what matters, looks generic, hard to read. Density stays compact.
+  - "Love the star background"; "I love how big the icons are"
+  - "I want the compendium to always be in color"
+  - the trim should "shift and move like LED lights do when set to rainbow, they move along the edges"
+  - "I would like the rainbow to roll over the icon, in waves, instead of the whole thing shifting as a whole"
+  - "The dungeon page should on its main already show the map youre in, and the below sections should shrink down to make room for it. With the ability to expand them back."
+  - small letters "more mystical but still readable"
 
-### The look in one paragraph
+## Before building
 
-A flat, solid, near-pure black window. No gradients across the surface and nothing drawn over it. The finish comes only from edges: a brushed-metal rim around each panel, a bright hairline under the title bar, and the top edge of each card and plain button catching the light. Content sits in rounded cards outlined in thin pale lines. Ice-blue links. Have/need counts are rounded tags, green when you have enough and red when you are short, at the start of every material row. The one main action on a screen (Pin, Craft) is the game's own red raised button with gold text; every other button is plain dark glass.
+1. **Join the two versions.** The installed addon is newer than this repository, and its source is uncommitted. Commit that work and bring it here first. Every file named below means the newer version.
+2. **Try the two risky effects in the game** (step 1 below). Everything else is ordinary drawing.
 
-### Rejected along the way (do not bring back)
+## Implementation steps
 
-- Any gradient that makes the background lighter toward one side.
-- See-through window background. The owner chose solid black over translucency.
-- A diagonal glint or reflection drawn across the surface.
-- Gradient lettering and coloured glows.
-- The glossy two-tone steel title bar from variants A to E.
-- The red button on everything (variant D). It is for the main action only.
+### 1. Prove the moving colours (throwaway test, never released)
 
-## Design Tokens
+One frame with one painted icon, one item icon and one card edge, checked in the game by the owner.
 
-Colours below are given as hex and as the 0..1 values `tokens.json` uses. "White N%" means `{1, 1, 1, N/100}` drawn over the black.
+- **Rainbow rolling over an icon.** Cut the icon into about 12 upright slices with `SetTexCoord`. Draw each slice with `SetDesaturated(true)` and `SetGradient("HORIZONTAL", colourA, colourB)` (two `CreateColor` values), and move the colours along the slices in `OnUpdate`. Fade the slices in over the full-colour icon at 80%.
+  - The mock-up's wave is tilted. Slices give an upright wave; that is acceptable.
+  - Vertex colours can only darken. If the result is dull, add a second copy with `SetBlendMode("ADD")` at low strength.
+- **Glow.** A soft, blurred silhouette of each painted icon, made in advance, drawn behind it and coloured the same way. All item icons share one soft square.
+- **Running trim.** A rainbow strip picture whose size is a power of two, loaded with `"REPEAT"` wrapping. One texture per edge; slide its texture coordinates so the colours travel clockwise. The upright edges use the eight-value `SetTexCoord` to turn the strip. Corners are small rounded pieces tinted to match the strip where they meet it.
+- **If either fails:** tint the whole icon through the rainbow smoothly, or give the edge a still rainbow. Show the owner before going on.
 
-| Token | Value | 0..1 | Use |
-|---|---|---|---|
-| `bg` | `#010102`, solid | `0.004, 0.004, 0.008, 1.0` | window, helper, hover card |
-| `card` | white 2.2% | `1, 1, 1, 0.022` | fill of cards |
-| `border` | white 11% | `1, 1, 1, 0.11` | card outline, dividers |
-| `edgeTop` | white 26% | `1, 1, 1, 0.26` | top edge of cards |
-| `text` | `#f2f4f7` | `0.949, 0.957, 0.969, 1` | body text |
-| `textDim` | `#9aa3b0` | `0.604, 0.639, 0.690, 1` | secondary text, section headings |
-| `accent` (links) | `#7fc8ff` | `0.498, 0.784, 1.0, 1` | links, selected outline, skill bar |
-| `selected` | accent 15% | `0.498, 0.784, 1.0, 0.15` | selected menu item |
-| `good` | `#6fd08c` | `0.435, 0.816, 0.549, 1` | enough |
-| `bad` | `#ff7d6b` | `1.0, 0.490, 0.420, 1` | short, missing |
-| `warn` | `#ffb454` | `1.0, 0.706, 0.329, 1` | cautions |
-| `btn` / `btnBorder` | white 7% / white 17% | | plain button at rest |
-| `btnHover` / `btnBorderHover` | white 14% / white 32% | | plain button under the mouse |
-| `btnTop` | white 16% | | 1px highlight on a plain button's top edge |
-| `orange` `yellow` `green` `grey` | `#ff8040` `#ffe14a` `#40bf40` `#7a7f86` | | skill-up colours (unchanged meaning) |
-| `rim` stops | `#b4bec9`, `#3c424a`, `#111317`, `#474e57`, `#c6cfd9` | | metal rim, corner to corner at 135 degrees |
-| `hairline` | white 6% at the ends, white 42% in the middle | | line under the title bar |
+### 2. Pictures and fonts
 
-Tags (the have/need counts and the "N materials short" badge):
+- [ ] `tools/fc_tools/night.py` (new) writes `ForeverCompendium/Art/Night/`: two star-field skies (from `design/mockups/suggested/art/make-sky.mjs`), the title "Forever Compendium" as one picture with star-filled letters, the rainbow strip, corner pieces, the glows, filled and hollow stars.
+  - Use the subfolder. `art.py` deletes any `.tga` directly in `Art/` that it did not make.
+- [ ] Re-export `valley` at 1024 by 512: at 192 high, the present 512 by 256 has little to spare on larger window sizes. The painted icons are 64 wide, enough for the 56 shown.
+- [ ] Add Almendra Bold, Philosopher Regular and Philosopher Bold, with both licence texts, to `ForeverCompendium/Fonts/`.
+- [ ] New files need a full game restart, not `/reload`.
 
-- Enough: text `good`, outline `good` at 40%, fill `good` at 8%.
-- Short: text `bad`, outline `bad` at 50%, fill `bad` at 10%.
+### 3. Theme
 
-Missing-material row: a 2px `bad` edge on the left, and a fill that runs from `bad` at 9% to nothing at 60% of the row width.
+- [ ] Add a sixth theme, **Night Sky**, to `design/tokens.json` and `UI/Theme.lua` together, and make it the default. Switch existing players to it once; a later choice in Settings sticks.
+- [ ] Skies, trims, glows and the shimmer belong to Night Sky only. The other five themes get the new layout in their own colours. High Contrast stays free of pictures behind text.
+- [ ] Languages the new fonts do not cover fall back to the game's font through `Widgets.Font`, as now. Philosopher also covers Russian, so Russian needs the fallback for headings only.
 
-Sizes: body 13, small 12, section heading 12 in capitals, page title 22, helper item name 15. Row height 26 (24 where the reference shows a tighter list). Radii: window 11, card 8, tag and small button 10, plain button 5, icon 3. Window stays 880 by 580; helper stays 300 wide.
+| Token | Value | Use |
+|---|---|---|
+| `bg` | `#05040a` | window |
+| `panel` | `#0b0a13` | cards without a sky |
+| `text` / `textDim` | `#f5f3fc` / `#b9b5d3` | |
+| `accent` | `#b3abff` | progress, focus |
+| link | `#c3c9ff` | names |
+| `border` | `#2a2650`; lists `#37317a`, tiles `#3b3580` | |
+| main button | `#8054f0` to `#5227c4`, edge `#d5c6ff`, white text | one per page |
+| missing tag | text `#ffb3c8`, edge `#ff7fa3`, fill `#38102a` | "Need 2 more" |
+| missing name | `#ffe9b0` | "Red Dye" |
+| star: have / lack | `#ffe08a` filled / `#ff8fae` hollow, dashed | |
+| rainbow | `#ff6f9c #ffab5e #ffe27a #7fe6a4 #6cc0ff #b48bff` | trims |
 
-Fonts: Encode Sans Semi Condensed (body) and Encode Sans Condensed (headings), both under the SIL Open Font Licence, bundled with the addon. Fall back to the game's own font on clients whose language those files do not cover.
+Sizes: window 960 by 680, title bar 50, menu 188, bottom strip 46, card corners 10. Text 13 to 15. Titles 36 (zone), 31 (dungeon), 28 (recipe); headings 20 to 22.
 
-Item quality colours are the game's and do not change.
+### 4. Shared pieces (`UI/Widgets.lua`)
 
-## Files to Change
+- [ ] `Widgets.GlowIcon(parent, size, beat)`: full colour at rest, rolling rainbow and glow while its row, card or button is pointed at. Beat: 1.1 s in the menu, 1.5 s elsewhere.
+- [ ] `Widgets.Trim(frame, thickness, always)`: the running edge. 2 px on the top card, always running; 3 px on a pointed-at tile; 2 px on cards and menu bars.
+- [ ] `Widgets.MainButton`: the violet button. `RedButton` stays for pages not yet moved to this look.
+- [ ] `Widgets.NeedTag`: hollow stars (at most three) and "Need N more".
+- [ ] `Widgets.Tile`: picture, name (two lines at most), kind.
+- [ ] One shared clock drives every effect and stops when nothing visible is moving.
 
-- [ ] `design/tokens.json` and `ForeverCompendium/UI/Theme.lua`: new colours, sizes, radii, font paths, texture paths. Set `"chosen": "black glass (2026-11-29)"`. These two must stay identical; `tests/test_theme.py` checks it.
-- [ ] `tools/fc_tools/art.py` (new): draws the handful of small images the look needs and writes them as TGA files into `ForeverCompendium/Art/`. No hand-made art files.
-- [ ] `ForeverCompendium/Art/` (new, generated): rounded fill, rounded outline, rounded outline with bright top edge, metal rim, tag shape.
-- [ ] `ForeverCompendium/Fonts/` (new): the two font families and `OFL.txt`.
-- [ ] `ForeverCompendium/UI/Widgets.lua`: rounded panels, cards, tags, the red button, the metal rim, the skill ruler; plain buttons and small buttons restyled.
-- [ ] `ForeverCompendium/UI/Window.lua`: rim, title bar with hairline, rounded menu highlight, where-you-are strip moved to the bottom.
-- [ ] `ForeverCompendium/UI/Strip.lua`, `UI/SuggestRow.lua`: strip becomes the bottom status bar; the suggestion buttons show on the Suggested page only.
-- [ ] `ForeverCompendium/UI/List.lua`: rows inside cards, the tag column, the missing-row edge, section headings in capitals.
-- [ ] `ForeverCompendium/UI/Pages/Recipe.lua`, `Profession.lua`, `Crafting.lua`, `Home.lua`, `Item.lua`, `Npc.lua`, `Zone.lua`: each page regrouped into cards.
-- [ ] `ForeverCompendium/UI/HoverCard.lua`: solid black with the rim.
-- [ ] `ForeverCompendium/UI/ProfessionHelper.lua`: the panel as shown in the reference.
-- [ ] `tests/lua/uistub.lua`: the new widget methods the look uses, per widget type.
-- [ ] `tests/test_theme.py`, `tests/test_ui_smoke.py`, new `tests/test_art.py` and widget tests.
-- [ ] `tools/fc_tools/deploy.py`: confirm `Art/` and `Fonts/` are copied.
-- [ ] `README.md`, `ForeverCompendium/LICENSES/`: credit and licence for the fonts.
-- [ ] `docs/checklists/project-1-acceptance.md`: add the look checks from "Testing" below.
+### 5. The window (`UI/Window.lua`, `UI/Strip.lua`)
 
-## Implementation Steps
+- [ ] Default and smallest size become 960 by 680 (from 880 by 580). Check that 110% and 125% still fit the owner's screen; if not, limit the size to the screen.
+- [ ] Title picture, round search box and round Close button. The thin rainbow under the title runs only while the title bar is pointed at.
+- [ ] Menu entries become star-field bars with 32 px icons. The selected bar is brighter, has a rainbow edge and a small star.
+- [ ] "Explore" and "Library" in title lettering, coloured letter by letter with colour codes, one slow pass every 5 s.
+- [ ] Bottom strip: a picture, name and number for the place, level and each profession, each in its own colour.
+- [ ] Move the data source line (`Recipes.Footer`) from under the menu to the foot of Settings.
 
-Each step ends with the full test suite passing (`.venv\Scripts\python.exe -m pytest -q`).
+### 6. The page (`UI/Pages/Home.lua`)
 
-1. **Tokens.** Add the tokens above to `design/tokens.json` and mirror them in `UI/Theme.lua`. Extend `tests/test_theme.py` to cover the new groups (radii, tag colours, texture and font paths). Nothing looks different yet except colours.
-2. **Art generator.** Write `fc_tools/art.py` with one function per image, producing 32-bit uncompressed TGA: a white rounded rectangle (fill), a 1px rounded outline, the same outline with a brighter top edge baked in, a tag shape, and the metal rim with its five-stop gradient baked in. White images are tinted in the game with the token colours, so one image serves every colour. Test that each file exists, has the expected size, and has transparent corners.
-3. **Rounded drawing in `Widgets`.** Add `Widgets.Rounded(frame, fillName, outlineName, radiusName)` using nine-slice textures (`Texture:SetTextureSliceMargins`), so one small image stretches to any size without distorting its corners. Add `Widgets.Rim(frame)`. Keep `Widgets.Backdrop` and `Widgets.Fill` working so pages can move over one at a time. Add the new methods to the UI stub.
-4. **Fonts.** Bundle the fonts, point the font tokens at them, and make `Widgets.Font` fall back to the game font if the file fails to load or the client language is not Latin-script.
-5. **Buttons.** Restyle `Widgets.Button` (plain glass, 5 radius, top highlight, hover state) and `Widgets.Chip` (rounded, 10 radius). Add `Widgets.RedButton(parent, text, onClick)` built on the game's `UIPanelButtonTemplate`. Use it for Pin/Unpin on the recipe page and Craft in the helper, nowhere else.
-6. **Tags and badges.** Add `Widgets.Tag(parent)` with `:SetCount(have, need)` choosing the enough or short colours, and `Widgets.Badge(parent, text, kind)`. Fixed width so a column of tags lines up.
-7. **Cards and rows.** Add `Widgets.Card(parent, headingText)`. In `List.lua`, let a list be split into cards, each with its capital-letter heading; add the tag column at the start of material rows; add the missing-row edge and fill.
-8. **Skill ruler.** Add `Widgets.SkillRuler(parent)` with `:Set(orange, yellow, green, grey, skill)`: four coloured segments scaled to their ranges, the threshold number above each, and a white marker at the player's skill. It replaces the row of four coloured numbers.
-9. **Window.** Apply the rim and solid background, the capital-letter title, the hairline, the rounded search box, and the rounded menu highlight. Move the where-you-are strip to a status bar along the bottom with the Wowhead button at its right end. Show the suggestion buttons on the Suggested page only.
-10. **Recipe page.** Summary card (badge, profession link, makes N, skill ruler, red Pin button), "You need" card (tag, icon, name, source, Show on map), "How you learn it" card (learn line, cost line).
-11. **Profession page.** Summary card (skill, progress bar, view buttons with the chosen one outlined in blue), then cards for next steps, shopping list (with tags), and trainers.
-12. **Remaining pages** (Home, Crafting, Item, Npc, Zone, search results): the same cards and rows. No new design is needed; follow the two pages above.
-13. **Hover card and helper panel.** Hover card: solid black, rim, same text sizes. Helper: progress bar, "Make now", item, tag, hint line, red Craft button, "?" button, "Next" line.
-14. **Deploy and check in the game.** Run `fc_tools.deploy`, then the look checks below.
+- [ ] **Top card, in a zone:** zone name, how many materials are here with up to three links, "Nearby farms" and "Zone guide". The painting stands 37 px above the card and stays inside the window. Pointed at, its edge fades through the colours in 2.4 s; it never flashes.
+- [ ] **Top card, recipe pinned:** item, name, "Pinned: making 4", a star per material. Below it the next thing to get: its picture, name in title lettering, the need tag, then seller, zone and price, each with a small picture. The main button keeps its present labels (Show on map, How to make, Find farms, View recipe, View item).
+- [ ] **Profession cards:** 56 px picture, name, skill, what to make next, progress bar. Take the next step from `ProfessionView.Steps`, which the profession helper also uses, so the two agree.
+- [ ] **Favourites and Recent:** tiles, three across and two down at the smallest size, more when the window is larger. "View all" opens the rest.
+- [ ] Hint line "Choose a recipe and pin it...": only in a zone with nothing pinned.
 
-## Component API
+### 7. The map on top, in a dungeon (`Home.lua`, `UI/DungeonMap.lua`)
 
-New in `Widgets`:
+- [ ] Use the existing `DungeonMap`. Add **cropping**: find the box around the floor's pictures, route and stops, add a margin, and scale that to the card. The route, the stops and the game's position layer must all use the same crop.
+- [ ] Use the top-down floor pictures here when the data pack has them. `DungeonMap` prefers the game's drawn map today, and that is not what the owner chose.
+- [ ] Heading: dungeon and floor, then the next instruction in one line. Buttons: "Full guide" (main; today's "Dungeon map") and "I'm lost".
+- [ ] The next boss is gold with "Next:" before its name; others are violet with their number.
+- [ ] Professions fold to 48 px bars, Favourites and Recent to rows of small pictures that show their name when pointed at. The button on the card's lower edge reads "Show the sections below" or "Bigger map". Remember the choice; start with the big map.
+- [ ] The player's dot is drawn only by the game. Where it cannot be, keep the present sentence and never guess.
 
-- `Rounded(frame, fillName, outlineName, radiusName)`: rounded fill and outline tinted from tokens.
-- `Rim(frame)`: the metal rim.
-- `Card(parent, headingText) -> frame`: `frame.body` is where rows go; `frame:SetHeading(text)`.
-- `Tag(parent) -> frame`: `:SetCount(have, need)`, `:SetKind("ok" | "short")`.
-- `Badge(parent, text, kind) -> frame`.
-- `RedButton(parent, text, onClick) -> button`: `:SetText`, `:SetEnabled`.
-- `SkillRuler(parent) -> frame`: `:Set(orange, yellow, green, grey, skill)`.
+### 8. Settings
 
-Unchanged signatures, new drawing: `Button`, `Chip`, `Panel`, `Heading`, `Text`, `Icon`, `LinkText`, `ItemButton`, `MapButton`.
+- [ ] Add "Moving colours: on / off". Off stops every effect in this plan and leaves still colours.
+- [ ] Add the data source line.
 
-State and events: none new. Pages keep refreshing through the existing paths (bag changes, recipe learned, profession window opened).
+### 9. Records
 
-## Required UI States
+- [ ] `README.md`: the look, the new fonts and their licences (`tests/test_credits.py` checks this). It also still says dungeons and travel routes are not built.
+- [ ] `CREATIVE_DIRECTION.md`: replace the solid black ground, the red button and the ice blue with the rules in `DESIGN_MEMORY.md`.
 
-- **Hover:** plain and small buttons brighten (fill white 14%, outline white 32%); links underline or brighten; rows do not change.
-- **Selected:** menu item gets the blue 15% rounded highlight and white text; a chosen view button gets a blue outline and blue text.
-- **Disabled:** red button uses the game's own disabled look; plain button drops to dim text and a white 8% outline.
-- **Empty:** a card with nothing in it shows one dim line ("Nothing to buy", "No source recorded yet") rather than disappearing, so the page does not jump.
-- **Loading:** an item whose name has not arrived shows its dim placeholder in the same row height; the tag still shows the count.
-- **Short / enough:** tags and the missing-row edge as specified above.
-- **Error:** unchanged. An addon error prints once in chat.
+## Decided by the builder, for the owner to overrule
 
-## Accessibility Checklist
+- **Inside a dungeon the map wins over a pinned recipe.** The pin comes back on leaving, and the bottom strip still shows what it needs. (Today the pin wins everywhere.)
+- Night Sky is a theme, so the older looks stay available.
+- A switch to turn the moving colours off.
 
-- [ ] Contrast on the black: body text about 19:1, dim text about 8:1, links about 11:1, red and green tag text above 8:1.
-- [ ] Colour is never the only signal: every tag carries its numbers ("0 / 2"), and the badge says "2 materials short" in words.
-- [ ] Nothing smaller than 12 point.
-- [ ] Every clickable thing is at least 20 high and shows a hover change.
-- [ ] Text that does not fit is cut with an ellipsis, never overlapped.
-- [ ] Works at the game's UI scale settings from 0.64 to 1.0 without the rim or rounded corners breaking up.
+## Required states
 
-## Testing Checklist
+- **Nothing saved:** the empty lists keep their sentence and button ("Browse recipes", "Find a farm") on the star field.
+- **All materials ready:** every star filled, "All materials are in your bags", no need tag.
+- **Many materials:** up to eight stars; beyond that the bar and the count only.
+- **Three professions:** three narrower cards in one row.
+- **A dungeon without floors in the data pack:** the zone-style card with the gate painting.
+- **A place with no known materials:** "Find a farming spot", as now.
+- **Data addon missing:** the present message, no top card.
+- **Item picture still loading:** the present placeholder; it must not glow.
 
-- [ ] `tests/test_theme.py`: `tokens.json` and `Theme.lua` match, including the new groups.
-- [ ] `tests/test_art.py`: every generated image exists, has the right size, and has transparent corners.
-- [ ] Widget tests under the strict UI stub: `Tag:SetCount` picks the right kind; `SkillRuler:Set` places the marker; `RedButton` is used only by Pin and Craft.
-- [ ] `tests/test_ui_smoke.py`: every page builds and refreshes with the new widgets.
-- [ ] Full suite green (476 tests today, plus the new ones).
-- [ ] In the game, added to the acceptance checklist:
-  - [ ] Rounded corners and the rim are crisp, not blurry or stretched, at your UI scale.
-  - [ ] The fonts load (text is the narrow sans, not the game's serif).
-  - [ ] The red Pin and Craft buttons look and click like the game's own.
-  - [ ] The window is solid black with no lighter patch anywhere.
-  - [ ] Tags line up in a column and stay readable over a missing row's red fill.
+## Accessibility checklist
 
-## Things only the game can settle
+- [ ] No text under 13. Lowest contrast in the mock-up is 4.7:1 (white on the violet button); keep it at 4.5 or more.
+- [ ] Missing and ready always carry words or numbers and a different star shape, not colour alone.
+- [ ] Nothing flashes: colours move smoothly, and the large painting only fades.
+- [ ] Every effect stops with "Moving colours: off".
+- [ ] Every folded picture shows its name when pointed at.
 
-- **Nine-slice textures.** `SetTextureSliceMargins` is in the mainline API that Forever uses; confirm it draws the corners cleanly. If not, fall back to four corner pieces and four edges per panel.
-- **TGA loading.** Confirm the generated TGA files load. If they do not, convert them to BLP in the generator.
-- **Font coverage.** Confirm the bundled fonts show every character the game data uses, such as accented creature names.
-- **Letter spacing.** The reference spaces out the capital-letter headings slightly. The game cannot do that; plain capitals are acceptable.
+## Testing checklist
+
+- [ ] Existing tests that will need new expectations: `test_wrap_and_resize`, `test_pinned_crafting`, `test_field_guide`, `test_painted_art`, `test_dungeon_ui`, `test_look`, `test_themes`, `test_theme`, `test_ui_smoke`, `test_credits`.
+- [ ] New tests: the four situations; nothing outside its card at 960 by 680 and at a large size; cropping puts the route, stops and pictures in the same place; the fold button and its memory; effects stop when hidden or switched off.
+- [ ] `tests/lua/uistub.lua` needs `SetGradient`; it has none today.
+- [ ] In the game: both effects, the frame rate with the window open, the fonts, the painting above its card, the position dot on a cropped map, window sizes 90% to 125%.
+
+## Not to be added to the repository
+
+The floor picture seen during the design was put together from the game's own files. The addon only refers to those files by number; never commit copies. The kept mock-up shows the route without it.
 
 ---
 
