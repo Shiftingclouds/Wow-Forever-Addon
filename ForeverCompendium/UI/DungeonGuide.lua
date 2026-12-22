@@ -20,6 +20,22 @@ local COMPLETE = "Dungeon complete."
 
 local frame
 local dismissed = false
+local recovering, selected
+
+local function clock()
+    return GetTime and GetTime() or 0
+end
+
+local function choose(index)
+    selected = index
+    frame.legIndex = 1
+    Guide.Refresh()
+end
+
+local function closeRecovery()
+    recovering, selected = nil, nil
+    Guide.Refresh()
+end
 
 local function enabled()
     return ns.DB().dungeonGuide ~= false
@@ -79,13 +95,14 @@ local function build()
     end)
     frame.close = W.Chip(frame, "x", function()
         dismissed = true
+        recovering, selected = nil, nil
         frame:Hide()
     end)
     frame.progress = small(W.Text(frame, "", true), "textDim")
     frame.room = small(W.Text(frame, "", true), "textDim")
     frame.last = small(W.Text(frame, "", true), "textDim")
     frame.next = W.Heading(frame, "")
-    frame.next:SetWordWrap(false)
+    frame.next:SetWordWrap(true)
     frame.go = W.Text(frame, "")
     frame.go:SetWordWrap(true)
     frame.tip = small(W.Text(frame, ""), "warn")
@@ -93,6 +110,29 @@ local function build()
     frame.map = UI.DungeonMap.Create(frame, L.helper - 2 * S.s)
     frame.nextButton = W.RedButton(frame, "Done, next step", function() ns.Dungeon.Next() end)
     frame.backButton = W.Button(frame, "Back", function() ns.Dungeon.Back() end)
+    frame.lost = W.Chip(frame, "I'm lost", function() Guide.Lost() end)
+    frame.previous = W.Button(frame, "<", function() choose(frame.recovery.previous) end)
+    frame.following = W.Button(frame, ">", function() choose(frame.recovery.following) end)
+    frame.here = W.RedButton(frame, "I'm here", function()
+        local r = frame.recovery
+        if r.trail and #r.trail > 1 then
+            frame.legIndex = frame.legIndex % #r.trail + 1
+            Guide.Refresh()
+        elseif r.matched and r.goalIndex and r.goalIndex ~= r.selected then
+            choose(r.goalIndex)
+        elseif r.matched then
+            closeRecovery()
+        else
+            frame.legIndex = 1
+            ns.Dungeon.Locate(recovering, r.selected)
+        end
+    end)
+    frame.resume = W.Button(frame, "Resume", closeRecovery)
+    frame.reference = small(W.Text(frame, ""), "accent")
+    frame.goal = small(W.Text(frame, ""), "text")
+    frame.map.onMarker = function(index)
+        if recovering then choose(index) end
+    end
 end
 
 -- Anchor a full-width text at y (from the top); returns the y below it.
@@ -108,7 +148,8 @@ local function line(region, y, text, lines)
     region:SetPoint("TOPLEFT", frame, "TOPLEFT", S.s, y)
     region:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -S.s, y)
     region:Show()
-    return y - (lines or 1) * L.line
+    local height = math.max((lines or 1) * L.line, region:GetStringHeight() + S.xs)
+    return y - height
 end
 
 -- Long text wraps; leave room for two lines past this many characters.
@@ -116,16 +157,98 @@ local function linesFor(text)
     return (text and #text > 44) and 2 or 1
 end
 
+local function drawRecovery(view, help, y)
+    local S, L = ns.Theme.space, ns.Theme.layout
+    local choice = help.choice
+    frame.legIndex = help.trail and help.trail[frame.legIndex] and frame.legIndex or 1
+    local leg = help.trail and help.trail[frame.legIndex]
+    local intro = help.matched and "Starting landmark" or "Match a landmark"
+    y = line(frame.progress, y, intro .. "  " .. help.selected .. " / " .. help.count)
+    local room = view.room and ((view.roomCurrent and "Room  " or "Last room  ") .. view.room)
+    y = line(frame.room, y, room or "No room name recorded")
+    local kill = help.confirmed and ("Last confirmed kill  " .. help.confirmed.name) or "No confirmed kill yet"
+    y = line(frame.last, y, kill, linesFor(kill)) - S.xs
+    local title = (choice.stop and (choice.stop .. ". ") or "") .. choice.name
+    y = line(frame.next, y, title, #title > 32 and 2 or 1)
+    local level = choice.level
+    if choice.stop and choice.name ~= view.steps[choice.stop].name then
+        level = level .. "  /  " .. view.steps[choice.stop].name
+    end
+    if leg and #help.trail > 1 then
+        level = "Map " .. frame.legIndex .. "/" .. #help.trail .. "   " .. leg.name
+    end
+    y = line(frame.reference, y, level, linesFor(level))
+    y = line(frame.go, y, choice.detail, math.ceil(#choice.detail / 39))
+    local goal = help.goal or (view.complete and COMPLETE or "No boss route recorded")
+    y = line(frame.goal, y, goal, linesFor(goal))
+    local note
+    if leg then
+        local nextMap = help.trail[frame.legIndex + 1]
+        note = nextMap and ("Follow the bright route toward " .. nextMap.name .. ".")
+            or ("Follow the bright route toward marker " .. view.target .. ".")
+    elseif help.matched and choice.stop and choice.stop == view.target then
+        note = "This is the current goal. Progress is unchanged."
+    elseif help.matched and view.step then
+        note = choice.floor == view.step.floor and ("Follow the route toward marker " .. view.target .. ".")
+            or "Show goal opens the destination floor."
+    elseif view.landmark then
+        local from = ns.Landmarks.Get(view.key, ns.Dungeon.Get(view.key), view.landmark)
+        note = from and ("From  " .. from.name)
+    else
+        note = "Use < and > or select a numbered marker."
+    end
+    y = line(frame.tip, y, note, linesFor(note))
+    for _, fs in ipairs(frame.hints) do fs:Hide() end
+    frame.map:ClearAllPoints()
+    frame.map:SetPoint("TOPLEFT", frame, "TOPLEFT", S.s, y - S.xs)
+    frame.map.focusStop, frame.map.leg = choice.stop, leg
+    frame.map:Draw(view, leg and leg.floor or choice.floor)
+    y = y - S.xs - frame.map:GetHeight() - S.s
+    local label = "I'm here"
+    if leg and #help.trail > 1 then
+        label = frame.legIndex == #help.trail and "First map" or "Next map"
+    elseif help.matched then
+        label = help.goalIndex and help.goalIndex ~= help.selected and "Show goal" or "Return"
+    end
+    frame.here:SetLabel(label)
+    frame.previous:SetEnabled(help.count > 1)
+    frame.following:SetEnabled(help.count > 1)
+    frame.previous:ClearAllPoints()
+    frame.previous:SetPoint("TOPLEFT", frame, "TOPLEFT", S.s, y)
+    frame.here:ClearAllPoints()
+    frame.here:SetPoint("LEFT", frame.previous, "RIGHT", S.xs, 0)
+    frame.following:ClearAllPoints()
+    frame.following:SetPoint("LEFT", frame.here, "RIGHT", S.xs, 0)
+    frame.resume:ClearAllPoints()
+    frame.resume:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -S.s, y)
+    frame:SetHeight(-y + L.button + S.s)
+    place()
+end
+
 local function draw(view)
     local S, L = ns.Theme.space, ns.Theme.layout
     frame.close:ClearAllPoints()
     frame.close:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -S.s, -S.s)
     frame.pageButton:SetLabel(string.upper(view.title))
+    frame.pageButton:SetWidth(math.min(frame.pageButton:GetWidth(), L.helper - frame.close:GetWidth() - 3 * S.s))
     frame.pageButton:ClearAllPoints()
     frame.pageButton:SetPoint("TOPLEFT", frame, "TOPLEFT", S.xs, -S.s)
     local y = -S.s - L.navButton - S.xs
-    y = line(frame.progress, y, view.done .. " / " .. view.total .. " bosses")
-    y = line(frame.room, y, view.room and ("You are in: " .. view.room) or nil)
+    if recovering ~= view.key then recovering, selected = nil, nil end
+    local help = recovering and ns.Landmarks.Build(view, selected)
+    frame.recovery = help
+    for _, b in ipairs({ frame.previous, frame.here, frame.following, frame.resume }) do
+        b:SetShown(help ~= nil)
+    end
+    frame.lost:SetShown(not help and (#view.floors > 0 or #view.steps > 0))
+    frame.nextButton:SetShown(not help and view.step ~= nil)
+    frame.backButton:SetShown(not help)
+    if help then return drawRecovery(view, help, y) end
+    frame.reference:Hide()
+    frame.goal:Hide()
+    frame.map.focusStop, frame.map.leg, frame.legIndex = nil, nil, 1
+    y = line(frame.progress, y, view.total > 0 and (view.done .. " / " .. view.total .. " bosses") or nil)
+    y = line(frame.room, y, view.room and ((view.roomCurrent and "You are in: " or "Last room  ") .. view.room) or nil)
     y = line(frame.last, y, view.last and ("Last: " .. view.last) or nil)
     y = y - S.xs
 
@@ -137,7 +260,7 @@ local function draw(view)
         local tip = step.note and ("Tip: " .. step.note) or nil
         y = line(frame.tip, y, tip, linesFor(tip))
     else
-        y = line(frame.next, y, COMPLETE, 1) - S.xs
+        y = line(frame.next, y, view.complete and COMPLETE or "No boss route recorded", 1) - S.xs
         frame.go:Hide()
         frame.tip:Hide()
     end
@@ -157,25 +280,38 @@ local function draw(view)
     if view.floor then frame.map:Draw(view, view.floor) end
     y = y - frame.map:GetHeight() - S.s
 
-    frame.nextButton:SetShown(step ~= nil)
     frame.nextButton:ClearAllPoints()
     frame.nextButton:SetPoint("TOPLEFT", frame, "TOPLEFT", S.s, y)
     frame.backButton:ClearAllPoints()
     frame.backButton:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -S.s, y)
+    frame.lost:ClearAllPoints()
+    frame.lost:SetPoint("RIGHT", frame.backButton, "LEFT", -S.xs, 0)
     y = y - L.button - S.s
     frame:SetHeight(-y)
     place()
 end
 
 local function refresh()
-    local view = enabled() and not dismissed and ns.Dungeon.View() or nil
+    local view = enabled() and not dismissed and ns.Dungeon.View(clock()) or nil
     if not view then
+        recovering, selected = nil, nil
         if frame then frame:Hide() end
         return
     end
     if not frame then build() end
     draw(view)
     frame:Show()
+end
+
+function Guide.Lost()
+    local key = ns.Dungeon.Current()
+    if not key or not enabled() then
+        ns.Print("Open the dungeon guide inside a supported dungeon to find a landmark.")
+        return
+    end
+    dismissed = false
+    recovering, selected = key, nil
+    Guide.Refresh()
 end
 
 function Guide.Refresh()
@@ -189,11 +325,33 @@ end
 
 -- Look at where the character is: inside a dungeon the data knows, the run
 -- starts (or carries on) and the guide shows; anywhere else it goes away.
+local function roomChanged()
+    local key = ns.Dungeon.Current()
+    if not key then return end
+    local text = ns.Game.SubZone()
+    local trail = recovering == key and frame and frame.recovery and frame.recovery.trail
+    if trail then
+        -- Auto-select only a uniquely named floor. In particular, the
+        -- Courtyard can occur twice on a single route through Shadowfang.
+        local match
+        for i, leg in ipairs(trail) do
+            if leg.name == text then
+                if match then match = nil break end
+                match = i
+            end
+        end
+        if match then frame.legIndex = match end
+    end
+    if ns.Dungeon.Room(text, clock(), trail) then
+        C_Timer.After(ns.Dungeon.ROOM_TTL, Guide.Refresh)
+    end
+end
+
 function Guide.Check()
     local instance = enabled() and ns.Game.Instance() or nil
     if instance and UI.EnsureData() then
         if ns.Dungeon.Enter(instance) then
-            ns.Dungeon.Room(ns.Game.SubZone())
+            roomChanged()
         end
     else
         dismissed = false   -- outside: the next visit shows it again
@@ -213,9 +371,6 @@ ns.On("ENCOUNTER_END", function(encounterID, _, _, _, success)
 end)
 ns.On("BOSS_KILL", function(encounterID) ns.Dungeon.BossKilled(encounterID) end)
 
-local function roomChanged()
-    if ns.Dungeon.Current() then ns.Dungeon.Room(ns.Game.SubZone()) end
-end
 ns.On("ZONE_CHANGED", roomChanged)
 ns.On("ZONE_CHANGED_INDOORS", roomChanged)
 

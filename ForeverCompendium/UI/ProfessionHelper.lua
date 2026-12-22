@@ -24,6 +24,7 @@ local frame              -- built on first show
 local dismissed = false  -- the x was pressed: hidden until the next window opens
 local crafting           -- the spell the button last started, while it is still the best
 local busy = false       -- a refresh is running (loading the data refreshes the state)
+local skillMode, selectedPin = false, nil
 
 -- Position ------------------------------------------------------------------------
 
@@ -100,6 +101,23 @@ local function craftClicked()
         return
     end
     local count = now.craftCount
+    if now.pinned then
+        -- Recheck the exact batch and bags at the moment of the click. Never
+        -- quietly substitute the skill recipe or send a smaller quantity.
+        local state = ns.State.Get()
+        local r = ns.Recipes.Get(now.spell)
+        if not r or state.pinned ~= now.spell or state.pinnedCrafts ~= count
+            or r.skillLine ~= view.skillLine or not ns.State.Knows(now.spell)
+            or not ns.Game.CanCraft() or not liveSkill(view.skillLine) then
+            Helper.Refresh()
+            return
+        end
+        for _, mat in ipairs(ns.Counts.Missing(r, count)) do
+            if mat.short > 0 then Helper.Refresh() return end
+        end
+        if ns.Game.Craft(now.spell, count) then crafting = nil end
+        return
+    end
     local skill = liveSkill(view.skillLine)
     if skill then count = math.min(count, now.to - skill) end
     if count < 1 then
@@ -164,6 +182,20 @@ local function build()
     end)
     frame.help = W.Chip(frame, "?", toggleDetails)
     frame.progress = W.Progress(frame)
+    frame.pinMode = W.Chip(frame, "Pinned batch", function()
+        skillMode = false
+        Helper.Refresh()
+    end)
+    frame.skillMode = W.Chip(frame, "Skill path", function()
+        skillMode = true
+        Helper.Refresh()
+    end)
+    frame.shortage = W.LinkText(frame, nil)
+    frame.plan = W.Button(frame, "View plan", function() UI.Open("home") end)
+    frame.farm = W.Chip(frame, "Farm sites", function()
+        local nextMat = frame.view.pin and frame.view.pin.next
+        if nextMat then UI.Open("farms", nextMat.item) end
+    end)
     frame.now = W.LinkText(frame, nil)
     frame.sub = small(W.Text(frame, "", true), "textDim")
     frame.craft = W.RedButton(frame, "", craftClicked)   -- the one main action
@@ -193,13 +225,14 @@ local function drawCraft(now, y)
     local T = ns.Theme
     local b, missing = frame.craft, frame.missing
     missing:Hide()
+    if now.pinned and now.craftCount == 0 then b:Hide() return y end
     -- no button for an enchantment, or a recipe the character has not learned yet
     if now.kind ~= "craft" or now.enchant or now.unknown or not ns.Game.CanCraft() then
         b:Hide()
         return y
     end
     local count = now.craftCount or 0
-    b:SetLabel(string.format(CRAFT_LABEL, count))
+    b:SetLabel(string.format(now.pinned and "Craft batch (%d)" or CRAFT_LABEL, count))
     b:SetEnabled(count > 0)   -- the game button draws its own disabled look
     b:ClearAllPoints()
     b:SetPoint("TOPLEFT", frame, "TOPLEFT", T.space.s, y - T.space.xs)
@@ -314,6 +347,18 @@ local function draw(view)
         frame.progress:Hide()
     end
 
+    frame.pinMode:SetShown(view.pin ~= nil)
+    frame.skillMode:SetShown(view.pin ~= nil)
+    if view.pin then
+        frame.pinMode:SetLabel("Pinned batch (" .. view.pin.crafts .. ")")
+        frame.pinMode:MarkSelected(view.now.pinned)
+        frame.skillMode:MarkSelected(not view.now.pinned)
+        frame.pinMode:ClearAllPoints()
+        frame.pinMode:SetPoint("TOPLEFT", frame, "TOPLEFT", S.s, y)
+        frame.skillMode:ClearAllPoints()
+        frame.skillMode:SetPoint("LEFT", frame.pinMode, "RIGHT", S.xs, 0)
+        y = y - L.button - S.s
+    end
     frame.now:SetParts(view.now.parts)
     y = line(frame.now, y)
     if view.now.sub then
@@ -322,16 +367,46 @@ local function draw(view)
     else
         frame.sub:Hide()
     end
+    frame.shortage:Hide()
+    frame.plan:Hide()
+    frame.farm:Hide()
+    local need = view.now.pinned and view.pin.next
+    if need then
+        local from = need.bank > 0 and "Bank" or (need.alts > 0 and "Alts" or "Need")
+        local take = math.min(need.count, need.bank > 0 and need.bank or (need.alts > 0 and need.alts or need.count))
+        frame.shortage:SetParts({ { text = from .. " " .. take .. " x " },
+            { text = ns.Recipes.ItemName(need.item), page = "item", id = need.item } })
+        y = line(frame.shortage, y)
+    end
     y = drawCraft(view.now, y)
+    if view.now.pinned then
+        frame.plan:ClearAllPoints()
+        if frame.craft:IsShown() then
+            frame.plan:SetPoint("LEFT", frame.craft, "RIGHT", S.xs, 0)
+        else
+            frame.plan:SetPoint("TOPLEFT", frame, "TOPLEFT", S.s, y - S.xs)
+            y = y - L.button - 2 * S.xs
+        end
+        frame.plan:Show()
+        if need and ns.Data.farms and ns.Data.farms[need.item] then
+            frame.farm:ClearAllPoints()
+            frame.farm:SetPoint("LEFT", frame.plan, "RIGHT", S.xs, 0)
+            frame.farm:Show()
+        end
+    end
     if view["next"] then
         frame.next:SetParts(view["next"].parts)
         y = line(frame.next, y)
     else
         frame.next:Hide()
     end
-    frame.full:SetParts({ { text = view.kind == "gather" and "Where to gather" or "Full path",
-        page = "profession", id = view.skillLine } })
-    y = line(frame.full, y)
+    if view.now.pinned then
+        frame.full:Hide()
+    else
+        frame.full:SetParts({ { text = view.kind == "gather" and "Where to gather" or "Full path",
+            page = "profession", id = view.skillLine } })
+        y = line(frame.full, y)
+    end
 
     -- place first, so the details know how much room the screen leaves below
     frame:SetHeight(-y + S.s)
@@ -351,6 +426,12 @@ end
 local function moveOn(view)
     if crafting == nil then return end
     local now = view and view.now
+    -- Inspecting a pin should not cancel the skill batch the player just
+    -- started. Check against the skill path even when that tab is hidden.
+    if now and now.pinned then
+        local path = ns.HelperView.Build(view.skillLine, ns.State.Get(), true)
+        now = path and path.now
+    end
     if now and now.kind == "craft" and now.spell == crafting then return end
     crafting = nil
     ns.Game.StopCraft()
@@ -376,7 +457,8 @@ local function refresh()
         return
     end
     local state = ns.State.Get()
-    local view = ns.HelperView.Build(state.openProfession, state)
+    if state.pinned ~= selectedPin then selectedPin, skillMode = state.pinned, false end
+    local view = ns.HelperView.Build(state.openProfession, state, skillMode)
     moveOn(view)
     if not view then
         Helper.Hide()
@@ -415,6 +497,7 @@ end)
 
 ns.On("TRADE_SKILL_CLOSE", function()
     crafting = nil
+    skillMode = false
     Helper.Hide()
 end)
 

@@ -179,6 +179,7 @@ def test_slash_fc_help_lists_the_commands(ui):
     for command in ("/fc", "/fc <text>", "/fc settings", "/fc theme <name>", "/fc helper", "/fc dungeon",
                     "/fc minimap", "/fc copy", "/fc help"):
         assert any(line.startswith(command + " ") for line in lines[1:]), (command, joined)
+    assert all(cmd in joined for cmd in ("/fc farm", "/fc gold", "/fc lost"))
     assert len(lines) <= 12
 
 

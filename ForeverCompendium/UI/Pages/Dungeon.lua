@@ -64,7 +64,23 @@ local function layout(f)
     local room = f:GetHeight() - L.pageHeader - L.button - 2 * S.s
     local width = math.min(f:GetWidth() * MAP_SHARE, room / UI.DungeonMap.ASPECT)
     width = math.floor(math.max(MAP_WIDTH, width))
-    f.map:Resize(width)
+
+    -- Keep the floor names in reading order. A wide, short window may
+    -- have room for a wider row of buttons than for the map below it.
+    local x, y = 0, 0
+    for i = 1, #f.view.floors do
+        local chip = f.floorChips[i]
+        if x > 0 and x + chip:GetWidth() > width then
+            x, y = 0, y + L.button + S.xs
+        end
+        chip:ClearAllPoints()
+        chip:SetPoint("TOPLEFT", f.header, "BOTTOMRIGHT", x - width, -S.s - y)
+        x = x + chip:GetWidth() + S.xs
+    end
+    local mapWidth = math.min(width, math.floor((room - y) / UI.DungeonMap.ASPECT))
+    f.map:Resize(mapWidth)
+    f.map:ClearAllPoints()
+    f.map:SetPoint("TOPRIGHT", f.header, "BOTTOMRIGHT", (mapWidth - width) / 2, -(L.button + 2 * S.s + y))
     f.list:ClearAllPoints()
     f.list:SetPoint("TOPLEFT", f.header, "BOTTOMLEFT", 0, 0)
     f.list:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -(width + S.m), 0)
@@ -89,8 +105,6 @@ UI.RegisterPage("dungeon", {
         f.mapButton:SetPoint("TOPRIGHT", f.header, "TOPRIGHT", -S.s, -L.cardPad)
         -- the steps on the left, the map on the right
         f.map = UI.DungeonMap.Create(f, MAP_WIDTH)
-        f.map:SetPoint("TOPRIGHT", f.header, "BOTTOMRIGHT", 0, -(L.button + 2 * S.s))
-        layout(f)
         f.floorChips = {}
         f.floorIndex = 1
         return f
@@ -105,9 +119,7 @@ UI.RegisterPage("dungeon", {
             return
         end
         local rec = ns.Dungeon.Get(id)
-        local S = ns.Theme.space
         f.view = view
-        layout(f)
         if f.shownID ~= id then
             -- another dungeon starts on the floor of its next stop
             f.floorIndex = 1
@@ -122,8 +134,11 @@ UI.RegisterPage("dungeon", {
         local e = rec.entrance
         f.mapButton:SetPlace(e and e.map, e and e.x, e and e.y, rec.name .. " entrance")
 
-        -- one chip per floor, over the map
-        local x = 0
+        -- Some dungeons give every floor the dungeon's own name.
+        local counts = {}
+        for _, floor in ipairs(view.floors) do
+            if floor.name then counts[floor.name] = (counts[floor.name] or 0) + 1 end
+        end
         for i, floor in ipairs(view.floors) do
             local chip = f.floorChips[i]
             if not chip then
@@ -134,13 +149,13 @@ UI.RegisterPage("dungeon", {
                 chip.index = i
                 f.floorChips[i] = chip
             end
-            chip:SetLabel(floor.name or ("Floor " .. i))
-            chip:ClearAllPoints()
-            chip:SetPoint("BOTTOMLEFT", f.map, "TOPLEFT", x, S.xs)
+            local name = floor.name
+            if not name or name == "" or counts[name] > 1 then name = "Floor " .. i end
+            chip:SetLabel(name)
             chip:Show()
-            x = x + chip:GetWidth() + S.xs
         end
         for i = #view.floors + 1, #f.floorChips do f.floorChips[i]:Hide() end
+        layout(f)
         f.map:Show()
         drawMap(f)
 

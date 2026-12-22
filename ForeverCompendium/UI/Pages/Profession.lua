@@ -95,6 +95,7 @@ local function render(f, skillLine)
         return
     end
     local gather = view.kind == "gather"
+    f.badge:SetSymbol("profession", skillLine)
     local mine = ns.State.Profession(skillLine)
     f.progress:SetShown(mine ~= nil and (mine.max or 0) > 0)
     if f.progress:IsShown() then f.progress:Set(mine.skill / mine.max) end
@@ -139,7 +140,9 @@ UI.RegisterPage("profession", {
         f.progress:SetWidth(L.linkWidth / 2)
         f.lines[3] = W.Text(f.header, "", true)
         f.lines[3]:SetWordWrap(false)
-        f:SetTextLeft(S.s)
+        f.badge = W.Symbol(f.header, "professions", 46, "accent")
+        f.badge:SetPoint("TOPLEFT", f.header, "TOPLEFT", S.s, -L.cardPad)
+        f:SetTextLeft(S.s + 46 + S.m)
         f.fullButton = W.Button(f.header, FULL_LABEL, function()
             f.full = not f.full
             render(f, f.skillLine)
@@ -166,13 +169,69 @@ UI.RegisterPage("profession", {
 
 -- The index of all professions ----------------------------------------------------------------
 
+local function professionCard(list)
+    local W, S = ns.Widgets, ns.Theme.space
+    local c = CreateFrame("Button", nil, list)
+    c.page = "profession"
+    c.shape = W.Rounded(c, "card", "panel", "edgeTop")
+    c.badge = W.Symbol(c, "professions", 52, "accent")
+    c.badge:SetPoint("LEFT", c, "LEFT", S.m, 0)
+    c.arrow = W.Symbol(c, "arrow", 16)
+    c.arrow:SetPoint("RIGHT", c, "RIGHT", -S.m, 0)
+    c.label = W.Heading(c, "")
+    c.label:SetPoint("LEFT", c.badge, "RIGHT", S.m, 10)
+    c.label:SetPoint("RIGHT", c.arrow, "LEFT", -S.s, 10)
+    c.label:SetWordWrap(false)
+    W.TextColor(c.label, "accent")
+    c.note = W.Text(c, "", true)
+    c.note:SetPoint("LEFT", c.badge, "RIGHT", S.m, -10)
+    c.bar = W.Progress(c)
+    c.bar:SetPoint("LEFT", c.note, "RIGHT", S.m, 0)
+    c.bar:SetPoint("RIGHT", c.arrow, "LEFT", -S.m, -10)
+    c.bar:SetHeight(4)
+    c:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    c:SetScript("OnClick", function(self, button)
+        if button == "RightButton" then UI.ShowWowhead(self.page, self.id)
+        else UI.Open(self.page, self.id) end
+    end)
+    c:SetScript("OnEnter", function(self)
+        self.shape:Color("panelAlt", "accent")
+        W.TextColor(self.label, "text")
+        self.arrow:Tint("accent")
+    end)
+    c:SetScript("OnLeave", function(self)
+        self.shape:Color("panel", "edgeTop")
+        W.TextColor(self.label, "accent")
+        self.arrow:Tint("textDim")
+    end)
+    return c
+end
+
+local function fillProfession(c, item)
+    local link = item.parts[1]
+    c.id = link.id
+    c.badge:SetSymbol(c.page, c.id)
+    c.label:SetText(link.text)
+    c.note:SetText(item.note or item.description)
+    c.bar:SetShown(item.fraction ~= nil)
+    if item.fraction then c.bar:Set(item.fraction) end
+end
+
+local function description(skillLine)
+    local data = ns.Data
+    if data.professions[skillLine].kind == "gather" then return "Gathering" end
+    local recipes = data.byProfession and data.byProfession[skillLine]
+    if not recipes or #recipes == 0 then return "Crafting" end
+    return #recipes .. (#recipes == 1 and " recipe" or " recipes")
+end
+
 UI.RegisterPage("professions", {
     favourite = false,
     recent = false,
     title = function() return "Professions" end,
     build = function(parent)
         local f = CreateFrame("Frame", nil, parent)
-        f.list = ns.List.Entries(f)
+        f.list = ns.List.Create(f, 76, professionCard, fillProfession, 2)
         f.list:SetAllPoints(f)
         return f
     end,
@@ -181,6 +240,8 @@ UI.RegisterPage("professions", {
         for _, row in ipairs(ns.ProfessionView.Index(ns.State.Get())) do
             items[#items + 1] = { kind = "links",
                 parts = { { text = row.name, page = "profession", id = row.skillLine } },
+                description = description(row.skillLine),
+                fraction = row.skill and (row.max or 0) > 0 and row.skill / row.max or nil,
                 note = row.skill and (row.skill .. " / " .. row.max) or nil }
         end
         f.list:SetItems(items)

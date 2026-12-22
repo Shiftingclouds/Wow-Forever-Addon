@@ -1,0 +1,359 @@
+local ADDON, ns = ...
+local UI, W, Farms = ns.UI, ns.Widgets, ns.Farms
+local money = ns.Prices.Format
+local DOT = "   ·   "
+local pending
+
+UI.Farms = {}
+function UI.Farms.Open(mode, text, here)
+    pending = { mode = mode, text = text or "", here = here }
+    UI.Open("farms")
+end
+
+local function age(days)
+    return days == 0 and "today" or (days == 1 and "1 day ago" or days .. " days ago")
+end
+
+local function clock()
+    return GetTime and GetTime() or 0
+end
+
+local function status(p)
+    local parts = { ns.Recipes.ItemName(p.item), ("%+d in bags"):format(p.net),
+        ("%d:%02d"):format(math.floor(p.seconds / 60), math.floor(p.seconds % 60)) }
+    if p.rate then parts[#parts + 1] = ("%.1f/hr"):format(p.rate) end
+    if p.value then parts[#parts + 1] = "~" .. money(p.value) .. "/hr at AH asks" end
+    return table.concat(parts, DOT)
+end
+
+local function line(parent, top, dim, right)
+    local fs = W.Text(parent, "", dim)
+    fs:SetWordWrap(false)
+    fs:SetPoint("TOPLEFT", parent, "TOPLEFT", 8, -top)
+    fs:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -(right or 8), -top)
+    return fs
+end
+
+local function displayPoint(row)
+    local r = row.record
+    local e, pos = r.e, row.point
+    local s = e.site
+    local x, y = s.points[pos * 2 - 1], s.points[pos * 2]
+    row.action:SetLabel(#s.points > 2 and ("Pin " .. pos .. "/" .. #s.points / 2) or "Map pin")
+    row.details:SetText(table.concat({ e.zone,
+        ("%.1f, %.1f"):format(100 * x, 100 * y), e.source,
+        s.npc and ("Lv " .. e.low .. ((e.high and e.high ~= e.low) and "-" .. e.high or ""))
+            or Farms.names[s.kind] .. (s.skill and (" " .. s.skill) or "") }, DOT))
+end
+
+local function buildRow(list)
+    local f = list:GetParent()
+    local row = CreateFrame("Frame", nil, list)
+    row.surface = CreateFrame("Frame", nil, row)
+    row.surface:SetPoint("TOPLEFT", row, "TOPLEFT", 0, 0)
+    row.surface:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", 0, 4)
+    row.surface.shape = W.Rounded(row.surface, "card", "panel", "border")
+    row.surface:SetFrameLevel(row:GetFrameLevel())
+    row.item = W.ItemButton(row, nil)
+    W.Font(row.item.name, "strong", "heading")
+    row.item:SetPoint("TOPLEFT", row, "TOPLEFT", 12, -5)
+    row.action = W.Button(row, "Pin", function()
+        local r = row.record
+        if r.spell then UI.Open("recipe", r.spell) return end
+        if r.run then
+            ns.Waypoint.Show(r.run.map, r.run.x, r.run.y, ns.Recipes.ItemName(r.item) .. " - start")
+            return
+        end
+        local s, pos = r.e.site, row.point * 2
+        if ns.Waypoint.Show(s.map, s.points[pos - 1], s.points[pos], r.e.name .. " - " .. r.e.source) then
+            f.pin = ("Pinned %s   /   %s   %.1f, %.1f"):format(r.e.name, r.e.zone,
+                s.points[pos - 1] * 100, s.points[pos] * 100)
+            f.note:SetText(f.pin)
+            W.TextColor(f.note, "accent")
+            row.point = row.point % (#s.points / 2) + 1
+            displayPoint(row)
+        end
+    end)
+    row.action.minWidth = 84
+    row.action:SetPoint("TOPRIGHT", row, "TOPRIGHT", -10, -6)
+    row.watch = W.Chip(row, "Save", function()
+        Farms.Toggle(row.record.item)
+        f:Apply(false)
+    end)
+    row.watch.minWidth = 60
+    row.watch:SetPoint("RIGHT", row.action, "LEFT", -6, 0)
+    row.timer = W.Chip(row, "Start run", function()
+        if not Farms.Progress(clock()) then
+            Farms.Start(row.record.item, clock())
+            f:Apply(false)
+        end
+    end)
+    row.timer:SetPoint("RIGHT", row.watch, "LEFT", -6, 0)
+    row.check = W.Chip(row, "Check AH", function()
+        local r = row.record
+        ns.Prices.Check(r.terms or { ns.Recipes.ItemName(r.item) })
+    end)
+    row.check:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -10, 10)
+    row.value = W.Caption(row, "", "text")
+    row.value:SetPoint("LEFT", row.item, "RIGHT", 8, 0)
+    row.value:SetJustifyH("RIGHT")
+    row.value:SetWordWrap(false)
+    row.details = line(row, 27, false, 106)
+    row.info = line(row, 45, true, 106)
+    W.Font(row.info, "body", "small")
+    return row
+end
+
+local function fillRow(row, r)
+    local f = row:GetParent():GetParent()
+    if row.record == nil or row.record.e ~= r.e then row.point = 1 end
+    row.record = r
+    row.surface.shape:Color(r.need and "missFill" or (r.saved and "well" or "panel"),
+        r.need and "shortLine" or (r.saved and "selected" or "border"))
+    row.item:SetItem(r.item)
+    row.item:SetMaxWidth(math.max(140, row:GetParent():GetWidth() - 466))
+    row.watch:SetShown(not r.spell and not r.run)
+    row.timer:SetShown(not r.spell and not r.run and not f.tracking)
+    row.action:SetShown(not r.run or r.run.map ~= nil)
+    row.check:SetShown(ns.Prices.Available() and (r.spell ~= nil or f.opt.mode == "sell" or f.opt.mode == "saved"))
+    row.value:ClearAllPoints()
+    row.value:SetPoint("LEFT", row.item, "RIGHT", 8, 0)
+    local anchor = (r.spell or r.run) and row.action or (f.tracking and row.watch or row.timer)
+    row.value:SetPoint("RIGHT", anchor, "LEFT", -10, 0)
+    W.TextColor(row.value, r.value and "good" or "text")
+    if r.run then
+        local run = r.run
+        row.action:SetLabel("Pin start")
+        row.details:SetText(("Started in %s%s%s%s"):format(run.zone,
+            run.map and ("  %.1f, %.1f"):format(run.x * 100, run.y * 100) or "", DOT, run.date))
+        local rate = run.rate and (DOT .. ("%.1f/hr"):format(run.rate)) or ""
+        row.value:SetText(r.value and ("~" .. money(r.value) .. "/hr") or "")
+        row.info:SetText(("%+d in bags over %d:%02d"):format(run.net, math.floor(run.seconds / 60),
+            run.seconds % 60) .. rate .. (r.quote and (DOT .. "AH " .. age(r.quote.age)) or ""))
+        return
+    end
+    if r.spell then
+        row.action:SetLabel("Recipe")
+        row.value:SetText("+" .. money(r.value) .. " per craft")
+        row.details:SetText("Sell " .. r.yield .. " for " .. money(r.gross) .. DOT
+            .. "Materials " .. money(r.cost) .. DOT .. (r.ready and "Ready in bags" or "Missing materials"))
+        row.info:SetText("Oldest ask " .. age(r.age) .. DOT .. "Check AH searches the product and all materials")
+        return
+    end
+    local s, q = r.e.site, r.quote
+    row.watch:SetLabel(r.saved and "Saved" or "Save")
+    row.watch:MarkSelected(r.saved or false)
+    displayPoint(row)
+    local label = q and (money(r.value or q.price) .. (r.bags and (" for " .. r.bags) or " each")) or ""
+    row.value:SetText(label)
+    local facts = { Farms.names[s.kind] }
+    if r.longShot then facts[#facts + 1] = (s.sample or 10) < 10 and "Small sample" or "Rare" end
+    if r.need then table.insert(facts, 1, "Need " .. r.need .. " for pin") end
+    if s.recent then
+        facts[#facts + 1] = ("4 weeks · %d from %d loots"):format(s.recent[1], s.recent[2])
+    elseif s.pct and (s.npc or s.pct < 100) then
+        facts[#facts + 1] = ("~%g%%"):format(s.pct) .. (s.sample and (" over " .. s.sample .. " loots") or " listed")
+    end
+    facts[#facts + 1] = s.n .. (s.n == 1 and " mapped point" or " mapped points")
+    if q then facts[#facts + 1] = "AH " .. age(q.age)
+    elseif ns.Prices.Available() then facts[#facts + 1] = "No fresh ask" end
+    row.info:SetText(table.concat(facts, DOT))
+end
+
+local function hint(f, rows)
+    local opt = f.opt
+    local date = (ns.Data.meta and ns.Data.meta.farmDate) or "undated"
+    if opt.mode == "runs" then
+        return "Last 20 runs" .. DOT .. "Net bag change" .. DOT .. "Rates after 1 minute at current AH asks, before fees"
+    elseif opt.reports then
+        return #rows .. " sites" .. DOT .. "Loot reports by source across zones" .. DOT .. "4 weeks ending " .. date
+    elseif opt.mode == "craft" then
+        return #rows .. " margins before fees" .. DOT .. "All inputs at AH asks, including owned materials" .. DOT .. "Up to 2 days old"
+    elseif opt.mode == "sell" then
+        return #rows .. " materials" .. DOT .. (opt.bags and "Bag value" or "Unit price")
+            .. " at AH asks up to 2 days old" .. DOT .. "Sites " .. date
+    elseif opt.mode == "saved" then
+        return #rows .. " sites" .. DOT .. "Saved materials and bag shortages for your pinned craft" .. DOT .. "Sites " .. date
+    end
+    return #rows .. " sites" .. DOT .. "ForeverDB " .. date .. DOT .. "Pin again to cycle through mapped spots"
+end
+
+local function emptyText(f)
+    if f.opt.mode == "runs" then
+        return "At your farming spot, choose Start run beside a material. Finish saves your starting location and net bag change. Clear the filter to see all runs."
+    elseif f.opt.mode == "sell" or f.opt.mode == "craft" then
+        if not ns.Prices.Available() then
+            return "Enable Auctionator and scan your auction house to compare prices. Farm sites work offline."
+        end
+        if f.opt.mode == "craft" then
+            return "No matching known crafts with a positive margin. Scan the auction house for fresh prices on the product and every material."
+        end
+        return "No matching prices from the past two days. Clear filters or run an Auctionator scan, then refresh."
+    elseif f.opt.mode == "saved" then
+        return "Save a material in Farm sites or pin a recipe with missing farmable materials. Check your filters, too."
+    elseif not ns.Data.farms then
+        return "Install the matching ForeverCompendium_Data folder and restart the game to see farm sites."
+    end
+    return "No recorded sites match. Clear filters or try a material, zone or creature name."
+end
+
+local function buildPage(parent)
+    local f = CreateFrame("Frame", nil, parent)
+    f.opt = { mode = "farm" }
+    f.tabs, f.filters = {}, {}
+    local function place(button, prev, top)
+        if prev then button:SetPoint("LEFT", prev, "RIGHT", 4, 0)
+        else button:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -top) end
+    end
+    for _, spec in ipairs({ {"farm", "Farm sites", "pin"}, {"sell", "Sell materials", "gold"},
+            {"craft", "Craft margins", "crafting"}, {"saved", "My list", "favourites"},
+            {"runs", "My runs", "recent"} }) do
+        local mode = spec[1]
+        local b = W.Tab(f, spec[2], function() f:SetMode(mode) end, spec[3])
+        b.mode = mode
+        place(b, f.tabs[#f.tabs], 0)
+        f.tabs[#f.tabs + 1] = b
+    end
+    f.refresh = W.Button(f, "Refresh", function() f:Apply(false) end)
+    f.refresh:SetPoint("TOPRIGHT", f, "TOPRIGHT", 0, -2)
+    f.reset = W.Chip(f, "Reset", function()
+        f.opt = { mode = f.opt.mode }
+        f.filterBox:SetText("")
+        f.filterBox:ClearFocus()
+        f:Apply(true)
+    end)
+    f.reset:SetPoint("RIGHT", f.refresh, "LEFT", -6, 0)
+    f.filterBox = W.FilterBox(f, "Filter name or zone")
+    f.filterBox:SetPoint("TOPRIGHT", f, "TOPRIGHT", 0, -34)
+    f.filterBox:SetWidth(194)
+    f.types = {}
+    for _, pair in ipairs({ {"all", "All types"}, {"drop", "Drops"}, {"herb", "Herbs"},
+            {"ore", "Mining"}, {"skin", "Skinning"}, {"fish", "Fishing"} }) do
+        local kind = pair[1]
+        local b = W.Chip(f, pair[2], function()
+            f.opt.kind = kind ~= "all" and kind or nil
+            f:Apply(true)
+        end)
+        b.kindID = kind
+        place(b, f.types[#f.types], 34)
+        f.types[#f.types+1] = b
+    end
+    for _, spec in ipairs({ {"here", "This zone"}, {"mine", "My level & skills"},
+            {"reports", "Recent loot (4 wk)"}, {"bags", "In bags"} }) do
+        local key = spec[1]
+        local b = W.Chip(f, spec[2], function()
+            f.opt[key] = not f.opt[key]
+            f:Apply(true)
+        end)
+        f.filters[key] = b
+    end
+    f.note = line(f, 90, true)
+    W.Font(f.note, "body", "small")
+    f.list = ns.List.Create(f, 68, buildRow, fillRow)
+    f.empty = line(f.list, 8, true)
+    f.empty:SetWordWrap(true)
+    f.run = W.Panel(f, "panelAlt")
+    f.run:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 0, 0)
+    f.run:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 0, 0)
+    f.run:SetHeight(34)
+    f.progress = line(f.run, 10, false, 94)
+    f.stop = W.Button(f.run, "Finish", function()
+        local p = Farms.Finish(clock())
+        if p then ns.Print(status(p)) end
+        f:Apply(false)
+    end)
+    f.stop:SetPoint("RIGHT", f.run, "RIGHT", -6, 0)
+    local elapsed = 0
+    f.run:SetScript("OnUpdate", function(_, dt)
+        elapsed = elapsed + dt
+        if elapsed < 1 then return end
+        elapsed = 0
+        local p = Farms.Progress(clock())
+        if p then f.progress:SetText(status(p)) end
+    end)
+
+    function f:SetMode(mode)
+        self.opt = { mode = mode, text = self.opt.text, exact = self.opt.exact }
+        self:Apply(true)
+    end
+    function f:SetFilter(text)
+        self.opt.exact = nil
+        self.opt.text = text:lower():match("^%s*(.-)%s*$")
+        self:Apply(true)
+    end
+    function f:Apply(toTop)
+        local opt = self.opt
+        local p = Farms.Progress(clock())
+        self.tracking = p ~= nil
+        self.run:SetShown(self.tracking)
+        if p then self.progress:SetText(status(p)) end
+        for _, b in ipairs(self.tabs) do b:MarkSelected(b.mode == opt.mode) end
+        local locations = opt.mode ~= "craft" and opt.mode ~= "runs"
+        for _, b in ipairs(self.types) do
+            b:SetShown(locations)
+            b:MarkSelected((opt.kind or "all") == b.kindID)
+        end
+        self.reset:SetShown(opt.here or opt.kind ~= nil or opt.mine or opt.reports or opt.bags
+            or opt.exact ~= nil or (opt.text or "") ~= "")
+        self.filterBox.hint:SetText(opt.mode == "craft" and "Filter recipes" or "Filter name or zone")
+        self.filters.bags:SetLabel(opt.mode == "craft" and "Ready in bags" or "In bags")
+        local prev
+        for _, key in ipairs({ "here", "mine", "reports", "bags" }) do
+            local b = self.filters[key]
+            local show = (key == "bags" and (opt.mode == "sell" or opt.mode == "craft"))
+                or (key ~= "bags" and opt.mode ~= "craft" and opt.mode ~= "runs"
+                    and (key ~= "reports" or opt.mode ~= "sell"))
+            b:SetShown(show)
+            if show then
+                b:MarkSelected(opt[key] ~= nil and opt[key] ~= false)
+                b:ClearAllPoints()
+                place(b, prev, locations and 62 or 34)
+                prev = b
+            end
+        end
+        self.list:ClearAllPoints()
+        local y = locations and 90 or 62
+        self.note:ClearAllPoints()
+        self.note:SetPoint("TOPLEFT", self, "TOPLEFT", 2, -y)
+        self.note:SetPoint("TOPRIGHT", self, "TOPRIGHT", -2, -y)
+        self.list:SetPoint("TOPLEFT", self, "TOPLEFT", 0, -y-20)
+        self.list:SetPoint("BOTTOMRIGHT", self, "BOTTOMRIGHT", 0, p and 38 or 0)
+        local rows = Farms.Build(opt)
+        if toTop then self.pin = nil end
+        self.note:SetText(self.pin or hint(self, rows))
+        W.TextColor(self.note, self.pin and "accent" or "textDim")
+        self.empty:SetText(emptyText(self))
+        self.empty:SetShown(#rows == 0)
+        self.list:SetItems(rows)
+        if toTop then self.list:ScrollToTop() end
+    end
+    local queued
+    function f:Schedule()
+        if queued or not self:IsVisible() then return end
+        queued = true
+        C_Timer.After(0.35, function()
+            queued = false
+            if self:IsVisible() then ns.Guarded("farm refresh", self.Apply, self, false) end
+        end)
+    end
+    ns.On("BAG_UPDATE_DELAYED", function() f:Schedule() end)
+    return f
+end
+
+UI.RegisterPage("farms", {
+    favourite = false, recent = false,
+    title = function() return "Farms & gold" end,
+    build = buildPage,
+    show = function(f, id)
+        if not f.watching then f.watching = ns.Prices.Watch(function() f:Schedule() end) end
+        local reset = pending or id ~= f.lastID
+        if reset then
+            local text = pending and pending.text or (id and ns.Recipes.ItemName(id)) or ""
+            f.opt = { mode = pending and pending.mode or "farm", exact = id, text = text:lower(),
+                here = pending and pending.here }
+            f.filterBox:SetText(text)
+            f.lastID, pending = id, nil
+        end
+        f:Apply(reset)
+    end,
+})

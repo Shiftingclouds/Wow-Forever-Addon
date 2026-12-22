@@ -87,10 +87,12 @@ end)
 local HELP = {
     "/fc  opens or closes the window",
     "/fc <text>  searches for text",
+    "/fc farm [text]  find a material, zone or creature",
+    "/fc gold  compare fresh auction prices and crafting margins",
     "/fc settings  themes, size and options",
     "/fc theme <name>  changes the theme",
     "/fc helper  turns the profession helper off or on (/fc helper reset puts it back beside the profession window)",
-    "/fc dungeon  turns the dungeon guide off or on",
+    "/fc dungeon  toggles the guide. Use /fc lost to find a landmark.",
     "/fc minimap  hides or shows the minimap button",
     "/fc copy  makes a right-click copy a Wowhead address at once",
     "/fc help  shows this list",
@@ -148,6 +150,12 @@ SlashCmdList["FOREVERCOMPENDIUM"] = function(msg)
         ns.Print("Forever Compendium " .. ns.VERSION)
     elseif text == "" then
         ns.UI.Toggle()
+    elseif text:lower() == "lost" and ns.UI.DungeonGuide then
+        ns.UI.DungeonGuide.Lost()
+    elseif text:lower() == "farm" or text:lower():match("^farm%s") then
+        ns.UI.Farms.Open("farm", text:sub(5):match("^%s*(.-)%s*$"))
+    elseif text:lower() == "gold" then
+        ns.UI.Farms.Open("sell")
     elseif text:lower() == "settings" or text:lower() == "theme" then
         ns.UI.Open("settings")
     elseif text:lower():match("^theme%s+") then

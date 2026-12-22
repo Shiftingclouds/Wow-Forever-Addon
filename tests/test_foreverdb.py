@@ -1,4 +1,7 @@
+import hashlib
 import json
+
+import pytest
 
 from fc_tools import foreverdb
 
@@ -55,8 +58,11 @@ def test_load_converts_tables(tmp_path):
 
 def test_fetch_uses_cache_and_lists_licences_once(tmp_path, monkeypatch):
     calls = []
-    listing = json.dumps([{"name": "ForeverDB.lua"}, {"name": "LICENSE-DATA.txt"},
-                          {"name": "LICENSE-GPL.txt"}]).encode()
+    names = foreverdb.FILES + ["ForeverDB_5.lua", "ForeverDB_6.lua", "LICENSE-DATA.txt", "LICENSE-GPL.txt"]
+    def entry(n):
+        data = b"-- " + (foreverdb.RAW + n).encode()
+        return {"name": n, "sha": hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()}
+    listing = json.dumps([entry(n) for n in names + ["ForeverDB_API.lua"]]).encode()
 
     def get(url):
         calls.append(url)
@@ -64,9 +70,13 @@ def test_fetch_uses_cache_and_lists_licences_once(tmp_path, monkeypatch):
 
     monkeypatch.setattr(foreverdb, "_get", get)
     assert foreverdb.fetch(tmp_path) == tmp_path
-    assert sorted(p.name for p in tmp_path.iterdir()) == sorted(
-        foreverdb.FILES + ["LICENSE-DATA.txt", "LICENSE-GPL.txt"])
+    assert sorted(p.name for p in tmp_path.iterdir()) == sorted(names + ["snapshot.json"])
     assert foreverdb.RAW + "LICENSE-GPL.txt" in calls
     calls.clear()
     foreverdb.fetch(tmp_path)
     assert calls == []
+    previous = {p: p.read_bytes() for p in tmp_path.iterdir()}
+    monkeypatch.setattr(foreverdb, "_get", lambda url: b"mismatch" if "_6.lua" in url else get(url))
+    with pytest.raises(RuntimeError, match="changed during download"):
+        foreverdb.fetch(tmp_path, refresh=True)
+    assert previous == {p: p.read_bytes() for p in tmp_path.iterdir()}

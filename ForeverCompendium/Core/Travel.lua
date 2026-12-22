@@ -51,6 +51,7 @@ local function world(map, x, y)
   local r = rec.rect
   return continentOf(map), r[2] - y * (r[2] - r[1]), r[4] - x * (r[4] - r[3])
 end
+Travel.World = world
 
 -- The zone a place in the world lies in, and where on its map: map, x, y.
 -- The smallest zone that holds it wins (a city inside a zone).

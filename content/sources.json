@@ -21,10 +21,10 @@
     "name": "ForeverDB",
     "address": "https://github.com/foreverfraddons/forever-db",
     "licence": "GPL-3.0; its data sources and their licences are listed in LICENSE-DATA.txt (shipped in ForeverCompendium_Data)",
-    "feeds": "vendors and prices, drops, skinning, gathering nodes, world drops, NPC and object names and places, profession trainers, maps and level ranges, item names and quality where the game tables lack them",
-    "version": "2026-11-26",
-    "hash": "20e125359d02111d",
-    "fetched": "2026-11-26"
+    "feeds": "vendors and prices, drops, skinning, gathering nodes, world drops, NPC and object names and places, profession trainers, maps and level ranges, item names and quality where the game tables lack them, farm sites and recent loot reports",
+    "version": "2026-12-14",
+    "hash": "073ef682b99c5e2f",
+    "fetched": "2026-12-14"
   },
   {
     "name": "What's Training",

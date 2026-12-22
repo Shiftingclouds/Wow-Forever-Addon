@@ -14,16 +14,22 @@ ns.Dungeon = Dungeon
 local current                 -- key of the dungeon the character is in, or nil
 local runs = {}               -- key -> { done = { [index] = true }, order = { index, ... }, chosen, room }
 local listeners = {}
+Dungeon.ROOM_TTL = 90
 
 local function record(key)
   local data = ns.Data
   return data and data.dungeons and key and data.dungeons[key] or nil
 end
 
+local function forgetPosition(key)
+  local r = runs[key]
+  if r then r.roomCurrent, r.landmark = false, nil end
+end
+
 local function run(key)
   local r = runs[key]
   if not r then
-    r = { done = {}, order = {} }
+    r = { done = {}, order = {}, kills = {} }
     runs[key] = r
   end
   return r
@@ -63,6 +69,7 @@ function Dungeon.Enter(instanceID)
     if keys[i] == current then key = current end   -- stay in the wing already chosen
   end
   if key ~= current then
+    forgetPosition(current)
     current = key
     changed()
   end
@@ -71,6 +78,7 @@ end
 
 function Dungeon.Leave()
   if current ~= nil then
+    forgetPosition(current)
     current = nil
     changed()
   end
@@ -84,9 +92,20 @@ function Dungeon.Reset()
   end
 end
 
-local function mark(key, index)
+local function mark(key, index, confirmed)
   local r = run(key)
+  if confirmed then
+    local duplicate = false
+    for _, killed in ipairs(r.kills) do
+      if killed == index then duplicate = true break end
+    end
+    if not duplicate then
+      r.kills[#r.kills + 1] = index
+      r.landmark = nil
+    end
+  end
   if not r.done[index] then
+    r.landmark = nil
     r.done[index] = true
     r.order[#r.order + 1] = index
   end
@@ -109,8 +128,9 @@ function Dungeon.BossKilled(encounterID)
           local ids = stops[i].encounters or {}
           for e = 1, #ids do
             if ids[e] == encounterID then
+              if key ~= current then forgetPosition(current) end
               current = key
-              mark(key, i)
+              mark(key, i, true)
               changed()
               return true
             end
@@ -149,6 +169,10 @@ function Dungeon.Back()
   if not r or #r.order == 0 then return end
   local index = table.remove(r.order)
   r.done[index] = nil
+  r.landmark = nil
+  for i = #r.kills, 1, -1 do
+    if r.kills[i] == index then table.remove(r.kills, i) end
+  end
   changed()
 end
 
@@ -160,23 +184,39 @@ function Dungeon.Choose(index)
   changed()
 end
 
--- The game named the room the character is in. Kept when the current
--- dungeon has a room of that name; false otherwise.
-function Dungeon.Room(text)
+-- Remember the most recent recognized room, but retire the current-room
+-- claim as soon as we move into an unrecognized area or leave the dungeon.
+function Dungeon.Room(text, now, keepStart)
   local rec = record(current)
-  if not rec or type(text) ~= "string" or text == "" then return false end
-  local rooms = rec.rooms or {}
-  for i = 1, #rooms do
-    if rooms[i].name == text then
-      local r = run(current)
-      if r.room ~= text then
-        r.room = text
-        changed()
-      end
-      return true
+  if not rec then return false end
+  local r = run(current)
+  local known = false
+  if type(text) == "string" and text ~= "" then
+    for _, room in ipairs(rec.rooms or {}) do
+      if room.name == text then known = true break end
     end
+    if not known and ns.Landmarks then known = ns.Landmarks.Recognizes(current, rec, text) end
+  end
+  if known then
+    if text ~= r.room and not keepStart then r.landmark = nil end
+    r.room, r.roomAt, r.roomCurrent = text, now, true
+    changed()
+    return true
+  elseif r.roomCurrent then
+    r.roomCurrent = false
+    if not keepStart then r.landmark = nil end
+    changed()
   end
   return false
+end
+
+-- A landmark is separate from both the kill log and the next chosen boss.
+function Dungeon.Locate(key, index)
+  local rec = record(current)
+  if not rec or current ~= key or not ns.Landmarks.Get(key, rec, index) then return false end
+  run(key).landmark = index
+  changed()
+  return true
 end
 
 -- What the guide shows for the current dungeon, or nil outside one:
@@ -186,12 +226,16 @@ end
 --   floor (the map level of the next stop; the first level when complete),
 --   hints = the hints on that floor, room (the last room the game named),
 --   last (name of the stop ticked last), floors, paths (the dungeon's own).
-local function viewOf(key)
+local function viewOf(key, now)
   local rec = record(key)
   if not rec then return nil end
   local r = run(key)
   local view = { key = key, title = rec.name, done = 0, total = 0, steps = {}, hints = {},
     room = r.room, floors = rec.floors or {}, paths = rec.paths or {} }
+  view.roomCurrent = key == current and r.roomCurrent and
+    (not now or not r.roomAt or now - r.roomAt < Dungeon.ROOM_TTL) or false
+  view.landmark = r.landmark
+  view.confirmed = r.kills[#r.kills]
   local stops = rec.stops or {}
   for i = 1, #stops do
     local s = stops[i]
@@ -205,7 +249,7 @@ local function viewOf(key)
   end
   view.target = target(rec, r)
   view.step = view.target and view.steps[view.target] or nil
-  view.complete = view.target == nil
+  view.complete = view.total > 0 and view.target == nil
   view.floor = (view.step and view.step.floor) or (view.floors[1] and view.floors[1].map) or nil
   local last = r.order[#r.order]
   view.last = last and stops[last] and stops[last].name or nil
@@ -216,8 +260,8 @@ local function viewOf(key)
   return view
 end
 
-function Dungeon.View()
-  return viewOf(current)
+function Dungeon.View(now)
+  return viewOf(current, now)
 end
 
 -- The same view for any dungeon by key (its page in the Compendium); the

@@ -36,7 +36,7 @@ local function copyZone(z)
 end
 
 local function signature(s)
-    local parts = { s.level, s.openProfession or "", s.quest or "", s.pinned or "", s.faction or "" }
+    local parts = { s.level, s.openProfession or "", s.quest or "", s.pinned or "", s.pinnedCrafts, s.faction or "" }
     local z = s.zone
     parts[#parts + 1] = table.concat({
         z.map or "", z.name or "", z.subzone or "", tostring(z.inInstance), z.instanceName or "",
@@ -50,6 +50,7 @@ end
 
 function State.Get()
     snapshot.pinned = ns.DB().pinnedRecipe
+    snapshot.pinnedCrafts = ns.Recipes.BatchSize(ns.DB().pinnedCrafts)
     return snapshot
 end
 
@@ -67,6 +68,7 @@ function State.Refresh()
         quest = read("TrackedQuestTitle", nil),
         faction = read("Faction", nil),
         pinned = ns.DB().pinnedRecipe,
+        pinnedCrafts = ns.Recipes.BatchSize(ns.DB().pinnedCrafts),
     }
     local sig = signature(snapshot)
     if sig == lastSignature then return end

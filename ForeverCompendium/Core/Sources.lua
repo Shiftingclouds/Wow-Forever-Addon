@@ -76,13 +76,24 @@ function Sources.Nearest(npcIDs, zone, faction)
     local rec = mapRecord(map)
     local parent = rec and rec.parent
     if parent ~= nil then
+      -- Without a local vendor, compare recorded spots in world yards.
+      -- The first NPC in database order can be a continent's length away.
+      local continent, north, west
+      if located and ns.Travel then continent, north, west = ns.Travel.World(map, x, y) end
       for i = 1, #npcIDs do
         local spots = spotsOf(npcIDs[i])
         for j = 1, spots and #spots or 0 do
-          local other = mapRecord(spots[j][1])
-          if other and other.parent == parent then return npcIDs[i], spots[j] end
+          local spot = spots[j]
+          local other = mapRecord(spot[1])
+          if other and other.parent == parent then
+            if not continent then return npcIDs[i], spot end
+            local there, n, w = ns.Travel.World(spot[1], spot[2], spot[3])
+            local d = there == continent and ((north - n) ^ 2 + (west - w) ^ 2) or math.huge
+            if not best or d < bestDist then best, bestSpot, bestDist = npcIDs[i], spot, d end
+          end
         end
       end
+      if best then return best, bestSpot end
     end
   end
   for i = 1, #npcIDs do

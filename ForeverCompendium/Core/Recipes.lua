@@ -7,6 +7,13 @@ ns.Recipes = Recipes
 
 local floor = math.floor
 
+-- A batch counts uses of the recipe. Some recipes produce several items.
+Recipes.MAX_CRAFTS = 999
+function Recipes.BatchSize(n)
+  if type(n) ~= "number" or n ~= n then return 1 end
+  return math.max(1, math.min(Recipes.MAX_CRAFTS, floor(n)))
+end
+
 -- Lua list of recipe records for a list of spell ids; ids with no record are skipped.
 local function recipeList(ids)
   local out = {}

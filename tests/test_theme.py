@@ -43,15 +43,15 @@ def test_theme_shapes_match_tokens_and_name_real_images(fc):
         assert len(list(got.keys())) == len(shape), name
         for part in ("fill", "line"):
             path = tokens["texture"][shape[part]]
-            assert path.startswith("Interface\AddOns\ForeverCompendium\Art\\"), path
+            assert path.startswith("Interface\\AddOns\\ForeverCompendium\\Art\\"), path
             assert (ROOT / "ForeverCompendium" / "Art" / path.rsplit("\\", 1)[1]).is_file(), path
 
 
 def test_bundled_fonts_exist_with_their_licence(fc):
     tokens = _tokens()
-    assert tokens["font"]["fallback"] == "Fonts\FRIZQT__.TTF", "the game's own font"
+    assert tokens["font"]["fallback"] == "Fonts\\FRIZQT__.TTF", "the game's own font"
     for name in ("body", "strong", "heading"):
         path = tokens["font"][name]
-        assert path.startswith("Interface\AddOns\ForeverCompendium\Fonts\\"), path
+        assert path.startswith("Interface\\AddOns\\ForeverCompendium\\Fonts\\"), path
         assert (ROOT / "ForeverCompendium" / "Fonts" / path.rsplit("\\", 1)[1]).is_file(), path
     assert (ROOT / "ForeverCompendium" / "Fonts" / "OFL.txt").is_file()

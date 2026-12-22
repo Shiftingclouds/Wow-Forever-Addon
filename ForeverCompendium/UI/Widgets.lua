@@ -257,6 +257,138 @@ function Widgets.Text(parent, text, dim)
     return label(parent, text, "body", "body", dim and "textDim" or "text")
 end
 
+-- Coloured illustrations keep their own pigments. Their outline alternatives
+-- use the live theme, including the current hover or selection colour.
+local symbols = { profession = "professions", dungeon = "dungeons" }
+local professionArt = {
+    [129] = "firstaid", [164] = "blacksmithing", [165] = "leatherworking",
+    [171] = "alchemy", [182] = "herbalism", [185] = "cooking", [186] = "mining",
+    [197] = "tailoring", [202] = "engineering", [333] = "enchanting",
+    [356] = "fishing", [393] = "skinning",
+}
+local artRoot = "Interface\\AddOns\\ForeverCompendium\\Art\\"
+local symbolImages = setmetatable({}, { __mode = "k" })
+
+local function tintSymbol(self, color)
+    self.outlineColor = color
+    Widgets.VertexColor(self, self.illustrated and "white" or color)
+end
+
+local function paintSymbol(self)
+    local id = self.symbol
+    local wide = id == "valley" or id == "gate"
+    local useArt = ns.Theme.current ~= "contrast" and ns.DB().paintedArt ~= false
+        and id ~= "arrow" and id ~= "close" and id ~= "rose"
+    local name = id == "professions" and professionArt[self.skillLine] or id
+    local file = useArt and (name == "book" and ns.Theme.texture.minimapIcon
+        or artRoot .. "Painted\\" .. name .. ".tga")
+    self.illustrated = file and self:SetTexture(file) ~= false
+    if not self.illustrated then
+        self:SetTexture(artRoot .. "Symbols\\" .. (wide and "rose" or id) .. ".tga")
+    end
+    if wide then self:SetWidth(self:GetHeight() * (self.illustrated and 2 or 1)) end
+    self:Tint(self.outlineColor)
+end
+
+Widgets.OnRepaint(function()
+    for image in pairs(symbolImages) do paintSymbol(image) end
+end)
+
+local function setSymbol(self, id, skillLine)
+    id = symbols[id] or id
+    if id ~= "professions" then skillLine = nil end
+    if id == self.symbol and skillLine == self.skillLine then return end
+    self.symbol, self.skillLine = id, skillLine
+    paintSymbol(self)
+end
+
+function Widgets.Symbol(parent, name, size, color)
+    local image = parent:CreateTexture(nil, "ARTWORK")
+    image:SetSize(size, size)
+    image.SetSymbol, image.Tint = setSymbol, tintSymbol
+    image.outlineColor = color or "textDim"
+    symbolImages[image] = true
+    image:SetSymbol(name)
+    return image
+end
+
+function Widgets.Caption(parent, text, color)
+    return label(parent, text, "strong", "small", color or "textDim")
+end
+
+-- One clear target and one focus treatment for all three search fields.
+function Widgets.SearchField(box, hintText, clear)
+    box:SetTextInsets(26, 25, 0, 0)
+    box.icon = Widgets.Symbol(box, "search", 17)
+    box.icon:SetPoint("LEFT", box, "LEFT", 5, 0)
+    box.hint = Widgets.Text(box, hintText, true)
+    box.hint:SetPoint("LEFT", box, "LEFT", 26, 0)
+    box.hint:SetPoint("RIGHT", box, "RIGHT", -6, 0)
+    box.hint:SetWordWrap(false)
+    local b = CreateFrame("Button", nil, box)
+    box.clear = b
+    b:SetSize(22, 22)
+    b:SetPoint("RIGHT", box, "RIGHT", -2, 0)
+    b.icon = Widgets.Symbol(b, "close", 15)
+    b.icon:SetPoint("CENTER", b, "CENTER", 0, 0)
+    b:SetScript("OnClick", clear)
+    b:SetScript("OnEnter", function() Widgets.VertexColor(b.icon, "text") end)
+    b:SetScript("OnLeave", function() Widgets.VertexColor(b.icon, "textDim") end)
+    function box:UpdateField()
+        local focus = self:HasFocus()
+        local hasText = self:GetText() ~= ""
+        b:SetShown(hasText)
+        self.hint:SetShown(not hasText and not focus)
+        self.shape:Color(focus and "panelAlt" or "well", focus and "accent" or "border")
+        self.icon:Tint(focus and "accent" or "textDim")
+    end
+    box:SetScript("OnEditFocusGained", box.UpdateField)
+    box:SetScript("OnEditFocusLost", box.UpdateField)
+    box:UpdateField()
+end
+
+-- Debounce typed searches across the crafting and farming lists.
+function Widgets.FilterBox(f, placeholder)
+    local T, W = ns.Theme, ns.Widgets
+    local box = CreateFrame("EditBox", nil, f)
+    box.shape = W.Rounded(box, "tag", "well", "border")
+    box:SetSize(T.layout.search, T.layout.button)
+    W.Font(box, "body", "body")
+    W.TextColor(box, "text")
+    box:SetAutoFocus(false)
+    box:SetMaxLetters(60)
+    local ticket, queued = 0, false   -- a queued filter runs only if no newer one replaced it
+    local function apply()
+        queued = false
+        f:SetFilter(box:GetText())
+    end
+    W.SearchField(box, placeholder or "Filter by name", function()
+        box:SetText("")
+        box:ClearFocus()
+        apply()
+    end)
+    box:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+    box:SetScript("OnEnterPressed", function(self)
+        self:ClearFocus()
+        ticket = ticket + 1
+        apply()
+    end)
+    box:SetScript("OnTextChanged", function(self, userInput)
+        self:UpdateField()
+        if not userInput then
+            if queued and self:GetText() == "" then ticket, queued = ticket + 1, false end
+            return
+        end
+        if queued then return end
+        queued = true
+        local mine = ticket
+        C_Timer.After(ns.UI.SEARCH_DELAY, function()
+            if mine == ticket then apply() end
+        end)
+    end)
+    return box
+end
+
 -- The full width of a font string, not cut to the region it is drawn in.
 function Widgets.TextWidth(fontString)
     if fontString.GetUnboundedStringWidth then return fontString:GetUnboundedStringWidth() end
@@ -304,6 +436,8 @@ local function makeButton(parent, text, onClick, styleName)
         self.shape:Color((sel and style.selFill) or (hover and style.hoverFill) or style.fill,
             (sel and style.selLine) or (hover and style.hoverLine) or style.line)
         Widgets.TextColor(self.label, (sel and style.selText) or (hover and style.hoverText) or style.text)
+        if self.symbol then self.symbol:Tint(sel and "accent" or (hover and "text" or "textDim")) end
+        if self.indicator then self.indicator:SetShown(sel) end
     end
 
     function b:SetLabel(newText)
@@ -336,6 +470,26 @@ end
 
 function Widgets.NavButton(parent, text, onClick)
     return makeButton(parent, text, onClick, "nav")
+end
+
+-- A flat tab has a persistent underline, even with a low-saturation theme.
+function Widgets.Tab(parent, text, fn, icon)
+    local b = Widgets.NavButton(parent, text, fn)
+    Widgets.Font(b.label, "strong", "body")
+    b:SetLabel(text)
+    if icon then
+        b.symbol = Widgets.Symbol(b, icon, 17)
+        b.symbol:SetPoint("LEFT", b, "LEFT", 6, 0)
+        b.label:ClearAllPoints()
+        b.label:SetPoint("LEFT", b.symbol, "RIGHT", 4, 0)
+        b:SetWidth(b:GetWidth() + 10)
+    end
+    b.indicator = Widgets.Fill(b, "accent", "OVERLAY")
+    b.indicator:SetPoint("BOTTOMLEFT", b, "BOTTOMLEFT", 6, 0)
+    b.indicator:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", -6, 0)
+    b.indicator:SetHeight(2)
+    b:MarkSelected(false)
+    return b
 end
 
 -- The one main action on a screen (Pin, Craft): the red raised button of the
@@ -471,7 +625,7 @@ function Widgets.SkillRuler(parent)
     return r
 end
 
--- Item icons: a blank square until the game has the item, then its icon.
+-- Use the item symbol until the client supplies the actual icon.
 local waiting = {}   -- itemID -> { [iconFrame] = true }
 
 local function iconOf(itemID)
@@ -523,7 +677,7 @@ function Widgets.Icon(parent, itemID)
     local frame = CreateFrame("Frame", nil, parent)
     local size = ns.Theme.layout.icon
     frame:SetSize(size, size)
-    frame.blank = Widgets.Fill(frame, "panelAlt", "BACKGROUND")
+    frame.blank = Widgets.Symbol(frame, "item", size)
     frame.blank:SetAllPoints(frame)
     frame.texture = frame:CreateTexture(nil, "ARTWORK")
     frame.texture:SetAllPoints(frame)
@@ -688,14 +842,14 @@ end
 
 -- "Show on map": shown only while it holds a place. Methods: SetPlace(map, x,
 -- y, label), with label the name of what is there; a click pins it
--- (Waypoint.Show). The place is kept on the button: map, x, y, label.
+-- (Waypoint.Show). Keep the location name separate from the button's FontString.
 function Widgets.MapButton(parent)
     local b = Widgets.Chip(parent, "Show on map", function(self)
-        if self.map ~= nil then ns.Waypoint.Show(self.map, self.x, self.y, self.label) end
+        if self.map ~= nil then ns.Waypoint.Show(self.map, self.x, self.y, self.placeLabel) end
     end)
     b:Hide()
     function b:SetPlace(map, x, y, placeLabel)
-        self.map, self.x, self.y, self.label = map, x, y, placeLabel
+        self.map, self.x, self.y, self.placeLabel = map, x, y, placeLabel
         self:SetShown(map ~= nil and x ~= nil and y ~= nil)
     end
     return b

@@ -1,0 +1,253 @@
+local ADDON, ns = ...
+local Farms = {}
+ns.Farms = Farms
+
+local kinds = { herb = 182, ore = 186, skin = 393, fish = 356 }
+Farms.names = { herb = "Herbs", ore = "Mining", skin = "Skinning", fish = "Fishing", drop = "Drops" }
+
+function Farms.Toggle(item)
+    local db = ns.DB()
+    db.farmWatch = db.farmWatch or {}
+    db.farmWatch[item] = not db.farmWatch[item] or nil
+end
+
+-- These entries don't change while the pack is loaded. Keep prices and character
+-- state separate so a new scan, skill rank or zone can reorder the same entries.
+local indexed, index
+local function entries(data)
+    if indexed == data and index then return index end
+    indexed, index = data, {}
+    for item, sites in pairs(data.farms or {}) do
+        local name = ns.Recipes.ItemName(item)
+        for _, site in ipairs(sites) do
+            local npc = site.npc and data.npcs[site.npc]
+            local source = npc and npc.name or site.node
+            local zone = data.maps[site.map]
+            if zone and source and site.points and #site.points >= 2 then
+                local n = math.min(12, site.n or 1)
+                local score = (site.pct or 1) * math.sqrt(n)
+                if site.sample then score = score * math.min(1, site.sample / 20) end
+                index[#index + 1] = {
+                    item = item, name = name, site = site, source = source, zone = zone.name,
+                    low = npc and npc.min or zone.low, high = npc and npc.max or zone.high,
+                    score = score,
+                    search = table.concat({ name, zone.name, source, Farms.names[site.kind] }, " "):lower(),
+                }
+            end
+        end
+    end
+    return index
+end
+
+local function freshQuotes()
+    local seen = {}
+    return function(id)
+        if seen[id] == nil then
+            local price, age = ns.Prices.Quote(id)
+            seen[id] = price and { price = price, age = age } or false
+        end
+        return seen[id]
+    end
+end
+
+-- Home needs a few local examples, without starting a price lookup for
+-- every material on each bag change. Keep the best documented source per type.
+local localFor, summaries
+function Farms.Nearby(map)
+    local data = ns.Data
+    if not map or not data or not data.farms then return end
+    if localFor ~= data then localFor, summaries = data, {} end
+    if summaries[map] then return summaries[map] end
+    local items, examples, total = {}, {}, 0
+    for id, sites in pairs(data.farms) do
+        for _, site in ipairs(sites) do
+            if site.map == map then
+                if not items[id] then items[id], total = true, total + 1 end
+                local rank = (site.n or 1) * (site.pct or 1) * math.min(1, (site.sample or 20) / 20)
+                local best = examples[site.kind]
+                if not best or best.rank < rank or (best.rank == rank and id < best.item) then
+                    examples[site.kind] = { item = id, rank = rank }
+                end
+            end
+        end
+    end
+    local picked, ids = {}, {}
+    for _, kind in ipairs({ "drop", "ore", "herb", "skin", "fish" }) do
+        local e = examples[kind]
+        if e and not picked[e.item] and #ids < 3 then
+            picked[e.item] = true
+            ids[#ids + 1] = e.item
+        end
+    end
+    summaries[map] = { count = total, examples = ids }
+    return summaries[map]
+end
+
+local function matches(name, text)
+    return not text or text == "" or name:find(text, 1, true) ~= nil
+end
+
+local function better(a, b)
+    if a.longShot ~= b.longShot then return b.longShot end
+    if a.here ~= b.here then return a.here end
+    if a.reachable ~= b.reachable then return a.reachable end
+    if a.e.score ~= b.e.score then return a.e.score > b.e.score end
+    if a.e.site.n ~= b.e.site.n then return a.e.site.n > b.e.site.n end
+    if a.e.zone ~= b.e.zone then return a.e.zone < b.e.zone end
+    if a.e.site.kind ~= b.e.site.kind then return a.e.site.kind < b.e.site.kind end
+    return a.item < b.item
+end
+
+local function sites(data, state, opt, quote)
+    local saved = ns.DB().farmWatch or {}
+    local missing, skills, pick, rows = {}, {}, {}, {}
+    for _, p in ipairs(state.professions) do skills[p.skillLine] = p.skill end
+    for _, m in ipairs(ns.Counts.Missing(ns.Recipes.Get(state.pinned), state.pinnedCrafts)) do
+        if m.short > 0 then missing[m.item] = m.short end
+    end
+    local market = opt.mode == "sell"
+    for _, e in ipairs(entries(data)) do
+        local id, site = e.item, e.site
+        local here = state.zone.map == site.map
+        local line = kinds[site.kind]
+        local qualified = not line or (skills[line] or 0) >= math.max(1, site.skill or 1)
+        local level = site.npc and e.high or e.low
+        local reachable = qualified and (not level or state.level == 0 or level <= state.level + 2)
+        if (not opt.here or here) and (not opt.mine or reachable)
+            and (not opt.reports or site.recent)
+            and (not opt.kind or opt.kind == site.kind)
+            and (not opt.exact or opt.exact == id)
+            and (opt.mode ~= "saved" or saved[id] or missing[id])
+            and matches(e.search, opt.text) then
+            local q = quote(id)
+            if not market or q then
+                local row = { item = id, e = e, here = here, reachable = reachable,
+                    longShot = (site.pct or 100) < 1 or (site.sample or 10) < 10,
+                    saved = saved[id], need = missing[id], quote = q }
+                if not market then
+                    rows[#rows + 1] = row
+                elseif not pick[id] or better(row, pick[id]) then
+                    pick[id] = row
+                end
+            end
+        end
+    end
+    -- One material per market row. Comparing asks per unit does not estimate yields.
+    for id, row in pairs(pick) do
+        if opt.bags then row.bags = ns.Counts.Have(id).bags end
+        if not opt.bags or row.bags > 0 then
+            row.value = row.quote.price * (row.bags or 1)
+            rows[#rows + 1] = row
+        end
+    end
+    table.sort(rows, function(a, b)
+        if market and a.value ~= b.value then return a.value > b.value end
+        if not market and (not a.need) ~= (not b.need) then return a.need ~= nil end
+        if not market and a.here ~= b.here then return a.here end
+        if not market and a.reachable ~= b.reachable then return a.reachable end
+        if a.e.name ~= b.e.name then return a.e.name < b.e.name end
+        return better(a, b)
+    end)
+    return rows
+end
+
+local function opportunity(data, r, quote)
+    local product = r.makes and data.items[r.makes]
+    if not product or product.bound or r.enchant or not r.mats or #r.mats == 0 then return end
+    local sale = quote(r.makes)
+    if not sale then return end
+    local oldest, cost, canMake = sale.age, 0, true
+    local gross = sale.price * (r.makesCount or 1)
+    local search = { product.name }
+    for i = 1, #r.mats, 2 do
+        local id, amount = r.mats[i], r.mats[i + 1] or 1
+        local material = data.items[id]
+        if id == r.makes or not material or material.bound then return end
+        local q = quote(id)
+        if not q then return end
+        oldest = math.max(oldest, q.age)
+        cost = cost + q.price * amount
+        search[#search + 1] = material.name
+        if ns.Counts.Have(id).bags < amount then canMake = false end
+    end
+    if gross <= cost then return end
+    return { item = r.makes, spell = r.spell, gross = gross, cost = cost, value = gross - cost,
+        age = oldest, terms = search, ready = canMake, yield = r.makesCount or 1 }
+end
+
+local function crafts(data, state, opt, quote)
+    local rows = {}
+    for _, p in ipairs(state.professions) do
+        for _, r in ipairs(ns.Recipes.ForProfession(p.skillLine)) do
+            if matches(r.name:lower(), opt.text) and ns.State.Knows(r.spell) then
+                local row = opportunity(data, r, quote)
+                if row and (not opt.bags or row.ready) then rows[#rows + 1] = row end
+            end
+        end
+    end
+    table.sort(rows, function(a, b)
+        if a.value ~= b.value then return a.value > b.value end
+        return a.spell < b.spell
+    end)
+    return rows
+end
+
+local function history()
+    local db = ns.DB()
+    local who = ns.Game.Character() or "local"
+    db.farmHistory = db.farmHistory or {}
+    db.farmHistory[who] = db.farmHistory[who] or {}
+    return db.farmHistory[who]
+end
+
+local function runs(data, state, opt, quote)
+    local rows = {}
+    for _, entry in ipairs(history()) do
+        local name = ns.Recipes.ItemName(entry.item)
+        if matches((name .. " " .. entry.zone):lower(), opt.text) then
+            local q = quote(entry.item)
+            rows[#rows + 1] = { item = entry.item, run = entry, quote = q,
+                value = q and entry.rate and q.price * entry.rate or nil }
+        end
+    end
+    return rows
+end
+
+function Farms.Build(opt)
+    if not ns.Data then return {} end
+    local fn = opt.mode == "craft" and crafts or opt.mode == "runs" and runs or sites
+    return fn(ns.Data, ns.State.Get(), opt, freshQuotes())
+end
+
+-- Track just this session's net bag change. No assumptions about loot messages,
+-- transfers, respawn times, or sale prices. Wait a minute before projecting a rate.
+local run
+function Farms.Start(id, now)
+    local z = ns.Game.Zone() or {}
+    run = { item = id, initial = ns.Counts.Have(id).bags, started = now,
+        zone = z.name or (ns.Data.maps[z.map] and ns.Data.maps[z.map].name) or "Unknown zone" }
+    if not z.inInstance and z.map and z.x and z.y and z.x > 0 and z.y > 0 and z.x < 1 and z.y < 1 then
+        run.map, run.x, run.y = z.map, z.x, z.y
+    end
+end
+
+function Farms.Finish(now)
+    local p = Farms.Progress(now)
+    if not p then return end
+    local list = history()
+    table.insert(list, 1, { item = p.item, net = p.net, seconds = math.floor(p.seconds), rate = p.rate,
+        date = date and date("%Y-%m-%d %H:%M") or "", zone = run.zone, map = run.map, x = run.x, y = run.y })
+    if #list > 20 then table.remove(list) end
+    run = nil
+    return p
+end
+
+function Farms.Progress(now)
+    if not run then return end
+    local net = ns.Counts.Have(run.item).bags - run.initial
+    local seconds = math.max(0, now - run.started)
+    local rate = seconds >= 60 and net > 0 and net * 3600 / seconds or nil
+    local price, age = ns.Prices.Quote(run.item)
+    return { item = run.item, net = net, seconds = seconds, rate = rate, age = age,
+        value = rate and price and rate * price or nil }
+end

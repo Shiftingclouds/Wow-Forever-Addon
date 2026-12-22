@@ -6,7 +6,6 @@ local ADDON, ns = ...
 -- Round button on the edge of the minimap: a left click opens or closes the
 -- window, dragging moves it around the minimap. Its angle is saved.
 local DEFAULT_ANGLE = 225
-local ICON_CROP = { 0.08, 0.92, 0.08, 0.92 }
 
 local button
 
@@ -49,10 +48,8 @@ local function build()
     back:SetTexture(tex.minimapBack)
     back:SetSize(L.minimapBack, L.minimapBack)
     back:SetPoint("CENTER", button, "CENTER", 0, 0)
-    local icon = button:CreateTexture(nil, "ARTWORK")
-    icon:SetTexture(tex.minimapIcon)
-    icon:SetTexCoord(ICON_CROP[1], ICON_CROP[2], ICON_CROP[3], ICON_CROP[4])
-    icon:SetSize(L.minimapIcon, L.minimapIcon)
+    local icon = ns.Widgets.Symbol(button, "book", L.minimapIcon, "accent")
+    button.emblem = icon
     icon:SetPoint("CENTER", button, "CENTER", 0, 0)
     local ring = button:CreateTexture(nil, "OVERLAY")
     ring:SetTexture(tex.minimapRing)

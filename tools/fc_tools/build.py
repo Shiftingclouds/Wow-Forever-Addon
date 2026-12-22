@@ -13,7 +13,7 @@ import time
 from collections import Counter
 from pathlib import Path
 
-from fc_tools import areas, dungeons, foreverdb, luaout, measure, travel, wago, whatstraining
+from fc_tools import areas, dungeons, farms, foreverdb, luaout, measure, travel, wago, whatstraining
 from fc_tools.recipes import PROFESSIONS, Recipe, build_recipes
 from fc_tools.sources import build_sources, self_check, unlisted_nodes
 
@@ -38,6 +38,7 @@ FILES = {
                    "npcTrains", "mapGather", "mapNpcs"),
     "Dungeons.lua": ("dungeons", "dungeonByInstance"),
     "Travel.lua": ("taxi", "taxiPaths", "travelLinks"),
+    "Farms.lua": ("farms",),
 }
 
 
@@ -164,6 +165,9 @@ def assemble(inputs: dict, records: dict[int, Recipe], full: bool = True) -> dic
     products = {r.makes for r in records.values() if r.makes}
     skipped: list[int] = []
     items = assemble_items(db, sparse, mats | recipe_items | products, skipped, all_items=full)
+    for item in (mats | products) & items.keys():
+        if _number(sparse.get(item), "Bonding") in (1, 4, 5):
+            items[item]["bound"] = True
     buy_prices = {i: (int(r["BuyPrice"] or 0), int(r["VendorStackCount"] or 0))
                   for i, r in sparse.items()}
     places = build_sources(db, set(items) if full else mats | recipe_items, buy_prices,
@@ -172,7 +176,8 @@ def assemble(inputs: dict, records: dict[int, Recipe], full: bool = True) -> dic
     gather, _ = _gather(inputs["gathering"], db)
     overrides = {int(k): v for k, v in inputs["path_overrides"].items()}
     meta = {"build": inputs["build"], "built": datetime.date.today().isoformat(),
-            "foreverdb": db.get("meta", {}).get("hash")}
+            "foreverdb": db.get("meta", {}).get("hash"),
+            "farmDate": db.get("meta", {}).get("build")}
     guide = _dungeons(full)
     _areas(inputs["build"], places["maps"], guide["dungeons"])
     return {"meta": meta,
@@ -180,6 +185,7 @@ def assemble(inputs: dict, records: dict[int, Recipe], full: bool = True) -> dic
             "recipes": {s: _recipe_record(r) for s, r in records.items()},
             "byProfession": by_profession, "byProduct": by_product, "usedIn": used_in,
             "items": items, "gather": gather, "pathOverrides": overrides, **places,
+            "farms": farms.build(db, places, {i for i in mats if i in items and not items[i].get("bound")}),
             **guide,
             **_travel(inputs["build"]),
             "_nameless_items": skipped}
@@ -263,7 +269,7 @@ def write_sources_json(inputs: dict, path: Path = CONTENT / "sources.json") -> N
                     "LICENSE-DATA.txt (shipped in ForeverCompendium_Data)",
          "feeds": "vendors and prices, drops, skinning, gathering nodes, world drops, NPC and "
                   "object names and places, profession trainers, maps and level ranges, item "
-                  "names and quality where the game tables lack them",
+                  "names and quality where the game tables lack them, farm sites and recent loot reports",
          "version": meta.get("build"), "hash": meta.get("hash"),
          "fetched": _date_of(inputs["fdb_dir"] / foreverdb.FILES[0])},
         {"name": "What's Training", "address": "vendor/whats-training (copied from the installed "
@@ -363,6 +369,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m fc_tools.build")
     ap.add_argument("--build", default=DEFAULT_BUILD, help="game build of the tables")
     ap.add_argument("--offline", action="store_true", help="use cached downloads only")
+    ap.add_argument("--refresh-foreverdb", action="store_true", help="download and verify the latest farm data")
     ap.add_argument("--fixture", help="write a small pack to this path instead of the addon")
     ap.add_argument("--spells", help="comma-separated recipe spell IDs for --fixture")
     args = ap.parse_args(argv)
@@ -370,6 +377,10 @@ def main(argv=None) -> int:
         ap.error("--fixture and --spells go together")
 
     started = time.perf_counter()
+    if args.refresh_foreverdb:
+        if args.offline:
+            ap.error("--refresh-foreverdb needs network access")
+        foreverdb.fetch(FDB_CACHE, refresh=True)
     inputs = load_inputs(args.build, args.offline)
     records, recipe_report = build_recipes(inputs["tables"], inputs["wt"], inputs["fixes"],
                                            {i for i, r in inputs["db"].get("item", {}).items()

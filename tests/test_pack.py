@@ -59,6 +59,31 @@ def _real_pack():
 
 
 @pytest.mark.skipif(not PACK.is_dir(), reason="ForeverCompendium_Data has not been built")
+def test_farm_records_have_valid_sites_and_sources():
+    d, count = _real_pack()
+    assert count(d.farms) >= 200 and d.meta.farmDate
+    kinds, reports = set(), 0
+    for item, sites in d.farms.items():
+        assert d["items"][item] and not d["items"][item].bound
+        assert d.usedIn[item] and len(sites)
+        for site in sites.values():
+            kinds.add(site.kind)
+            assert d.maps[site.map].name and d.maps[site.map].low
+            assert len(site.points) in (2, 4, 6) and site.n >= len(site.points) // 2
+            assert all(0 < v < 1 for v in site.points.values())
+            assert not site.pct or 0 < site.pct <= 100
+            if site.kind in {"drop", "skin"}:
+                npc = d.npcs[site.npc]
+                assert npc.name and npc.min and not npc.rank and not npc.side
+            else:
+                assert site.node
+            if site.recent:
+                assert site.recent[2] > 0
+                reports += 1
+    assert reports > 0 and kinds == {"ore", "herb", "skin", "drop", "fish"}
+
+
+@pytest.mark.skipif(not PACK.is_dir(), reason="ForeverCompendium_Data has not been built")
 def test_real_pack_loads_in_lua_5_1():
     lua = lupa51.LuaRuntime(unpack_returned_tuples=True)
     loadstring = lua.eval("loadstring")
@@ -142,7 +167,7 @@ def test_toc_names_the_data_files_in_order():
     import re
     base = [re.sub(r"_\d+$", "", f[:-4]) for f in _toc_files()]
     collapsed = [b for i, b in enumerate(base) if i == 0 or b != base[i - 1]]
-    assert collapsed == ["Meta", "Recipes", "Items", "Sources", "Places", "Dungeons", "Travel"]
+    assert collapsed == ["Meta", "Recipes", "Items", "Sources", "Places", "Dungeons", "Travel", "Farms"]
 
 
 @pytest.mark.skipif(not PACK.is_dir(), reason="ForeverCompendium_Data has not been built")

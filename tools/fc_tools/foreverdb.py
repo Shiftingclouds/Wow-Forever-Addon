@@ -1,6 +1,8 @@
 """Download and load ForeverDB's published Lua files."""
+import hashlib
 import json
 import os
+import re
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -14,7 +16,7 @@ FILES = ["ForeverDB.lua", "ForeverDB_2.lua", "ForeverDB_3.lua", "ForeverDB_4.lua
 # table name -> how many levels are keyed maps (deeper levels become lists when positional)
 TABLES = {"meta": 0, "item": 1, "npc": 1, "obj": 1, "vend": 1, "vp": 2, "vendx": 2,
           "drop": 1, "skin": 1, "odrop": 1, "world": 1, "spm": 2, "spw": 1, "umap": 1,
-          "nfac": 1}
+          "nfac": 1, "gnode": 1, "seenr": 2, "seen": 2, "ind": 1}
 ROW_TABLES = ("item", "npc", "obj", "umap")  # positional records, sometimes with gaps
 SPF_TABLES = {"Zones": 1, "ProfessionTrainers": 1, "ZoneCells": 3}
 
@@ -38,20 +40,36 @@ def licence_files(dir) -> list[Path]:
     return sorted(Path(dir).glob("LICENSE-*.txt"))
 
 
-def fetch(cache_dir) -> Path:
-    """Make sure the four data files and every LICENSE-*.txt are in cache_dir; return it."""
+def _chunks(names):
+    parts = {n for n in names if re.fullmatch(r"ForeverDB(?:_[0-9]+)?\.lua", n)}
+    order = ["ForeverDB.lua"] + [f"ForeverDB_{i}.lua" for i in range(2, len(parts) + 1)]
+    if len(parts) < len(FILES) or set(order) != parts:
+        raise RuntimeError("Incomplete ForeverDB data chunks")
+    return order
+
+
+def fetch(cache_dir, refresh=False) -> Path:
+    """Check every data chunk against its Git blob ID before updating the cache."""
     folder = Path(cache_dir)
     folder.mkdir(parents=True, exist_ok=True)
-    for name in FILES:
-        if not (folder / name).exists():
-            _save(folder / name, _get(RAW + name))
-    if not licence_files(folder):
-        names = [e["name"] for e in json.loads(_get(LISTING))
-                 if e["name"].startswith("LICENSE-") and e["name"].endswith(".txt")]
-        if not names:
-            raise RuntimeError(f"no LICENSE-*.txt listed at {LISTING}")
-        for name in names:
-            _save(folder / name, _get(RAW + name))
+    manifest = folder / "snapshot.json"
+    if not refresh and manifest.exists() and all(
+            (folder / n).is_file() for n in json.loads(manifest.read_text())):
+        return folder
+    listing = {e["name"]: e["sha"] for e in json.loads(_get(LISTING))}
+    names = _chunks(listing)
+    licences = [n for n in listing if re.fullmatch(r"LICENSE-[\w.-]+\.txt", n)]
+    if not licences:
+        raise RuntimeError(f"no LICENSE-*.txt listed at {LISTING}")
+    files = {}
+    for name in names + sorted(licences):
+        data = _get(RAW + name)
+        if hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest() != listing[name]:
+            raise RuntimeError(f"ForeverDB changed during download: {name}. Retry the refresh.")
+        files[name] = data
+    for name, data in files.items():
+        _save(folder / name, data)
+    _save(manifest, json.dumps({n: listing[n] for n in files}).encode())
     return folder
 
 
@@ -82,16 +100,23 @@ def _py(value, map_levels: int, rows: bool = False):
 
 
 def load(dir) -> dict:
-    """Run the four files in Lua 5.1 and convert the tables the build uses to Python."""
+    """Load just the numbered data files in an isolated Lua 5.1 environment."""
     folder = Path(dir)
     lua = lupa51.LuaRuntime(unpack_returned_tuples=True)
     loadstring = lua.eval("loadstring")
-    for name in FILES:
-        chunk = loadstring((folder / name).read_text(encoding="utf-8"), "@" + name)
+    env, setenv = lua.table(), lua.eval("setfenv")
+    manifest = folder / "snapshot.json"
+    hashes = json.loads(manifest.read_text()) if manifest.exists() else {}
+    for name in _chunks(hashes or [p.name for p in folder.iterdir()]):
+        data = (folder / name).read_bytes()
+        if hashes and hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest() != hashes[name]:
+            raise RuntimeError(f"Corrupt ForeverDB cache: {name}")
+        chunk = loadstring(data.decode("utf-8-sig"), "@" + name)
         if isinstance(chunk, tuple):
             raise RuntimeError(f"cannot compile {folder / name}: {chunk[1]}")
+        setenv(chunk, env)
         chunk("ForeverDB", lua.table())
-    root = lua.globals().ForeverDB
+    root = env.ForeverDB
     db = {name: _py(root[name], levels, name in ROW_TABLES) if root[name] is not None else {}
           for name, levels in TABLES.items()}
     spf = root.spf

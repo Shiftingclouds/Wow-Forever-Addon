@@ -10,6 +10,17 @@ local DOT = " \194\183 "
 local NOT_RECORDED = "Nothing recorded for this recipe yet."
 local ALL_THERE = "You have every material"
 
+-- Follow a plan into a component recipe without replacing the original pin.
+local requestedBatch
+function UI.OpenComponent(spell, missing)
+    local r = ns.Recipes.Get(spell)
+    if not r then return end
+    requestedBatch = { id = spell,
+        crafts = ns.Recipes.BatchSize(math.ceil(missing / math.max(1, r.makesCount or 1))) }
+    UI.Open("recipe", spell)
+    requestedBatch = nil
+end
+
 local function known(id)
     return ns.Recipes.Get(id) ~= nil
 end
@@ -77,9 +88,40 @@ end
 
 local function pin(f)
     local db = ns.DB()
-    if db.pinnedRecipe == f.recipeID then db.pinnedRecipe = nil else db.pinnedRecipe = f.recipeID end
+    if db.pinnedRecipe == f.recipeID then
+        db.pinnedRecipe, db.pinnedCrafts = nil, nil
+    else
+        db.pinnedRecipe, db.pinnedCrafts = f.recipeID, f.crafts
+    end
     ns.State.Refresh()
-    f.pinButton:SetLabel(db.pinnedRecipe == f.recipeID and "Unpin" or "Pin")
+end
+
+-- A planning control only. It never sends a craft to the game.
+local function adjust(f, delta)
+    if IsShiftKeyDown and IsShiftKeyDown() then delta = delta * 5 end
+    f.crafts = ns.Recipes.BatchSize(f.crafts + delta)
+    if ns.DB().pinnedRecipe == f.recipeID then
+        ns.DB().pinnedCrafts = f.crafts
+        ns.State.Refresh()
+    else
+        UI.Refresh()
+    end
+end
+
+local function drawBatch(f, pinned)
+    local S, W = ns.Theme.space, ns.Widgets
+    f.pinButton:SetLabel(pinned and "Unpin" or "Pin")
+    f.plan:SetShown(pinned)
+    f.plus:ClearAllPoints()
+    f.plus:SetPoint("RIGHT", pinned and f.plan or f.pinButton, "LEFT", -S.m, 0)
+    f.count:SetText(f.crafts .. (f.crafts == 1 and " craft" or " crafts"))
+    f.minus:SetEnabled(f.crafts > 1)
+    f.plus:SetEnabled(f.crafts < ns.Recipes.MAX_CRAFTS)
+    W.TextColor(f.minus.label, f.crafts == 1 and "textDim" or "text")
+    W.TextColor(f.plus.label, f.crafts == ns.Recipes.MAX_CRAFTS and "textDim" or "text")
+    local used = f.minus:GetWidth() + f.count:GetWidth() + f.plus:GetWidth() + f.pinButton:GetWidth()
+        + 3 * S.s + S.m + (pinned and f.plan:GetWidth() + S.s or 0)
+    f.itemButton:SetMaxWidth(math.max(1, f.header:GetWidth() - used))
 end
 
 UI.RegisterPage("recipe", {
@@ -96,6 +138,18 @@ UI.RegisterPage("recipe", {
         f.itemButton:SetPoint("TOPLEFT", f.header, "TOPLEFT", S.s, -L.cardPad)
         f.pinButton = W.RedButton(f.header, "Pin", function() pin(f) end)
         f.pinButton:SetPoint("TOPRIGHT", f.header, "TOPRIGHT", -S.s, -L.cardPad)
+        f.plan = W.Chip(f.header, "View plan", function() UI.Open("home") end)
+        f.plan:SetPoint("RIGHT", f.pinButton, "LEFT", -S.s, 0)
+        f.plus = W.Button(f.header, "+", function() adjust(f, 1) end)
+        f.count = W.Text(f.header, "")
+        f.count:SetWidth(L.tagWidth + 2 * S.m)
+        f.count:SetJustifyH("CENTER")
+        f.count:SetPoint("RIGHT", f.plus, "LEFT", 0, 0)
+        f.minus = W.Button(f.header, "-", function() adjust(f, -1) end)
+        f.minus:SetPoint("RIGHT", f.count, "LEFT", 0, 0)
+        f.lines[1]:ClearAllPoints()
+        f.lines[1]:SetPoint("TOPLEFT", f.header, "TOPLEFT", S.s, -L.cardPad)
+        f.lines[1]:SetPoint("RIGHT", f.minus, "LEFT", -S.s, 0)
         -- bottom line: the missing tag and the profession on the left, the ruler on the right
         f.ruler = W.SkillRuler(f.header)
         f.ruler:SetPoint("BOTTOMRIGHT", f.header, "BOTTOMRIGHT", -S.s, L.cardPad)
@@ -108,7 +162,12 @@ UI.RegisterPage("recipe", {
         return f
     end,
     show = function(f, id)
-        local view = ns.RecipeView.Build(id, ns.State.Get())
+        local state = ns.State.Get()
+        local pinned = state.pinned == id
+        if f.recipeID ~= id then f.crafts = 1 end
+        if requestedBatch and requestedBatch.id == id then f.crafts = requestedBatch.crafts end
+        if pinned then f.crafts = state.pinnedCrafts end
+        local view = ns.RecipeView.Build(id, state, f.crafts)
         if not view then
             f:Fill(id, nil, NOT_RECORDED)
             return
@@ -121,9 +180,10 @@ UI.RegisterPage("recipe", {
         f.subLine:SetParts(view.subParts)
         showBadge(f, view)
         showRuler(f, view)
-        f.pinButton:SetLabel(ns.State.Get().pinned == id and "Unpin" or "Pin")
+        drawBatch(f, pinned)
         local items = {}
-        ns.List.Section(items, "YOU NEED", materialRows(view.mats))
+        local heading = f.crafts == 1 and "YOU NEED" or ("YOU NEED FOR " .. f.crafts .. " CRAFTS")
+        ns.List.Section(items, heading, materialRows(view.mats))
         -- a trainer teaches it: the nearest one's place on the Show on map button
         local t = view.learnTrainer
         ns.List.Section(items, "HOW YOU LEARN IT", { { kind = "links", parts = view.learnParts,

@@ -15,6 +15,15 @@ end
 -- label, a line saying what it is, whether it is on, and what a click does
 local OPTIONS = {
     {
+        label = "Painted artwork",
+        note = "Adds illustrated icons and books. High Contrast always uses outlines.",
+        on = function(db) return db.paintedArt ~= false end,
+        toggle = function(db)
+            db.paintedArt = db.paintedArt == false
+            ns.Widgets.Repaint()
+        end,
+    },
+    {
         label = "Profession helper",
         note = "The panel beside your profession window.",
         on = function(db) return db.helper ~= false end,

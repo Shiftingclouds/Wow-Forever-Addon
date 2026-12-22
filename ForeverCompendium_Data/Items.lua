@@ -244,7 +244,7 @@ t[857]={name="Large Red Sack",quality=1,sell=2500}
 t[858]={name="Lesser Healing Potion",quality=1,req=3,sell=25}
 t[859]={name="Fine Cloth Shirt",quality=1,sell=87}
 t[860]={name="Cavalier's Boots",quality=1,sell=89}
-t[862]={name="Runed Ring",quality=3,req=45}
+t[862]={name="Runed Ring of Intellect",quality=3,req=45}
 t[863]={name="Gloom Reaper",quality=2,req=32}
 t[864]={de=true,name="Knightly Longsword",quality=2,req=33,sell=9716}
 t[865]={name="Leaden Mace",quality=2,req=26}
@@ -1986,7 +1986,7 @@ t[3030]={name="Razor Arrow",quality=1,req=25}
 t[3031]={name="Depricated Razor Arrow",quality=1,req=30}
 t[3032]={name="Deprecated Impact Shot",quality=1,req=15}
 t[3033]={name="Solid Shot",quality=1,req=25}
-t[3034]={name="Deprecated BKP \"Impact\" Shot",quality=1,req=36}
+t[3034]={name="Deprecated BKP \"Impact\" Shot",quality=1,req=30}
 t[3035]={name="Laced Pumpkin",quality=1}
 t[3036]={name="Heavy Shortbow",quality=2,req=10}
 t[3037]={name="Whipwood Recurve Bow",quality=2,req=29}
@@ -2618,7 +2618,7 @@ t[3659]={name="Worn Leather Book",quality=1}
 t[3660]={name="Tomes of Alterac",quality=1}
 t[3661]={name="Handcrafted Staff",quality=1,req=1,sell=9}
 t[3662]={name="Crocolisk Steak",quality=1,req=5,sell=25}
-t[3663]={name="Murloc Fin Soup",quality=1,req=16,sell=125}
+t[3663]={name="Murloc Fin Soup",quality=1,req=1,sell=125}
 t[3664]={name="Crocolisk Gumbo",quality=1,req=15,sell=100}
 t[3665]={name="Curiously Tasty Omelet",quality=1,req=15,sell=150}
 t[3666]={name="Gooey Spider Cake",quality=1,req=15,sell=100}
@@ -3697,7 +3697,7 @@ t[4742]={name="Mountain Cougar Pelt",quality=1}
 t[4743]={de=true,name="Pulsating Crystalline Shard",quality=2,sell=5430}
 t[4744]={de=true,name="Arcane Runed Bracers",quality=2,sell=1986}
 t[4745]={de=true,name="War Rider Bracers",quality=2,sell=3230}
-t[4746]={name="Doomsayer's Robe",quality=3}
+t[4746]={name="Doomsayer's Robe",quality=2}
 t[4747]={name="Stormbull Well Water",quality=1}
 t[4748]={name="Redhorn Well Water",quality=1}
 t[4749]={name="Wildmane Well Water",quality=1}
@@ -4000,7 +4000,7 @@ t[5045]={name="Skull Gift",quality=1,req=35}
 t[5046]={name="Locked Gift",quality=1,req=1}
 t[5047]={name="Skull Wrapping Paper",quality=1,req=40,sell=1250}
 t[5048]={name="Blue Ribboned Wrapping Paper",quality=1,sell=12}
-t[5049]={name="Self-locking Ironpaper",quality=1,req=10,sell=12}
+t[5049]={name="Self-locking Ironpaper",quality=1,sell=12}
 t[5050]={name="Ignition Key",quality=1}
 t[5051]={name="Dig Rat",quality=1,sell=1}
 t[5052]={name="Unconscious Dig Rat",quality=1}
@@ -4092,7 +4092,7 @@ t[5134]={name="Small Furry Paw",quality=1,sell=92}
 t[5135]={name="Thin Black Claw",quality=0,sell=142}
 t[5136]={name="Torn Furry Ear",quality=0,sell=177}
 t[5137]={name="Bright Eyeball",quality=0,sell=217}
-t[5138]={name="Harvester's Head",quality=1,req=21}
+t[5138]={name="Harvester's Head",quality=1,req=10}
 t[5139]={name="Book of Thorns",quality=1,req=6,sell=20}
 t[5140]={name="Flash Powder",quality=1,sell=6}
 t[5141]={name="Book of Regrowth",quality=1,req=12,sell=150}
@@ -4181,7 +4181,7 @@ t[5223]={name="Empty Mana Gem",quality=1}
 t[5226]={name="Deprecated Conjured Mana Jewel",quality=1,req=32}
 t[5227]={name="Empty Mana Jewel",quality=1}
 t[5228]={name="Deprecated Empty Bloodstone",quality=1}
-t[5229]={name="Empty Greater Bloodstone",quality=1,req=4}
+t[5229]={name="Empty Greater Bloodstone",quality=1}
 t[5230]={name="Deprecated Bloodstone",quality=1,req=21}
 t[5231]={name="Deprecated Greater Bloodstone",quality=1,req=33}
 t[5232]={name="Minor Soulstone",quality=1}
@@ -4428,7 +4428,7 @@ t[5473]={name="Scorpid Surprise",quality=1,req=1,sell=10}
 t[5474]={name="Roasted Kodo Meat",quality=1,req=1,sell=9}
 t[5475]={name="Wooden Key",quality=1}
 t[5476]={name="Fillet of Frenzy",quality=1,req=5,sell=3}
-t[5477]={name="Strider Stew",quality=1,req=9,sell=18}
+t[5477]={name="Strider Stew",quality=1,req=1,sell=18}
 t[5478]={name="Dig Rat Stew",quality=1,req=15,sell=70}
 t[5479]={name="Crispy Lizard Tail",quality=1,req=5,sell=125}
 t[5480]={name="Lean Venison",quality=1,req=15,sell=95}
@@ -4460,7 +4460,7 @@ t[5510]={name="Greater Healthstone",quality=1,req=36}
 t[5511]={name="Lesser Healthstone",quality=1,req=12}
 t[5512]={name="Minor Healthstone",quality=1,req=1}
 t[5513]={name="Mana Jade",quality=1,req=38}
-t[5514]={name="Mana Agate",quality=1,req=28}
+t[5514]={name="Mana Agate",quality=1,req=23}
 t[5515]={name="Deprecated Iron Pummel",quality=1}
 t[5516]={name="Threshadon Fang",quality=0,req=11,sell=317}
 t[5517]={name="Tiny Bronze Key",quality=1,sell=50}
@@ -4476,7 +4476,7 @@ t[5526]={name="Clam Chowder",quality=1,req=5,sell=75}
 t[5527]={name="Goblin Deviled Clams",quality=1,req=15,sell=95}
 t[5528]={name="Recipe: Clam Chowder",quality=1,sell=200}
 t[5529]={name="Tomb Dust",quality=0,sell=125}
-t[5530]={name="Blinding Powder",quality=1,req=34,sell=125}
+t[5530]={name="Blinding Powder",quality=1,sell=125}
 t[5531]={name="Deprecated Brakgul Deathbringer's Head",quality=1}
 t[5532]={name="Monster - Hot Iron Poker",quality=0,req=1,sell=2}
 t[5533]={name="Ilkrud Magthrull's Tome",quality=1}
@@ -5037,7 +5037,7 @@ D.items = D.items or {}
 t[6215]={de=true,name="Balanced Fighting Stick",quality=2,sell=601}
 t[6216]={name="Mystical Powder",quality=1}
 t[6217]={name="Copper Rod",quality=1,sell=24}
-t[6218]={name="Runed Copper Rod",quality=1,req=1,sell=24}
+t[6218]={bound=true,name="Runed Copper Rod",quality=1,req=1,sell=24}
 t[6219]={name="Arclight Spanner",quality=1,sell=144}
 t[6220]={name="Meteor Shard",quality=3,req=23}
 t[6222]={name="Formula: Imbue Chest - Minor Spirit",quality=2,sell=25}
@@ -5108,7 +5108,7 @@ t[6286]={name="Pure Hearts",quality=1}
 t[6287]={name="Atal'ai Tablet Fragment",quality=1}
 t[6288]={name="Atal'ai Tablet",quality=1}
 t[6289]={name="Raw Longjaw Mud Snapper",quality=1,req=5,sell=1}
-t[6290]={name="Brilliant Smallfish",quality=1,req=7,sell=1}
+t[6290]={name="Brilliant Smallfish",quality=1,req=1,sell=1}
 t[6291]={name="Raw Brilliant Smallfish",quality=1,req=1,sell=1}
 t[6292]={name="10 Pound Mud Snapper",quality=1,sell=1000}
 t[6293]={name="Dried Bat Blood",quality=0,sell=33}
@@ -5157,7 +5157,7 @@ t[6335]={name="Grizzled Boots",quality=2}
 t[6336]={name="Infantry Tunic",quality=2,req=8}
 t[6337]={name="Infantry Leggings",quality=2,req=7}
 t[6338]={name="Silver Rod",quality=1,sell=125}
-t[6339]={name="Runed Silver Rod",quality=1,req=1,sell=24}
+t[6339]={bound=true,name="Runed Silver Rod",quality=1,req=1,sell=24}
 t[6340]={name="Fenrus' Hide",quality=3,req=22}
 t[6341]={name="Eerie Stable Lantern",quality=3,req=19}
 t[6342]={name="Formula: Enchant Chest - Minor Intellect",quality=2,sell=75}
@@ -5458,11 +5458,11 @@ t[6639]={name="Deprecated Rough Pebble",quality=1}
 t[6640]={name="Felstalker Hoof",quality=1}
 t[6641]={name="Haunting Blade",quality=3,req=22}
 t[6642]={name="Phantom Armor",quality=3,req=22}
-t[6643]={name="Bloated Brilliant Smallfish",quality=2,req=1,sell=6}
+t[6643]={name="Bloated Brilliant Smallfish",quality=2,sell=6}
 t[6644]={name="Bloated Mackerel",quality=1,req=1,sell=6}
-t[6645]={name="Bloated Mud Snapper",quality=2,req=5,sell=25}
+t[6645]={name="Bloated Mud Snapper",quality=2,sell=25}
 t[6646]={name="Bloated Albacore",quality=1,req=5,sell=31}
-t[6647]={name="Bloated Bristle Whisker Catfish",quality=2,req=15,sell=40}
+t[6647]={name="Bloated Bristle Whisker Catfish",quality=2,sell=40}
 t[6648]={name="Stoneskin Totem Scroll",quality=1}
 t[6649]={name="Searing Totem Scroll",quality=1}
 t[6650]={name="Healing Stream Totem Scroll",quality=1}
@@ -5472,7 +5472,7 @@ t[6653]={name="Torch of the Dormant Flame",quality=1}
 t[6654]={name="Torch of the Eternal Flame",quality=1}
 t[6655]={name="Glowing Ember",quality=1}
 t[6656]={name="Rough Quartz",quality=1}
-t[6657]={name="Savory Deviate Delight",quality=1,sell=5}
+t[6657]={name="Savory Deviate Delight",quality=1,req=1,sell=5}
 t[6658]={name="Example Collar",quality=1}
 t[6659]={de=true,name="Scarab Trousers",quality=2,sell=541}
 t[6660]={name="Julie's Dagger",quality=3,req=50}
@@ -5720,7 +5720,7 @@ t[6999]={name="Tome of the Cabal",quality=1}
 t[7000]={name="Heartwood Girdle",quality=2}
 t[7001]={name="Gravestone Scepter",quality=3}
 t[7002]={name="Arctic Buckler",quality=3}
-t[7003]={name="Beetle Clasps",quality=3}
+t[7003]={name="Beetle Clasps",quality=2}
 t[7004]={name="Prelacy Cape",quality=2}
 t[7005]={name="Skinning Knife",quality=1,req=1,sell=2}
 t[7006]={name="Reconstructed Tome",quality=1}
@@ -5735,7 +5735,7 @@ t[7050]={de=true,name="Silk Headband",quality=2,req=27,sell=999}
 t[7051]={de=true,name="Earthen Vest",quality=2,req=29,sell=2696}
 t[7052]={de=true,name="Azure Silk Belt",quality=2,req=30,sell=1488}
 t[7053]={de=true,name="Azure Silk Cloak",quality=2,req=30,sell=2240}
-t[7054]={de=true,name="Robe of Power",quality=3,req=33,sell=4700}
+t[7054]={bound=true,de=true,name="Robe of Power",quality=3,req=33,sell=4700}
 t[7055]={de=true,name="Crimson Silk Belt",quality=2,req=30,sell=1503}
 t[7056]={de=true,name="Crimson Silk Cloak",quality=2,req=31,sell=2314}
 t[7057]={de=true,name="Green Silken Shoulders",quality=2,req=31,sell=2323}
@@ -6093,7 +6093,7 @@ t[7569]={name="Agamand Family Mace",quality=1}
 t[7586]={name="Tharnariun's Hope",quality=1}
 t[7587]={name="Thun'grim's Instructions",quality=1}
 t[7606]={name="Polar Gauntlets",quality=2}
-t[7607]={name="Sable Wand",quality=2}
+t[7607]={name="Sable Wand",quality=3}
 t[7608]={de=true,name="Seer's Fine Stein",quality=2,req=16,sell=1106}
 t[7609]={de=true,name="Elder's Amber Stave",quality=2,req=30,sell=4210}
 t[7610]={de=true,name="Aurora Sphere",quality=2,req=36,sell=5811}
@@ -6558,7 +6558,7 @@ t[8350]={name="The 1 Ring",quality=2,req=10}
 t[8363]={name="Shaman Voodoo Charm",quality=1}
 t[8364]={name="Mithril Head Trout",quality=1,req=25,sell=6}
 t[8365]={name="Raw Mithril Head Trout",quality=1,req=25,sell=4}
-t[8366]={name="Bloated Mithril Head Trout",quality=2,req=25,sell=100}
+t[8366]={name="Bloated Mithril Head Trout",quality=2,sell=100}
 t[8367]={de=true,name="Dragonscale Breastplate",quality=3,req=46,sell=18455}
 t[8368]={name="Thick Wolfhide",quality=1,sell=1000}
 t[8383]={name="Plain Letter",quality=1}
@@ -6631,7 +6631,7 @@ t[8506]={name="Mithril Lotterybox",quality=2}
 t[8507]={name="Heavy Mithril Lotterybox",quality=2}
 t[8508]={name="Large Fin",quality=0,sell=178}
 t[8523]={name="Field Testing Kit",quality=1}
-t[8524]={name="Model 4711-FTZ Power Source",quality=2}
+t[8524]={name="Model 4711-FTZ Power Source",quality=2,req=38}
 t[8525]={name="Zinge's Purchase Order",quality=1}
 t[8526]={name="Violet Tragan",quality=1}
 t[8527]={name="Sealed Field Testing Kit",quality=1}
@@ -6771,7 +6771,7 @@ t[8823]={name="Tome of Fire Blast IV",quality=1,req=30,sell=2425}
 t[8824]={name="Tome of Fireball VI",quality=1,req=30,sell=2425}
 t[8825]={name="Tome of Frost Ward III",quality=1,req=42,sell=5500}
 t[8826]={name="Tome of Arcane Missiles IV",quality=1,req=32,sell=2750}
-t[8827]={name="Draught of Water Walking",quality=1,req=35,sell=125}
+t[8827]={name="Draught of Water Walking",quality=1,req=24,sell=125}
 t[8828]={name="Tome of Frostbolt VI",quality=1,req=32,sell=2750}
 t[8829]={name="Tome of Cone of Cold II",quality=1,req=34,sell=3250}
 t[8830]={name="Tome of Scorch III",quality=1,req=34,sell=2750}
@@ -7072,7 +7072,7 @@ t[9145]={name="Tablet of Lightning Bolt VII",quality=1,req=50,sell=8750}
 t[9146]={name="Tablet of Searing Totem V",quality=1,req=50,sell=8750}
 t[9147]={name="Tablet of Healing Stream Totem IV",quality=1,req=50,sell=8750}
 t[9148]={name="Tablet of Flametongue Weapon IV",quality=1,req=50,sell=8750}
-t[9149]={name="Philosopher's Stone",quality=1,sell=250}
+t[9149]={bound=true,name="Philosopher's Stone",quality=1,sell=250}
 t[9150]={name="Tablet of Strength of Earth Totem IV",quality=1,req=52,sell=10000}
 t[9151]={name="Tablet of Flame Shock V",quality=1,req=52,sell=10000}
 t[9152]={name="Tablet of Fire Nova Totem V",quality=1,req=52,sell=10000}
@@ -7350,7 +7350,7 @@ t[9457]={name="Royal Diplomatic Scepter",quality=3,req=30}
 t[9458]={name="Thermaplugg's Central Core",quality=3,req=31}
 t[9459]={name="Thermaplugg's Left Arm",quality=3,req=31}
 t[9460]={name="Grimtotem Horn",quality=1}
-t[9461]={name="Charged Gear",quality=3,req=31}
+t[9461]={name="Charged Gear of Spirit",quality=3,req=31}
 t[9462]={name="Crate of Grimtotem Horns",quality=1}
 t[9463]={name="Gordunni Cobalt",quality=1}
 t[9464]={name="Deprecated Orwin's Shovel",quality=1}
@@ -7408,7 +7408,7 @@ t[9532]={name="Internal Warrior Equipment Kit L30",quality=1}
 t[9533]={name="Masons Fraternity Ring",quality=3}
 t[9534]={name="Engineer's Guild Headpiece",quality=3}
 t[9535]={name="Fire-welded Bracers",quality=2}
-t[9536]={name="Fairywing Mantle",quality=3}
+t[9536]={name="Fairywing Mantle",quality=2}
 t[9537]={name="Neatly Wrapped Box",quality=1}
 t[9538]={name="Talvash's Gold Ring",quality=3}
 t[9539]={name="Box of Rations",quality=1,sell=50}
@@ -7470,7 +7470,7 @@ t[9600]={name="Lace Pants",quality=1,sell=93}
 t[9601]={name="Cushioned Boots",quality=1,sell=87}
 t[9602]={de=true,name="Brushwood Blade",quality=2,sell=301}
 t[9603]={de=true,name="Gritroot Staff",quality=2,sell=302}
-t[9604]={name="Mechanic's Pipehammer",quality=3}
+t[9604]={name="Mechanic's Pipehammer",quality=2}
 t[9605]={name="Repairman's Cape",quality=2}
 t[9606]={name="Treant Muisek Vessel",quality=1}
 t[9607]={de=true,name="Bastion of Stormwind",quality=2,sell=1762}
@@ -8110,7 +8110,7 @@ t[10331]={name="Scarlet Gauntlets",quality=3,req=33}
 t[10332]={name="Scarlet Boots",quality=3,req=30}
 t[10333]={name="Scarlet Wristguards",quality=3,req=31}
 t[10338]={name="Fresh Zhevra Carcass",quality=1}
-t[10358]={name="Duracin Bracers",quality=3}
+t[10358]={name="Duracin Bracers",quality=2}
 t[10359]={name="Everlast Boots",quality=2}
 t[10360]={name="Black Kingsnake",quality=1,sell=1250}
 t[10361]={name="Brown Snake",quality=1,sell=1250}
@@ -8176,7 +8176,7 @@ t[10440]={name="Nori's Mug",quality=1}
 t[10441]={name="Glowing Shard",quality=1,req=15}
 t[10442]={name="Mysterious Artifact",quality=1}
 t[10443]={name="Singed Letter",quality=1,req=40}
-t[10444]={name="Standard Issue Flare Gun",quality=1,req=45}
+t[10444]={name="Standard Issue Flare Gun",quality=1,req=1}
 t[10445]={name="Drawing Kit",quality=1,req=1}
 t[10446]={name="Heart of Obsidion",quality=1}
 t[10447]={name="Head of Lathoric the Black",quality=1}
@@ -8220,10 +8220,10 @@ t[10538]={name="Tablet of Beth'Amara",quality=1}
 t[10539]={name="Tablet of Jin'yael",quality=1}
 t[10540]={name="Tablet of Markri",quality=1}
 t[10541]={name="Tablet of Sael'hai",quality=1}
-t[10542]={de=true,name="Goblin Mining Helmet",quality=2,sell=5255}
-t[10543]={de=true,name="Goblin Construction Helmet",quality=2,sell=3517}
+t[10542]={bound=true,de=true,name="Goblin Mining Helmet",quality=2,sell=5255}
+t[10543]={bound=true,de=true,name="Goblin Construction Helmet",quality=2,sell=3517}
 t[10544]={name="Thistlewood Maul",quality=1,sell=25}
-t[10545]={de=true,name="Gnomish Goggles",quality=2,sell=3929}
+t[10545]={bound=true,de=true,name="Gnomish Goggles",quality=2,sell=3929}
 t[10546]={name="Deadly Scope",quality=1,req=30,sell=1500}
 t[10547]={name="Camping Knife",quality=1,sell=81}
 t[10548]={name="Sniper Scope",quality=1,req=40,sell=2500}
@@ -8264,7 +8264,7 @@ t[10583]={name="Quillward Harness",quality=3,req=34}
 t[10584]={name="Stormgale Fists",quality=3,req=31}
 t[10585]={name="Goblin Radio",quality=1}
 t[10586]={name="The Big One",quality=1,sell=750}
-t[10587]={name="Goblin Bomb Dispenser",quality=1,sell=1500}
+t[10587]={bound=true,name="Goblin Bomb Dispenser",quality=1,sell=1500}
 t[10588]={de=true,name="Goblin Rocket Helmet",quality=2,sell=5834}
 t[10589]={name="Oathstone of Ysera's Dragonflight",quality=1,req=48}
 t[10590]={name="Pocked Black Box",quality=1,req=30}
@@ -8298,7 +8298,7 @@ t[10617]={name="Monster - Dagger, Curved Bone Bloody",quality=0,req=1,sell=2}
 t[10618]={name="Monster - Dagger, Tanto Blade",quality=0,req=1,sell=2}
 t[10619]={name="Monster - Dagger, Badass Red",quality=0,req=1,sell=2}
 t[10620]={name="Thorium Ore",quality=1,sell=250}
-t[10621]={name="Runed Scroll",quality=1,req=19}
+t[10621]={name="Runed Scroll",quality=1,req=15}
 t[10622]={name="Kadrak's Flag",quality=1}
 t[10623]={name="Winter's Bite",quality=3,req=43}
 t[10624]={name="Stinging Bow",quality=3,req=42}
@@ -8322,7 +8322,7 @@ t[10641]={name="Moonpetal Lily",quality=1}
 t[10642]={name="Iverron's Antidote",quality=1}
 t[10643]={name="Sealed Letter to Ag'tor",quality=1}
 t[10644]={name="Recipe: Goblin Rocket Fuel",quality=1,sell=500}
-t[10645]={name="Gnomish Death Ray",quality=1,sell=750}
+t[10645]={bound=true,name="Gnomish Death Ray",quality=1,sell=750}
 t[10646]={name="Goblin Sapper Charge",quality=1,sell=500}
 t[10647]={name="Engineer's Ink",quality=1,sell=500}
 t[10648]={name="Blank Parchment",quality=1,sell=125}
@@ -8383,15 +8383,15 @@ t[10715]={name="Kim'Jael's Scope",quality=1}
 t[10716]={name="Gnomish Shrink Ray",quality=1,sell=750}
 t[10717]={name="Kim'Jael's Compass",quality=1}
 t[10718]={name="Kim'Jael's Wizzlegoober",quality=1}
-t[10719]={name="Mobile Alarm",quality=1,req=5,sell=1500}
+t[10719]={name="Mobile Alarm",quality=1,sell=1500}
 t[10720]={name="Gnomish Net-o-Matic Projector",quality=1,sell=750}
 t[10721]={de=true,name="Gnomish Harm Prevention Belt",quality=2,sell=3317}
 t[10722]={name="Kim'Jael's Stuffed Chicken",quality=1}
 t[10723]={name="Gnomish Ham Radio",quality=1}
 t[10724]={de=true,name="Gnomish Rocket Boots",quality=2,sell=4697}
-t[10725]={name="Gnomish Battle Chicken",quality=1,sell=1500}
+t[10725]={bound=true,name="Gnomish Battle Chicken",quality=1,sell=1500}
 t[10726]={de=true,name="Gnomish Mind Control Cap",quality=2,sell=5520}
-t[10727]={name="Goblin Dragon Gun",quality=1,sell=2000}
+t[10727]={bound=true,name="Goblin Dragon Gun",quality=1,sell=2000}
 t[10728]={name="Pattern: Black Swashbuckler's Shirt",quality=1,sell=375}
 t[10738]={name="Shipment to Galvan",quality=1}
 t[10739]={de=true,name="Ring of Fortitude",quality=2,sell=5292}
@@ -8450,7 +8450,7 @@ t[10791]={name="Goblin Engineer Membership Card",quality=1}
 t[10792]={name="Nixx's Pledge of Secrecy",quality=1}
 t[10793]={name="Overspark's Pledge of Secrecy",quality=1}
 t[10794]={name="Oglethorpe's Pledge of Secrecy",quality=1}
-t[10795]={name="Drakeclaw Band",quality=3,req=49}
+t[10795]={name="Drakeclaw Band of the Champion",quality=3,req=49}
 t[10796]={name="Drakestone",quality=3,req=49}
 t[10797]={name="Firebreather",quality=3,req=48}
 t[10798]={name="Atal'alarion's Tusk Ring",quality=3,req=46}
@@ -8558,7 +8558,7 @@ D.items = D.items or {}
 t[11114]={name="Dinosaur Bone",quality=1}
 t[11115]={name="Secret Safe Key",quality=1}
 t[11116]={name="A Mangled Journal",quality=2,req=48}
-t[11118]={name="Archaedic Stone",quality=3,req=42}
+t[11118]={name="Archaedic Stone of Concentration",quality=3,req=42}
 t[11119]={name="Milly's Harvest",quality=1}
 t[11120]={de=true,name="Belgrom's Hammer",quality=2,sell=30144}
 t[11121]={name="Darkwater Talwar",quality=3,req=22}
@@ -8570,7 +8570,7 @@ t[11126]={name="Tablet of Kurniya",quality=1}
 t[11127]={name="Scavenged Goods",quality=1}
 t[11128]={name="Golden Rod",quality=1,sell=500}
 t[11129]={name="Essence of the Elements",quality=1}
-t[11130]={name="Runed Golden Rod",quality=1,sell=500}
+t[11130]={bound=true,name="Runed Golden Rod",quality=1,sell=500}
 t[11131]={name="Hive Wall Sample",quality=1}
 t[11132]={name="Unused Scraping Vial",quality=1}
 t[11133]={name="Linken's Training Sword",quality=1}
@@ -8585,7 +8585,7 @@ t[11141]={name="Bait",quality=1}
 t[11142]={name="Broken Samophlange",quality=1}
 t[11143]={name="Nugget Slug",quality=1}
 t[11144]={name="Truesilver Rod",quality=1,sell=1000}
-t[11145]={name="Runed Truesilver Rod",quality=1,sell=1250}
+t[11145]={bound=true,name="Runed Truesilver Rod",quality=1,sell=1250}
 t[11146]={name="Broken and Battered Samophlange",quality=1}
 t[11147]={name="Samophlange Manual Cover",quality=1}
 t[11148]={name="Samophlange Manual Page",quality=1}
@@ -8806,7 +8806,7 @@ t[11590]={name="Mechanical Repair Kit",quality=1,sell=250}
 t[11591]={name="Monster - Sword2H, Battlefield Destroyer",quality=0,req=1,sell=2}
 t[11602]={name="Grim Guzzler Key",quality=1}
 t[11603]={name="Vilerend Slicer",quality=3,req=46}
-t[11604]={de=true,name="Dark Iron Plate",quality=3,req=54,sell=19428}
+t[11604]={bound=true,de=true,name="Dark Iron Plate",quality=3,req=54,sell=19428}
 t[11605]={de=true,name="Dark Iron Shoulders",quality=2,req=53,sell=10776}
 t[11606]={de=true,name="Dark Iron Mail",quality=2,req=51,sell=19255}
 t[11607]={de=true,name="Dark Iron Sunderer",quality=3,req=52,sell=51225}
@@ -9023,7 +9023,7 @@ t[11930]={name="The Emperor's New Cape",quality=3,req=55}
 t[11931]={name="Dreadforge Retaliator",quality=3,req=54}
 t[11932]={name="Guiding Stave of Wisdom",quality=3,req=54}
 t[11933]={name="Imperial Jewel",quality=3,req=55}
-t[11934]={name="Emperor's Seal",quality=3,req=55}
+t[11934]={name="Emperor's Seal of Magic",quality=3,req=55}
 t[11935]={name="Magmus Stone",quality=3,req=53}
 t[11936]={de=true,name="Relic Hunter Belt",quality=2,sell=284}
 t[11937]={name="Fat Sack of Coins",quality=1,sell=187}
@@ -9048,93 +9048,93 @@ t[11955]={name="Bag of Empty Ooze Containers",quality=1}
 t[11962]={name="Manacle Cuffs",quality=3}
 t[11963]={name="Penance Spaulders",quality=2}
 t[11964]={name="Swiftstrike Cudgel",quality=2}
-t[11965]={name="Quartz Ring",quality=2,req=15}
+t[11965]={name="Quartz Ring of Strength",quality=2,req=15}
 t[11966]={name="Small Sack of Coins",quality=1,sell=164}
-t[11967]={name="Zircon Band",quality=2,req=18}
-t[11968]={name="Amber Hoop",quality=2,req=21}
-t[11969]={name="Jacinth Circle",quality=2,req=24}
-t[11970]={name="Spinel Ring",quality=2,req=29}
-t[11971]={name="Amethyst Band",quality=2,req=32}
+t[11967]={name="Zircon Band of Power",quality=2,req=18}
+t[11968]={name="Amber Hoop of the Beast",quality=2,req=21}
+t[11969]={name="Jacinth Circle of the Monkey",quality=2,req=24}
+t[11970]={name="Spinel Ring of Stamina",quality=2,req=29}
+t[11971]={name="Amethyst Band of Concentration",quality=2,req=32}
 end)()
 D.items = D.items or {}
 ;(function() local t = D.items
-t[11972]={name="Carnelian Loop",quality=2,req=35}
-t[11973]={name="Hematite Link",quality=2,req=38}
-t[11974]={name="Aquamarine Ring",quality=2,req=41}
-t[11975]={name="Topaz Ring",quality=2,req=44}
-t[11976]={name="Sardonyx Knuckle",quality=2,req=47}
-t[11977]={name="Serpentine Loop",quality=2,req=50}
-t[11978]={name="Jasper Link",quality=2,req=53}
-t[11979]={name="Peridot Circle",quality=2,req=56}
-t[11980]={name="Opal Ring",quality=2,req=59}
-t[11981]={name="Lead Band",quality=2,req=15}
-t[11982]={name="Viridian Band",quality=2,req=18}
-t[11983]={name="Chrome Ring",quality=2,req=21}
-t[11984]={name="Cobalt Ring",quality=2,req=24}
-t[11985]={name="Cerulean Ring",quality=2,req=30}
-t[11986]={name="Thallium Hoop",quality=2,req=34}
-t[11987]={name="Iridium Circle",quality=2,req=38}
-t[11988]={name="Tellurium Band",quality=2,req=42}
-t[11989]={name="Vanadium Loop",quality=2,req=46}
-t[11990]={name="Selenium Loop",quality=2,req=50}
-t[11991]={name="Quicksilver Ring",quality=2,req=54}
-t[11992]={name="Vermilion Band",quality=2,req=58}
-t[11993]={name="Clay Ring",quality=2,req=17}
-t[11994]={name="Coral Band",quality=2,req=20}
-t[11995]={name="Ivory Band",quality=2,req=23}
-t[11996]={name="Basalt Ring",quality=2,req=29}
-t[11997]={name="Greenstone Circle",quality=2,req=33}
-t[11998]={name="Jet Loop",quality=2,req=37}
-t[11999]={name="Lodestone Hoop",quality=2,req=41}
+t[11972]={name="Carnelian Loop of the Gorilla",quality=2,req=35}
+t[11973]={name="Hematite Link of Strength",quality=2,req=38}
+t[11974]={name="Aquamarine Ring of Eluding",quality=2,req=41}
+t[11975]={name="Topaz Ring of the Channeler",quality=2,req=44}
+t[11976]={name="Sardonyx Knuckle of the Whale",quality=2,req=47}
+t[11977]={name="Serpentine Loop of Shadow Protection",quality=2,req=50}
+t[11978]={name="Jasper Link of Agility",quality=2,req=53}
+t[11979]={name="Peridot Circle of the Sorcerer",quality=2,req=56}
+t[11980]={name="Opal Ring of the Monkey",quality=2,req=59}
+t[11981]={name="Lead Band of the Boar",quality=2,req=15}
+t[11982]={name="Viridian Band of the Owl",quality=2,req=18}
+t[11983]={name="Chrome Ring of the Beast",quality=2,req=21}
+t[11984]={name="Cobalt Ring of the Wolf",quality=2,req=24}
+t[11985]={name="Cerulean Ring of Stamina",quality=2,req=30}
+t[11986]={name="Thallium Hoop of the Champion",quality=2,req=34}
+t[11987]={name="Iridium Circle of the Physician",quality=2,req=38}
+t[11988]={name="Tellurium Band of Frost Protection",quality=2,req=42}
+t[11989]={name="Vanadium Loop of Regeneration",quality=2,req=46}
+t[11990]={name="Selenium Loop of Concentration",quality=2,req=50}
+t[11991]={name="Quicksilver Ring of the Bear",quality=2,req=54}
+t[11992]={name="Vermilion Band of the Bandit",quality=2,req=58}
+t[11993]={name="Clay Ring of the Eagle",quality=2,req=17}
+t[11994]={name="Coral Band of the Falcon",quality=2,req=20}
+t[11995]={name="Ivory Band of the Tiger",quality=2,req=23}
+t[11996]={name="Basalt Ring of the Bandit",quality=2,req=29}
+t[11997]={name="Greenstone Circle of the Beast",quality=2,req=33}
+t[11998]={name="Jet Loop of the Beast",quality=2,req=37}
+t[11999]={name="Lodestone Hoop of Intellect",quality=2,req=41}
 t[12000]={name="Limb Cleaver",quality=2}
-t[12001]={name="Onyx Ring",quality=2,req=45}
-t[12002]={name="Marble Circle",quality=2,req=49}
+t[12001]={name="Onyx Ring of the Wolf",quality=2,req=45}
+t[12002]={name="Marble Circle of Fire Protection",quality=2,req=49}
 t[12003]={name="Dark Dwarven Lager",quality=1,sell=250}
-t[12004]={name="Obsidian Band",quality=2,req=53}
-t[12005]={name="Granite Ring",quality=2,req=57}
-t[12006]={name="Meadow Ring",quality=2,req=17}
-t[12007]={name="Prairie Ring",quality=2,req=20}
-t[12008]={name="Savannah Ring",quality=2,req=23}
+t[12004]={name="Obsidian Band of the Gorilla",quality=2,req=53}
+t[12005]={name="Granite Ring of the Beast",quality=2,req=57}
+t[12006]={name="Meadow Ring of the Bear",quality=2,req=17}
+t[12007]={name="Prairie Ring of the Eagle",quality=2,req=20}
+t[12008]={name="Savannah Ring of the Beast",quality=2,req=23}
 t[12009]={name="Tundra Ring of the Owl",quality=2,req=28}
-t[12010]={name="Fen Ring",quality=2,req=32}
-t[12011]={name="Forest Hoop",quality=2,req=36}
-t[12012]={name="Marsh Ring",quality=2,req=40}
-t[12013]={name="Desert Ring",quality=2,req=44}
-t[12014]={name="Arctic Ring",quality=2,req=48}
-t[12015]={name="Swamp Ring",quality=2,req=52}
-t[12016]={name="Jungle Ring",quality=2,req=56}
-t[12017]={name="Prismatic Band",quality=2,req=60}
+t[12010]={name="Fen Ring of the Bandit",quality=2,req=32}
+t[12011]={name="Forest Hoop of the Tiger",quality=2,req=36}
+t[12012]={name="Marsh Ring of the Knight",quality=2,req=40}
+t[12013]={name="Desert Ring of the Boar",quality=2,req=44}
+t[12014]={name="Arctic Ring of Intellect",quality=2,req=48}
+t[12015]={name="Swamp Ring of the Bandit",quality=2,req=52}
+t[12016]={name="Jungle Ring of the Bandit",quality=2,req=56}
+t[12017]={name="Prismatic Band of the Champion",quality=2,req=60}
 t[12018]={de=true,name="Conservator Helm",quality=3,sell=13842}
-t[12019]={name="Cerulean Talisman",quality=2,req=27}
-t[12020]={name="Thallium Choker",quality=2,req=31}
+t[12019]={name="Cerulean Talisman of the Bear",quality=2,req=27}
+t[12020]={name="Thallium Choker of Stamina",quality=2,req=31}
 t[12021]={de=true,name="Shieldplate Sabatons",quality=3,sell=9327}
-t[12022]={name="Iridium Chain",quality=2,req=36}
-t[12023]={name="Tellurium Necklace",quality=2,req=40}
-t[12024]={name="Vanadium Talisman",quality=2,req=45}
-t[12025]={name="Selenium Chain",quality=2,req=49}
-t[12026]={name="Quicksilver Pendant",quality=2,req=54}
-t[12027]={name="Vermilion Necklace",quality=2,req=58}
-t[12028]={name="Basalt Necklace",quality=2,req=27}
-t[12029]={name="Greenstone Talisman",quality=2,req=30}
-t[12030]={name="Jet Chain",quality=2,req=34}
-t[12031]={name="Lodestone Necklace",quality=2,req=39}
-t[12032]={name="Onyx Choker",quality=2,req=43}
+t[12022]={name="Iridium Chain of the Elder",quality=2,req=36}
+t[12023]={name="Tellurium Necklace of the Elder",quality=2,req=40}
+t[12024]={name="Vanadium Talisman of Strength",quality=2,req=45}
+t[12025]={name="Selenium Chain of Frost Protection",quality=2,req=49}
+t[12026]={name="Quicksilver Pendant of the Eagle",quality=2,req=54}
+t[12027]={name="Vermilion Necklace of the Boar",quality=2,req=58}
+t[12028]={name="Basalt Necklace of the Bear",quality=2,req=27}
+t[12029]={name="Greenstone Talisman of the Eagle",quality=2,req=30}
+t[12030]={name="Jet Chain of Regeneration",quality=2,req=34}
+t[12031]={name="Lodestone Necklace of the Eagle",quality=2,req=39}
+t[12032]={name="Onyx Choker of the Gorilla",quality=2,req=43}
 t[12033]={name="Thaurissan Family Jewels",quality=1}
-t[12034]={name="Marble Necklace",quality=2,req=48}
-t[12035]={name="Obsidian Pendant",quality=2,req=52}
-t[12036]={name="Granite Necklace",quality=2,req=57}
+t[12034]={name="Marble Necklace of the Bandit",quality=2,req=48}
+t[12035]={name="Obsidian Pendant of the Sorcerer",quality=2,req=52}
+t[12036]={name="Granite Necklace of the Bandit",quality=2,req=57}
 t[12037]={name="Mystery Meat",quality=1,sell=87}
 t[12038]={name="Lagrave's Seal",quality=2}
 t[12039]={name="Tundra Necklace of the Bear",quality=2,req=28}
-t[12040]={name="Forest Pendant",quality=2,req=33}
+t[12040]={name="Forest Pendant of the Whale",quality=2,req=33}
 t[12041]={de=true,name="Windshear Leggings",quality=3,sell=14446}
-t[12042]={name="Marsh Chain",quality=2,req=37}
-t[12043]={name="Desert Choker",quality=2,req=42}
-t[12044]={name="Arctic Pendant",quality=2,req=46}
-t[12045]={name="Swamp Pendant",quality=2,req=51}
-t[12046]={name="Jungle Necklace",quality=2,req=55}
-t[12047]={name="Spectral Necklace",quality=2,req=25}
-t[12048]={name="Prismatic Pendant",quality=2,req=60}
+t[12042]={name="Marsh Chain of Spirit",quality=2,req=37}
+t[12043]={name="Desert Choker of the Bandit",quality=2,req=42}
+t[12044]={name="Arctic Pendant of the Bandit",quality=2,req=46}
+t[12045]={name="Swamp Pendant of Intellect",quality=2,req=51}
+t[12046]={name="Jungle Necklace of the Prophet",quality=2,req=55}
+t[12047]={name="Spectral Necklace of the Prophet",quality=2,req=25}
+t[12048]={name="Prismatic Pendant of the Falcon",quality=2,req=60}
 t[12049]={name="Splintsteel Armor",quality=2}
 t[12050]={de=true,name="Hazecover Boots",quality=2,sell=8963}
 t[12051]={de=true,name="Brazen Gauntlets",quality=2,sell=8996}
@@ -9426,7 +9426,7 @@ t[12556]={name="High Priestess Boots",quality=3,req=54}
 t[12557]={name="Ebonsteel Spaulders",quality=3,req=54}
 t[12558]={name="Blue-feathered Necklace",quality=1,req=52}
 t[12562]={name="Important Blackrock Documents",quality=1}
-t[12563]={name="Warlord Goretooth's Command",quality=1}
+t[12563]={name="Warlord Goretooth's Command",quality=1,req=55}
 t[12564]={name="Assassination Note",quality=1,req=23}
 t[12565]={name="Winna's Kitten Carrier",quality=1}
 t[12566]={name="Hardened Flasket",quality=1}
@@ -9497,7 +9497,7 @@ t[12652]={name="Bijou's Reconnaissance Report",quality=1}
 t[12653]={name="Riphook",quality=3,req=54}
 t[12654]={name="Doomshot",quality=3,req=54}
 t[12655]={name="Enchanted Thorium Bar",quality=1,sell=500}
-t[12662]={name="Demonic Rune",quality=2,sell=600}
+t[12662]={bound=true,name="Demonic Rune",quality=2,sell=600}
 t[12663]={name="Glyphed Oaken Branch",quality=1}
 t[12682]={name="Plans: Thorium Armor",quality=2,sell=3000}
 t[12683]={name="Plans: Thorium Belt",quality=2,sell=3000}
@@ -9552,7 +9552,7 @@ t[12731]={name="Pristine Hide of the Beast",quality=4}
 t[12732]={name="Incendia Agave",quality=1}
 t[12733]={name="Sacred Frostsaber Meat",quality=1}
 t[12734]={name="Enchanted Scarlet Thread",quality=1}
-t[12735]={name="Frayed Abomination Stitching",quality=2}
+t[12735]={bound=true,name="Frayed Abomination Stitching",quality=2}
 t[12736]={name="Frostwhisper's Embalming Fluid",quality=1}
 t[12737]={name="Gloom Weed",quality=1}
 t[12738]={name="Dalson Outhouse Key",quality=1}
@@ -9573,7 +9573,7 @@ t[12749]={name="Monster - Item, Scepter - Gold Offhand",quality=0,req=1,sell=2}
 t[12750]={name="Monster - Item, Book - Black Skull Glowing",quality=0,req=1,sell=2}
 t[12751]={name="Monster - Item, Book - Blue",quality=0,req=1,sell=2}
 t[12752]={name="Cap of the Scarlet Savant",quality=4}
-t[12753]={name="Skin of Shadow",quality=2}
+t[12753]={bound=true,name="Skin of Shadow",quality=2}
 t[12754]={name="Monster - Axe, 2H War Green - Mulgore Protector",quality=0,req=1,sell=2}
 t[12755]={name="Monster - Sword2H, Blackblade of Shahram",quality=1,req=1,sell=4}
 t[12756]={name="Leggings of Arcana",quality=4}
@@ -9589,16 +9589,16 @@ t[12769]={de=true,name="Bleakwood Hew",quality=3,req=49,sell=46154}
 t[12770]={name="Bijou's Information",quality=1}
 t[12771]={name="Empty Firewater Flask",quality=1,req=52}
 t[12772]={de=true,name="Inlaid Thorium Hammer",quality=2,req=49,sell=38871}
-t[12773]={de=true,name="Ornate Thorium Handaxe",quality=2,req=50,sell=33079}
+t[12773]={bound=true,de=true,name="Ornate Thorium Handaxe",quality=2,req=50,sell=33079}
 t[12774]={de=true,name="Dawn's Edge",quality=3,req=50,sell=36044}
 t[12775]={de=true,name="Huge Thorium Battleaxe",quality=2,req=51,sell=39949}
 t[12776]={de=true,name="Enchanted Battlehammer",quality=3,req=51,sell=48124}
 t[12777]={de=true,name="Blazing Rapier",quality=3,req=51,sell=38648}
 t[12778]={name="Document Chest",quality=1}
 t[12779]={name="Rune Edge",quality=2,req=52}
-t[12780]={name="General Drakkisath's Command",quality=1}
+t[12780]={name="General Drakkisath's Command",quality=1,req=55}
 t[12781]={de=true,name="Serenity",quality=3,req=52,sell=42721}
-t[12782]={de=true,name="Corruption",quality=3,req=53,sell=56808}
+t[12782]={bound=true,de=true,name="Corruption",quality=3,req=53,sell=56808}
 t[12783]={de=true,name="Heartseeker",quality=3,req=58,sell=58215}
 t[12784]={de=true,name="Arcanite Reaper",quality=3,req=58,sell=73036}
 t[12785]={name="Incendia Powder",quality=1}
@@ -9611,7 +9611,7 @@ t[12791]={name="Barman Shanker",quality=3,req=50}
 t[12792]={de=true,name="Volcanic Hammer",quality=2,req=53,sell=39255}
 t[12793]={name="Mixologist's Tunic",quality=3,req=50}
 t[12794]={de=true,name="Masterwork Stormhammer",quality=3,req=57,sell=56304}
-t[12795]={de=true,name="Blood Talon",quality=3,req=55,sell=48821}
+t[12795]={bound=true,de=true,name="Blood Talon",quality=3,req=55,sell=48821}
 t[12796]={de=true,name="Hammer of the Titans",quality=3,req=58,sell=70912}
 t[12797]={de=true,name="Frostguard",quality=3,req=58,sell=56943}
 t[12798]={de=true,name="Annihilator",quality=3,req=58,sell=57150}
@@ -9718,7 +9718,7 @@ t[12922]={name="Empty Canteen",quality=1}
 t[12923]={name="Awbee's Scale",quality=1}
 t[12924]={name="Ritual Candle",quality=1}
 t[12925]={name="Arikara Serpent Skin",quality=1}
-t[12926]={name="Flaming Band",quality=3,req=56}
+t[12926]={name="Flaming Band of Intellect",quality=3,req=56}
 t[12927]={name="Truestrike Shoulders",quality=3,req=56}
 t[12928]={name="Umi's Mechanical Yeti",quality=1}
 t[12929]={name="Emberfury Talisman",quality=3,req=56}
@@ -9730,7 +9730,7 @@ t[12934]={name="Monster - Mace, Maul B03 Red",quality=0,req=1,sell=2}
 t[12935]={name="Warmaster Legguards",quality=3,req=58}
 t[12936]={name="Battleborn Armbraces",quality=3,req=58}
 t[12937]={name="Monster - Staff, Basic Red",quality=0,req=1,sell=2}
-t[12938]={name="Blood of Heroes",quality=1}
+t[12938]={bound=true,name="Blood of Heroes",quality=1}
 t[12939]={name="Dal'Rend's Tribal Guardian",quality=3,req=58}
 t[12940]={name="Dal'Rend's Sacred Charge",quality=3,req=58}
 t[12941]={name="Monster - Wand, Jeweled - B02 Red",quality=0,req=1,sell=1}
@@ -9972,7 +9972,7 @@ t[13176]={name="Scourge Data",quality=1}
 t[13177]={name="Talisman of Evasion",quality=3,req=55}
 t[13178]={name="Rosewine Circle",quality=3,req=55}
 t[13179]={name="Brazecore Armguards",quality=3,req=55}
-t[13180]={name="Stratholme Holy Water",quality=1}
+t[13180]={bound=true,name="Stratholme Holy Water",quality=1}
 t[13181]={name="Demonskin Gloves",quality=3,req=52}
 t[13182]={name="Phase Blade",quality=3,req=52}
 t[13183]={name="Venomspitter",quality=3,req=55}
@@ -10021,7 +10021,7 @@ t[13246]={name="Argent Avenger",quality=3}
 t[13247]={name="Quartermaster Zigris' Footlocker",quality=2,sell=5837}
 t[13248]={name="Burstshot Harquebus",quality=3,req=51}
 t[13249]={name="Argent Crusader",quality=3}
-t[13250]={name="Head of Balnazzar",quality=1}
+t[13250]={name="Head of Balnazzar",quality=1,req=55}
 t[13251]={name="Head of Baron Rivendare",quality=1}
 t[13252]={name="Cloudrunner Girdle",quality=3,req=55}
 t[13253]={name="Hands of Power",quality=3,req=55}
@@ -10073,7 +10073,7 @@ t[13321]={name="Green Mechanostrider",quality=3,req=40}
 t[13322]={name="Unpainted Mechanostrider",quality=3,req=40}
 t[13323]={name="Purple Mechanostrider",quality=3,req=40}
 t[13324]={name="Red & Blue Mechanostrider",quality=3,req=40}
-t[13325]={name="Fluorescent Green Mechanostrider",quality=3,req=30}
+t[13325]={name="Fluorescent Green Mechanostrider",quality=3,req=40}
 t[13326]={name="White Mechanostrider Mod A",quality=4,req=60}
 t[13327]={name="Icy Blue Mechanostrider Mod A",quality=4,req=60}
 t[13328]={name="Black Ram",quality=4,req=60}
@@ -10219,7 +10219,7 @@ t[13499]={name="Recipe: Greater Shadow Protection Potion",quality=2,sell=6000}
 t[13500]={name="Recipe: Greater Holy Protection Potion",quality=2,sell=6000}
 t[13501]={name="Recipe: Major Mana Potion",quality=2,sell=7500}
 t[13502]={name="Handcrafted Mastersmith Girdle",quality=3,req=58}
-t[13503]={de=true,name="Alchemist's Stone",quality=2,req=45,sell=25000}
+t[13503]={bound=true,de=true,name="Alchemist's Stone",quality=2,req=45,sell=25000}
 t[13504]={name="Monster - Sword, Doomguard",quality=0,req=1,sell=2}
 t[13505]={name="Runeblade of Baron Rivendare",quality=4,req=58}
 t[13506]={name="Flask of Petrification",quality=1,req=50,sell=5000}
@@ -10689,9 +10689,9 @@ t[14148]={name="Crystalline Cuffs",quality=3,req=13}
 t[14149]={name="Subterranean Cape",quality=3,req=13}
 t[14150]={name="Robe of Evocation",quality=3,req=13}
 t[14151]={name="Chanting Blade",quality=3,req=13}
-t[14152]={de=true,name="Robe of the Archmage",quality=4,req=57,sell=28815}
-t[14153]={de=true,name="Robe of the Void",quality=4,req=57,sell=28920}
-t[14154]={de=true,name="Truefaith Vestments",quality=4,req=57,sell=29028}
+t[14152]={bound=true,de=true,name="Robe of the Archmage",quality=4,req=57,sell=28815}
+t[14153]={bound=true,de=true,name="Robe of the Void",quality=4,req=57,sell=28920}
+t[14154]={bound=true,de=true,name="Truefaith Vestments",quality=4,req=57,sell=29028}
 t[14155]={name="Mooncloth Bag",quality=2,sell=20000}
 t[14156]={name="Bottomless Bag",quality=3,sell=40000}
 t[14157]={name="Pagan Mantle",quality=1,req=19,sell=433}
@@ -11160,12 +11160,12 @@ t[14642]={name="Monster - Gun, Tauren Feathers Silver",quality=0,req=1,sell=1}
 t[14643]={name="Monster - Axe, 2H Battle A03 Red",quality=0,req=1,sell=2}
 t[14644]={name="Skeleton Key Mold",quality=1}
 t[14645]={name="Unfinished Skeleton Key",quality=1}
-t[14646]={name="Northshire Gift Voucher",quality=1}
-t[14647]={name="Coldridge Valley Gift Voucher",quality=1}
-t[14648]={name="Shadowglen Gift Voucher",quality=1}
-t[14649]={name="Valley of Trials Gift Voucher",quality=1}
-t[14650]={name="Camp Narache Gift Voucher",quality=1}
-t[14651]={name="Deathknell Gift Voucher",quality=1}
+t[14646]={name="Northshire Gift Voucher",quality=1,req=1}
+t[14647]={name="Coldridge Valley Gift Voucher",quality=1,req=1}
+t[14648]={name="Shadowglen Gift Voucher",quality=1,req=1}
+t[14649]={name="Valley of Trials Gift Voucher",quality=1,req=1}
+t[14650]={name="Camp Narache Gift Voucher",quality=1,req=1}
+t[14651]={name="Deathknell Gift Voucher",quality=1,req=1}
 t[14652]={de=true,name="Scorpashi Sash",quality=2,req=40,sell=4215}
 t[14653]={name="Scorpashi Slippers",quality=2,req=41}
 t[14654]={name="Scorpashi Wristbands",quality=2,req=39}
@@ -11892,7 +11892,7 @@ t[15449]={name="Ghastly Trousers",quality=2}
 t[15450]={name="Dredgemire Leggings",quality=2}
 t[15451]={name="Gargoyle Leggings",quality=2}
 t[15452]={name="Featherbead Bracers",quality=2}
-t[15453]={name="Savannah Bracers",quality=2}
+t[15453]={name="Savannah Bracers",quality=3}
 t[15454]={name="Mortar and Pestle",quality=1}
 t[15455]={de=true,name="Dustfall Robes",quality=2,sell=3541}
 t[15456]={de=true,name="Lightstep Leggings",quality=2,sell=4442}
@@ -12559,7 +12559,7 @@ t[16203]={name="Greater Eternal Essence",quality=2,sell=1}
 t[16204]={name="Illusion Dust",quality=1,sell=1}
 t[16205]={name="Gaea Seed",quality=1}
 t[16206]={name="Arcanite Rod",quality=1,sell=1000}
-t[16207]={name="Runed Arcanite Rod",quality=1,sell=1250}
+t[16207]={bound=true,name="Runed Arcanite Rod",quality=1,sell=1250}
 t[16208]={name="Enchanted Gaea Seeds",quality=1}
 t[16209]={name="Podrig's Order",quality=1}
 t[16210]={name="Gordon's Crate",quality=1}
@@ -13258,7 +13258,7 @@ t[17038]={name="Ironwood Seed",quality=1,sell=500}
 t[17039]={name="Skullbreaker",quality=2}
 t[17040]={name="Monster - Mace, Frying Pan",quality=0,req=1,sell=2}
 t[17041]={name="Monster - Mace, Frying Pan w/ Eggs",quality=0,req=1,sell=2}
-t[17042]={name="Nail Spitter",quality=2}
+t[17042]={name="Nail Spitter",quality=3}
 t[17043]={name="Zealot's Robe",quality=2}
 t[17044]={name="Will of the Martyr",quality=3}
 t[17045]={name="Blood of the Martyr",quality=3}
@@ -13309,8 +13309,8 @@ t[17111]={de=true,name="Blazefury Medallion",quality=4,req=60,sell=34648}
 t[17112]={name="Empyrean Demolisher",quality=4,req=60}
 t[17113]={name="Amberseal Keeper",quality=4,req=60}
 t[17114]={name="Araj's Phylactery Shard",quality=1}
-t[17115]={name="Squirrel Token",quality=1}
-t[17116]={name="Squirrel Token",quality=1}
+t[17115]={name="Squirrel Token",quality=1,req=10}
+t[17116]={name="Squirrel Token",quality=1,req=10}
 t[17117]={name="Rat Catcher's Flute",quality=1}
 t[17118]={name="Carton of Mystery Meat",quality=1}
 t[17119]={name="Deeprun Rat Kabob",quality=1,req=5,sell=6}
@@ -13318,7 +13318,7 @@ t[17122]={name="ALEX BUG TEST ITEM",quality=6}
 t[17123]={name="Monster - Sword, Horde Troll",quality=0,req=1,sell=2}
 t[17124]={name="Syndicate Emblem",quality=1}
 t[17125]={name="Seal of Ravenholdt",quality=1}
-t[17126]={name="Elegant Letter",quality=1}
+t[17126]={name="Elegant Letter",quality=1,req=24}
 t[17142]={name="Shard of the Defiler",quality=5,req=60,sell=159115}
 t[17162]={name="Eric Test Item A",quality=1,req=1}
 t[17163]={name="Eric Test Item B",quality=1,req=1}
@@ -13755,7 +13755,7 @@ t[18236]={name="Gordok Chew Toy",quality=0,sell=2716}
 t[18237]={name="Mastiff Jawbone",quality=0,sell=1622}
 t[18238]={de=true,name="Shadowskin Gloves",quality=3,req=35,sell=3321}
 t[18239]={name="Pattern: Shadowskin Gloves",quality=1,sell=875}
-t[18240]={name="Ogre Tannin",quality=2}
+t[18240]={bound=true,name="Ogre Tannin",quality=2}
 t[18241]={name="Black War Steed Bridle",quality=4,req=40}
 t[18242]={name="Reins of the Black War Tiger",quality=4,req=40}
 t[18243]={name="Black Battlestrider",quality=4,req=40}
@@ -14012,7 +14012,7 @@ t[18509]={de=true,name="Chromatic Cloak",quality=4,req=57,sell=23006}
 t[18510]={de=true,name="Hide of the Wild",quality=4,req=57,sell=20889}
 t[18511]={de=true,name="Shifting Cloak",quality=4,req=57,sell=20971}
 t[18512]={name="Larval Acid",quality=1,sell=4000}
-t[18513]={name="A Dull and Flat Elven Blade",quality=4}
+t[18513]={name="A Dull and Flat Elven Blade",quality=4,req=60}
 t[18514]={name="Pattern: Girdle of Insight",quality=3,sell=15000}
 t[18515]={name="Pattern: Mongoose Boots",quality=3,sell=15000}
 t[18516]={name="Pattern: Swift Flight Bracers",quality=3,sell=15000}
@@ -14050,8 +14050,8 @@ t[18547]={name="Unmelting Ice Girdle",quality=4,req=60}
 t[18562]={name="Elementium Ore",quality=4,sell=100000}
 t[18563]={name="Bindings of the Windseeker",quality=5}
 t[18564]={name="Bindings of the Windseeker",quality=5}
-t[18565]={name="Vessel of Rebirth DEPRECATED",quality=5,req=60}
-t[18566]={name="Essence of the Firelord DEPRECATED",quality=5}
+t[18565]={name="Vessel of Rebirth DEPRECATED",quality=5,req=100}
+t[18566]={name="Essence of the Firelord DEPRECATED",quality=5,req=100}
 t[18567]={name="Elemental Flux",quality=1,sell=37500}
 t[18582]={name="The Twin Blades of Azzinoth",quality=6,req=70,sell=1224473}
 t[18583]={name="Warglaive of Azzinoth (Right)",quality=6,req=70,sell=1111948}
@@ -14081,7 +14081,7 @@ t[18606]={name="Alliance Battle Standard",quality=1,sell=12500}
 t[18607]={name="Horde Battle Standard",quality=1,sell=12500}
 t[18608]={de=true,name="Benediction",quality=4,req=60}
 t[18609]={de=true,name="Anathema",quality=4,req=60}
-t[18610]={name="Keen Machete",quality=1,req=3}
+t[18610]={name="Keen Machete",quality=2,req=5}
 t[18611]={name="Gnarlpine Leggings",quality=2,req=4}
 t[18612]={name="Bloody Chain Boots",quality=2,req=5}
 t[18622]={name="Flawless Fel Essence (Jaedenar)",quality=1}
@@ -14149,7 +14149,7 @@ t[18680]={name="Ancient Bone Bow",quality=3,req=56}
 t[18681]={name="Burial Shawl",quality=3,req=56}
 t[18682]={name="Ghoul Skin Leggings",quality=3,req=56}
 t[18683]={name="Hammer of the Vesper",quality=3,req=56}
-t[18684]={name="Dimly Opalescent Ring",quality=3,req=56}
+t[18684]={name="Dimly Opalescent Ring of Fire Resistance",quality=3,req=56}
 t[18685]={name="Shadowy Potion OLD",quality=1,sell=5000}
 t[18686]={name="Bone Golem Shoulders",quality=3,req=57}
 t[18687]={name="Xorothian Stardust",quality=1}
@@ -14356,7 +14356,7 @@ t[18946]={name="Head of Overseer Maltorius",quality=1}
 t[18947]={name="Rage Scar Yeti Hide",quality=1}
 t[18948]={de=true,name="Barbaric Bracers",quality=3,req=27,sell=1589}
 t[18949]={name="Pattern: Barbaric Bracers",quality=1,sell=500}
-t[18950]={name="Chambermaid Pillaclencher's Pillow",quality=1}
+t[18950]={name="Chambermaid Pillaclencher's Pillow",quality=1,req=45}
 t[18951]={de=true,name="Evonice's Landin' Pilla",quality=2}
 t[18952]={name="Simone's Head",quality=1}
 t[18953]={name="Klinfran's Head",quality=1}
@@ -14406,7 +14406,7 @@ t[19019]={name="Thunderfury, Blessed Blade of the Windseeker",quality=5,req=60,s
 t[19020]={name="Camp Mojache Zukk'ash Report",quality=1}
 t[19022]={de=true,name="Nat Pagle's Extreme Angler FC-5000",quality=2,sell=28580}
 t[19023]={name="Katoom's Best Lure",quality=1}
-t[19024]={de=true,name="Arena Grand Master",quality=3,sell=10031}
+t[19024]={de=true,name="Arena Grand Master",quality=3,req=50,sell=10031}
 t[19025]={name="Skylord Plume",quality=1}
 t[19026]={name="Snake Burst Firework",quality=1,sell=250}
 t[19027]={name="Schematic: Snake Burst Firework",quality=1,sell=1250}
@@ -14587,7 +14587,7 @@ t[19224]={name="Red Hot Wings",quality=1,req=25,sell=50}
 t[19225]={name="Deep Fried Candybar",quality=1,req=45,sell=200}
 t[19226]={name="Fast Test Fist",quality=0,req=1,sell=12077}
 t[19227]={name="Ace of Beasts",quality=3,sell=12500}
-t[19228]={name="Beasts Deck",quality=4,sell=100000}
+t[19228]={name="Beasts Deck",quality=4,req=1,sell=100000}
 end)()
 D.items = D.items or {}
 ;(function() local t = D.items
@@ -14619,7 +14619,7 @@ t[19253]={name="Sayge's Fortune #17",quality=1}
 t[19254]={name="Sayge's Fortune #21",quality=1}
 t[19255]={name="Sayge's Fortune #22",quality=1}
 t[19256]={name="Sayge's Fortune #2",quality=1}
-t[19257]={name="Warlords Deck",quality=4,sell=100000}
+t[19257]={name="Warlords Deck",quality=4,req=1,sell=100000}
 t[19258]={name="Ace of Warlords",quality=3,sell=12500}
 t[19259]={name="Two of Warlords",quality=3,sell=12500}
 t[19260]={name="Three of Warlords",quality=3,sell=12500}
@@ -14629,7 +14629,7 @@ t[19263]={name="Six of Warlords",quality=3,sell=12500}
 t[19264]={name="Seven of Warlords",quality=3,sell=12500}
 t[19265]={name="Eight of Warlords",quality=3,sell=12500}
 t[19266]={name="Sayge's Fortune #20",quality=1}
-t[19267]={name="Elementals Deck",quality=4,sell=100000}
+t[19267]={name="Elementals Deck",quality=4,req=1,sell=100000}
 t[19268]={name="Ace of Elementals",quality=3,sell=12500}
 t[19269]={name="Two of Elementals",quality=3,sell=12500}
 t[19270]={name="Three of Elementals",quality=3,sell=12500}
@@ -14639,7 +14639,7 @@ t[19273]={name="Six of Elementals",quality=3,sell=12500}
 t[19274]={name="Seven of Elementals",quality=3,sell=12500}
 t[19275]={name="Eight of Elementals",quality=3,sell=12500}
 t[19276]={name="Ace of Portals",quality=3,sell=12500}
-t[19277]={name="Portals Deck",quality=4,sell=100000}
+t[19277]={name="Portals Deck",quality=4,req=1,sell=100000}
 t[19278]={name="Two of Portals",quality=3,sell=12500}
 t[19279]={name="Three of Portals",quality=3,sell=12500}
 t[19280]={name="Four of Portals",quality=3,sell=12500}
@@ -14687,7 +14687,7 @@ t[19321]={de=true,name="The Immovable Object",quality=4,req=60,sell=159059}
 t[19322]={name="Warsong Mark of Honor",quality=2}
 t[19323]={de=true,name="The Unstoppable Force",quality=4,req=55,sell=312980}
 t[19324]={de=true,name="The Lobotomizer",quality=4,req=55,sell=251323}
-t[19325]={de=true,name="Don Julio's Band",quality=4,req=60,sell=188888}
+t[19325]={de=true,name="Don Julio's Band",quality=4,req=55,sell=188888}
 t[19326]={name="Pattern: Might of the Timbermaw",quality=1,sell=5500}
 t[19327]={name="Pattern: Timbermaw Brawlers",quality=1,sell=10000}
 t[19328]={name="Pattern: Dawn Treaders",quality=1,sell=5500}
@@ -15983,7 +15983,7 @@ t[20806]={name="Logistics Task Briefing X",quality=2,req=60}
 t[20807]={name="Logistics Task Briefing I",quality=2,req=60}
 t[20808]={name="Combat Assignment",quality=1,sell=12}
 t[20809]={name="Tactical Assignment",quality=1,sell=12}
-t[20810]={name="Signed Field Duty Papers",quality=1,req=58}
+t[20810]={name="Signed Field Duty Papers",quality=1}
 t[20814]={name="Master's Throwing Dagger",quality=1,req=60,sell=23806}
 t[20834]={name="Ornate Spyglass XT",quality=2}
 t[20844]={name="Deadly Poison V",quality=1,req=60}
@@ -16042,7 +16042,7 @@ t[20945]={name="Tactical Task Briefing II",quality=2,req=60}
 t[20946]={name="Tactical Task Briefing III",quality=2,req=58}
 t[20947]={name="Tactical Task Briefing IV",quality=2,req=60}
 t[20948]={name="Tactical Task Briefing V",quality=2,req=60}
-t[20949]={name="Magical Ledger",quality=1}
+t[20949]={name="Magical Ledger",quality=1,req=60}
 t[20951]={name="Narain's Scrying Goggles",quality=1}
 t[21023]={name="Dirge's Kickin' Chimaerok Chops",quality=1,req=45,sell=250}
 t[21024]={name="Chimaerok Tenderloin",quality=1}
@@ -16130,9 +16130,9 @@ t[21158]={name="Hive'Zora Scout Report",quality=1,req=58}
 t[21159]={name="Hive'Zora Scout Orders",quality=1,req=58}
 t[21160]={name="Hive'Regal Scout Report",quality=1,req=58}
 t[21161]={name="Hive'Ashi Scout Report",quality=1,req=58}
-t[21162]={name="Bloated Oily Blackmouth",quality=2,req=5,sell=25}
-t[21163]={name="Bloated Firefin Snapper",quality=2,req=15,sell=40}
-t[21164]={name="Bloated Rockscale Cod",quality=2,req=25,sell=100}
+t[21162]={name="Bloated Oily Blackmouth",quality=2,sell=25}
+t[21163]={name="Bloated Firefin Snapper",quality=2,sell=40}
+t[21164]={name="Bloated Rockscale Cod",quality=2,sell=100}
 t[21165]={name="Tactical Task Briefing VI",quality=2,req=60}
 t[21166]={name="Tactical Task Briefing VII",quality=2,req=60}
 t[21167]={name="Tactical Task Briefing VIII",quality=2,req=60}
@@ -17110,7 +17110,7 @@ t[22341]={name="Monster - Mace, Horde A04 Pale - Bone Wrench",quality=0,req=1,se
 t[22342]={name="Leggings of Torment",quality=3,req=58}
 t[22343]={name="Handguards of Savagery",quality=3,req=58}
 t[22344]={name="Brazier of Invocation: User's Manual",quality=1}
-t[22345]={name="Totem of Rebirth",quality=3,req=57}
+t[22345]={name="Totem of Tides",quality=3,req=57}
 t[22346]={name="Monster - Mace2H, Unstoppable Force",quality=0,req=1,sell=2}
 t[22347]={de=true,name="Fahrad's Reloading Repeater",quality=3,sell=45728}
 t[22348]={de=true,name="Doomulus Prime",quality=3,sell=76507}
@@ -17168,7 +17168,7 @@ t[22399]={de=true,name="Idol of Health",quality=4,req=60,sell=49354}
 t[22400]={name="Libram of Truth",quality=3,req=52}
 t[22401]={name="Libram of Hope",quality=3,req=57}
 t[22402]={de=true,name="Libram of Grace",quality=4,req=60,sell=49885}
-t[22403]={name="Diana's Pearl Necklace",quality=3,req=56}
+t[22403]={name="Nacreous Shell Necklace",quality=3,req=56}
 t[22404]={name="Willey's Back Scratcher",quality=3,req=56}
 t[22405]={name="Mantle of the Scarlet Crusade",quality=3,req=56}
 t[22406]={name="Redemption",quality=3,req=56}
@@ -17379,7 +17379,7 @@ t[22719]={name="Omarion's Handbook",quality=1,req=60}
 t[22720]={name="Zulian Headdress",quality=3,req=60}
 t[22721]={name="Band of Servitude",quality=4,req=60}
 t[22722]={name="Seal of the Gurubashi Berserker",quality=4,req=60}
-t[22723]={name="A Letter from the Keeper of the Rolls",quality=1}
+t[22723]={name="A Letter from the Keeper of the Rolls",quality=1,req=1}
 t[22724]={name="Monster - Mace1H, Korth'azz",quality=0,req=1,sell=2}
 t[22725]={de=true,name="Band of Cenarius",quality=3,sell=38790}
 t[22726]={name="Splinter of Atiesh",quality=5,req=60}
@@ -17630,7 +17630,7 @@ t[23139]={name="Lord Blackwood's Buckler",quality=3,req=57}
 t[23156]={name="Blackwood's Thigh",quality=3,req=57}
 t[23160]={name="Friendship Bread",quality=1,req=45,sell=200}
 t[23161]={name="Freshly-Squeezed Lemonade",quality=1,req=45,sell=200}
-t[23162]={name="A Very Large Bag",quality=1,req=60}
+t[23162]={name="A Very Large Bag",quality=1,req=1}
 t[23163]={name="Performer's Wand",quality=1}
 t[23164]={name="Bubbly Beverage",quality=1}
 t[23168]={name="Scorn's Focal Dagger",quality=3,req=30}
@@ -17643,12 +17643,12 @@ t[23175]={name="Tasty Summer Treat",quality=1}
 t[23176]={name="Fizzy Energy Drink",quality=1,sell=3}
 t[23177]={name="Lady Falther'ess' Finger",quality=3,req=36}
 t[23178]={name="Mantle of Lady Falther'ess",quality=3,req=36}
-t[23179]={name="Flame of Orgrimmar",quality=1}
-t[23180]={name="Flame of Thunder Bluff",quality=1}
-t[23181]={name="Flame of the Undercity",quality=1}
-t[23182]={name="Flame of Stormwind",quality=1}
-t[23183]={name="Flame of Ironforge",quality=1}
-t[23184]={name="Flame of Darnassus",quality=1}
+t[23179]={name="Flame of Orgrimmar",quality=1,req=50}
+t[23180]={name="Flame of Thunder Bluff",quality=1,req=50}
+t[23181]={name="Flame of the Undercity",quality=1,req=50}
+t[23182]={name="Flame of Stormwind",quality=1,req=50}
+t[23183]={name="Flame of Ironforge",quality=1,req=50}
+t[23184]={name="Flame of Darnassus",quality=1,req=50}
 t[23192]={name="Tabard of the Scarlet Crusade",quality=1}
 t[23193]={name="Skeletal Steed Reins",quality=4,req=60,sell=250000}
 t[23194]={name="Lesser Mark of the Dawn",quality=1,req=1}
@@ -17667,7 +17667,7 @@ t[23215]={name="Bag of Smorc Ingredients",quality=1,req=1,sell=500}
 t[23219]={name="Girdle of the Mentor",quality=4,req=60}
 t[23220]={name="Crystal Webbed Robe",quality=4,req=60}
 t[23221]={name="Misplaced Servo Arm",quality=4,req=60}
-t[23224]={name="Summer Gift Package",quality=1,req=1}
+t[23224]={name="Summer Gift Package",quality=1}
 t[23226]={name="Ghoul Skin Tunic",quality=4,req=60}
 t[23227]={name="iCoke Gift Box Voucher",quality=1}
 t[23237]={de=true,name="Ring of the Eternal Flame",quality=4,req=60,sell=60256}
@@ -17843,8 +17843,8 @@ t[49715]={de=true,name="Forever-Lovely Rose",quality=2}
 t[74610]={name="Lunar Lantern",quality=2}
 t[74611]={name="Festival Lantern",quality=2}
 t[98550]={name="Blossoming Ancient",quality=3}
-t[122270]={name="WoW Token",quality=1}
-t[122284]={name="WoW Token",quality=1}
+t[122270]={name="WoW Token",quality=1,req=1}
+t[122284]={name="WoW Token",quality=1,req=1}
 t[134110]={de=true,name="Hidden Helm",quality=2,req=1,sell=7}
 t[134111]={de=true,name="Hidden Cloak",quality=2,req=1,sell=7}
 t[134112]={de=true,name="Hidden Shoulder",quality=2}
@@ -17860,7 +17860,7 @@ t[158329]={de=true,name="Hidden Gloves",quality=2,req=1,sell=7}
 t[168659]={de=true,name="Hidden Chestpiece",quality=2,req=1,sell=7}
 t[168664]={de=true,name="Hidden Boots",quality=2,req=1,sell=7}
 t[168665]={de=true,name="Hidden Bracers",quality=2,sell=2}
-t[172070]={name="Customer Service Package",quality=1}
+t[172070]={name="Customer Service Package",quality=1,req=1}
 t[180089]={name="Panda Collar",quality=1}
 t[184937]={name="Chronoboon Displacer",quality=1,sell=250}
 t[184938]={name="Supercharged Chronoboon Displacer",quality=2}
@@ -17887,30 +17887,30 @@ t[191272]={name="Rod of Necromancy",quality=3,req=1}
 t[191280]={name="Fungal Spore Cluster",quality=3,req=1}
 t[191288]={name="Rune of Teleportation: Frostwyrm's Lair",quality=4,req=1}
 t[191292]={name="Ritual Dagger",quality=3,req=1}
-t[191312]={de=true,name="Failsafe Phylactery",quality=4}
+t[191312]={de=true,name="Failsafe Phylactery",quality=4,req=60}
 t[191313]={name="Mask of Death",quality=1,req=1}
 t[191414]={name="Skeletal Artifact",quality=3,req=1}
-t[191458]={name="Shattered Phylactery",quality=0}
+t[191458]={name="Shattered Phylactery",quality=0,req=60}
 t[191459]={name="Rune of Fortune",quality=4,req=1}
 t[191477]={name="Skeletal Hitching Post",quality=4,req=60}
 t[191480]={name="Skeletal Steed",quality=4,req=40}
 t[191481]={name="Tabard of Mastery",quality=4}
-t[191550]={name="Book of Deathstones: Mask of Death",quality=1}
-t[191605]={name="Book of Deathstones: Rune of Teleportation I",quality=2}
-t[191606]={name="Book of Deathstones: Orb of Corruption",quality=2}
-t[191607]={name="Book of Deathstones: Skeletal Artifact",quality=3}
-t[191608]={name="Book of Deathstones: Rod of Necromancy",quality=3}
-t[191609]={name="Book of Deathstones: Fungal Spore Cluster",quality=3}
-t[191610]={name="Book of Deathstones: Ritual Dagger",quality=3}
-t[191611]={name="Book of Deathstones: Failsafe Phylactery",quality=4}
-t[191612]={name="Book of Deathstones: Rune of Teleportation II",quality=4}
-t[191613]={name="Book of Deathstones: Rune of Fortune",quality=4}
-t[191614]={name="Book of Deathstones: Skeletal Hitching Post",quality=4}
+t[191550]={name="Book of Deathstones: Mask of Death",quality=1,req=60}
+t[191605]={name="Book of Deathstones: Rune of Teleportation I",quality=2,req=60}
+t[191606]={name="Book of Deathstones: Orb of Corruption",quality=2,req=60}
+t[191607]={name="Book of Deathstones: Skeletal Artifact",quality=3,req=60}
+t[191608]={name="Book of Deathstones: Rod of Necromancy",quality=3,req=60}
+t[191609]={name="Book of Deathstones: Fungal Spore Cluster",quality=3,req=60}
+t[191610]={name="Book of Deathstones: Ritual Dagger",quality=3,req=60}
+t[191611]={name="Book of Deathstones: Failsafe Phylactery",quality=4,req=60}
+t[191612]={name="Book of Deathstones: Rune of Teleportation II",quality=4,req=60}
+t[191613]={name="Book of Deathstones: Rune of Fortune",quality=4,req=60}
+t[191614]={name="Book of Deathstones: Skeletal Hitching Post",quality=4,req=60}
 t[191656]={name="Death's Essence",quality=4,req=1}
 t[191660]={name="Thaddius' Lightning Bolts",quality=3,req=1}
 t[191661]={name="Monstrous Spider Fang",quality=3,req=1}
-t[191664]={name="Book of Deathstones: Thaddius' Lightning Bolts",quality=3}
-t[191666]={name="Book of Deathstones: Monstrous Spider Fang",quality=3}
+t[191664]={name="Book of Deathstones: Thaddius' Lightning Bolts",quality=3,req=60}
+t[191666]={name="Book of Deathstones: Monstrous Spider Fang",quality=3,req=60}
 t[202251]={name="Bag of Pet Treats",quality=1,sell=82}
 t[202256]={de=true,name="Privateer's Ornate Pistol",quality=2,sell=297}
 t[202316]={name="Runecarving Test - Crippling Poison",quality=1,req=20,sell=13}
@@ -18005,7 +18005,7 @@ t[206169]={name="Rune of Explosive Shot",quality=2,req=1}
 t[206170]={name="Windfury Cone",quality=1}
 t[206175]={name="Pine Salve",quality=1}
 t[206176]={name="Mortar and Pestle",quality=1}
-t[206177]={name="Pine Nut Butter",quality=1,req=4,sell=10}
+t[206177]={name="Pine Nut Butter",quality=1,req=1,sell=10}
 t[206264]={name="Rune of Inspiration",quality=2,req=1}
 t[206344]={name="Knife Set",quality=1}
 t[206345]={name="Fish Chunks",quality=1}
@@ -18313,7 +18313,7 @@ t[211498]={name="Trainee's Sentinel Nightsaber",quality=3,req=25}
 t[211499]={name="Trainee's Outrider Wolf",quality=3,req=25}
 t[211500]={name="Resilient Cloth Headband",quality=3,req=20}
 t[211514]={name="Spell Notes: Mass Regeneration",quality=2,req=1}
-t[211527]={name="Cozy Sleeping Bag",quality=3,req=14,sell=1717}
+t[211527]={name="Cozy Sleeping Bag",quality=3,req=1,sell=1717}
 t[211528]={name="Dark Insight",quality=1,req=1}
 t[211530]={name="Prophecy of a City Enthralled",quality=2,req=1}
 t[211531]={name="Prophecy of Seven Visitors",quality=2,req=1}
@@ -18331,7 +18331,7 @@ t[211800]={name="Scroll of Reintegration",quality=1,req=12,sell=37}
 t[211809]={name="Comprehension Primer",quality=1,req=1}
 t[211813]={name="Silverwing Sentinel Charm",quality=2,req=18}
 t[211814]={name="Warsong Outrider Mark",quality=2,req=18}
-t[211815]={name="Silverwing Battle Hymn",quality=1,req=18}
+t[211815]={name="Silverwing Battle Hymn",quality=1,req=1}
 t[211816]={name="Warsong Battle Drum",quality=1,req=1}
 t[211819]={name="Waylaid Supplies: Bronze Bars",quality=2,req=1,sell=500}
 t[211820]={name="Waylaid Supplies: Silver Bars",quality=2,req=1,sell=500}
@@ -18374,7 +18374,7 @@ t[211956]={name="Scroll of Arcane Protection - Frost I",quality=2,req=20,sell=75
 t[211957]={name="Scroll of Arcane Power I",quality=2,req=20,sell=75}
 t[212160]={name="Chronoboon Displacer",quality=1,sell=250}
 t[212225]={name="Neverending Soul Vessel",quality=3}
-t[212230]={name="Schematic: Soul Vessel",quality=3,req=5,sell=675}
+t[212230]={name="Schematic: Soul Vessel",quality=3,sell=675}
 t[212347]={name="Illari's Key"}
 t[212548]={name="Rune of Eclipse",quality=2,req=1}
 t[212549]={name="Rune of the Trapper",quality=2,req=1}
@@ -18420,7 +18420,7 @@ t[213117]={name="Rune of Berserk",quality=2,req=1}
 t[213118]={name="Rune of the Jungle King",quality=2,req=1}
 t[213119]={name="Rune of Instinct",quality=2,req=1}
 t[213120]={name="Rune of the Dreamer",quality=2,req=1}
-t[213121]={name="DEPRECATED ITEM",quality=2}
+t[213121]={name="DEPRECATED ITEM",quality=2,req=25}
 t[213122]={name="Rune of Steady Shot",quality=2,req=1}
 t[213123]={name="Rune of Exposure",quality=2,req=1}
 t[213124]={name="Rune of Close Combat",quality=2,req=1}
@@ -18443,20 +18443,20 @@ t[213143]={name="Apocryphal Epiphany",quality=2,req=1}
 t[213144]={name="Luminous Epiphany",quality=2,req=1}
 t[213165]={name="Basilisks: Should Petrification be Feared?",quality=1}
 t[213369]={name="Faintly Glowing Leather",quality=3,sell=280}
-t[213370]={name="Irradiated Leather Scraps",quality=2}
+t[213370]={bound=true,name="Irradiated Leather Scraps",quality=2}
 t[213371]={name="Crate of Tainted Gniodine Solution",quality=2}
-t[213373]={name="Reflective Scrapmetal",quality=2}
+t[213373]={bound=true,name="Reflective Scrapmetal",quality=2}
 t[213376]={name="Low-Background Truesilver Plates",quality=3}
-t[213378]={name="Unstable Microfilament",quality=2}
+t[213378]={bound=true,name="Unstable Microfilament",quality=2}
 t[213379]={name="Hyperconductive Arcano-Filament",quality=3,sell=280}
-t[213381]={name="Pile of Tarnished Gears",quality=2}
+t[213381]={bound=true,name="Pile of Tarnished Gears",quality=2}
 t[213383]={name="Polished Truesilver Gears",quality=3}
 t[213391]={de=true,name="UNUSED Electrified Mithril Gauntlets",quality=4,req=40,sell=4028}
 t[213421]={name="Singed Note",quality=1,req=1}
 t[213422]={name="Illegible Recipe",req=1}
 t[213426]={name="Ogre Lightning Rod",quality=1,req=1}
 t[213427]={name="Grime-Encrusted Salvage",quality=2}
-t[213443]={name="DEPRECATED ITEM",quality=1}
+t[213443]={name="DEPRECATED ITEM",quality=1,req=1}
 t[213444]={name="Tarnished Prayer Bead I",req=1}
 t[213445]={name="Tarnished Prayer Bead II",req=1}
 t[213446]={name="Tarnished Prayer Bead III",req=1}
@@ -18500,16 +18500,16 @@ t[213737]={name="Offering to the Wind Spirit",quality=1,req=1}
 t[214435]={name="Cougar Cage Key",quality=1}
 t[215112]={de=true,name="UNUSED - Cloak of Arcane Insulation",quality=3,req=35,sell=3788}
 t[215113]={de=true,name="UNUSED - Razor-Lined Shoulderpads",quality=2,req=35,sell=4320}
-t[215126]={name="UNUSED Flask of Merciless Pursuit",quality=1,sell=5000}
+t[215126]={name="UNUSED Flask of Merciless Pursuit",quality=1,req=40,sell=5000}
 t[215127]={name="High-Yield Radiation Bomb",req=35}
 t[215129]={name="Formula: Enchant Weapon - Dismantle",quality=4,sell=1280}
 t[215138]={name="Formula: Enchant Chest - Retricutioner",quality=4,sell=1280}
 t[215141]={name="Enchanted Sigil: Innovation",quality=4,sell=1280}
 t[215149]={name="Pattern: Gneuro-Linked Arcano-Filament Monocle",quality=4,sell=1875}
 t[215152]={name="Pattern: Glowing Gneuro-Linked Cowl",quality=4,sell=1280}
-t[215153]={name="Schematic: Whirling Truesilver Gearwall",quality=4,req=5,sell=1280}
+t[215153]={name="Schematic: Whirling Truesilver Gearwall",quality=4,sell=1280}
 t[215155]={name="Plans: Tempered Interference-Negating Helmet",quality=4,sell=1280}
-t[215156]={name="Schematic: Hyperconductive Goldwrap",quality=4,req=5,sell=1500}
+t[215156]={name="Schematic: Hyperconductive Goldwrap",quality=4,sell=1500}
 t[215163]={name="Recipe: Mildly-Irradiated Rejuvenation Potion",quality=4,sell=1280}
 t[215168]={name="Ez-Thro Radiation Bomb",req=40}
 t[215235]={de=true,name="2hander Animation as 1hander test copy",quality=3,req=40,sell=6121}
@@ -18570,10 +18570,10 @@ t[215425]={name="Swamp Echo",quality=1,req=1}
 t[215426]={name="Graveyard Echo",quality=1,req=1}
 t[215427]={name="Arathi Echo",quality=1,req=1}
 t[215428]={name="Theramore Echo",quality=1,req=1}
-t[215429]={name="Schematic: Polished Truesilver Gears",quality=3,req=5,sell=1280}
+t[215429]={name="Schematic: Polished Truesilver Gears",quality=3,sell=1280}
 t[215430]={name="Gnomeregan Fallout",quality=1,sell=250}
-t[215431]={name="Schematic: High-Yield Radiation Bomb",quality=4,req=5,sell=1280}
-t[215432]={name="Schematic: Ez-Thro Radiation Bomb",quality=4,req=5,sell=1280}
+t[215431]={name="Schematic: High-Yield Radiation Bomb",quality=4,sell=1280}
+t[215432]={name="Schematic: Ez-Thro Radiation Bomb",quality=4,sell=1280}
 t[215433]={name="Recipe: Insulating Gniodine",quality=3,sell=2000}
 t[215434]={name="UNUSED",quality=4,sell=1280}
 t[215441]={name="Broken Hammer",quality=2}
@@ -18600,7 +18600,7 @@ t[216610]={name="Orders from the Grand Crusader",quality=1}
 t[216616]={name="Compound Cage Key",quality=1}
 t[216617]={name="Kurzen Fighter's Uniform",quality=1}
 t[216618]={name="Captain Aransas' Reward",quality=1,req=1}
-t[216619]={name="Student Fodder",quality=2,req=48}
+t[216619]={name="Student Fodder",quality=2}
 t[216633]={name="Hydraulic Truesilver Strut",quality=1}
 t[216634]={name="GG12-082 Cartridge Fuse",quality=1}
 t[216635]={name="Spent Voidcore",quality=2}
@@ -18645,7 +18645,7 @@ t[217282]={name="Plans: Moonsteel Broadsword",quality=1,sell=1100}
 t[217284]={name="Plans: Golden Scale Shoulders",quality=3,sell=850}
 t[217286]={name="Plans: Golden Scale Leggings",quality=2,sell=800}
 t[217287]={de=true,name="Greater Mystic Wand",quality=2,req=30,sell=600}
-t[217308]={name="Enchanted Sigil: Innovation",quality=2,req=40}
+t[217308]={bound=true,name="Enchanted Sigil: Innovation",quality=2,req=40}
 t[217314]={de=true,name="Moonsight Rifle",quality=2,req=23,sell=3183}
 t[217315]={de=true,name="Precision Bow",quality=2,req=23,sell=2426}
 t[217336]={name="Monster - Incubus Whip Mace1H",quality=0,req=1}
@@ -18672,7 +18672,7 @@ t[217727]={name="Ward of the Dead",quality=1}
 t[217736]={name="Rune of the Coterie",quality=2,req=1}
 t[217737]={name="Modified Talisman",quality=1,req=1}
 t[219147]={name="Rune of Grace",quality=2,req=1}
-t[219343]={name="Filcher's Cowl",quality=3,req=50}
+t[219343]={name="Filcher's Cowl",quality=3}
 t[219345]={de=true,name="Infernal Lasso",quality=3,req=50}
 t[219399]={name="Nightmare Moss",quality=1,sell=25}
 t[219401]={name="Cold Iron Ore",quality=1,sell=150}
@@ -18893,11 +18893,11 @@ t[220375]={name="Fragment of Air",quality=1}
 t[220446]={name="Otherworldly Treasure",quality=2}
 t[220510]={name="Elemental Essence",quality=1,req=1}
 t[220525]={name="Glowing Fragment of Air",quality=1}
-t[220606]={de=true,name="Idol of the Dream",quality=3,req=55,sell=11850}
+t[220606]={bound=true,de=true,name="Idol of the Dream",quality=3,req=55,sell=11850}
 t[220610]={name="Rune of Mental Dexterity",quality=2,req=1}
 t[220612]={name="Rune of Tidal Waves",quality=2,req=1}
 t[220613]={name="Rune of Rolling Thunder",quality=2,req=1}
-t[220614]={name="Rune of Static Shock",quality=2}
+t[220614]={name="Rune of Static Shock",quality=2,req=1}
 t[220616]={name="Rune of Overcharged",quality=2,req=1}
 t[220617]={name="Rune of Pandemic",quality=2,req=1}
 t[220618]={name="Rune of Immolation Aura",quality=2,req=1}
@@ -19118,7 +19118,7 @@ t[221326]={name="Sacred Stag Heart",quality=1,req=1}
 end)()
 D.items = D.items or {}
 ;(function() local t = D.items
-t[221336]={name="Schematic: Goblin Mining Helmet",quality=2,req=5}
+t[221336]={name="Schematic: Goblin Mining Helmet",quality=2}
 t[221344]={de=true,name="Personal Spellbook",quality=3}
 t[221345]={name="Corrupted Blood of Eranikus",quality=3,req=50}
 t[221347]={name="Murky Fire Sapta",quality=1}
@@ -19154,7 +19154,7 @@ t[221489]={name="Rune of Vengeance",quality=2,req=1}
 t[221490]={name="Rune of Riptide",quality=2,req=1}
 t[221491]={name="Shadowtooth Bag",quality=2}
 t[221497]={name="Old Key",quality=1,req=35}
-t[221498]={name="Old Toolbox",quality=1,req=14,sell=5000}
+t[221498]={name="Old Toolbox",quality=1,sell=5000}
 t[221499]={name="Rune of the Felguard",quality=2,req=1}
 t[221510]={name="Rune of the Knight",quality=2,req=1}
 t[221511]={name="Rune of the Protector",quality=2,req=1}
@@ -19230,7 +19230,7 @@ t[225676]={name="Molten Obsidian Core",quality=1,req=1}
 t[225686]={name="Rune of Decimation",quality=2,req=1}
 t[225687]={name="Rune of Infernal Armor",quality=2,req=1}
 t[225688]={name="Rune of Mark of Chaos",quality=2,req=1}
-t[225689]={name="Spell Notes: Arcane Barrage",quality=2}
+t[225689]={name="Spell Notes: Arcane Barrage",quality=2,req=1}
 t[225690]={name="Spell Notes: Frozen Orb",quality=2,req=1}
 t[225691]={name="Spell Notes: Overheat",quality=2,req=1}
 t[225740]={name="Rune of Composure",quality=2,req=1}
@@ -19782,7 +19782,7 @@ t[227907]={name="Pattern: Masterwork Volcanic Shoulders",quality=2,sell=10000}
 t[227908]={name="Pattern: Masterwork Volcanic Leggings",quality=2,sell=3500}
 t[227909]={name="Plans: Fiery Plate Gauntlets of the Hidden Technique",quality=3,sell=5000}
 t[227910]={name="Pattern: Brilliant Chromatic Cloak",quality=4,sell=40000}
-t[227911]={name="Head of Rend Blackhand",quality=1}
+t[227911]={name="Head of Rend Blackhand",quality=1,req=60}
 t[227912]={name="Applied Divinity",quality=1}
 t[227921]={name="Rune of Knives",quality=2,req=1}
 t[227922]={name="Rune of the Swashbuckler",quality=2,req=1}
@@ -19817,8 +19817,9 @@ t[228138]={name="The Knight and the Lady",quality=1}
 t[228140]={name="Scourge: Undead Menace or Misunderstood?",quality=1}
 t[228141]={name="Necromancy 101",quality=1}
 t[228144]={name="Strange Note",quality=1}
-t[228175]={de=true,name="Libram of Holy Alacrity",quality=3,req=55}
-t[228176]={de=true,name="Totem of Thunder",quality=3,req=60}
+t[228165]={name="Dragonslayer's Javelin"}
+t[228175]={bound=true,de=true,name="Libram of Holy Alacrity",quality=3,req=55}
+t[228176]={bound=true,de=true,name="Totem of Thunder",quality=3,req=60}
 t[228189]={name="Gift of Gob",quality=3}
 t[228190]={name="Knowledge of the Timbermaw",quality=4,req=60}
 t[228191]={name="Shimmering Molten Mineral",quality=1}
@@ -19849,9 +19850,9 @@ t[228696]={name="Heated Ancient Blade",quality=4}
 t[228697]={name="Treated Ancient Blade",quality=4}
 t[228749]={name="Splinter of Nordrassil",quality=4,req=60}
 t[228912]={name="Artifact Storage Key",quality=1}
-t[228978]={name="Enchanted Sigil: Flowing Waters",quality=3,req=60}
+t[228978]={bound=true,name="Enchanted Sigil: Flowing Waters",quality=3,req=60}
 t[228979]={name="Enchanted Sigil: Flowing Waters",quality=4,sell=25000}
-t[228980]={name="Conductive Shield Coating",quality=1,sell=400}
+t[228980]={name="Conductive Shield Coating",quality=1,req=40,sell=400}
 t[228981]={name="Formula: Conductive Shield Coating",quality=1,sell=5000}
 t[228982]={name="Formula: Enchant Shield - Law of Nature",quality=3,sell=25000}
 t[228993]={name="Pattern: Bottomless Bag",quality=3,sell=15000}
@@ -20120,10 +20121,10 @@ t[234028]={name="Signet Ring of the Bronze Dragonflight",req=60}
 t[234029]={name="Signet Ring of the Bronze Dragonflight",req=60}
 t[234030]={name="Signet Ring of the Bronze Dragonflight",req=60}
 t[234031]={name="Signet Ring of the Bronze Dragonflight",req=60}
-t[234032]={name="Signet Ring of the Bronze Dragonflight",req=60}
 end)()
 D.items = D.items or {}
 ;(function() local t = D.items
+t[234032]={name="Signet Ring of the Bronze Dragonflight",req=60}
 t[234033]={name="Signet Ring of the Bronze Dragonflight",req=60}
 t[234034]={name="Signet Ring of the Bronze Dragonflight",req=60}
 t[234035]={name="Signet Ring of the Bronze Dragonflight",req=60}
@@ -20236,7 +20237,7 @@ t[235790]={name="Enchanted Firebrand",quality=2}
 t[235852]={name="Violet Satchel",quality=2,req=60}
 t[235867]={name="Scrap of Parchment",quality=1,sell=2500}
 t[235899]={name="Corrupted Core",quality=1,req=1}
-t[236002]={name="List of Components",quality=1}
+t[236002]={name="List of Components",quality=1,req=1}
 t[236354]={name="Aspirant's Seal of the Dawn",quality=1}
 t[236355]={name="Initiate's Seal of the Dawn",quality=1}
 t[236356]={name="Squire's Seal of the Dawn",quality=2}
@@ -20255,13 +20256,13 @@ t[236754]={name="Recipe: Distilled Firewater",quality=2,sell=2500}
 t[236755]={de=true,name="[TMP] Funerary Headdress",quality=2,req=45,sell=8467}
 t[236759]={de=true,name="[TMP] Furbolg Ritual Stave",quality=2,sell=29952}
 t[236760]={de=true,name="[TMP] Satyrbane",quality=2,sell=33830}
-t[236872]={name="Schematic: Creepy Censor Sensors",quality=2,req=10}
-t[236878]={name="Mysterious Relic",quality=2}
-t[236879]={name="Mysterious Relic",quality=2}
-t[236880]={name="Mysterious Relic",quality=2}
+t[236872]={name="Schematic: Creepy Censor Sensors",quality=2}
+t[236878]={name="Mysterious Relic",quality=2,req=1}
+t[236879]={name="Mysterious Relic",quality=2,req=1}
+t[236880]={name="Mysterious Relic",quality=2,req=1}
 t[237011]={name="Portcullis Key",quality=3}
 t[237023]={name="Pop-Up Shrub",quality=1,req=10}
-t[237024]={name="Opera Ticket",quality=3}
+t[237024]={name="Opera Ticket",quality=3,req=1}
 t[237037]={name="Haute Club Membership Card",quality=1,req=1}
 t[237041]={name="Tome of Enchanted Flare",quality=2,req=60}
 t[237196]={name="Suspicious Collection Equipment",quality=1}
@@ -20351,7 +20352,7 @@ t[238785]={name="Schematic: Tinkerbox: Magnetic Displacement",req=10}
 t[238786]={name="Schematic: Tinker: Teleport",req=10}
 t[238787]={name="Schematic: Tinker: Nitro Boosts",req=10}
 t[238788]={name="Schematic: Tinker: Magnetic Displacement",req=10}
-t[238789]={name="Schematic: Semisafe Transporter: New Avalon",quality=3,req=10,sell=1875}
+t[238789]={name="Schematic: Semisafe Transporter: New Avalon",quality=3,req=1,sell=1875}
 t[238794]={name="Unappetizing Leftovers",quality=1}
 t[238797]={name="Fel Crystal Shard",quality=1}
 t[238798]={name="Toxic Essence",quality=1}
@@ -20381,7 +20382,7 @@ t[239148]={name="Crimson Dawnwoven Bag",quality=4,req=1}
 t[239149]={name="Pattern: Crusader's Knapsack",quality=3,req=1,sell=1875}
 t[239150]={name="Pattern: Crimson Dawnwoven Bag",quality=4,req=1,sell=1875}
 t[239218]={name="Stoneshaper's Notes",quality=5}
-t[239222]={name="Schematic: Pop-Up Shrub",quality=3,req=10,sell=1875}
+t[239222]={name="Schematic: Pop-Up Shrub",quality=3,req=1,sell=1875}
 t[239223]={name="House Prop",quality=1}
 t[239225]={name="Classy Quill",quality=1}
 t[239246]={name="Fizzlefuse's Shopping List",quality=1}
@@ -20623,10 +20624,10 @@ t[243177]={name="Ingenious Toy",quality=3,sell=17000}
 t[243203]={name="Humongous Crystal",quality=1,req=50}
 t[243266]={name="Fel-Tainted Giblets",quality=1}
 t[243299]={name="Big Bag o' Gold",quality=1}
-t[244228]={name="Sash of the Tipsy Sage",quality=1,req=1,sell=3}
 end)()
 D.items = D.items or {}
 ;(function() local t = D.items
+t[244228]={name="Sash of the Tipsy Sage",quality=1,req=1,sell=3}
 t[244229]={name="Angler's Mantle",quality=1,req=1,sell=3}
 t[244230]={name="Strawhat of Frosted Currents",quality=1,req=1,sell=3}
 t[244231]={name="Ensemble: Stillwater Fisher Attire",quality=1,req=1}
@@ -20681,9 +20682,9 @@ t[247824]={name="Thunder Applejack",quality=1,req=1,sell=12}
 t[247826]={name="Croaky's Head",quality=1,req=7}
 t[247834]={name="Nibbled-On Book",quality=1,req=1}
 t[247839]={name="Stolen Book",quality=1}
-t[247840]={name="Mining for Dummies",quality=1,req=3}
-t[247841]={name="Wild Harvest",quality=1,req=3}
-t[247846]={name="Pelt Collecting for Beginners",quality=1,req=3}
+t[247840]={name="Mining for Dummies",quality=1}
+t[247841]={name="Wild Harvest",quality=1}
+t[247846]={name="Pelt Collecting for Beginners",quality=1}
 t[247857]={name="Nibbled-On Book",quality=1}
 t[247862]={name="Elmpaw's Head",quality=1,req=7}
 t[247876]={name="[DNT] Minimus Tentaculus",quality=1,sell=2500}
@@ -20768,16 +20769,16 @@ t[249232]={de=true,name="Lesser Eternal Wand",quality=2,req=49,sell=2000}
 t[249234]={de=true,name="Dreambough Wand",quality=2,req=43,sell=1500}
 t[249237]={de=true,name="Greater Eternal Wand",quality=2,req=55,sell=2500}
 t[249274]={name="Stranglevine",quality=2,sell=250}
-t[249385]={de=true,name="Brilliant Wand",quality=3,req=55,sell=5263}
+t[249385]={bound=true,de=true,name="Brilliant Wand",quality=3,req=55,sell=5263}
 t[249390]={name="Seals of the Sin'dorei",quality=1,req=1}
 t[249391]={name="Pyrite",quality=2,sell=100}
-t[249392]={de=true,name="Glimmering Staff",quality=3,req=25,sell=601}
-t[249393]={de=true,name="Soulstaff",quality=3,req=25,sell=601}
-t[249394]={de=true,name="Orb of Mystic Insight",quality=3,req=25,sell=499}
-t[249395]={de=true,name="Orb of Souls",quality=3,req=25,sell=496}
-t[249396]={de=true,name="Mystic Mushroom",quality=3,req=20,sell=499}
-t[249397]={de=true,name="Tenets of the Silver Hand",quality=3,req=20,sell=450}
-t[249398]={de=true,name="Polished Driftwood Icon",quality=3,req=20,sell=499}
+t[249392]={bound=true,de=true,name="Glimmering Staff",quality=3,req=25,sell=601}
+t[249393]={bound=true,de=true,name="Soulstaff",quality=3,req=25,sell=601}
+t[249394]={bound=true,de=true,name="Orb of Mystic Insight",quality=3,req=25,sell=499}
+t[249395]={bound=true,de=true,name="Orb of Souls",quality=3,req=25,sell=496}
+t[249396]={bound=true,de=true,name="Mystic Mushroom",quality=3,req=20,sell=499}
+t[249397]={bound=true,de=true,name="Tenets of the Silver Hand",quality=3,req=20,sell=450}
+t[249398]={bound=true,de=true,name="Polished Driftwood Icon",quality=3,req=20,sell=499}
 t[249399]={name="Frilled Lichen",quality=2,sell=30}
 t[249409]={name="Cerulean Dye",quality=2,sell=75}
 t[249410]={name="Sulfuric Acid",quality=2,sell=125}
@@ -20790,16 +20791,16 @@ t[249429]={name="Pristine Scale",quality=2,sell=375}
 t[249430]={name="Magenta Dye",quality=2,sell=250}
 t[249431]={name="Viridian Dye",quality=2,sell=375}
 t[249432]={name="Sandpaper",quality=2,sell=250}
-t[249441]={de=true,name="Talons of Wrath",quality=3,req=40,sell=2001}
-t[249442]={de=true,name="Libram of Invocation",quality=3,req=40,sell=2655}
-t[249443]={de=true,name="Totem of Ancestral Protection",quality=3,req=40,sell=4752}
-t[249453]={de=true,name="Radiant Staff",quality=3,req=45,sell=601}
-t[249454]={de=true,name="Dreamstaff",quality=3,req=45,sell=601}
-t[249455]={de=true,name="Truesilver Conduit",quality=3,req=45,sell=2156}
-t[249456]={de=true,name="Twisting Essence Jar",quality=3,req=45,sell=2156}
-t[249469]={de=true,name="Frozen Heart of the Mountain",quality=3,req=50,sell=1500}
-t[249470]={de=true,name="Molten Heart of the Mountain",quality=3,req=50,sell=1500}
-t[249473]={de=true,name="Dormant Heart of the Mountain",quality=3,req=50,sell=1500}
+t[249441]={bound=true,de=true,name="Talons of Wrath",quality=3,req=40,sell=2001}
+t[249442]={bound=true,de=true,name="Libram of Invocation",quality=3,req=40,sell=2655}
+t[249443]={bound=true,de=true,name="Totem of Ancestral Protection",quality=3,req=40,sell=4752}
+t[249453]={bound=true,de=true,name="Radiant Staff",quality=3,req=45,sell=601}
+t[249454]={bound=true,de=true,name="Dreamstaff",quality=3,req=45,sell=601}
+t[249455]={bound=true,de=true,name="Truesilver Conduit",quality=3,req=45,sell=2156}
+t[249456]={bound=true,de=true,name="Twisting Essence Jar",quality=3,req=45,sell=2156}
+t[249469]={bound=true,de=true,name="Frozen Heart of the Mountain",quality=3,req=50,sell=1500}
+t[249470]={bound=true,de=true,name="Molten Heart of the Mountain",quality=3,req=50,sell=1500}
+t[249473]={bound=true,de=true,name="Dormant Heart of the Mountain",quality=3,req=50,sell=1500}
 t[249474]={name="Formula: Enchant Bracer - Minor Intellect",quality=2,sell=2000}
 t[249475]={name="Formula: Enchant Bracer - Minor Healing Power",quality=2,sell=2000}
 t[249476]={name="Formula: Mystic Mushroom",quality=3,sell=650}
@@ -20896,8 +20897,8 @@ t[249895]={name="Frosty Lashling Bud",quality=1,sell=1250}
 t[249896]={name="Viridian Lashling Bud",quality=1,sell=1250}
 t[249897]={name="Flowery Lashling Bud",quality=1,sell=1250}
 t[249898]={name="Wilted Lashling Bud",quality=1,sell=1250}
-t[249900]={name="Regurgitated Seed Pod",quality=1,req=45}
-t[249905]={name="Scribbled I.O.U.",quality=0,req=10,sell=300}
+t[249900]={name="Regurgitated Seed Pod",quality=1}
+t[249905]={name="Scribbled I.O.U.",quality=0,req=1,sell=300}
 t[250065]={name="Savory Stag Sliders",quality=1,req=35,sell=150}
 t[250066]={name="Soaring Pamplona",quality=1,req=45,sell=5}
 t[250067]={name="Bat Hachee",quality=1,req=45,sell=10}
@@ -20988,57 +20989,57 @@ t[250386]={name="Recipe: Elixir of Ferocity",quality=1,req=1,sell=1375}
 t[250387]={name="Recipe: Elixir of the Grizzly",quality=1,req=1,sell=1500}
 t[250388]={name="Recipe: Elixir of Lesser Intellect",quality=1,req=1,sell=475}
 t[250389]={name="Recipe: Elixir of Intellect",quality=1,req=1}
-t[250482]={de=true,name="Glowing Copper Boots",quality=3,req=10,sell=207}
+t[250482]={bound=true,de=true,name="Glowing Copper Boots",quality=3,req=10,sell=207}
 t[250483]={de=true,name="Sterling Silver Boots",quality=2,req=20,sell=1267}
 t[250484]={de=true,name="Sterling Silver Leggings",quality=2,req=21,sell=1908}
 t[250485]={de=true,name="Sterling Silver Gauntlet",quality=2,req=21,sell=957}
 t[250486]={de=true,name="Sterling Silver Shoulders",quality=2,req=22,sell=490}
 t[250487]={de=true,name="Sterling Silver Breastplate",quality=2,req=25,sell=485}
-t[250488]={de=true,name="Veteran's Chain Shirt",quality=3,req=15,sell=488}
-t[250489]={de=true,name="Guard's Chain Shirt",quality=3,req=15,sell=493}
-t[250490]={de=true,name="Protector's Chain Shirt",quality=3,req=15,sell=503}
-t[250491]={de=true,name="Acolyte's Chain Shirt",quality=3,req=15,sell=503}
-t[250492]={de=true,name="Crusader's Chain Shirt",quality=3,req=15,sell=498}
-t[250493]={de=true,name="Veteran's Chain Leggings",quality=3,req=20,sell=965}
-t[250494]={de=true,name="Guard's Chain Leggings",quality=3,req=20,sell=984}
-t[250495]={de=true,name="Protector's Chain Leggings",quality=3,req=20,sell=965}
-t[250496]={de=true,name="Acolyte's Chain Leggings",quality=3,req=20,sell=965}
-t[250497]={de=true,name="Crusader's Chain Leggings",quality=3,req=20,sell=1004}
-t[250498]={de=true,name="Veteran's Chain Helm",quality=3,req=25,sell=1274}
-t[250499]={de=true,name="Guard's Chain Helm",quality=3,req=25,sell=1262}
-t[250500]={de=true,name="Protector's Chain Helm",quality=3,req=25,sell=1274}
-t[250501]={de=true,name="Acolyte's Chain Helm",quality=3,req=25,sell=1262}
-t[250502]={de=true,name="Crusader's Chain Helm",quality=3,req=25,sell=1274}
-t[250503]={de=true,name="Veteran's Boots",quality=3,req=17,sell=1054}
-t[250504]={de=true,name="Guard's Boots",quality=3,req=17,sell=1057}
-t[250505]={de=true,name="Protector's Boots",quality=3,req=17,sell=1061}
-t[250506]={de=true,name="Acolyte's Boots",quality=3,req=17,sell=1065}
-t[250507]={de=true,name="Crusader's Boots",quality=3,req=17,sell=1069}
-t[250508]={de=true,name="Veteran's Gloves",quality=3,req=15,sell=487}
-t[250509]={de=true,name="Guard's Gloves",quality=3,req=15,sell=489}
-t[250510]={de=true,name="Protector's Gloves",quality=3,req=15,sell=504}
-t[250511]={de=true,name="Acolyte's Gloves",quality=3,req=15,sell=506}
-t[250512]={de=true,name="Crusader's Gloves",quality=3,req=15,sell=508}
-t[250513]={de=true,name="Veteran's Chain Belt",quality=3,req=12,sell=335}
-t[250514]={de=true,name="Guard's Chain Belt",quality=3,req=12,sell=336}
-t[250515]={de=true,name="Protector's Chain Belt",quality=3,req=12,sell=337}
-t[250516]={de=true,name="Acolyte's Chain Belt",quality=3,req=12,sell=339}
-t[250517]={de=true,name="Crusader's Chain Belt",quality=3,req=12,sell=340}
-t[250518]={de=true,name="Veteran's Silvered Chain Shirt",quality=3,req=22,sell=2464}
-t[250519]={de=true,name="Guard's Silvered Chain Shirt",quality=3,req=22,sell=2473}
-t[250520]={de=true,name="Protector's Silvered Chain Shirt",quality=3,req=22,sell=2482}
-t[250521]={de=true,name="Acolyte's Silvered Chain Shirt",quality=3,req=22,sell=2491}
-t[250522]={de=true,name="Crusader's Silvered Chain Shirt",quality=3,req=22,sell=2500}
-t[250523]={de=true,name="Veteran's Silvered Chain Leggings",quality=3,req=25,sell=3340}
-t[250524]={de=true,name="Guard's Silvered Chain Leggings",quality=3,req=25,sell=3352}
-t[250525]={de=true,name="Protector's Silvered Chain Leggings",quality=3,req=25,sell=3363}
-t[250526]={de=true,name="Acolyte's Silvered Chain Leggings",quality=3,req=25,sell=3137}
-t[250527]={de=true,name="Crusader's Silvered Chain Leggings",quality=3,req=25,sell=3149}
-t[250528]={de=true,name="Veteran's Silvered Chain Helm",quality=3,req=20,sell=1439}
-t[250529]={de=true,name="Guard's Silvered Chain Helm",quality=3,req=20,sell=1444}
-t[250530]={de=true,name="Protector's Silvered Chain Helm",quality=3,req=20,sell=1450}
-t[250531]={de=true,name="Acolyte's Silvered Chain Helm",quality=3,req=20,sell=1455}
-t[250532]={de=true,name="Crusader's Silvered Chain Helm",quality=3,req=20,sell=1460}
+t[250488]={bound=true,de=true,name="Veteran's Chain Shirt",quality=3,req=15,sell=488}
+t[250489]={bound=true,de=true,name="Guard's Chain Shirt",quality=3,req=15,sell=493}
+t[250490]={bound=true,de=true,name="Protector's Chain Shirt",quality=3,req=15,sell=503}
+t[250491]={bound=true,de=true,name="Acolyte's Chain Shirt",quality=3,req=15,sell=503}
+t[250492]={bound=true,de=true,name="Crusader's Chain Shirt",quality=3,req=15,sell=498}
+t[250493]={bound=true,de=true,name="Veteran's Chain Leggings",quality=3,req=20,sell=965}
+t[250494]={bound=true,de=true,name="Guard's Chain Leggings",quality=3,req=20,sell=984}
+t[250495]={bound=true,de=true,name="Protector's Chain Leggings",quality=3,req=20,sell=965}
+t[250496]={bound=true,de=true,name="Acolyte's Chain Leggings",quality=3,req=20,sell=965}
+t[250497]={bound=true,de=true,name="Crusader's Chain Leggings",quality=3,req=20,sell=1004}
+t[250498]={bound=true,de=true,name="Veteran's Chain Helm",quality=3,req=25,sell=1274}
+t[250499]={bound=true,de=true,name="Guard's Chain Helm",quality=3,req=25,sell=1262}
+t[250500]={bound=true,de=true,name="Protector's Chain Helm",quality=3,req=25,sell=1274}
+t[250501]={bound=true,de=true,name="Acolyte's Chain Helm",quality=3,req=25,sell=1262}
+t[250502]={bound=true,de=true,name="Crusader's Chain Helm",quality=3,req=25,sell=1274}
+t[250503]={bound=true,de=true,name="Veteran's Boots",quality=3,req=17,sell=1054}
+t[250504]={bound=true,de=true,name="Guard's Boots",quality=3,req=17,sell=1057}
+t[250505]={bound=true,de=true,name="Protector's Boots",quality=3,req=17,sell=1061}
+t[250506]={bound=true,de=true,name="Acolyte's Boots",quality=3,req=17,sell=1065}
+t[250507]={bound=true,de=true,name="Crusader's Boots",quality=3,req=17,sell=1069}
+t[250508]={bound=true,de=true,name="Veteran's Gloves",quality=3,req=15,sell=487}
+t[250509]={bound=true,de=true,name="Guard's Gloves",quality=3,req=15,sell=489}
+t[250510]={bound=true,de=true,name="Protector's Gloves",quality=3,req=15,sell=504}
+t[250511]={bound=true,de=true,name="Acolyte's Gloves",quality=3,req=15,sell=506}
+t[250512]={bound=true,de=true,name="Crusader's Gloves",quality=3,req=15,sell=508}
+t[250513]={bound=true,de=true,name="Veteran's Chain Belt",quality=3,req=12,sell=335}
+t[250514]={bound=true,de=true,name="Guard's Chain Belt",quality=3,req=12,sell=336}
+t[250515]={bound=true,de=true,name="Protector's Chain Belt",quality=3,req=12,sell=337}
+t[250516]={bound=true,de=true,name="Acolyte's Chain Belt",quality=3,req=12,sell=339}
+t[250517]={bound=true,de=true,name="Crusader's Chain Belt",quality=3,req=12,sell=340}
+t[250518]={bound=true,de=true,name="Veteran's Silvered Chain Shirt",quality=3,req=22,sell=2464}
+t[250519]={bound=true,de=true,name="Guard's Silvered Chain Shirt",quality=3,req=22,sell=2473}
+t[250520]={bound=true,de=true,name="Protector's Silvered Chain Shirt",quality=3,req=22,sell=2482}
+t[250521]={bound=true,de=true,name="Acolyte's Silvered Chain Shirt",quality=3,req=22,sell=2491}
+t[250522]={bound=true,de=true,name="Crusader's Silvered Chain Shirt",quality=3,req=22,sell=2500}
+t[250523]={bound=true,de=true,name="Veteran's Silvered Chain Leggings",quality=3,req=25,sell=3340}
+t[250524]={bound=true,de=true,name="Guard's Silvered Chain Leggings",quality=3,req=25,sell=3352}
+t[250525]={bound=true,de=true,name="Protector's Silvered Chain Leggings",quality=3,req=25,sell=3363}
+t[250526]={bound=true,de=true,name="Acolyte's Silvered Chain Leggings",quality=3,req=25,sell=3137}
+t[250527]={bound=true,de=true,name="Crusader's Silvered Chain Leggings",quality=3,req=25,sell=3149}
+t[250528]={bound=true,de=true,name="Veteran's Silvered Chain Helm",quality=3,req=20,sell=1439}
+t[250529]={bound=true,de=true,name="Guard's Silvered Chain Helm",quality=3,req=20,sell=1444}
+t[250530]={bound=true,de=true,name="Protector's Silvered Chain Helm",quality=3,req=20,sell=1450}
+t[250531]={bound=true,de=true,name="Acolyte's Silvered Chain Helm",quality=3,req=20,sell=1455}
+t[250532]={bound=true,de=true,name="Crusader's Silvered Chain Helm",quality=3,req=20,sell=1460}
 t[250533]={de=true,name="Hard Gold Cuirass",quality=2,req=29,sell=3929}
 t[250534]={de=true,name="Hard Gold Boots",quality=2,req=30,sell=3268}
 t[250535]={de=true,name="Hard Gold Bracers",quality=2,req=32,sell=2634}
@@ -21052,46 +21053,46 @@ t[250542]={de=true,name="Shining Mithril Boots",quality=2,req=40,sell=8110}
 t[250543]={de=true,name="Shining Mithril Helm",quality=2,req=43,sell=10255}
 t[250544]={de=true,name="Shining Mithril Pants",quality=2,req=44,sell=14716}
 t[250545]={de=true,name="Shining Mithril Gauntlet",quality=2,req=44,sell=7428}
-t[250546]={de=true,name="Officer's Boots",quality=3,req=40,sell=4966}
-t[250547]={de=true,name="Sentinel's Boots",quality=3,req=40,sell=5016}
-t[250548]={de=true,name="Warder's Boots",quality=3,req=40,sell=5016}
-t[250549]={de=true,name="Prefect's Boots",quality=3,req=40,sell=5016}
-t[250550]={de=true,name="Justicar's Boots",quality=3,req=40,sell=5016}
-t[250551]={de=true,name="Officer's Gloves",quality=3,req=50,sell=6687}
-t[250552]={de=true,name="Sentinel's Gloves",quality=3,req=50,sell=6620}
-t[250553]={de=true,name="Warder's Gloves",quality=3,req=50,sell=6620}
-t[250554]={de=true,name="Prefect's Gloves",quality=3,req=50,sell=6620}
-t[250555]={de=true,name="Justicar's Gloves",quality=3,req=50,sell=6754}
-t[250556]={de=true,name="Officer's Belt",quality=3,req=30,sell=1378}
-t[250557]={de=true,name="Sentinel's Belt",quality=3,req=30,sell=1337}
-t[250558]={de=true,name="Warder's Belt",quality=3,req=30,sell=1378}
-t[250559]={de=true,name="Prefect's Belt",quality=3,req=30,sell=1392}
-t[250560]={de=true,name="Justicar's Belt",quality=3,req=30,sell=1365}
-t[250561]={de=true,name="Officer's Sabatons",quality=3,req=47,sell=15856}
-t[250562]={de=true,name="Sentinel's Sabatons",quality=3,req=47,sell=15918}
-t[250563]={de=true,name="Warder's Sabatons",quality=3,req=47,sell=15979}
-t[250564]={de=true,name="Prefect's Sabatons",quality=3,req=47,sell=16041}
-t[250565]={de=true,name="Justicar's Sabatons",quality=3,req=47,sell=16101}
-t[250566]={de=true,name="Officer's Gauntlet",quality=3,req=35,sell=3850}
-t[250567]={de=true,name="Sentinel's Gauntlet",quality=3,req=35,sell=3864}
-t[250568]={de=true,name="Warder's Gauntlet",quality=3,req=35,sell=3878}
-t[250569]={de=true,name="Prefect's Gauntlet",quality=3,req=35,sell=3893}
-t[250570]={de=true,name="Justicar's Gauntlet",quality=3,req=35,sell=3908}
-t[250571]={de=true,name="Officer's Waistguard",quality=3,req=50,sell=13177}
-t[250572]={de=true,name="Sentinel's Waistguard",quality=3,req=50,sell=13225}
-t[250573]={de=true,name="Warder's Waistguard",quality=3,req=50,sell=13274}
-t[250574]={de=true,name="Prefect's Waistguard",quality=3,req=50,sell=13677}
-t[250575]={de=true,name="Justicar's Waistguard",quality=3,req=50,sell=13726}
-t[250576]={de=true,name="Officer's Pauldrons",quality=3,req=42,sell=12276}
-t[250577]={de=true,name="Sentinel's Pauldrons",quality=3,req=42,sell=12320}
-t[250578]={de=true,name="Warder's Pauldrons",quality=3,req=42,sell=12364}
-t[250579]={de=true,name="Prefect's Pauldrons",quality=3,req=42,sell=12408}
-t[250580]={de=true,name="Justicar's Pauldrons",quality=3,req=42,sell=12450}
-t[250581]={de=true,name="Officer's Wristguards",quality=3,req=45,sell=9390}
-t[250582]={de=true,name="Sentinel's Wristguards",quality=3,req=45,sell=9426}
-t[250583]={de=true,name="Warder's Wristguards",quality=3,req=45,sell=9462}
-t[250584]={de=true,name="Prefect's Wristguards",quality=3,req=45,sell=9498}
-t[250585]={de=true,name="Justicar's Wristguards",quality=3,req=45,sell=9535}
+t[250546]={bound=true,de=true,name="Officer's Boots",quality=3,req=40,sell=4966}
+t[250547]={bound=true,de=true,name="Sentinel's Boots",quality=3,req=40,sell=5016}
+t[250548]={bound=true,de=true,name="Warder's Boots",quality=3,req=40,sell=5016}
+t[250549]={bound=true,de=true,name="Prefect's Boots",quality=3,req=40,sell=5016}
+t[250550]={bound=true,de=true,name="Justicar's Boots",quality=3,req=40,sell=5016}
+t[250551]={bound=true,de=true,name="Officer's Gloves",quality=3,req=50,sell=6687}
+t[250552]={bound=true,de=true,name="Sentinel's Gloves",quality=3,req=50,sell=6620}
+t[250553]={bound=true,de=true,name="Warder's Gloves",quality=3,req=50,sell=6620}
+t[250554]={bound=true,de=true,name="Prefect's Gloves",quality=3,req=50,sell=6620}
+t[250555]={bound=true,de=true,name="Justicar's Gloves",quality=3,req=50,sell=6754}
+t[250556]={bound=true,de=true,name="Officer's Belt",quality=3,req=30,sell=1378}
+t[250557]={bound=true,de=true,name="Sentinel's Belt",quality=3,req=30,sell=1337}
+t[250558]={bound=true,de=true,name="Warder's Belt",quality=3,req=30,sell=1378}
+t[250559]={bound=true,de=true,name="Prefect's Belt",quality=3,req=30,sell=1392}
+t[250560]={bound=true,de=true,name="Justicar's Belt",quality=3,req=30,sell=1365}
+t[250561]={bound=true,de=true,name="Officer's Sabatons",quality=3,req=47,sell=15856}
+t[250562]={bound=true,de=true,name="Sentinel's Sabatons",quality=3,req=47,sell=15918}
+t[250563]={bound=true,de=true,name="Warder's Sabatons",quality=3,req=47,sell=15979}
+t[250564]={bound=true,de=true,name="Prefect's Sabatons",quality=3,req=47,sell=16041}
+t[250565]={bound=true,de=true,name="Justicar's Sabatons",quality=3,req=47,sell=16101}
+t[250566]={bound=true,de=true,name="Officer's Gauntlet",quality=3,req=35,sell=3850}
+t[250567]={bound=true,de=true,name="Sentinel's Gauntlet",quality=3,req=35,sell=3864}
+t[250568]={bound=true,de=true,name="Warder's Gauntlet",quality=3,req=35,sell=3878}
+t[250569]={bound=true,de=true,name="Prefect's Gauntlet",quality=3,req=35,sell=3893}
+t[250570]={bound=true,de=true,name="Justicar's Gauntlet",quality=3,req=35,sell=3908}
+t[250571]={bound=true,de=true,name="Officer's Waistguard",quality=3,req=50,sell=13177}
+t[250572]={bound=true,de=true,name="Sentinel's Waistguard",quality=3,req=50,sell=13225}
+t[250573]={bound=true,de=true,name="Warder's Waistguard",quality=3,req=50,sell=13274}
+t[250574]={bound=true,de=true,name="Prefect's Waistguard",quality=3,req=50,sell=13677}
+t[250575]={bound=true,de=true,name="Justicar's Waistguard",quality=3,req=50,sell=13726}
+t[250576]={bound=true,de=true,name="Officer's Pauldrons",quality=3,req=42,sell=12276}
+t[250577]={bound=true,de=true,name="Sentinel's Pauldrons",quality=3,req=42,sell=12320}
+t[250578]={bound=true,de=true,name="Warder's Pauldrons",quality=3,req=42,sell=12364}
+t[250579]={bound=true,de=true,name="Prefect's Pauldrons",quality=3,req=42,sell=12408}
+t[250580]={bound=true,de=true,name="Justicar's Pauldrons",quality=3,req=42,sell=12450}
+t[250581]={bound=true,de=true,name="Officer's Wristguards",quality=3,req=45,sell=9390}
+t[250582]={bound=true,de=true,name="Sentinel's Wristguards",quality=3,req=45,sell=9426}
+t[250583]={bound=true,de=true,name="Warder's Wristguards",quality=3,req=45,sell=9462}
+t[250584]={bound=true,de=true,name="Prefect's Wristguards",quality=3,req=45,sell=9498}
+t[250585]={bound=true,de=true,name="Justicar's Wristguards",quality=3,req=45,sell=9535}
 t[250586]={de=true,name="Blessed Plate Pauldrons",quality=2,req=47,sell=13467}
 t[250587]={de=true,name="Blessed Plate Boots",quality=2,req=47,sell=13517}
 t[250588]={de=true,name="Blessed Plate Gauntlet",quality=2,req=49,sell=10241}
@@ -21101,9 +21102,9 @@ t[250591]={de=true,name="Blessed Plate Leggings",quality=2,req=54,sell=28034}
 t[250592]={de=true,name="Blessed Plate Belt",quality=2,req=54,sell=14148}
 t[250593]={de=true,name="Blessed Plate Helm",quality=2,req=55,sell=22196}
 t[250594]={de=true,name="Blessed Plate Chest",quality=2,req=56,sell=31247}
-t[250595]={de=true,name="Enriched Thorium Breastplate",quality=3,req=57,sell=39509}
-t[250596]={de=true,name="Enriched Thorium Leggings",quality=3,req=58,sell=41634}
-t[250597]={de=true,name="Enriched Thorium Helm",quality=3,req=58,sell=31277}
+t[250595]={bound=true,de=true,name="Enriched Thorium Breastplate",quality=3,req=57,sell=39509}
+t[250596]={bound=true,de=true,name="Enriched Thorium Leggings",quality=3,req=58,sell=41634}
+t[250597]={bound=true,de=true,name="Enriched Thorium Helm",quality=3,req=58,sell=31277}
 t[250598]={de=true,name="Champion's Legplates",quality=4,req=56,sell=50706}
 t[250599]={de=true,name="Stalwart Helm",quality=4,req=56,sell=38092}
 t[250600]={de=true,name="Martyr's Legplates",quality=4,req=56,sell=51067}
@@ -21119,18 +21120,18 @@ t[250609]={de=true,name="Mithril Claws",quality=2,req=40,sell=4079}
 t[250610]={de=true,name="Mithril Claymore",quality=2,req=40,sell=20470}
 t[250611]={de=true,name="Mithril Stiletto",quality=2,req=42,sell=4133}
 t[250612]={de=true,name="Charged Mithril Battleaxe",quality=2,req=43,sell=10273}
-t[250613]={de=true,name="Thorium Greatmace",quality=3,req=50,sell=48384}
-t[250614]={de=true,name="Thorium Cestus",quality=3,req=50,sell=38843}
+t[250613]={bound=true,de=true,name="Thorium Greatmace",quality=3,req=50,sell=48384}
+t[250614]={bound=true,de=true,name="Thorium Cestus",quality=3,req=50,sell=38843}
 t[250615]={de=true,name="Thorium Poleaxe",quality=3,req=52,sell=54752}
 t[250616]={de=true,name="Bold Dirk",quality=2,req=52,sell=40772}
 t[250617]={de=true,name="Stormcarver",quality=3,req=58,sell=74598}
 t[250618]={de=true,name="Bagh Nakh",quality=3,req=58,sell=59891}
-t[250619]={de=true,name="Legionite Glaive",quality=3,req=58,sell=75130}
-t[250620]={de=true,name="Gemmed Copper Boots",quality=3,req=10,sell=203}
+t[250619]={bound=true,de=true,name="Legionite Glaive",quality=3,req=58,sell=75130}
 end)()
 D.items = D.items or {}
 ;(function() local t = D.items
-t[250621]={de=true,name="Strange Copper Boots",quality=3,req=10,sell=191}
+t[250620]={bound=true,de=true,name="Gemmed Copper Boots",quality=3,req=10,sell=203}
+t[250621]={bound=true,de=true,name="Strange Copper Boots",quality=3,req=10,sell=191}
 t[250725]={name="Crate of Exotic Parts",quality=1}
 t[250744]={name="Firestarter Fir",quality=1}
 t[250773]={name="Nordrassil Root Cap",quality=1}
@@ -21355,9 +21356,9 @@ t[251743]={name="Pattern: Dinodestroyer's Adaptive Belt",quality=3,req=1}
 t[251744]={name="Plans: Earthcrusher's Adaptive Chestplate",quality=3,req=1}
 t[251745]={name="Plans: Earthcrusher's Adaptive Armguards",quality=3,req=1}
 t[251746]={name="Plans: Earthcrusher's Adaptive Girdle",quality=3,req=1}
-t[251747]={name="Schematic: Sludge Suppressor",quality=2,req=10,sell=1875}
-t[251748]={name="Schematic: Enormous Tranquilizer Dart",quality=2,req=10,sell=1875}
-t[251749]={name="Schematic: G.R.R.-Nade",quality=2,req=10,sell=1875}
+t[251747]={name="Schematic: Sludge Suppressor",quality=2,req=1,sell=1875}
+t[251748]={name="Schematic: Enormous Tranquilizer Dart",quality=2,req=1,sell=1875}
+t[251749]={name="Schematic: G.R.R.-Nade",quality=2,req=1,sell=1875}
 t[251750]={name="Pattern: Slimetender's Adaptive Tunic",quality=3,req=1}
 t[251751]={name="Pattern: Slimetender's Adaptive Bracers",quality=3,req=1}
 t[251752]={name="Pattern: Slimetender's Adaptive Belt",quality=3,req=1}
@@ -21399,57 +21400,57 @@ t[252030]={name="Pungent Skycheddar",quality=1,req=5,sell=6}
 t[252031]={name="Crisp Spring Water",quality=1,req=1,sell=1}
 t[252032]={name="Red Delicious Stormapple",quality=1,req=5,sell=30}
 t[252264]={name="\"Gold\"",quality=1,req=1}
-t[252424]={de=true,name="Black Whelp Slippers",quality=3,req=10,sell=150}
-t[252425]={de=true,name="Dark Leather Boots",quality=3,req=10,sell=157}
-t[252426]={de=true,name="Murloc Scale Shoes",quality=3,req=10,sell=158}
-t[252427]={de=true,name="Moonglow Boots",quality=3,req=10,sell=158}
-t[252428]={de=true,name="Brawler's Leather Belt",quality=3,req=12}
-t[252429]={de=true,name="Trapper's Leather Belt",quality=3,req=12}
-t[252430]={de=true,name="Defender's Leather Belt",quality=3,req=12}
-t[252431]={de=true,name="Totemic Leather Belt",quality=3,req=12}
-t[252432]={de=true,name="Stormrider's Leather Belt",quality=3,req=12}
-t[252433]={de=true,name="Wisdom's Leather Belt",quality=3,req=12}
-t[252434]={de=true,name="Defender's Leather Armor",quality=3,req=15,sell=430}
-t[252435]={de=true,name="Totemic Leather Armor",quality=3,req=15,sell=426}
+t[252424]={bound=true,de=true,name="Black Whelp Slippers",quality=3,req=10,sell=150}
+t[252425]={bound=true,de=true,name="Dark Leather Boots",quality=3,req=10,sell=157}
+t[252426]={bound=true,de=true,name="Murloc Scale Shoes",quality=3,req=10,sell=158}
+t[252427]={bound=true,de=true,name="Moonglow Boots",quality=3,req=10,sell=158}
+t[252428]={bound=true,de=true,name="Brawler's Leather Belt",quality=3,req=12}
+t[252429]={bound=true,de=true,name="Trapper's Leather Belt",quality=3,req=12}
+t[252430]={bound=true,de=true,name="Defender's Leather Belt",quality=3,req=12}
+t[252431]={bound=true,de=true,name="Totemic Leather Belt",quality=3,req=12}
+t[252432]={bound=true,de=true,name="Stormrider's Leather Belt",quality=3,req=12}
+t[252433]={bound=true,de=true,name="Wisdom's Leather Belt",quality=3,req=12}
+t[252434]={bound=true,de=true,name="Defender's Leather Armor",quality=3,req=15,sell=430}
+t[252435]={bound=true,de=true,name="Totemic Leather Armor",quality=3,req=15,sell=426}
 t[252436]={name="Mystic Medium Armor Kit",quality=2,req=15}
 t[252437]={name="Forceful Medium Armor Kit",quality=2,req=15}
-t[252439]={de=true,name="Brawler's Leather Boots",quality=3,req=17}
-t[252440]={de=true,name="Trapper's Leather Boots",quality=3,req=17}
-t[252441]={de=true,name="Defender's Leather Boots",quality=3,req=17}
-t[252442]={de=true,name="Totemic Leather Boots",quality=3,req=17}
-t[252443]={de=true,name="Stormrider's Leather Boots",quality=3,req=17}
-t[252444]={de=true,name="Wisdom's Leather Boots",quality=3,req=17}
-t[252445]={de=true,name="Defender's Leather Pants",quality=3,req=20,sell=834}
-t[252446]={de=true,name="Totemic Leather Pants",quality=3,req=20,sell=843}
-t[252447]={de=true,name="Defender's Leather Hood",quality=3,req=20}
-t[252448]={de=true,name="Totemic Leather Hood",quality=3,req=20}
+t[252439]={bound=true,de=true,name="Brawler's Leather Boots",quality=3,req=17}
+t[252440]={bound=true,de=true,name="Trapper's Leather Boots",quality=3,req=17}
+t[252441]={bound=true,de=true,name="Defender's Leather Boots",quality=3,req=17}
+t[252442]={bound=true,de=true,name="Totemic Leather Boots",quality=3,req=17}
+t[252443]={bound=true,de=true,name="Stormrider's Leather Boots",quality=3,req=17}
+t[252444]={bound=true,de=true,name="Wisdom's Leather Boots",quality=3,req=17}
+t[252445]={bound=true,de=true,name="Defender's Leather Pants",quality=3,req=20,sell=834}
+t[252446]={bound=true,de=true,name="Totemic Leather Pants",quality=3,req=20,sell=843}
+t[252447]={bound=true,de=true,name="Defender's Leather Hood",quality=3,req=20}
+t[252448]={bound=true,de=true,name="Totemic Leather Hood",quality=3,req=20}
 t[252449]={de=true,name="Hillman's Leather Boots",quality=2,req=22}
-t[252450]={de=true,name="Defender's Leather Tunic",quality=3,req=22}
-t[252451]={de=true,name="Totemic Leather Tunic",quality=3,req=22}
+t[252450]={bound=true,de=true,name="Defender's Leather Tunic",quality=3,req=22}
+t[252451]={bound=true,de=true,name="Totemic Leather Tunic",quality=3,req=22}
 t[252452]={name="Mystic Heavy Armor Kit",quality=2,req=30}
 t[252453]={name="Forceful Heavy Armor Kit",quality=2,req=30}
-t[252455]={de=true,name="Defender's Leather Helm",quality=3,req=25,sell=1038}
-t[252456]={de=true,name="Totemic Leather Helm",quality=3,req=25,sell=1049}
-t[252457]={de=true,name="Defender's Leather Kilt",quality=3,req=25}
-t[252458]={de=true,name="Totemic Leather Leggings",quality=3,req=25}
-t[252459]={de=true,name="Prowler's Leather Belt",quality=3,req=30,sell=1073}
-t[252460]={de=true,name="Warden's Leather Belt",quality=3,req=30,sell=1073}
-t[252461]={de=true,name="Skirmisher's Leather Belt",quality=3,req=30,sell=1073}
+t[252455]={bound=true,de=true,name="Defender's Leather Helm",quality=3,req=25,sell=1038}
+t[252456]={bound=true,de=true,name="Totemic Leather Helm",quality=3,req=25,sell=1049}
+t[252457]={bound=true,de=true,name="Defender's Leather Kilt",quality=3,req=25}
+t[252458]={bound=true,de=true,name="Totemic Leather Leggings",quality=3,req=25}
+t[252459]={bound=true,de=true,name="Prowler's Leather Belt",quality=3,req=30,sell=1073}
+t[252460]={bound=true,de=true,name="Warden's Leather Belt",quality=3,req=30,sell=1073}
+t[252461]={bound=true,de=true,name="Skirmisher's Leather Belt",quality=3,req=30,sell=1073}
 t[252462]={name="Mystic Thick Armor Kit",quality=2,req=40}
 t[252463]={name="Forceful Thick Armor Kit",quality=2,req=40}
-t[252465]={de=true,name="Prowler's Leather Shoes",quality=3,req=40,sell=3759}
-t[252466]={de=true,name="Warden's Leather Shoes",quality=3,req=40,sell=3684}
+t[252465]={bound=true,de=true,name="Prowler's Leather Shoes",quality=3,req=40,sell=3759}
+t[252466]={bound=true,de=true,name="Warden's Leather Shoes",quality=3,req=40,sell=3684}
 t[252467]={de=true,name="Blue Suede Shoes",quality=2,req=47}
-t[252468]={de=true,name="Prowler's Leather Boots",quality=3,req=47}
-t[252469]={de=true,name="Skulker's Leather Boots",quality=3,req=47}
-t[252470]={de=true,name="Warden's Leather Boots",quality=3,req=47}
-t[252471]={de=true,name="Skycaller's Leather Boots",quality=3,req=47}
-t[252472]={de=true,name="Mender's Leather Boots",quality=3,req=47}
-t[252473]={de=true,name="Prowler's Leather Waistguard",quality=3,req=50}
-t[252474]={de=true,name="Skulker's Leather Waistguard",quality=3,req=50}
-t[252475]={de=true,name="Warden's Leather Waistguard",quality=3,req=50}
-t[252476]={de=true,name="Skycaller's Leather Waistguard",quality=3,req=50}
-t[252477]={de=true,name="Mender's Leather Waistguard",quality=3,req=50}
+t[252468]={bound=true,de=true,name="Prowler's Leather Boots",quality=3,req=47}
+t[252469]={bound=true,de=true,name="Skulker's Leather Boots",quality=3,req=47}
+t[252470]={bound=true,de=true,name="Warden's Leather Boots",quality=3,req=47}
+t[252471]={bound=true,de=true,name="Skycaller's Leather Boots",quality=3,req=47}
+t[252472]={bound=true,de=true,name="Mender's Leather Boots",quality=3,req=47}
+t[252473]={bound=true,de=true,name="Prowler's Leather Waistguard",quality=3,req=50}
+t[252474]={bound=true,de=true,name="Skulker's Leather Waistguard",quality=3,req=50}
+t[252475]={bound=true,de=true,name="Warden's Leather Waistguard",quality=3,req=50}
+t[252476]={bound=true,de=true,name="Skycaller's Leather Waistguard",quality=3,req=50}
+t[252477]={bound=true,de=true,name="Mender's Leather Waistguard",quality=3,req=50}
 t[252478]={de=true,name="Blue Suede Pants",quality=2,req=51}
 t[252479]={de=true,name="Wicked Leather Boots",quality=2,req=52}
 t[252480]={de=true,name="Blue Suede Armor",quality=2,req=53}
@@ -21461,68 +21462,68 @@ t[252485]={de=true,name="Warbear Helm",quality=4,req=56}
 t[252486]={de=true,name="Ironfeather Leggings",quality=4,req=56}
 t[252487]={name="Mystic Rugged Armor Kit",quality=2,req=50}
 t[252488]={name="Forceful Rugged Armor Kit",quality=2,req=50}
-t[252490]={de=true,name="Brawler's Leather Armor",quality=3,req=15,sell=426}
-t[252491]={de=true,name="Trapper's Leather Armor",quality=3,req=15,sell=426}
-t[252492]={de=true,name="Stormrider's Leather Armor",quality=3,req=15,sell=426}
-t[252493]={de=true,name="Wisdom's Leather Armor",quality=3,req=15,sell=434}
-t[252494]={de=true,name="Brawler's Leather Gloves",quality=3,req=15}
-t[252495]={de=true,name="Trapper's Leather Gloves",quality=3,req=15}
-t[252496]={de=true,name="Defender's Leather Gloves",quality=3,req=15}
-t[252497]={de=true,name="Totemic Leather Gloves",quality=3,req=15}
-t[252498]={de=true,name="Stormrider's Leather Gloves",quality=3,req=15}
-t[252499]={de=true,name="Wisdom's Leather Gloves",quality=3,req=15}
-t[252500]={de=true,name="Brawler's Leather Pants",quality=3,req=20,sell=868}
-t[252501]={de=true,name="Trapper's Leather Pants",quality=3,req=20,sell=834}
-t[252502]={de=true,name="Stormrider's Leather Pants",quality=3,req=20,sell=834}
-t[252503]={de=true,name="Wisdom's Leather Pants",quality=3,req=20,sell=868}
-t[252504]={de=true,name="Brawler's Leather Hood",quality=3,req=20}
-t[252505]={de=true,name="Trapper's Leather Hood",quality=3,req=20}
-t[252506]={de=true,name="Stormrider's Leather Hood",quality=3,req=20}
-t[252507]={de=true,name="Wisdom's Leather Hood",quality=3,req=20}
-t[252508]={de=true,name="Brawler's Leather Tunic",quality=3,req=22}
-t[252509]={de=true,name="Trapper's Leather Tunic",quality=3,req=22}
-t[252510]={de=true,name="Stormrider's Leather Tunic",quality=3,req=22}
-t[252511]={de=true,name="Wisdom's Leather Tunic",quality=3,req=22}
-t[252512]={de=true,name="Brawler's Leather Helm",quality=3,req=25,sell=1008}
-t[252513]={de=true,name="Trapper's Leather Helm",quality=3,req=25,sell=1008}
-t[252514]={de=true,name="Stormrider's Leather Helm",quality=3,req=25,sell=1018}
-t[252515]={de=true,name="Wisdom's Leather Helm",quality=3,req=25,sell=1049}
-t[252516]={de=true,name="Brawler's Leather Legguards",quality=3,req=25}
-t[252517]={de=true,name="Trapper's Leather Legguards",quality=3,req=25}
-t[252518]={de=true,name="Stormrider's Leather Kilt",quality=3,req=25}
-t[252519]={de=true,name="Wisdom's Leather Leggings",quality=3,req=25}
-t[252520]={de=true,name="Skulker's Leather Belt",quality=3,req=30,sell=1095}
-t[252521]={de=true,name="Stalker's Leather Belt",quality=3,req=30,sell=1063}
-t[252522]={de=true,name="Skycaller's Leather Belt",quality=3,req=30,sell=1084}
-t[252523]={de=true,name="Mender's Leather Belt",quality=3,req=30,sell=1052}
-t[252524]={de=true,name="Prowler's Leather Gloves",quality=3,req=35}
-t[252525]={de=true,name="Skulker's Leather Gloves",quality=3,req=35}
-t[252526]={de=true,name="Stalker's Leather Gloves",quality=3,req=35}
-t[252527]={de=true,name="Warden's Leather Gloves",quality=3,req=35}
-t[252528]={de=true,name="Skirmisher's Leather Gloves",quality=3,req=35}
-t[252529]={de=true,name="Skycaller's Leather Gloves",quality=3,req=35}
-t[252530]={de=true,name="Mender's Leather Gloves",quality=3,req=35}
-t[252531]={de=true,name="Skulker's Leather Shoes",quality=3,req=40,sell=3721}
-t[252532]={de=true,name="Skycaller's Leather Shoes",quality=3,req=40,sell=3684}
-t[252533]={de=true,name="Mender's Leather Shoes",quality=3,req=40,sell=3721}
-t[252534]={de=true,name="Prowler's Leather Shoulders",quality=3,req=42}
-t[252535]={de=true,name="Skulker's Leather Shoulder",quality=3,req=42}
-t[252536]={de=true,name="Warden's Leather Shoulders",quality=3,req=42}
-t[252537]={de=true,name="Skycaller's Leather Shoulders",quality=3,req=42}
-t[252538]={de=true,name="Mender's Leather Shoulders",quality=3,req=42}
-t[252539]={de=true,name="Prowler's Leather Bracers",quality=3,req=45}
-t[252540]={de=true,name="Skulker's Leather Bracers",quality=3,req=45}
-t[252541]={de=true,name="Warden's Leather Bracers",quality=3,req=45}
-t[252542]={de=true,name="Skycaller's Leather Bracers",quality=3,req=45}
-t[252543]={de=true,name="Mender's Leather Bracers",quality=3,req=45}
+t[252490]={bound=true,de=true,name="Brawler's Leather Armor",quality=3,req=15,sell=426}
+t[252491]={bound=true,de=true,name="Trapper's Leather Armor",quality=3,req=15,sell=426}
+t[252492]={bound=true,de=true,name="Stormrider's Leather Armor",quality=3,req=15,sell=426}
+t[252493]={bound=true,de=true,name="Wisdom's Leather Armor",quality=3,req=15,sell=434}
+t[252494]={bound=true,de=true,name="Brawler's Leather Gloves",quality=3,req=15}
+t[252495]={bound=true,de=true,name="Trapper's Leather Gloves",quality=3,req=15}
+t[252496]={bound=true,de=true,name="Defender's Leather Gloves",quality=3,req=15}
+t[252497]={bound=true,de=true,name="Totemic Leather Gloves",quality=3,req=15}
+t[252498]={bound=true,de=true,name="Stormrider's Leather Gloves",quality=3,req=15}
+t[252499]={bound=true,de=true,name="Wisdom's Leather Gloves",quality=3,req=15}
+t[252500]={bound=true,de=true,name="Brawler's Leather Pants",quality=3,req=20,sell=868}
+t[252501]={bound=true,de=true,name="Trapper's Leather Pants",quality=3,req=20,sell=834}
+t[252502]={bound=true,de=true,name="Stormrider's Leather Pants",quality=3,req=20,sell=834}
+t[252503]={bound=true,de=true,name="Wisdom's Leather Pants",quality=3,req=20,sell=868}
+t[252504]={bound=true,de=true,name="Brawler's Leather Hood",quality=3,req=20}
+t[252505]={bound=true,de=true,name="Trapper's Leather Hood",quality=3,req=20}
+t[252506]={bound=true,de=true,name="Stormrider's Leather Hood",quality=3,req=20}
+t[252507]={bound=true,de=true,name="Wisdom's Leather Hood",quality=3,req=20}
+t[252508]={bound=true,de=true,name="Brawler's Leather Tunic",quality=3,req=22}
+t[252509]={bound=true,de=true,name="Trapper's Leather Tunic",quality=3,req=22}
+t[252510]={bound=true,de=true,name="Stormrider's Leather Tunic",quality=3,req=22}
+t[252511]={bound=true,de=true,name="Wisdom's Leather Tunic",quality=3,req=22}
+t[252512]={bound=true,de=true,name="Brawler's Leather Helm",quality=3,req=25,sell=1008}
+t[252513]={bound=true,de=true,name="Trapper's Leather Helm",quality=3,req=25,sell=1008}
+t[252514]={bound=true,de=true,name="Stormrider's Leather Helm",quality=3,req=25,sell=1018}
+t[252515]={bound=true,de=true,name="Wisdom's Leather Helm",quality=3,req=25,sell=1049}
+t[252516]={bound=true,de=true,name="Brawler's Leather Legguards",quality=3,req=25}
+t[252517]={bound=true,de=true,name="Trapper's Leather Legguards",quality=3,req=25}
+t[252518]={bound=true,de=true,name="Stormrider's Leather Kilt",quality=3,req=25}
+t[252519]={bound=true,de=true,name="Wisdom's Leather Leggings",quality=3,req=25}
+t[252520]={bound=true,de=true,name="Skulker's Leather Belt",quality=3,req=30,sell=1095}
+t[252521]={bound=true,de=true,name="Stalker's Leather Belt",quality=3,req=30,sell=1063}
+t[252522]={bound=true,de=true,name="Skycaller's Leather Belt",quality=3,req=30,sell=1084}
+t[252523]={bound=true,de=true,name="Mender's Leather Belt",quality=3,req=30,sell=1052}
+t[252524]={bound=true,de=true,name="Prowler's Leather Gloves",quality=3,req=35}
+t[252525]={bound=true,de=true,name="Skulker's Leather Gloves",quality=3,req=35}
+t[252526]={bound=true,de=true,name="Stalker's Leather Gloves",quality=3,req=35}
+t[252527]={bound=true,de=true,name="Warden's Leather Gloves",quality=3,req=35}
+t[252528]={bound=true,de=true,name="Skirmisher's Leather Gloves",quality=3,req=35}
+t[252529]={bound=true,de=true,name="Skycaller's Leather Gloves",quality=3,req=35}
+t[252530]={bound=true,de=true,name="Mender's Leather Gloves",quality=3,req=35}
+t[252531]={bound=true,de=true,name="Skulker's Leather Shoes",quality=3,req=40,sell=3721}
+t[252532]={bound=true,de=true,name="Skycaller's Leather Shoes",quality=3,req=40,sell=3684}
+t[252533]={bound=true,de=true,name="Mender's Leather Shoes",quality=3,req=40,sell=3721}
+t[252534]={bound=true,de=true,name="Prowler's Leather Shoulders",quality=3,req=42}
+t[252535]={bound=true,de=true,name="Skulker's Leather Shoulder",quality=3,req=42}
+t[252536]={bound=true,de=true,name="Warden's Leather Shoulders",quality=3,req=42}
+t[252537]={bound=true,de=true,name="Skycaller's Leather Shoulders",quality=3,req=42}
+t[252538]={bound=true,de=true,name="Mender's Leather Shoulders",quality=3,req=42}
+t[252539]={bound=true,de=true,name="Prowler's Leather Bracers",quality=3,req=45}
+t[252540]={bound=true,de=true,name="Skulker's Leather Bracers",quality=3,req=45}
+t[252541]={bound=true,de=true,name="Warden's Leather Bracers",quality=3,req=45}
+t[252542]={bound=true,de=true,name="Skycaller's Leather Bracers",quality=3,req=45}
+t[252543]={bound=true,de=true,name="Mender's Leather Bracers",quality=3,req=45}
 t[252544]={de=true,name="Tooled Leather Belt",quality=2,req=47}
 t[252545]={de=true,name="Tooled Leather Boots",quality=2,req=48}
 t[252546]={de=true,name="Blue Suede Gloves",quality=2,req=48}
-t[252547]={de=true,name="Prowler's Leather Gauntlets",quality=3,req=50,sell=5049}
-t[252548]={de=true,name="Skulker's Leather Gauntlets",quality=3,req=50,sell=4901}
-t[252549]={de=true,name="Warden's Leather Gauntlets",quality=3,req=50,sell=4901}
-t[252550]={de=true,name="Skycaller's Leather Gauntlets",quality=3,req=50,sell=4851}
-t[252551]={de=true,name="Mender's Leather Gauntlets",quality=3,req=50,sell=5000}
+t[252547]={bound=true,de=true,name="Prowler's Leather Gauntlets",quality=3,req=50,sell=5049}
+t[252548]={bound=true,de=true,name="Skulker's Leather Gauntlets",quality=3,req=50,sell=4901}
+t[252549]={bound=true,de=true,name="Warden's Leather Gauntlets",quality=3,req=50,sell=4901}
+t[252550]={bound=true,de=true,name="Skycaller's Leather Gauntlets",quality=3,req=50,sell=4851}
+t[252551]={bound=true,de=true,name="Mender's Leather Gauntlets",quality=3,req=50,sell=5000}
 t[252552]={de=true,name="Tooled Leather Armor",quality=2,req=51}
 t[252553]={de=true,name="Tooled Leather Gauntlets",quality=2,req=52}
 t[252554]={de=true,name="Blue Suede Shoulders",quality=2,req=52}
@@ -21533,36 +21534,36 @@ t[252558]={de=true,name="Tooled Leather Epaulets",quality=2,req=55}
 t[252559]={de=true,name="Blue Suede Bracers",quality=2,req=55}
 t[252560]={de=true,name="Tooled Leather Pants",quality=2,req=56}
 t[252561]={de=true,name="Living Crown",quality=4,req=56}
-t[252562]={de=true,name="Stalker's Mail Boots",quality=3,req=40,sell=4430}
-t[252563]={de=true,name="Skycaller's Mail Boots",quality=3,req=40,sell=4387}
-t[252564]={de=true,name="Skirmisher's Mail Boots",quality=3,req=40,sell=4256}
-t[252565]={de=true,name="Mender's Mail Boots",quality=3,req=40,sell=4300}
-t[252566]={de=true,name="Stalker's Mail Shoulders",quality=3,req=42}
-t[252567]={de=true,name="Skycaller's Mail Shoulders",quality=3,req=42}
-t[252568]={de=true,name="Skirmisher's Mail Shoulders",quality=3,req=42}
-t[252569]={de=true,name="Mender's Mail Shoulders",quality=3,req=42}
-t[252570]={de=true,name="Stalker's Mail Bracers",quality=3,req=45}
-t[252571]={de=true,name="Skycaller's Mail Bracers",quality=3,req=45}
-t[252572]={de=true,name="Skirmisher's Mail Bracers",quality=3,req=45}
-t[252573]={de=true,name="Mender's Mail Bracers",quality=3,req=45}
+t[252562]={bound=true,de=true,name="Stalker's Mail Boots",quality=3,req=40,sell=4430}
+t[252563]={bound=true,de=true,name="Skycaller's Mail Boots",quality=3,req=40,sell=4387}
+t[252564]={bound=true,de=true,name="Skirmisher's Mail Boots",quality=3,req=40,sell=4256}
+t[252565]={bound=true,de=true,name="Mender's Mail Boots",quality=3,req=40,sell=4300}
+t[252566]={bound=true,de=true,name="Stalker's Mail Shoulders",quality=3,req=42}
+t[252567]={bound=true,de=true,name="Skycaller's Mail Shoulders",quality=3,req=42}
+t[252568]={bound=true,de=true,name="Skirmisher's Mail Shoulders",quality=3,req=42}
+t[252569]={bound=true,de=true,name="Mender's Mail Shoulders",quality=3,req=42}
+t[252570]={bound=true,de=true,name="Stalker's Mail Bracers",quality=3,req=45}
+t[252571]={bound=true,de=true,name="Skycaller's Mail Bracers",quality=3,req=45}
+t[252572]={bound=true,de=true,name="Skirmisher's Mail Bracers",quality=3,req=45}
+t[252573]={bound=true,de=true,name="Mender's Mail Bracers",quality=3,req=45}
 t[252574]={de=true,name="Supple Scorpid Boots",quality=2,req=46}
 t[252575]={de=true,name="Charged Scorpid Belt",quality=2,req=46}
-t[252576]={de=true,name="Stalker's Mail Sabatons",quality=3,req=47}
-t[252577]={de=true,name="Skycaller's Mail Sabatons",quality=3,req=47}
-t[252578]={de=true,name="Skirmisher's Mail Sabatons",quality=3,req=47}
-t[252579]={de=true,name="Mender's Mail Sabatons",quality=3,req=47}
+t[252576]={bound=true,de=true,name="Stalker's Mail Sabatons",quality=3,req=47}
+t[252577]={bound=true,de=true,name="Skycaller's Mail Sabatons",quality=3,req=47}
+t[252578]={bound=true,de=true,name="Skirmisher's Mail Sabatons",quality=3,req=47}
+t[252579]={bound=true,de=true,name="Mender's Mail Sabatons",quality=3,req=47}
 t[252580]={de=true,name="Supple Scorpid Leggings",quality=2,req=48}
 t[252581]={de=true,name="Charged Scorpid Helm",quality=2,req=48}
 t[252582]={de=true,name="Supple Scorpid Bracers",quality=2,req=50}
 t[252583]={de=true,name="Charged Scorpid Shoulders",quality=2,req=50}
-t[252584]={de=true,name="Stalker's Mail Gauntlets",quality=3,req=50,sell=5866}
-t[252585]={de=true,name="Skycaller's Mail Gauntlets",quality=3,req=50,sell=5866}
-t[252586]={de=true,name="Skirmisher's Mail Gauntlets",quality=3,req=50,sell=5866}
-t[252587]={de=true,name="Mender's Mail Gauntlets",quality=3,req=50,sell=5808}
-t[252588]={de=true,name="Stalker's Mail Belt",quality=3,req=50}
-t[252589]={de=true,name="Skycaller's Mail Belt",quality=3,req=50}
-t[252590]={de=true,name="Skirmisher's Mail Belt",quality=3,req=50}
-t[252591]={de=true,name="Mender's Mail Belt",quality=3,req=50}
+t[252584]={bound=true,de=true,name="Stalker's Mail Gauntlets",quality=3,req=50,sell=5866}
+t[252585]={bound=true,de=true,name="Skycaller's Mail Gauntlets",quality=3,req=50,sell=5866}
+t[252586]={bound=true,de=true,name="Skirmisher's Mail Gauntlets",quality=3,req=50,sell=5866}
+t[252587]={bound=true,de=true,name="Mender's Mail Gauntlets",quality=3,req=50,sell=5808}
+t[252588]={bound=true,de=true,name="Stalker's Mail Belt",quality=3,req=50}
+t[252589]={bound=true,de=true,name="Skycaller's Mail Belt",quality=3,req=50}
+t[252590]={bound=true,de=true,name="Skirmisher's Mail Belt",quality=3,req=50}
+t[252591]={bound=true,de=true,name="Mender's Mail Belt",quality=3,req=50}
 t[252592]={de=true,name="Supple Scorpid Shoulders",quality=2,req=51}
 t[252593]={de=true,name="Charged Scorpid Bracers",quality=2,req=51}
 t[252594]={de=true,name="Heavy Scorpid Boots",quality=2,req=51}
@@ -21629,10 +21630,10 @@ t[252800]={name="Pattern: Defender's Leather Hood",quality=3,sell=500}
 t[252801]={name="Pattern: Totemic Leather Hood",quality=3,sell=500}
 t[252802]={name="Pattern: Stormrider's Leather Hood",quality=3,sell=500}
 t[252803]={name="Pattern: Wisdom's Leather Hood",quality=3,sell=500}
-t[252804]={name="Pattern: Hillman's Leather Boots",quality=2,sell=500}
 end)()
 D.items = D.items or {}
 ;(function() local t = D.items
+t[252804]={name="Pattern: Hillman's Leather Boots",quality=2,sell=500}
 t[252805]={name="Pattern: Brawler's Leather Tunic",quality=3,sell=550}
 t[252806]={name="Pattern: Trapper's Leather Tunic",quality=3,sell=550}
 t[252807]={name="Pattern: Defender's Leather Tunic",quality=3,sell=550}
@@ -21795,133 +21796,133 @@ t[253668]={name="Pattern: Woolen Reagent Bag",quality=2,req=1,sell=50}
 t[253710]={name="Bruuz's Dorsal Fin",quality=1}
 t[253711]={name="Goliath's Wristguards",quality=1,req=30}
 t[253884]={de=true,name="Template Item",quality=2,req=50,sell=12623}
-t[253885]={de=true,name="Novice Arcanist's Sash",quality=3,req=10,sell=174}
+t[253885]={bound=true,de=true,name="Novice Arcanist's Sash",quality=3,req=10,sell=174}
 t[253886]={name="Pattern: Novice Arcanist's Sash",quality=3,req=1,sell=50}
-t[253887]={de=true,name="Novice Ardent's Sash",quality=3,req=10,sell=176}
+t[253887]={bound=true,de=true,name="Novice Ardent's Sash",quality=3,req=10,sell=176}
 t[253888]={name="Pattern: Novice Ardent's Sash",quality=3,req=1,sell=50}
-t[253889]={de=true,name="Pristine Boots",quality=3,req=12,sell=351}
+t[253889]={bound=true,de=true,name="Pristine Boots",quality=3,req=12,sell=351}
 t[253890]={name="Pattern: Pristine Boots",quality=3,req=1,sell=300}
-t[253891]={de=true,name="Silky Boots",quality=3,req=12,sell=320}
+t[253891]={bound=true,de=true,name="Silky Boots",quality=3,req=12,sell=320}
 t[253892]={name="Pattern: Silky Boots",quality=3,req=1,sell=300}
-t[253893]={de=true,name="Flame Boots",quality=3,req=12,sell=323}
+t[253893]={bound=true,de=true,name="Flame Boots",quality=3,req=12,sell=323}
 t[253894]={name="Pattern: Flame Boots",quality=3,req=1,sell=300}
-t[253895]={de=true,name="Shadow Boots",quality=3,req=12,sell=325}
+t[253895]={bound=true,de=true,name="Shadow Boots",quality=3,req=12,sell=325}
 t[253896]={name="Pattern: Shadow Boots",quality=3,req=1,sell=300}
-t[253897]={de=true,name="Pearly Boots",quality=3,req=12,sell=328}
+t[253897]={bound=true,de=true,name="Pearly Boots",quality=3,req=12,sell=328}
 t[253898]={name="Pattern: Pearly Boots",quality=3,req=1,sell=300}
-t[253899]={de=true,name="Shining Boots",quality=3,req=12,sell=330}
+t[253899]={bound=true,de=true,name="Shining Boots",quality=3,req=12,sell=330}
 t[253900]={name="Pattern: Shining Boots",quality=3,req=1,sell=300}
-t[253901]={de=true,name="Filigreed Pristine Gown",quality=3,req=15,sell=354}
+t[253901]={bound=true,de=true,name="Filigreed Pristine Gown",quality=3,req=15,sell=354}
 t[253902]={name="Pattern: Filigreed Pristine Gown",quality=3,req=1,sell=100}
-t[253903]={de=true,name="Filigreed Silky Gown",quality=3,req=15,sell=342}
+t[253903]={bound=true,de=true,name="Filigreed Silky Gown",quality=3,req=15,sell=342}
 t[253904]={name="Pattern: Filigreed Silky Gown",quality=3,req=1,sell=100}
-t[253905]={de=true,name="Filigreed Flame Gown",quality=3,req=15,sell=345}
+t[253905]={bound=true,de=true,name="Filigreed Flame Gown",quality=3,req=15,sell=345}
 t[253906]={name="Pattern: Filigreed Flame Gown",quality=3,req=1,sell=100}
-t[253907]={de=true,name="Filigreed Shadow Gown",quality=3,req=15,sell=347}
+t[253907]={bound=true,de=true,name="Filigreed Shadow Gown",quality=3,req=15,sell=347}
 t[253908]={name="Pattern: Filigreed Shadow Gown",quality=3,req=1,sell=100}
-t[253909]={de=true,name="Filigreed Pearly Gown",quality=3,req=15,sell=353}
+t[253909]={bound=true,de=true,name="Filigreed Pearly Gown",quality=3,req=15,sell=353}
 t[253910]={name="Pattern: Filigreed Pearly Gown",quality=3,req=1,sell=100}
-t[253911]={de=true,name="Filigreed Shining Gown",quality=3,req=15,sell=332}
+t[253911]={bound=true,de=true,name="Filigreed Shining Gown",quality=3,req=15,sell=332}
 t[253912]={name="Pattern: Filigreed Shining Gown",quality=3,req=1,sell=100}
-t[253913]={de=true,name="Pristine Gloves",quality=3,req=15,sell=327}
+t[253913]={bound=true,de=true,name="Pristine Gloves",quality=3,req=15,sell=327}
 t[253914]={name="Pattern: Pristine Gloves",quality=3,req=1,sell=375}
-t[253915]={de=true,name="Silky Gloves",quality=3,req=15,sell=330}
+t[253915]={bound=true,de=true,name="Silky Gloves",quality=3,req=15,sell=330}
 t[253916]={name="Pattern: Silky Gloves",quality=3,req=1,sell=375}
-t[253917]={de=true,name="Flame Gloves",quality=3,req=15,sell=341}
+t[253917]={bound=true,de=true,name="Flame Gloves",quality=3,req=15,sell=341}
 t[253918]={name="Pattern: Flame Gloves",quality=3,req=1,sell=375}
-t[253919]={de=true,name="Shadow Gloves",quality=3,req=15,sell=344}
+t[253919]={bound=true,de=true,name="Shadow Gloves",quality=3,req=15,sell=344}
 t[253920]={name="Pattern: Shadow Gloves",quality=3,req=1,sell=375}
-t[253921]={de=true,name="Pearly Gloves",quality=3,req=15,sell=346}
+t[253921]={bound=true,de=true,name="Pearly Gloves",quality=3,req=15,sell=346}
 t[253922]={name="Pattern: Pearly Gloves",quality=3,req=1,sell=375}
-t[253923]={de=true,name="Shining Gloves",quality=3,req=15,sell=349}
+t[253923]={bound=true,de=true,name="Shining Gloves",quality=3,req=15,sell=349}
 t[253924]={name="Pattern: Shining Gloves",quality=3,req=1,sell=375}
-t[253925]={de=true,name="Pristine Sash",quality=3,req=17,sell=465}
+t[253925]={bound=true,de=true,name="Pristine Sash",quality=3,req=17,sell=465}
 t[253926]={name="Pattern: Pristine Sash",quality=3,req=1,sell=425}
-t[253927]={de=true,name="Silky Sash",quality=3,req=17,sell=468}
+t[253927]={bound=true,de=true,name="Silky Sash",quality=3,req=17,sell=468}
 t[253928]={name="Pattern: Silky Sash",quality=3,req=1,sell=425}
-t[253929]={de=true,name="Flame Sash",quality=3,req=17,sell=471}
+t[253929]={bound=true,de=true,name="Flame Sash",quality=3,req=17,sell=471}
 t[253930]={name="Pattern: Flame Sash",quality=3,req=1,sell=425}
-t[253931]={de=true,name="Shadow Sash",quality=3,req=17,sell=429}
+t[253931]={bound=true,de=true,name="Shadow Sash",quality=3,req=17,sell=429}
 t[253932]={name="Pattern: Shadow Sash",quality=3,req=1,sell=425}
-t[253933]={de=true,name="Pearly Sash",quality=3,req=17,sell=445}
+t[253933]={bound=true,de=true,name="Pearly Sash",quality=3,req=17,sell=445}
 t[253934]={name="Pattern: Pearly Sash",quality=3,req=1,sell=425}
-t[253935]={de=true,name="Shining Sash",quality=3,req=17,sell=448}
+t[253935]={bound=true,de=true,name="Shining Sash",quality=3,req=17,sell=448}
 t[253936]={name="Pattern: Shining Sash",quality=3,req=1,sell=425}
-t[253937]={de=true,name="Filigreed Pristine Leggings",quality=3,req=20,sell=658}
+t[253937]={bound=true,de=true,name="Filigreed Pristine Leggings",quality=3,req=20,sell=658}
 t[253938]={name="Pattern: Filigreed Pristine Leggings",quality=3,req=1,sell=175}
-t[253939]={de=true,name="Filigreed Silky Leggings",quality=3,req=20,sell=650}
+t[253939]={bound=true,de=true,name="Filigreed Silky Leggings",quality=3,req=20,sell=650}
 t[253940]={name="Pattern: Filigreed Silky Leggings",quality=3,req=1,sell=175}
-t[253941]={de=true,name="Filigreed Flame Leggings",quality=3,req=20,sell=674}
+t[253941]={bound=true,de=true,name="Filigreed Flame Leggings",quality=3,req=20,sell=674}
 t[253942]={name="Pattern: Filigreed Flame Leggings",quality=3,req=1,sell=175}
-t[253943]={de=true,name="Filigreed Shadow Leggings",quality=3,req=20,sell=659}
+t[253943]={bound=true,de=true,name="Filigreed Shadow Leggings",quality=3,req=20,sell=659}
 t[253944]={name="Pattern: Filigreed Shadow Leggings",quality=3,req=1,sell=175}
-t[253945]={de=true,name="Filigreed Pearly Leggings",quality=3,req=20,sell=684}
+t[253945]={bound=true,de=true,name="Filigreed Pearly Leggings",quality=3,req=20,sell=684}
 t[253946]={name="Pattern: Filigreed Pearly Leggings",quality=3,req=1,sell=175}
-t[253947]={de=true,name="Filigreed Shining Leggings",quality=3,req=20,sell=682}
+t[253947]={bound=true,de=true,name="Filigreed Shining Leggings",quality=3,req=20,sell=682}
 t[253948]={name="Pattern: Filigreed Shining Leggings",quality=3,req=1,sell=175}
-t[253949]={de=true,name="Pristine Circlet",quality=3,req=20,sell=948}
+t[253949]={bound=true,de=true,name="Pristine Circlet",quality=3,req=20,sell=948}
 t[253950]={name="Pattern: Pristine Circlet",quality=3,req=1,sell=500}
-t[253951]={de=true,name="Silky Circlet",quality=3,req=20,sell=955}
+t[253951]={bound=true,de=true,name="Silky Circlet",quality=3,req=20,sell=955}
 t[253952]={name="Pattern: Silky Circlet",quality=3,req=1,sell=500}
-t[253953]={de=true,name="Flame Circlet",quality=3,req=20,sell=962}
+t[253953]={bound=true,de=true,name="Flame Circlet",quality=3,req=20,sell=962}
 t[253954]={name="Pattern: Flame Circlet",quality=3,req=1,sell=500}
-t[253955]={de=true,name="Shadow Circlet",quality=3,req=20,sell=970}
+t[253955]={bound=true,de=true,name="Shadow Circlet",quality=3,req=20,sell=970}
 t[253956]={name="Pattern: Shadow Circlet",quality=3,req=1,sell=500}
-t[253957]={de=true,name="Pearly Circlet",quality=3,req=20,sell=977}
+t[253957]={bound=true,de=true,name="Pearly Circlet",quality=3,req=20,sell=977}
 t[253958]={name="Pattern: Pearly Circlet",quality=3,req=1,sell=500}
-t[253959]={de=true,name="Shining Circlet",quality=3,req=20,sell=984}
+t[253959]={bound=true,de=true,name="Shining Circlet",quality=3,req=20,sell=984}
 t[253960]={name="Pattern: Shining Circlet",quality=3,req=1,sell=500}
-t[253961]={de=true,name="Pristine Gown",quality=3,req=22,sell=1643}
+t[253961]={bound=true,de=true,name="Pristine Gown",quality=3,req=22,sell=1643}
 t[253962]={name="Pattern: Pristine Gown",quality=3,req=1,sell=550}
-t[253963]={de=true,name="Silky Gown",quality=3,req=22,sell=1655}
+t[253963]={bound=true,de=true,name="Silky Gown",quality=3,req=22,sell=1655}
 t[253964]={name="Pattern: Silky Gown",quality=3,req=1,sell=550}
-t[253965]={de=true,name="Flame Gown",quality=3,req=22,sell=1548}
+t[253965]={bound=true,de=true,name="Flame Gown",quality=3,req=22,sell=1548}
 t[253966]={name="Pattern: Flame Gown",quality=3,req=1,sell=550}
-t[253967]={de=true,name="Shadow Gown",quality=3,req=22,sell=1560}
+t[253967]={bound=true,de=true,name="Shadow Gown",quality=3,req=22,sell=1560}
 t[253968]={name="Pattern: Shadow Gown",quality=3,req=1,sell=550}
-t[253969]={de=true,name="Pearly Gown",quality=3,req=22,sell=1572}
+t[253969]={bound=true,de=true,name="Pearly Gown",quality=3,req=22,sell=1572}
 t[253970]={name="Pattern: Pearly Gown",quality=3,req=1,sell=550}
-t[253971]={de=true,name="Shining Gown",quality=3,req=22,sell=1584}
+t[253971]={bound=true,de=true,name="Shining Gown",quality=3,req=22,sell=1584}
 t[253972]={name="Pattern: Shining Gown",quality=3,req=1,sell=550}
 t[253973]={name="Silk Reagent Bag",quality=1,sell=200}
 t[253974]={name="Pattern: Silk Reagent Bag",quality=2,req=1,sell=200}
-t[253975]={de=true,name="Filigreed Pristine Circlet",quality=3,req=25,sell=803}
+t[253975]={bound=true,de=true,name="Filigreed Pristine Circlet",quality=3,req=25,sell=803}
 t[253976]={name="Pattern: Filigreed Pristine Circlet",quality=3,req=1,sell=250}
-t[253977]={de=true,name="Filigreed Silky Circlet",quality=3,req=25,sell=792}
+t[253977]={bound=true,de=true,name="Filigreed Silky Circlet",quality=3,req=25,sell=792}
 t[253978]={name="Pattern: Filigreed Silky Circlet",quality=3,req=1,sell=250}
-t[253979]={de=true,name="Filigreed Flame Circlet",quality=3,req=25,sell=806}
+t[253979]={bound=true,de=true,name="Filigreed Flame Circlet",quality=3,req=25,sell=806}
 t[253980]={name="Pattern: Filigreed Flame Circlet",quality=3,req=1,sell=250}
-t[253981]={de=true,name="Filigreed Shadow Circlet",quality=3,req=25,sell=837}
+t[253981]={bound=true,de=true,name="Filigreed Shadow Circlet",quality=3,req=25,sell=837}
 t[253982]={name="Pattern: Filigreed Shadow Circlet",quality=3,req=1,sell=250}
-t[253983]={de=true,name="Filigreed Pearly Circlet",quality=3,req=25,sell=848}
+t[253983]={bound=true,de=true,name="Filigreed Pearly Circlet",quality=3,req=25,sell=848}
 t[253984]={name="Pattern: Filigreed Pearly Circlet",quality=3,req=1,sell=250}
-t[253985]={de=true,name="Filigreed Shining Circlet",quality=3,req=25,sell=788}
+t[253985]={bound=true,de=true,name="Filigreed Shining Circlet",quality=3,req=25,sell=788}
 t[253986]={name="Pattern: Filigreed Shining Circlet",quality=3,req=1,sell=250}
-t[253987]={de=true,name="Pristine Leggings",quality=3,req=25,sell=2076}
+t[253987]={bound=true,de=true,name="Pristine Leggings",quality=3,req=25,sell=2076}
 t[253988]={name="Pattern: Pristine Leggings",quality=3,req=1,sell=625}
-t[253989]={de=true,name="Silky Leggings",quality=3,req=25,sell=2092}
+t[253989]={bound=true,de=true,name="Silky Leggings",quality=3,req=25,sell=2092}
 t[253990]={name="Pattern: Silky Leggings",quality=3,req=1,sell=625}
-t[253991]={de=true,name="Flame Leggings",quality=3,req=25,sell=2108}
+t[253991]={bound=true,de=true,name="Flame Leggings",quality=3,req=25,sell=2108}
 t[253992]={name="Pattern: Flame Leggings",quality=3,req=1,sell=625}
-t[253993]={de=true,name="Shadow Leggings",quality=3,req=25,sell=2124}
+t[253993]={bound=true,de=true,name="Shadow Leggings",quality=3,req=25,sell=2124}
 t[253994]={name="Pattern: Shadow Leggings",quality=3,req=1,sell=625}
-t[253995]={de=true,name="Pearly Leggings",quality=3,req=25,sell=2139}
+t[253995]={bound=true,de=true,name="Pearly Leggings",quality=3,req=25,sell=2139}
 t[253996]={name="Pattern: Pearly Leggings",quality=3,req=1,sell=625}
-t[253997]={de=true,name="Shining Leggings",quality=3,req=25,sell=2155}
+t[253997]={bound=true,de=true,name="Shining Leggings",quality=3,req=25,sell=2155}
 t[253998]={name="Pattern: Shining Leggings",quality=3,req=1,sell=625}
 t[253999]={de=true,name="Earthen Leggings",quality=2,req=30,sell=2990}
 t[254000]={name="Pattern: Earthen Leggings",quality=2,req=1,sell=275}
-t[254001]={de=true,name="Gilded Slippers",quality=3,req=30,sell=1356}
+t[254001]={bound=true,de=true,name="Gilded Slippers",quality=3,req=30,sell=1356}
 t[254002]={name="Pattern: Gilded Slippers",quality=3,req=1,sell=275}
-t[254003]={de=true,name="Frothing Slippers",quality=3,req=30,sell=1365}
+t[254003]={bound=true,de=true,name="Frothing Slippers",quality=3,req=30,sell=1365}
 t[254004]={name="Pattern: Frothing Slippers",quality=3,req=1,sell=275}
-t[254005]={de=true,name="Fiery Slippers",quality=3,req=30,sell=1244}
+t[254005]={bound=true,de=true,name="Fiery Slippers",quality=3,req=30,sell=1244}
 t[254006]={name="Pattern: Fiery Slippers",quality=3,req=1,sell=275}
-t[254007]={de=true,name="Black Slippers",quality=3,req=30,sell=1254}
+t[254007]={bound=true,de=true,name="Black Slippers",quality=3,req=30,sell=1254}
 t[254008]={name="Pattern: Black Slippers",quality=3,req=1,sell=275}
-t[254009]={de=true,name="Golden Slippers",quality=3,req=30,sell=1263}
+t[254009]={bound=true,de=true,name="Golden Slippers",quality=3,req=30,sell=1263}
 t[254010]={name="Pattern: Golden Slippers",quality=3,req=1,sell=275}
-t[254011]={de=true,name="Radiant Slippers",quality=3,req=30,sell=1273}
+t[254011]={bound=true,de=true,name="Radiant Slippers",quality=3,req=30,sell=1273}
 t[254012]={name="Pattern: Radiant Slippers",quality=3,req=1,sell=275}
 t[254013]={de=true,name="Earthen Silk Slippers",quality=2,req=31,sell=2351}
 t[254014]={name="Pattern: Earthen Silk Slippers",quality=2,req=1,sell=295}
@@ -21933,55 +21934,55 @@ t[254019]={de=true,name="Earthen Silk Cuffs",quality=2,req=35,sell=2279}
 t[254020]={name="Pattern: Earthen Silk Cuffs",quality=2,req=1,sell=375}
 t[254021]={de=true,name="Gilded Handwraps",quality=3,req=35,sell=2754}
 t[254022]={name="Pattern: Gilded Handwraps",quality=3,req=1,sell=375}
-t[254023]={de=true,name="Frothing Handwraps",quality=3,req=35,sell=2773}
+t[254023]={bound=true,de=true,name="Frothing Handwraps",quality=3,req=35,sell=2773}
 t[254024]={name="Pattern: Frothing Handwraps",quality=3,req=1,sell=825}
-t[254025]={de=true,name="Fiery Handwraps",quality=3,req=35,sell=2528}
+t[254025]={bound=true,de=true,name="Fiery Handwraps",quality=3,req=35,sell=2528}
 t[254026]={name="Pattern: Fiery Handwraps",quality=3,req=1,sell=825}
-t[254027]={de=true,name="Black Handwraps",quality=3,req=35}
+t[254027]={bound=true,de=true,name="Black Handwraps",quality=3,req=35}
 t[254028]={name="Pattern: Black Handwraps",quality=3,req=1,sell=825}
-t[254029]={de=true,name="Golden Handwraps",quality=3,req=35,sell=2567}
+t[254029]={bound=true,de=true,name="Golden Handwraps",quality=3,req=35,sell=2567}
 t[254030]={name="Pattern: Golden Handwraps",quality=3,req=1,sell=825}
-t[254031]={de=true,name="Radiant Handwraps",quality=3,req=35,sell=2656}
+t[254031]={bound=true,de=true,name="Radiant Handwraps",quality=3,req=35,sell=2656}
 t[254032]={name="Pattern: Radiant Handwraps",quality=3,req=1,sell=825}
 t[254033]={de=true,name="Earthen Silk Shoulders",quality=2,req=36,sell=3613}
 t[254034]={name="Pattern: Earthen Silk Shoulders",quality=2,req=1,sell=375}
 t[254035]={name="Mageweave Reagent Bag",quality=1,sell=200}
 t[254036]={name="Pattern: Mageweave Reagent Bag",quality=2,req=1,sell=950}
-t[254037]={de=true,name="Gilded Cord",quality=3,req=40,sell=1995}
+t[254037]={bound=true,de=true,name="Gilded Cord",quality=3,req=40,sell=1995}
 t[254038]={name="Pattern: Gilded Cord",quality=3,req=1,sell=1500}
-t[254039]={de=true,name="Frothing Cord",quality=3,req=40,sell=2009}
+t[254039]={bound=true,de=true,name="Frothing Cord",quality=3,req=40,sell=2009}
 t[254040]={name="Pattern: Frothing Cord",quality=3,req=1,sell=1500}
-t[254041]={de=true,name="Fiery Cord",quality=3,req=40,sell=2023}
+t[254041]={bound=true,de=true,name="Fiery Cord",quality=3,req=40,sell=2023}
 t[254042]={name="Pattern: Fiery Cord",quality=3,req=1,sell=1500}
-t[254043]={de=true,name="Black Cord",quality=3,req=40,sell=2038}
+t[254043]={bound=true,de=true,name="Black Cord",quality=3,req=40,sell=2038}
 t[254044]={name="Pattern: Black Cord",quality=3,req=1,sell=1500}
-t[254045]={de=true,name="Golden Cord",quality=3,req=40,sell=1857}
+t[254045]={bound=true,de=true,name="Golden Cord",quality=3,req=40,sell=1857}
 t[254046]={name="Pattern: Golden Cord",quality=3,req=1,sell=1500}
-t[254047]={de=true,name="Radiant Cord",quality=3,req=40,sell=1923}
+t[254047]={bound=true,de=true,name="Radiant Cord",quality=3,req=40,sell=1923}
 t[254048]={name="Pattern: Radiant Cord",quality=3,req=1,sell=1500}
-t[254049]={de=true,name="Nethergeld Shoulders",quality=3,req=42,sell=6779}
+t[254049]={bound=true,de=true,name="Nethergeld Shoulders",quality=3,req=42,sell=6779}
 t[254050]={name="Pattern: Nethergeld Shoulders",quality=3,req=1,sell=975}
-t[254051]={de=true,name="Netherfroth Shoulders",quality=3,req=42,sell=6828}
+t[254051]={bound=true,de=true,name="Netherfroth Shoulders",quality=3,req=42,sell=6828}
 t[254052]={name="Pattern: Netherfroth Shoulders",quality=3,req=1,sell=975}
-t[254053]={de=true,name="Netherflame Shoulders",quality=3,req=42,sell=6879}
+t[254053]={bound=true,de=true,name="Netherflame Shoulders",quality=3,req=42,sell=6879}
 t[254054]={name="Pattern: Netherflame Shoulders",quality=3,req=1,sell=975}
-t[254055]={de=true,name="Netherpearl Shoulders",quality=3,req=42,sell=6928}
+t[254055]={bound=true,de=true,name="Netherpearl Shoulders",quality=3,req=42,sell=6928}
 t[254056]={name="Pattern: Netherpearl Shoulders",quality=3,req=1,sell=975}
-t[254057]={de=true,name="Nethershine Shoulders",quality=3,req=42,sell=6979}
+t[254057]={bound=true,de=true,name="Nethershine Shoulders",quality=3,req=42,sell=6979}
 t[254058]={name="Pattern: Nethershine Shoulders",quality=3,req=1,sell=975}
-t[254059]={de=true,name="Netherlight Shoulders",quality=3,req=42,sell=7028}
+t[254059]={bound=true,de=true,name="Netherlight Shoulders",quality=3,req=42,sell=7028}
 t[254060]={name="Pattern: Netherlight Shoulders",quality=3,req=1,sell=975}
-t[254061]={de=true,name="Nethergeld Cuffs",quality=3,req=45,sell=5835}
+t[254061]={bound=true,de=true,name="Nethergeld Cuffs",quality=3,req=45,sell=5835}
 t[254062]={name="Pattern: Nethergeld Cuffs",quality=3,req=1,sell=1025}
-t[254063]={de=true,name="Netherfroth Cuffs",quality=3,req=45,sell=5463}
+t[254063]={bound=true,de=true,name="Netherfroth Cuffs",quality=3,req=45,sell=5463}
 t[254064]={name="Pattern: Netherfroth Cuffs",quality=3,req=1,sell=1025}
-t[254065]={de=true,name="Netherflame Cuffs",quality=3,req=45,sell=5505}
+t[254065]={bound=true,de=true,name="Netherflame Cuffs",quality=3,req=45,sell=5505}
 t[254066]={name="Pattern: Netherflame Cuffs",quality=3,req=1,sell=1025}
-t[254067]={de=true,name="Netherpearl Cuffs",quality=3,req=45,sell=5546}
+t[254067]={bound=true,de=true,name="Netherpearl Cuffs",quality=3,req=45,sell=5546}
 t[254068]={name="Pattern: Netherpearl Cuffs",quality=3,req=1,sell=1025}
-t[254069]={de=true,name="Nethershine Cuffs",quality=3,req=45,sell=5587}
+t[254069]={bound=true,de=true,name="Nethershine Cuffs",quality=3,req=45,sell=5587}
 t[254070]={name="Pattern: Nethershine Cuffs",quality=3,req=1,sell=1025}
-t[254071]={de=true,name="Netherlight Cuffs",quality=3,req=45,sell=5628}
+t[254071]={bound=true,de=true,name="Netherlight Cuffs",quality=3,req=45,sell=5628}
 t[254072]={name="Pattern: Netherlight Cuffs",quality=3,req=1,sell=1025}
 t[254073]={de=true,name="Ghostweave Cord",quality=2,req=47,sell=5359}
 t[254074]={name="Pattern: Ghostweave Cord",quality=2,req=1,sell=3000}
@@ -21991,43 +21992,43 @@ t[254077]={de=true,name="Earthenweave Cord",quality=2,req=47,sell=5437}
 t[254078]={name="Pattern: Earthenweave Cord",quality=2,req=1,sell=3000}
 t[254079]={name="Runecloth Reagent Bag",quality=1,sell=200}
 t[254080]={name="Pattern: Runecloth Reagent Bag",quality=2,req=1,sell=1075}
-t[254081]={de=true,name="Gilded Waistcord",quality=3,req=47,sell=6149}
+t[254081]={bound=true,de=true,name="Gilded Waistcord",quality=3,req=47,sell=6149}
 t[254082]={name="Pattern: Gilded Waistcord",quality=3,req=1,sell=1075}
-t[254083]={de=true,name="Frothing Waistcord",quality=3,req=47,sell=6196}
+t[254083]={bound=true,de=true,name="Frothing Waistcord",quality=3,req=47,sell=6196}
 t[254084]={name="Pattern: Frothing Waistcord",quality=3,req=1,sell=1075}
-t[254085]={de=true,name="Fiery Waistcord",quality=3,req=47,sell=6242}
+t[254085]={bound=true,de=true,name="Fiery Waistcord",quality=3,req=47,sell=6242}
 t[254086]={name="Pattern: Fiery Waistcord",quality=3,req=1,sell=1075}
-t[254087]={de=true,name="Black Waistcord",quality=3,req=47,sell=6289}
+t[254087]={bound=true,de=true,name="Black Waistcord",quality=3,req=47,sell=6289}
 t[254088]={name="Pattern: Black Waistcord",quality=3,req=1,sell=1075}
-t[254089]={de=true,name="Golden Waistcord",quality=3,req=47,sell=6336}
+t[254089]={bound=true,de=true,name="Golden Waistcord",quality=3,req=47,sell=6336}
 t[254090]={name="Pattern: Golden Waistcord",quality=3,req=1,sell=1075}
-t[254091]={de=true,name="Radiant Waistcord",quality=3,req=47,sell=6383}
+t[254091]={bound=true,de=true,name="Radiant Waistcord",quality=3,req=47,sell=6383}
 t[254092]={name="Pattern: Radiant Waistcord",quality=3,req=1,sell=1075}
 t[254093]={de=true,name="Earthenweave Boots",quality=2,req=49,sell=9030}
 t[254094]={name="Pattern: Earthenweave Boots",quality=2,req=1,sell=3500}
-t[254095]={de=true,name="Gilded Gloves",quality=3,req=50,sell=3958}
+t[254095]={bound=true,de=true,name="Gilded Gloves",quality=3,req=50,sell=3958}
 t[254096]={name="Pattern: Gilded Gloves",quality=3,req=1,sell=4000}
-t[254097]={de=true,name="Frothing Gloves",quality=3,req=50,sell=3606}
+t[254097]={bound=true,de=true,name="Frothing Gloves",quality=3,req=50,sell=3606}
 t[254098]={name="Pattern: Frothing Gloves",quality=3,req=1,sell=4000}
-t[254099]={de=true,name="Fiery Gloves",quality=3,req=50,sell=3634}
+t[254099]={bound=true,de=true,name="Fiery Gloves",quality=3,req=50,sell=3634}
 t[254100]={name="Pattern: Fiery Gloves",quality=3,req=1,sell=4000}
-t[254101]={de=true,name="Black Gloves",quality=3,req=50,sell=3662}
+t[254101]={bound=true,de=true,name="Black Gloves",quality=3,req=50,sell=3662}
 t[254102]={name="Pattern: Black Gloves",quality=3,req=1,sell=4000}
-t[254103]={de=true,name="Golden Gloves",quality=3,req=50,sell=3690}
+t[254103]={bound=true,de=true,name="Golden Gloves",quality=3,req=50,sell=3690}
 t[254104]={name="Pattern: Golden Gloves",quality=3,req=1,sell=4000}
-t[254105]={de=true,name="Radiant Gloves",quality=3,req=50,sell=3717}
+t[254105]={bound=true,de=true,name="Radiant Gloves",quality=3,req=50,sell=3717}
 t[254106]={name="Pattern: Radiant Gloves",quality=3,req=1,sell=4000}
-t[254107]={de=true,name="Gilded Sandals",quality=3,req=50,sell=11236}
+t[254107]={bound=true,de=true,name="Gilded Sandals",quality=3,req=50,sell=11236}
 t[254108]={name="Pattern: Gilded Sandals",quality=3,req=1,sell=1175}
-t[254109]={de=true,name="Frothing Sandals",quality=3,req=50,sell=11319}
+t[254109]={bound=true,de=true,name="Frothing Sandals",quality=3,req=50,sell=11319}
 t[254110]={name="Pattern: Frothing Sandals",quality=3,req=1,sell=1175}
-t[254111]={de=true,name="Fiery Sandals",quality=3,req=50,sell=11704}
+t[254111]={bound=true,de=true,name="Fiery Sandals",quality=3,req=50,sell=11704}
 t[254112]={name="Pattern: Fiery Sandals",quality=3,req=1,sell=1175}
-t[254113]={de=true,name="Black Sandals",quality=3,req=50,sell=11787}
+t[254113]={bound=true,de=true,name="Black Sandals",quality=3,req=50,sell=11787}
 t[254114]={name="Pattern: Black Sandals",quality=3,req=1,sell=1175}
-t[254115]={de=true,name="Golden Sandals",quality=3,req=50,sell=11870}
+t[254115]={bound=true,de=true,name="Golden Sandals",quality=3,req=50,sell=11870}
 t[254116]={name="Pattern: Golden Sandals",quality=3,req=1,sell=1175}
-t[254117]={de=true,name="Radiant Sandals",quality=3,req=50,sell=10816}
+t[254117]={bound=true,de=true,name="Radiant Sandals",quality=3,req=50,sell=10816}
 t[254118]={name="Pattern: Radiant Sandals",quality=3,req=1,sell=1175}
 t[254119]={de=true,name="Earthenweave Mantle",quality=2,req=52,sell=10205}
 t[254120]={name="Pattern: Earthenweave Mantle",quality=2,req=1,sell=5000}
@@ -22054,7 +22055,7 @@ t[254140]={name="Pattern: Bottomless Reagent Bag",quality=2,req=1,sell=7500}
 t[254378]={name="Shriekling Talons",quality=1}
 t[254380]={name="Arcane-Infused Net"}
 t[254392]={name="Conqueror's Helm",quality=1}
-t[254432]={name="Carved Centaur Totem",quality=2,req=35}
+t[254432]={name="Carved Centaur Totem",quality=2,req=1}
 t[254545]={name="Well Water Sample Kit",quality=1}
 t[254546]={name="Jansen Stead Water Sample",quality=1}
 t[254547]={name="Molsen Farm Water Sample",quality=1}
@@ -22099,7 +22100,7 @@ t[255656]={name="Pylon Fragment",quality=2,req=1}
 t[255657]={name="Pylon Shard",quality=2,req=1}
 t[255658]={name="Al'Aketh Windstone Charm",quality=1}
 t[255662]={name="Mana Sieve",quality=2,req=1}
-t[255663]={name="Windstone",quality=1,req=2,sell=4}
+t[255663]={name="Windstone",quality=1,sell=4}
 t[255667]={name="Coalesced Mana Crystal",quality=1,req=1}
 t[255715]={name="Potent Anti-Venom",quality=1,sell=125}
 t[255716]={name="Simple Poultice",quality=1,sell=28}
@@ -22132,10 +22133,10 @@ t[256057]={name="Draenethyst Crystal",quality=1}
 t[256058]={name="Uthek's Staff",quality=1}
 t[256061]={name="Uthek's Draenethyst Staff",quality=1}
 t[256892]={name="Stolen Supplies",quality=1,req=1}
-t[256935]={name="Simple Leather Satchel",quality=1,req=4,sell=250}
 end)()
 D.items = D.items or {}
 ;(function() local t = D.items
+t[256935]={name="Simple Leather Satchel",quality=1,sell=250}
 t[257029]={name="Shen'dar Ledgers"}
 t[257103]={name="(DNT) Trophy Axe REUSE",quality=0,req=1,sell=2}
 t[257107]={name="Shriekling Matriarch's Head",quality=1}
@@ -22236,7 +22237,7 @@ t[260186]={de=true,name="Darkblade",quality=2,sell=35584}
 t[260195]={de=true,name="Headdress of the Damned",quality=2,sell=8664}
 t[260196]={de=true,name="Belt of Shadows",quality=2,sell=6010}
 t[260201]={de=true,name="Highborne Memory Crystal",quality=2,sell=8982}
-t[260205]={de=true,name="Highborne Research Tablet",quality=2,req=47,sell=21612}
+t[260205]={de=true,name="Highborne Research Tablet",quality=2,sell=21612}
 t[260207]={de=true,name="Staff of Archmage Selwyn",quality=2,sell=31666}
 t[260208]={de=true,name="Prelate's Orb",quality=2,sell=8982}
 t[260209]={de=true,name="Truesong's Hammer",quality=2,sell=30144}
@@ -22296,7 +22297,7 @@ t[260802]={name="EZ-Thro Bronze Mortar",quality=1,req=1,sell=2000}
 t[260803]={name="EZ-Thro Grenade",quality=1,req=1,sell=350}
 t[260804]={name="SAF-T Casing",quality=1,req=1,sell=1000}
 t[260805]={name="SAF-T Bomb",quality=1,req=1,sell=750}
-t[260806]={name="Emergency Field Cloak",quality=1,req=1,sell=5000}
+t[260806]={bound=true,name="Emergency Field Cloak",quality=1,req=1,sell=5000}
 t[260807]={name="Compact Critter Carrier",quality=1,req=40,sell=200}
 t[260808]={name="EZ-Thro Tru-Trigger",quality=1,req=1,sell=1100}
 t[260809]={name="Tru-Trigger Frag Bomb",quality=1,req=1,sell=750}
@@ -22314,9 +22315,9 @@ t[260820]={de=true,name="SAF-T Emergency Ripper: Everlook",quality=2,req=55,sell
 t[260821]={de=true,name="EZ and SAF Field Transporter: Mt. Hyjal",quality=2,req=60,sell=5000}
 t[260822]={name="Ultrasafe Rechargeable Battery",quality=2,req=60,sell=2500}
 t[260823]={name="Dimensional Transporter - Mt. Hyjal",quality=2,req=60,sell=5000}
-t[260824]={de=true,name="Gnomish Poultryizer",quality=3,req=60,sell=5000}
+t[260824]={bound=true,de=true,name="Gnomish Poultryizer",quality=3,req=60,sell=5000}
 t[260825]={name="Ultralight Goblin Glider",quality=2}
-t[260826]={name="Gnomish Weather Machine NYI",quality=2,sell=5000}
+t[260826]={name="Gnomish Weather Machine NYI",quality=2,req=60,sell=5000}
 t[260827]={name="Stealthman 52",quality=2,req=55,sell=5000}
 t[260828]={de=true,name="SAF-T Nitro Boosts",quality=2,req=55,sell=1250}
 t[260829]={de=true,name="EZ-Thro Magnetic Displacer",quality=2,req=55,sell=1250}
@@ -22388,8 +22389,8 @@ t[263407]={de=true,name="Empyrean Greatsword",quality=2,sell=495}
 t[263408]={name="Exterminator's Vest",quality=1,req=2,sell=12}
 t[263409]={name="Gardening Pants",quality=1,sell=1}
 t[263410]={name="Watcher's Mail Chest",quality=1,sell=14}
-t[263411]={de=true,name="Idol of Shifting Tides",quality=2,req=16}
-t[263412]={de=true,name="Totem of Charged Flames",quality=2,req=10}
+t[263411]={de=true,name="Idol of Shifting Tides",quality=2}
+t[263412]={de=true,name="Totem of Charged Flames",quality=2}
 t[263414]={name="Traveler's Wraps",quality=1,sell=20}
 t[263415]={name="Raani's Lucky Feather",quality=1}
 t[263417]={name="Adventurer's Cloak",quality=1,sell=24}
@@ -22469,111 +22470,111 @@ t[264052]={name="Craftsman's Writ: Red Woolen Boots",quality=3,req=10,sell=1}
 t[264053]={name="Craftsman's Writ: Colorful Kilt",quality=3,req=10,sell=1}
 t[264054]={name="Craftsman's Writ: Greater Adept's Robe",quality=3,req=10,sell=1}
 t[264055]={name="Craftsman's Writ: Spider Silk Slippers",quality=3,req=10,sell=1}
-t[264056]={name="Craftsman's Writ: Frost Protection Potion",quality=3,req=10,sell=1}
-t[264057]={name="Craftsman's Writ: Lesser Invisibility Potion",quality=3,req=10,sell=1}
-t[264058]={name="Craftsman's Writ: Lesser Stoneshield Potion",quality=3,req=10,sell=1}
-t[264059]={name="Craftsman's Writ: Nature Protection Potion",quality=3,req=10,sell=1}
-t[264060]={name="Craftsman's Writ: Catseye Draught",quality=3,req=10,sell=1}
-t[264061]={name="Craftsman's Writ: Great Rage Potion",quality=3,req=10,sell=1}
-t[264062]={name="Craftsman's Writ: Mana Potion",quality=3,req=10,sell=1}
-t[264063]={name="Craftsman's Writ: Fire Protection Potion",quality=3,req=10,sell=1}
-t[264064]={name="Craftsman's Writ: Shadow Oil",quality=3,req=10,sell=1}
-t[264065]={name="Craftsman's Writ: Goblin Rocket Fuel",quality=3,req=10,sell=1}
-t[264066]={name="Craftsman's Writ: Elixir of Agility",quality=3,req=10,sell=1}
-t[264067]={name="Craftsman's Writ: Wildvine Potion",quality=3,req=10,sell=1}
-t[264068]={name="Craftsman's Writ: Steel Plate Helm",quality=3,req=10,sell=1}
-t[264069]={name="Craftsman's Writ: Inlaid Mithril Cylinder",quality=3,req=10,sell=1}
-t[264070]={name="Craftsman's Writ: Steel Weapon Chain",quality=3,req=10,sell=1}
-t[264071]={name="Craftsman's Writ: Ornate Mithril Shoulders",quality=3,req=10,sell=1}
-t[264072]={name="Craftsman's Writ: Blue Glittering Axe",quality=3,req=10,sell=1}
-t[264073]={name="Craftsman's Writ: Moonsteel Broadsword",quality=3,req=10,sell=1}
-t[264074]={name="Craftsman's Writ: Golden Scale Coif",quality=3,req=10,sell=1}
-t[264075]={name="Craftsman's Writ: Solid Sharpening Stone",quality=3,req=10,sell=1}
-t[264076]={name="Craftsman's Writ: Wicked Mithril Blade",quality=3,req=10,sell=1}
-t[264077]={name="Craftsman's Writ: Truesilver Rod",quality=3,req=10,sell=1}
-t[264078]={name="Craftsman's Writ: Golden Scale Gauntlets",quality=3,req=10,sell=1}
-t[264079]={name="Craftsman's Writ: Heavy Mithril Axe",quality=3,req=10,sell=1}
-t[264080]={name="Craftsman's Writ: Mechanical Dragonling",quality=3,req=10,sell=1}
-t[264081]={name="Craftsman's Writ: Advanced Target Dummy",quality=3,req=10,sell=1}
-t[264082]={name="Craftsman's Writ: Craftsman's Monocle",quality=3,req=10,sell=1}
-t[264083]={name="Craftsman's Writ: Goblin Land Mine",quality=3,req=10,sell=1}
-t[264084]={name="Craftsman's Writ: Catseye Ultra Goggles",quality=3,req=10,sell=1}
-t[264085]={name="Craftsman's Writ: Unstable Trigger",quality=3,req=10,sell=1}
-t[264086]={name="Craftsman's Writ: Flash Bomb",quality=3,req=10,sell=1}
-t[264087]={name="Craftsman's Writ: Fire Goggles",quality=3,req=10,sell=1}
-t[264088]={name="Craftsman's Writ: Mithril Frag Bomb",quality=3,req=10,sell=1}
-t[264089]={name="Craftsman's Writ: Gyromatic Micro-Adjuster",quality=3,req=10,sell=1}
-t[264090]={name="Craftsman's Writ: Mechanical Repair Kit",quality=3,req=10,sell=1}
-t[264091]={name="Craftsman's Writ: Dark Iron Bomb",quality=3,req=10,sell=1}
-t[264092]={name="Craftsman's Writ: Comfortable Leather Hat",quality=3,req=10,sell=1}
-t[264093]={name="Craftsman's Writ: Guardian Cloak",quality=3,req=10,sell=1}
-t[264094]={name="Craftsman's Writ: Dusky Bracers",quality=3,req=10,sell=1}
-t[264095]={name="Craftsman's Writ: Wild Leather Helmet",quality=3,req=10,sell=1}
-t[264096]={name="Craftsman's Writ: Wild Leather Shoulders",quality=3,req=10,sell=1}
-t[264097]={name="Craftsman's Writ: Quickdraw Quiver",quality=3,req=10,sell=1}
-t[264098]={name="Craftsman's Writ: Swift Boots",quality=3,req=10,sell=1}
-t[264099]={name="Craftsman's Writ: Nightscape Shoulders",quality=3,req=10,sell=1}
-t[264100]={name="Craftsman's Writ: Big Voodoo Mask",quality=3,req=10,sell=1}
-t[264101]={name="Craftsman's Writ: Big Voodoo Robe",quality=3,req=10,sell=1}
-t[264102]={name="Craftsman's Writ: Turtle Scale Breastplate",quality=3,req=10,sell=1}
-t[264103]={name="Craftsman's Writ: Thick Leather Ammo Pouch",quality=3,req=10,sell=1}
-t[264104]={name="Craftsman's Writ: Mageweave Bag",quality=3,req=10,sell=1}
-t[264105]={name="Craftsman's Writ: Shadoweave Gloves",quality=3,req=10,sell=1}
-t[264106]={name="Craftsman's Writ: Crimson Silk Robe",quality=3,req=10,sell=1}
-t[264107]={name="Craftsman's Writ: Shadoweave Robe",quality=3,req=10,sell=1}
-t[264108]={name="Craftsman's Writ: Enchanted Mageweave Pouch",quality=3,req=10,sell=1}
-t[264109]={name="Craftsman's Writ: Star Belt",quality=3,req=10,sell=1}
-t[264110]={name="Craftsman's Writ: Black Mageweave Vest",quality=3,req=10,sell=1}
-t[264111]={name="Craftsman's Writ: Red Mageweave Pants",quality=3,req=10,sell=1}
-t[264112]={name="Craftsman's Writ: Orange Martial Shirt",quality=3,req=10,sell=1}
-t[264113]={name="Craftsman's Writ: White Bandit Mask",quality=3,req=10,sell=1}
-t[264114]={name="Craftsman's Writ: Cindercloth Robe",quality=3,req=10,sell=1}
-t[264115]={name="Craftsman's Writ: Earthen Silk Belt",quality=3,req=10,sell=1}
-t[264116]={name="Craftsman's Writ: Potion of Demonslaying",quality=3,req=10,sell=1}
-t[264117]={name="Craftsman's Writ: Dreamless Sleep Potion",quality=3,req=10,sell=1}
-t[264118]={name="Craftsman's Writ: Greater Fire Protection Potion",quality=3,req=10,sell=1}
-t[264119]={name="Craftsman's Writ: Draught of Detect Demon",quality=3,req=10,sell=1}
-t[264120]={name="Craftsman's Writ: Gift of Arthas",quality=3,req=10,sell=1}
-t[264121]={name="Craftsman's Writ: Flask of Chromatic Resistance",quality=3,req=10,sell=1}
-t[264122]={name="Craftsman's Writ: Limited Invulnerability Potion",quality=3,req=10,sell=1}
-t[264123]={name="Craftsman's Writ: Major Rejuvenation Potion",quality=3,req=10,sell=1}
-t[264124]={name="Craftsman's Writ: Distilled Firewater",quality=3,req=10,sell=1}
-t[264125]={name="Craftsman's Writ: Radiant Circlet",quality=3,req=10,sell=1}
-t[264126]={name="Craftsman's Writ: Radiant Belt",quality=3,req=10,sell=1}
-t[264127]={name="Craftsman's Writ: Orcish War Leggings",quality=3,req=10,sell=1}
-t[264128]={name="Craftsman's Writ: Mithril Spurs",quality=3,req=10,sell=1}
-t[264129]={name="Craftsman's Writ: Imperial Plate Chest",quality=3,req=10,sell=1}
-t[264130]={name="Craftsman's Writ: Darkrune Gauntlets",quality=3,req=10,sell=1}
-t[264131]={name="Craftsman's Writ: Huge Thorium Battleaxe",quality=3,req=10,sell=1}
-t[264132]={name="Craftsman's Writ: Arcanite Skeleton Key",quality=3,req=10,sell=1}
-t[264133]={name="Craftsman's Writ: Ebon Shiv",quality=3,req=10,sell=1}
-t[264134]={name="Craftsman's Writ: Masterwork Target Dummy",quality=3,req=10,sell=1}
-t[264135]={name="Craftsman's Writ: Green Lens",quality=3,req=10,sell=1}
-t[264136]={name="Craftsman's Writ: Lifelike Mechanical Toad",quality=3,req=10,sell=1}
-t[264137]={name="Craftsman's Writ: Gnomish Alarm-O-Bot",quality=3,req=10,sell=1}
-t[264138]={name="Craftsman's Writ: Goblin Jumper Cables XL",quality=3,req=10,sell=1}
-t[264139]={name="Craftsman's Writ: Field Repair Bot 74A",quality=3,req=10,sell=1}
-t[264140]={name="Craftsman's Writ: Truesilver Transformer",quality=3,req=10,sell=1}
-t[264141]={name="Craftsman's Writ: Sniper Scope",quality=3,req=10,sell=1}
-t[264142]={name="Craftsman's Writ: Tranquil Mechanical Yeti",quality=3,req=10,sell=1}
-t[264143]={name="Craftsman's Writ: Wicked Leather Pants",quality=3,req=10,sell=1}
-t[264144]={name="Craftsman's Writ: Gordok Ogre Suit",quality=3,req=10,sell=1}
-t[264145]={name="Craftsman's Writ: Volcanic Breastplate",quality=3,req=10,sell=1}
-t[264146]={name="Craftsman's Writ: Runic Leather Headband",quality=3,req=10,sell=1}
-t[264147]={name="Craftsman's Writ: Wicked Leather Bracers",quality=3,req=10,sell=1}
-t[264148]={name="Craftsman's Writ: Chimeric Vest",quality=3,req=10,sell=1}
-t[264149]={name="Craftsman's Writ: Heavy Scorpid Helm",quality=3,req=10,sell=1}
-t[264150]={name="Craftsman's Writ: Runic Leather Bracers",quality=3,req=10,sell=1}
-t[264151]={name="Craftsman's Writ: Frostsaber Boots",quality=3,req=10,sell=1}
-t[264152]={name="Craftsman's Writ: Wizardweave Turban",quality=3,req=10,sell=1}
-t[264153]={name="Craftsman's Writ: Runecloth Bag",quality=3,req=10,sell=1}
-t[264154]={name="Craftsman's Writ: Runecloth Boots",quality=3,req=10,sell=1}
-t[264155]={name="Craftsman's Writ: Tuxedo Jacket",quality=3,req=10,sell=1}
-t[264156]={name="Craftsman's Writ: Felcloth Boots",quality=3,req=10,sell=1}
-t[264157]={name="Craftsman's Writ: Cenarion Herb Bag",quality=3,req=10,sell=1}
-t[264158]={name="Craftsman's Writ: Shadoweave Mask",quality=3,req=10,sell=1}
-t[264159]={name="Craftsman's Writ: Ghostweave Vest",quality=3,req=10,sell=1}
-t[264160]={name="Craftsman's Writ: Soul Pouch",quality=3,req=10,sell=1}
+t[264056]={name="Craftsman's Writ: Frost Protection Potion",quality=3,req=20,sell=1}
+t[264057]={name="Craftsman's Writ: Lesser Invisibility Potion",quality=3,req=20,sell=1}
+t[264058]={name="Craftsman's Writ: Lesser Stoneshield Potion",quality=3,req=20,sell=1}
+t[264059]={name="Craftsman's Writ: Nature Protection Potion",quality=3,req=20,sell=1}
+t[264060]={name="Craftsman's Writ: Catseye Draught",quality=3,req=20,sell=1}
+t[264061]={name="Craftsman's Writ: Great Rage Potion",quality=3,req=20,sell=1}
+t[264062]={name="Craftsman's Writ: Mana Potion",quality=3,req=20,sell=1}
+t[264063]={name="Craftsman's Writ: Fire Protection Potion",quality=3,req=20,sell=1}
+t[264064]={name="Craftsman's Writ: Shadow Oil",quality=3,req=20,sell=1}
+t[264065]={name="Craftsman's Writ: Goblin Rocket Fuel",quality=3,req=20,sell=1}
+t[264066]={name="Craftsman's Writ: Elixir of Agility",quality=3,req=20,sell=1}
+t[264067]={name="Craftsman's Writ: Wildvine Potion",quality=3,req=20,sell=1}
+t[264068]={name="Craftsman's Writ: Steel Plate Helm",quality=3,req=20,sell=1}
+t[264069]={name="Craftsman's Writ: Inlaid Mithril Cylinder",quality=3,req=20,sell=1}
+t[264070]={name="Craftsman's Writ: Steel Weapon Chain",quality=3,req=20,sell=1}
+t[264071]={name="Craftsman's Writ: Ornate Mithril Shoulders",quality=3,req=20,sell=1}
+t[264072]={name="Craftsman's Writ: Blue Glittering Axe",quality=3,req=20,sell=1}
+t[264073]={name="Craftsman's Writ: Moonsteel Broadsword",quality=3,req=20,sell=1}
+t[264074]={name="Craftsman's Writ: Golden Scale Coif",quality=3,req=20,sell=1}
+t[264075]={name="Craftsman's Writ: Solid Sharpening Stone",quality=3,req=20,sell=1}
+t[264076]={name="Craftsman's Writ: Wicked Mithril Blade",quality=3,req=20,sell=1}
+t[264077]={name="Craftsman's Writ: Truesilver Rod",quality=3,req=20,sell=1}
+t[264078]={name="Craftsman's Writ: Golden Scale Gauntlets",quality=3,req=20,sell=1}
+t[264079]={name="Craftsman's Writ: Heavy Mithril Axe",quality=3,req=20,sell=1}
+t[264080]={name="Craftsman's Writ: Mechanical Dragonling",quality=3,req=20,sell=1}
+t[264081]={name="Craftsman's Writ: Advanced Target Dummy",quality=3,req=20,sell=1}
+t[264082]={name="Craftsman's Writ: Craftsman's Monocle",quality=3,req=20,sell=1}
+t[264083]={name="Craftsman's Writ: Goblin Land Mine",quality=3,req=20,sell=1}
+t[264084]={name="Craftsman's Writ: Catseye Ultra Goggles",quality=3,req=20,sell=1}
+t[264085]={name="Craftsman's Writ: Unstable Trigger",quality=3,req=20,sell=1}
+t[264086]={name="Craftsman's Writ: Flash Bomb",quality=3,req=20,sell=1}
+t[264087]={name="Craftsman's Writ: Fire Goggles",quality=3,req=20,sell=1}
+t[264088]={name="Craftsman's Writ: Mithril Frag Bomb",quality=3,req=20,sell=1}
+t[264089]={name="Craftsman's Writ: Gyromatic Micro-Adjuster",quality=3,req=20,sell=1}
+t[264090]={name="Craftsman's Writ: Mechanical Repair Kit",quality=3,req=20,sell=1}
+t[264091]={name="Craftsman's Writ: Dark Iron Bomb",quality=3,req=20,sell=1}
+t[264092]={name="Craftsman's Writ: Comfortable Leather Hat",quality=3,req=20,sell=1}
+t[264093]={name="Craftsman's Writ: Guardian Cloak",quality=3,req=20,sell=1}
+t[264094]={name="Craftsman's Writ: Dusky Bracers",quality=3,req=20,sell=1}
+t[264095]={name="Craftsman's Writ: Wild Leather Helmet",quality=3,req=20,sell=1}
+t[264096]={name="Craftsman's Writ: Wild Leather Shoulders",quality=3,req=20,sell=1}
+t[264097]={name="Craftsman's Writ: Quickdraw Quiver",quality=3,req=20,sell=1}
+t[264098]={name="Craftsman's Writ: Swift Boots",quality=3,req=20,sell=1}
+t[264099]={name="Craftsman's Writ: Nightscape Shoulders",quality=3,req=20,sell=1}
+t[264100]={name="Craftsman's Writ: Big Voodoo Mask",quality=3,req=20,sell=1}
+t[264101]={name="Craftsman's Writ: Big Voodoo Robe",quality=3,req=20,sell=1}
+t[264102]={name="Craftsman's Writ: Turtle Scale Breastplate",quality=3,req=20,sell=1}
+t[264103]={name="Craftsman's Writ: Thick Leather Ammo Pouch",quality=3,req=20,sell=1}
+t[264104]={name="Craftsman's Writ: Mageweave Bag",quality=3,req=20,sell=1}
+t[264105]={name="Craftsman's Writ: Shadoweave Gloves",quality=3,req=20,sell=1}
+t[264106]={name="Craftsman's Writ: Crimson Silk Robe",quality=3,req=20,sell=1}
+t[264107]={name="Craftsman's Writ: Shadoweave Robe",quality=3,req=20,sell=1}
+t[264108]={name="Craftsman's Writ: Enchanted Mageweave Pouch",quality=3,req=20,sell=1}
+t[264109]={name="Craftsman's Writ: Star Belt",quality=3,req=20,sell=1}
+t[264110]={name="Craftsman's Writ: Black Mageweave Vest",quality=3,req=20,sell=1}
+t[264111]={name="Craftsman's Writ: Red Mageweave Pants",quality=3,req=20,sell=1}
+t[264112]={name="Craftsman's Writ: Orange Martial Shirt",quality=3,req=20,sell=1}
+t[264113]={name="Craftsman's Writ: White Bandit Mask",quality=3,req=20,sell=1}
+t[264114]={name="Craftsman's Writ: Cindercloth Robe",quality=3,req=20,sell=1}
+t[264115]={name="Craftsman's Writ: Earthen Silk Belt",quality=3,req=20,sell=1}
+t[264116]={name="Craftsman's Writ: Potion of Demonslaying",quality=3,req=35,sell=1}
+t[264117]={name="Craftsman's Writ: Dreamless Sleep Potion",quality=3,req=35,sell=1}
+t[264118]={name="Craftsman's Writ: Greater Fire Protection Potion",quality=3,req=35,sell=1}
+t[264119]={name="Craftsman's Writ: Draught of Detect Demon",quality=3,req=35,sell=1}
+t[264120]={name="Craftsman's Writ: Gift of Arthas",quality=3,req=35,sell=1}
+t[264121]={name="Craftsman's Writ: Flask of Chromatic Resistance",quality=3,req=35,sell=1}
+t[264122]={name="Craftsman's Writ: Limited Invulnerability Potion",quality=3,req=35,sell=1}
+t[264123]={name="Craftsman's Writ: Major Rejuvenation Potion",quality=3,req=35,sell=1}
+t[264124]={name="Craftsman's Writ: Distilled Firewater",quality=3,req=35,sell=1}
+t[264125]={name="Craftsman's Writ: Radiant Circlet",quality=3,req=35,sell=1}
+t[264126]={name="Craftsman's Writ: Radiant Belt",quality=3,req=35,sell=1}
+t[264127]={name="Craftsman's Writ: Orcish War Leggings",quality=3,req=35,sell=1}
+t[264128]={name="Craftsman's Writ: Mithril Spurs",quality=3,req=35,sell=1}
+t[264129]={name="Craftsman's Writ: Imperial Plate Chest",quality=3,req=35,sell=1}
+t[264130]={name="Craftsman's Writ: Darkrune Gauntlets",quality=3,req=35,sell=1}
+t[264131]={name="Craftsman's Writ: Huge Thorium Battleaxe",quality=3,req=35,sell=1}
+t[264132]={name="Craftsman's Writ: Arcanite Skeleton Key",quality=3,req=35,sell=1}
+t[264133]={name="Craftsman's Writ: Ebon Shiv",quality=3,req=35,sell=1}
+t[264134]={name="Craftsman's Writ: Masterwork Target Dummy",quality=3,req=35,sell=1}
+t[264135]={name="Craftsman's Writ: Green Lens",quality=3,req=35,sell=1}
+t[264136]={name="Craftsman's Writ: Lifelike Mechanical Toad",quality=3,req=35,sell=1}
+t[264137]={name="Craftsman's Writ: Gnomish Alarm-O-Bot",quality=3,req=35,sell=1}
+t[264138]={name="Craftsman's Writ: Goblin Jumper Cables XL",quality=3,req=35,sell=1}
+t[264139]={name="Craftsman's Writ: Field Repair Bot 74A",quality=3,req=35,sell=1}
+t[264140]={name="Craftsman's Writ: Truesilver Transformer",quality=3,req=35,sell=1}
+t[264141]={name="Craftsman's Writ: Sniper Scope",quality=3,req=35,sell=1}
+t[264142]={name="Craftsman's Writ: Tranquil Mechanical Yeti",quality=3,req=35,sell=1}
+t[264143]={name="Craftsman's Writ: Wicked Leather Pants",quality=3,req=35,sell=1}
+t[264144]={name="Craftsman's Writ: Gordok Ogre Suit",quality=3,req=35,sell=1}
+t[264145]={name="Craftsman's Writ: Volcanic Breastplate",quality=3,req=35,sell=1}
+t[264146]={name="Craftsman's Writ: Runic Leather Headband",quality=3,req=35,sell=1}
+t[264147]={name="Craftsman's Writ: Wicked Leather Bracers",quality=3,req=35,sell=1}
+t[264148]={name="Craftsman's Writ: Chimeric Vest",quality=3,req=35,sell=1}
+t[264149]={name="Craftsman's Writ: Heavy Scorpid Helm",quality=3,req=35,sell=1}
+t[264150]={name="Craftsman's Writ: Runic Leather Bracers",quality=3,req=35,sell=1}
+t[264151]={name="Craftsman's Writ: Frostsaber Boots",quality=3,req=35,sell=1}
+t[264152]={name="Craftsman's Writ: Wizardweave Turban",quality=3,req=35,sell=1}
+t[264153]={name="Craftsman's Writ: Runecloth Bag",quality=3,req=35,sell=1}
+t[264154]={name="Craftsman's Writ: Runecloth Boots",quality=3,req=35,sell=1}
+t[264155]={name="Craftsman's Writ: Tuxedo Jacket",quality=3,req=35,sell=1}
+t[264156]={name="Craftsman's Writ: Felcloth Boots",quality=3,req=35,sell=1}
+t[264157]={name="Craftsman's Writ: Cenarion Herb Bag",quality=3,req=35,sell=1}
+t[264158]={name="Craftsman's Writ: Shadoweave Mask",quality=3,req=35,sell=1}
+t[264159]={name="Craftsman's Writ: Ghostweave Vest",quality=3,req=35,sell=1}
+t[264160]={name="Craftsman's Writ: Soul Pouch",quality=3,req=35,sell=1}
 t[264163]={name="Taming Rod",quality=1}
 t[264201]={name="Schematic: SAF-T Tabs",quality=1,sell=125}
 t[264202]={name="Schematic: SAF-T Dynamite",quality=1,sell=125}
@@ -22583,45 +22584,45 @@ t[264205]={name="Schematic: EZ-Thro Copper Bomb XL",quality=1,sell=650}
 t[264206]={name="Schematic: No Slip SAF-T Padding",quality=1,sell=725}
 t[264207]={name="Schematic: SAF-T Bronze Bomb",quality=1,sell=375}
 t[264208]={name="Schematic: SAF-T Jumbo Dynamite",quality=1,sell=450}
-t[264209]={name="Schematic: SAF-T Bell",quality=1,req=5,sell=875}
-t[264210]={name="Schematic: Shafety Sheep",quality=1,req=5,sell=500}
-t[264211]={name="Schematic: EZ-Thro Fireproof Fuse",quality=1,req=5,sell=950}
-t[264212]={name="Schematic: EZ-Thro Bronze Mortar",quality=1,req=5,sell=600}
-t[264213]={name="Schematic: EZ-Thro Grenade",quality=1,req=5,sell=675}
-t[264214]={name="Schematic: SAF-T Casing",quality=1,req=5,sell=800}
-t[264215]={name="Schematic: SAF-T Bomb",quality=1,req=5,sell=800}
-t[264216]={name="Schematic: Emergency Field Cloak",quality=1,req=5,sell=1125}
-t[264217]={name="Schematic: Compact Critter Carrier",quality=1,req=5,sell=1125}
-t[264218]={name="Schematic: EZ-Thro Tru-Trigger",quality=1,req=10,sell=950}
-t[264219]={name="Schematic: Tru-Trigger Frag Bomb",quality=1,req=10,sell=950}
-t[264220]={name="Schematic: SAF-T Disposable Parachute",quality=1,req=10,sell=1250}
-t[264221]={name="Schematic: Gnomish Army Knife",quality=1,req=10,sell=1250}
-t[264222]={name="Schematic: Loot-A-Rang",quality=1,req=10,sell=1375}
-t[264223]={name="Schematic: SAF-T Tube",quality=1,req=10,sell=4000}
-t[264224]={name="Schematic: SAF-T Clever Dynamite",quality=1,req=10,sell=4000}
-t[264225]={name="Schematic: EZ-Thro Shell",quality=1,req=10,sell=5000}
-t[264226]={name="Schematic: EZ-Thro Thorium Grenade",quality=1,req=10,sell=5000}
-t[264227]={name="Schematic: EZ-Thro Dark Bomb",quality=1,req=10,sell=6000}
-t[264228]={name="Schematic: EZ-Thro Mana Bomb",quality=1,req=10,sell=6000}
-t[264229]={name="Schematic: EZ-Thro Field Transporter: Gadgetzan",quality=1,req=10,sell=6000}
-t[264230]={name="Schematic: SAF-T Emergency Ripper: Everlook",quality=1,req=10,sell=6000}
-t[264231]={name="Schematic: EZ and SAF Field Transporter: Mt. Hyjal",quality=1,req=10,sell=6000}
-t[264232]={name="Schematic: Ultrasafe Rechargeable Battery",quality=1,req=10,sell=1500}
-t[264233]={name="Schematic: Dimensional Transporter: Mt. Hyjal",quality=1,req=10,sell=25000}
-t[264234]={name="Schematic: Gnomish Poultryizer",quality=1,req=10,sell=1500}
-t[264235]={name="Schematic: Ultralight Goblin Glider",quality=1,req=10,sell=1500}
-t[264236]={name="Schematic: Gnomish Weather Machine",quality=1,req=10,sell=1500}
-t[264237]={name="Schematic: Stealthman 52",quality=1,req=10,sell=1500}
-t[264238]={name="Schematic: SAF-T Nitro Boosts",quality=1,req=10,sell=6000}
-t[264239]={name="Schematic: EZ-Thro Magnetic Displacer",quality=1,req=10,sell=6000}
-t[264240]={name="Schematic: SAF-T Teleport",quality=1,req=10,sell=6000}
+t[264209]={name="Schematic: SAF-T Bell",quality=1,sell=875}
+t[264210]={name="Schematic: Shafety Sheep",quality=1,sell=500}
+t[264211]={name="Schematic: EZ-Thro Fireproof Fuse",quality=1,sell=950}
+t[264212]={name="Schematic: EZ-Thro Bronze Mortar",quality=1,sell=600}
+t[264213]={name="Schematic: EZ-Thro Grenade",quality=1,sell=675}
+t[264214]={name="Schematic: SAF-T Casing",quality=1,sell=800}
+t[264215]={name="Schematic: SAF-T Bomb",quality=1,sell=800}
+t[264216]={name="Schematic: Emergency Field Cloak",quality=1,sell=1125}
+t[264217]={name="Schematic: Compact Critter Carrier",quality=1,sell=1125}
+t[264218]={name="Schematic: EZ-Thro Tru-Trigger",quality=1,sell=950}
+t[264219]={name="Schematic: Tru-Trigger Frag Bomb",quality=1,sell=950}
+t[264220]={name="Schematic: SAF-T Disposable Parachute",quality=1,sell=1250}
+t[264221]={name="Schematic: Gnomish Army Knife",quality=1,sell=1250}
+t[264222]={name="Schematic: Loot-A-Rang",quality=1,sell=1375}
+t[264223]={name="Schematic: SAF-T Tube",quality=1,sell=4000}
+t[264224]={name="Schematic: SAF-T Clever Dynamite",quality=1,sell=4000}
+t[264225]={name="Schematic: EZ-Thro Shell",quality=1,sell=5000}
+t[264226]={name="Schematic: EZ-Thro Thorium Grenade",quality=1,sell=5000}
+t[264227]={name="Schematic: EZ-Thro Dark Bomb",quality=1,sell=6000}
+t[264228]={name="Schematic: EZ-Thro Mana Bomb",quality=1,sell=6000}
+t[264229]={name="Schematic: EZ-Thro Field Transporter: Gadgetzan",quality=1,sell=6000}
+t[264230]={name="Schematic: SAF-T Emergency Ripper: Everlook",quality=1,sell=6000}
+t[264231]={name="Schematic: EZ and SAF Field Transporter: Mt. Hyjal",quality=1,sell=6000}
+t[264232]={name="Schematic: Ultrasafe Rechargeable Battery",quality=1,sell=1500}
+t[264233]={name="Schematic: Dimensional Transporter: Mt. Hyjal",quality=1,sell=25000}
+t[264234]={name="Schematic: Gnomish Poultryizer",quality=1,sell=1500}
+t[264235]={name="Schematic: Ultralight Goblin Glider",quality=1,sell=1500}
+t[264236]={name="Schematic: Gnomish Weather Machine",quality=1,sell=1500}
+t[264237]={name="Schematic: Stealthman 52",quality=1,sell=1500}
+t[264238]={name="Schematic: SAF-T Nitro Boosts",quality=1,sell=6000}
+t[264239]={name="Schematic: EZ-Thro Magnetic Displacer",quality=1,sell=6000}
+t[264240]={name="Schematic: SAF-T Teleport",quality=1,sell=6000}
 t[264356]={name="Iceclaw Bear Pendant",quality=1}
 t[264360]={name="Diemetradon Meat",quality=1}
 t[264361]={name="Pterrordax Meat",quality=1}
 t[264501]={name="Ancient Skyborne Blade",quality=2,req=8}
 t[264671]={name="(DNT) Sylvestris' Bow",quality=0,req=1,sell=2}
 t[264693]={name="Scarlet Crusade Attack Plans",quality=1}
-t[264908]={name="Ancient Heirloom",quality=1,req=1}
+t[264908]={name="Ancient Heirloom",quality=1}
 t[265065]={name="Stolen Feed",quality=1}
 t[265066]={name="Hearty Stew",quality=1}
 t[265105]={name="Lady's Tear Moss",quality=1}
@@ -22635,10 +22636,10 @@ t[265475]={name="Commander Haalien's Severed Head",quality=1}
 t[265476]={name="Ripped Missive",quality=1,req=9}
 t[265732]={name="Unfilled Brown Waterskin",quality=1,req=1}
 t[265734]={name="Full Brown Waterskin",quality=1,req=1}
-t[265738]={name="Sootfur's Pelt",quality=1}
 end)()
 D.items = D.items or {}
 ;(function() local t = D.items
+t[265738]={name="Sootfur's Pelt",quality=1}
 t[265745]={name="Twilight Missive",quality=1}
 t[265747]={name="Unfilled Red Waterskin",quality=1,req=1}
 t[265748]={name="Full Red Waterskin",quality=1,req=1}
@@ -22656,12 +22657,34 @@ t[265838]={name="Green Skeletal Horse",quality=4,req=60}
 t[265839]={name="Dark Skeletal Horse",quality=4,req=60}
 t[265840]={name="Purple Skeletal Horse",quality=4,req=60}
 t[265932]={name="A Bloodsoaked Note",quality=1,req=35}
+t[266132]={name="Recipe: Blessed Moonwell Water",quality=5,req=1}
+t[266133]={name="Plans: Dark Iron Brazier",quality=5,req=1}
+t[266134]={name="Formula: Wisplight Lantern",quality=5,req=1}
+t[266135]={name="Schematic: Moongazer's Lens",quality=5,req=1}
+t[266136]={name="Pattern: Drums of Glory",quality=5,req=1}
+t[266137]={name="Pattern: Shroud of Stars",quality=5,req=1}
+t[266138]={name="Peculiar Fungus",quality=4,req=1}
+t[266139]={name="Incendius' Fury",quality=4,req=1}
+t[266140]={name="Scholomance Ritual Candle",quality=4,req=1}
+t[266141]={name="Radiant Power Crystal",quality=4,req=1}
+t[266142]={name="Smoldering Hide of the Beast",quality=4,req=1}
+t[266143]={name="Hexxed Cloth",quality=4,req=1}
+t[266144]={name="Blessed Moonwell Water",quality=5,req=1}
+t[266145]={name="Dark Iron Brazier",quality=5,req=1}
+t[266146]={name="Wisplight Lantern",quality=5,req=1}
+t[266147]={name="Moongazer's Lens",quality=5,req=1}
 t[266148]={name="Farmers' Mementos",quality=1}
+t[266149]={name="Drums of Glory",quality=5,req=1}
+t[266150]={name="Shroud of Stars",quality=5,req=1}
+t[266151]={name="Twisted Bough of the World Tree",quality=4,req=60}
+t[266152]={name="Bough of the World Tree",quality=4,req=60}
+t[266153]={name="Taldramir, the Whispering Wood",quality=5,req=60}
 t[266154]={name="Lumber Tree Seed",quality=1}
 t[266156]={name="Fresh Manure",quality=1}
 t[266157]={name="Jumbo Crawfish Shell",quality=1}
 t[266158]={name="Taming Rod",quality=1}
 t[266161]={name="Tree Sprouting Kit",quality=1}
+t[266217]={name="Seed of the World Tree",quality=2}
 t[266251]={name="Discarded Doll",quality=1}
 t[266252]={name="Damaged Locket",quality=1}
 t[266253]={name="Taming Rod",quality=1}
@@ -22673,6 +22696,8 @@ t[266427]={name="Field Marshal's Log",quality=1,req=36}
 t[266428]={name="Marshal Ryan's Crest",quality=1,req=35}
 t[266433]={name="Abandoned Belongings",quality=1}
 t[266434]={name="Resaan's Heirloom",quality=1}
+t[266436]={name="Undying Leaf",quality=5,req=60}
+t[266437]={name="Stray Wisp Essence",quality=5,req=60}
 t[266884]={name="Robbie's Hat",quality=1,req=1}
 t[266888]={name="Prized Lion Hide",quality=1}
 t[266889]={name="Komuk's Warmaul",quality=1,req=38}
@@ -22686,7 +22711,7 @@ t[267073]={name="Twilight Finger Bone",quality=1,req=1}
 t[267079]={name="Staff of the Mountain",quality=2}
 t[267086]={name="Eye of Mugg",quality=1}
 t[267087]={name="Head of Zarmok",quality=1}
-t[267089]={name="Krol'dok Compound Key",quality=1,req=38}
+t[267089]={name="Krol'dok Compound Key",quality=1}
 t[267090]={name="Semblance of Twilight",quality=2,req=38}
 t[267091]={name="Cultist Ear",quality=1}
 t[267104]={name="Tome of Twilight",quality=1}
@@ -22698,6 +22723,8 @@ t[267224]={name="Tuft of Bloody Fur",quality=1,req=1}
 t[267225]={name="Gnawed Horse Skull",quality=1,req=1}
 t[267234]={name="Twilight Bangle",quality=1}
 t[267244]={name="Care Package",quality=1,req=1}
+t[267246]={name="Feltouched Moonwell Water",quality=3,req=1}
+t[267247]={name="Lavaforged Crucible",quality=3,req=1}
 t[267256]={name="Field Marshal's Log",quality=0}
 t[267263]={name="Bundle of Lion Pelts",quality=1,req=1}
 t[267266]={name="Mudfin Murloc Head",quality=1}
@@ -22705,9 +22732,13 @@ t[267272]={name="Taming Rod",quality=1}
 t[267283]={name="Test Gear Bag",quality=2,sell=10000}
 t[267289]={name="Scarlet Dart Tuber",quality=1}
 t[267298]={name="Taming Rod",quality=1}
+t[267307]={name="Wisp Rituals and You",quality=2}
+t[267309]={name="Elaren's Ritual Notes",quality=1}
 t[267336]={name="Fluffy Wolf Fur",quality=1}
 t[267337]={name="Fresh Pine Needles",quality=1}
 t[267341]={name="Sweetpaw Jam",quality=1,req=55,sell=200}
+t[267359]={name="Shurome's Empty Flask",quality=1}
+t[267360]={name="Shurome's Flask of Corrupt Moonwell Water",quality=1}
 t[267361]={name="Enchanted Silver Ingot",quality=1}
 t[267362]={name="Pyrewood Blacksmith's Hammer",quality=1}
 t[267369]={name="Wolfsbane",quality=3}
@@ -22726,9 +22757,13 @@ t[268036]={name="Satchel of Mementos",quality=1,req=1}
 t[268052]={name="Barnacle Encrusted Blade",quality=1,req=1}
 t[268054]={name="A Curious Blade",quality=2,req=1}
 t[268109]={name="Musical Gustjumper",quality=1,sell=1}
+t[268189]={name="Shurome's Empty Flask",quality=2}
 t[268192]={name="Bundle of Blacksmithing Materials",quality=1}
+t[268269]={name="Igthar's Plans: Anvil",quality=1,req=1}
 t[268298]={name="Concoction of Cleansing",quality=1}
+t[268299]={name="Igthar's Farewell to Forgewright",quality=1,req=1}
 t[268312]={name="Monster - Mace1H, Basic Stone Hammer (Large)",quality=0,req=1,sell=3}
+t[268313]={name="Igthar's Mighty Anvil",quality=2,req=1}
 t[268336]={name="Improved Concoction of Cleansing",quality=1}
 t[268341]={name="Rot-Covered Harpoon",quality=1}
 t[268344]={name="Saltwater Murloc Eye",quality=1}
@@ -22743,18 +22778,25 @@ t[268421]={name="Southern Watch Gnoll Report",quality=1,req=1}
 t[268422]={name="Velvet of Kala'th's Horn",quality=1}
 t[268423]={name="Whisker of Shalla'kal",quality=1}
 t[268484]={de=true,name="Moonsilver Blade",quality=2,sell=7459}
+t[268501]={name="Moonlit Lantern",quality=2}
 t[268502]={name="Tiny Bronze Whelpling",quality=1,sell=2500}
 t[268503]={name="Tiny Azure Whelpling",quality=1,sell=2500}
 t[268505]={name="Remote Explosive Charge",quality=1,req=1}
 t[268506]={name="Lamora's Loot",quality=1,req=1}
 t[268507]={name="Broken Staff",quality=1}
+t[268515]={name="Moonlit Lantern",quality=2}
 t[268516]={name="Twilight Scouting Report",quality=1,req=1}
+t[268517]={name="Mooncandle Lantern",quality=2}
 t[268518]={name="Head of the Baron",quality=1}
 t[268520]={name="Lamora's Key",quality=1,req=1}
 t[268521]={name="Swineherd's Staff",quality=1}
-t[268535]={name="Bloodied Insignia",quality=1}
+t[268525]={name="Kaylaena's Triangulation Device",quality=2,req=1}
+t[268535]={name="Bloodied Insignia",quality=1,req=16}
 t[268536]={name="Bundle of Hay",quality=1}
+t[268538]={name="Radiant Power Crystal",quality=2,req=1}
 t[268540]={name="Bloodied Insignia",quality=1}
+t[268546]={name="Kaylaena's Teleportation Device",quality=2,req=1}
+t[268547]={name="Kaylaena's Teleportation Device",quality=2,req=1}
 t[268548]={name="Empty Powder Keg",quality=1,req=7}
 t[268549]={name="Bundle of Boar Meat",quality=1}
 t[268558]={name="Trogg's Lucky Rock",quality=1,req=7}
@@ -22766,6 +22808,12 @@ t[268580]={name="Intact Limbs",quality=1}
 t[268581]={name="Scoutmaster's Eye",quality=1}
 t[268582]={name="Corrupted Totems",quality=1}
 t[268586]={name="Trapclaw's Pincer",quality=1}
+t[268605]={name="Letter of Recommendation: Alchemy",quality=5,req=60}
+t[268606]={name="Letter of Recommendation: Blacksmithing",quality=5,req=60}
+t[268607]={name="Letter of Recommendation: Enchanting",quality=5,req=60}
+t[268608]={name="Letter of Recommendation: Engineering",quality=5,req=60}
+t[268609]={name="Letter of Recommendation: Leatherworking",quality=5,req=60}
+t[268610]={name="Letter of Recommendation: Tailoring",quality=5,req=60}
 t[268632]={name="Beast Entrails",quality=1}
 t[268633]={name="Sea Monster's Head",quality=1}
 t[268646]={name="Amberhall's Soulstone",quality=1}
@@ -22786,8 +22834,12 @@ t[268815]={name="Bone Fragments",quality=0,sell=15}
 t[268816]={name="Surplus Crops",quality=1,req=1}
 t[268824]={name="The Friz Special",quality=1}
 t[268825]={name="Bottle of Whispers",quality=1,req=38}
+t[268828]={name="Grubbub's Grub",quality=2}
 t[268829]={name="Chef's Hat",quality=0,req=1}
+t[268870]={name="The Beast's Hide",quality=4}
+t[268872]={name="Bundle of Steppe Lumber",quality=1}
 t[268873]={de=true,name="Defender of the Barkskin",quality=4,req=55,sell=29415}
+t[268874]={name="Crate of Drums",quality=2}
 t[268879]={name="Uber Diablo Stone",quality=1}
 t[268880]={name="\"Secret\" Bait",quality=1}
 t[268881]={name="Perishable Minor Healing Potion",quality=1,req=1}
@@ -22795,7 +22847,16 @@ t[268882]={name="Perishable Lesser Healing Potion",quality=1,req=3}
 t[268883]={name="Perishable Healing Potion",quality=1,req=12}
 t[268912]={name="Expiring Crab Cake",quality=1,req=5}
 t[268913]={name="Expiring Crocolisk Steak",quality=1,req=5}
+t[268927]={name="Collie's Scraps",quality=1,req=1}
+t[268928]={name="Crystal Detonation Device",quality=1,req=1}
 t[268967]={name="Token of the Wild King",quality=1}
+t[268980]={name="Geenia's Enchanted Sewing Needle",quality=2,req=1}
+t[268984]={name="Spool of Moonthread",quality=2,req=1}
+t[268985]={name="Linen Moonthread",quality=1,req=1}
+t[268986]={name="Woolen Moonthread",quality=1,req=1}
+t[268987]={name="Silk Moonthread",quality=1,req=1}
+t[268988]={name="Mageweave Moonthread",quality=1,req=1}
+t[268989]={name="Runecloth Moonthread",quality=1,req=1}
 t[268990]={name="Pristine Fel-Slime Crystal",quality=1}
 t[268997]={name="Wormwing Pinfeather",quality=1}
 t[268998]={name="Omnuron's Spear",quality=1}
@@ -22816,6 +22877,7 @@ t[269501]={de=true,name="Elven Chain Wristguards",quality=2,req=55,sell=12212}
 t[269502]={de=true,name="Dwarven Plate",quality=2,req=53,sell=22519}
 t[269503]={de=true,name="Poacher Boots",quality=2,req=56,sell=5979}
 t[269504]={name="Smoking Satchel",quality=1,sell=5000}
+t[269615]={name="Mooncandle Lantern",quality=2}
 t[269671]={name="Swift Empyrean Galestrider",quality=4,req=60}
 t[269673]={name="Swift Regal Galestrider",quality=4,req=60}
 t[269678]={name="Swift Stormy Galestrider",quality=4,req=60}
@@ -22840,7 +22902,7 @@ t[269777]={name="Quicklatch Sparker",quality=1,req=1}
 t[269810]={name="Scrapper's Salvage",quality=1}
 t[269830]={name="Snowy Wolf Pup",quality=1,sell=1500}
 t[269900]={name="Centaur Banner Deployment Device",quality=2,req=1,sell=500}
-t[269901]={name="Schematic: Centaur Banner Deployment Device",quality=2,req=5,sell=600}
+t[269901]={name="Schematic: Centaur Banner Deployment Device",quality=2,sell=600}
 t[269902]={name="Hoof-Shaped Foot Pedal",quality=1,req=1,sell=100}
 t[269903]={name="Schematic: Hoof-Shaped Foot Pedal",quality=2,sell=600}
 t[269920]={name="Hyjal Owl Egg",quality=1}
@@ -22865,7 +22927,7 @@ t[270013]={de=true,name="Miner's Workboots",quality=2,sell=547}
 t[270014]={de=true,name="Deerhide Pants",quality=2,sell=982}
 t[270015]={name="Bravo's Armbands",quality=2}
 t[270016]={name="Dreamer's Leggings",quality=2}
-t[270017]={name="Hunting Satchel",quality=2,req=15,sell=500}
+t[270017]={name="Hunting Satchel",quality=2,sell=500}
 t[270018]={name="Hammerbone",quality=3}
 t[270019]={de=true,name="Loch Walkers",quality=2,sell=731}
 t[270020]={de=true,name="Gnollhide Pants",quality=2,sell=1146}
@@ -22971,20 +23033,20 @@ t[270151]={name="Benedict's Orders",quality=1}
 t[270180]={name="Horrible Rootcore",quality=1}
 t[270181]={name="[DNT] REUSE",quality=1}
 t[270225]={de=true,name="Jewel of the Guard Captain",quality=2,sell=16283}
-t[270226]={de=true,name="Golden Banana",quality=2,req=45,sell=16283}
+t[270226]={de=true,name="Golden Banana",quality=2,sell=16283}
 t[270227]={name="Ephemeral Choker",req=13}
 t[270228]={name="Golemheart Stave",quality=3,req=13}
 t[270229]={name="Treads of the Protector Golem",quality=3,req=13}
 t[270230]={name="Kindlegem Girdle",quality=3,req=13}
 t[270231]={name="Flamefist Grips",quality=3,req=13}
 t[270256]={name="Durgen's Crescent Axe",quality=3,req=13}
-t[270257]={name="Captain Sander's Locker",quality=2,req=10}
+t[270257]={name="Captain Sander's Locker",quality=2}
 t[270260]={name="Direhammer Leggings",quality=3,req=13}
 t[270261]={name="Robes of the Disgraced Thane",quality=3,req=13}
 t[270270]={de=true,name="Scale of the Tidebender",quality=2,sell=6202}
-t[270275]={de=true,name="Cleansed Vilebranch Medallion",quality=2,req=40,sell=16283}
+t[270275]={de=true,name="Cleansed Vilebranch Medallion",quality=2,sell=16283}
 t[270276]={de=true,name="Cleansed Vilebranch Icon",quality=2,sell=16283}
-t[270298]={name="Unholy Icon",quality=1,req=6}
+t[270298]={name="Unholy Icon",quality=1}
 t[270301]={name="Ve'han's Research Notes",req=1}
 t[270302]={name="Chakuyak's Pelt",quality=1,req=1}
 t[270303]={name="Monster - Trident, Naga (Brass)",quality=0,sell=2}
@@ -22994,8 +23056,8 @@ t[270308]={name="The First Tablet of I'lalai",quality=1}
 t[270309]={name="The Second Tablet of I'lalai",quality=1}
 t[270310]={name="The Third Tablet of I'lalai",quality=1}
 t[270311]={name="The Fourth Tablet of I'lalai",quality=1}
-t[270312]={name="Translated Tale of I'lalai",quality=1,req=30}
-t[270313]={name="Tale of I'lalai in Zandali",quality=1,req=30}
+t[270312]={name="Translated Tale of I'lalai",quality=1}
+t[270313]={name="Tale of I'lalai in Zandali",quality=1}
 t[270332]={name="Fredd's Head",quality=1}
 t[270333]={name="Voodoo-Infused Artifact",quality=1}
 t[270334]={name="Sweat-Stained Shirt",quality=1,sell=5500}
@@ -23061,7 +23123,7 @@ t[271620]={name="Foreman's Crate",quality=1}
 t[271621]={name="Alchemy Certification",quality=2,req=1}
 t[271622]={name="Blacksmithing Certification",quality=2,req=1}
 t[271624]={name="Enchanting Certification",quality=2,req=1}
-t[271625]={name="Engineering Certification",quality=2,req=10}
+t[271625]={name="Engineering Certification",quality=2,req=1}
 t[271626]={name="Leatherworking Certification",quality=2,req=1}
 t[271627]={name="Tailoring Certification",quality=2,req=1}
 t[271629]={name="Wood Bundle",quality=1}
@@ -23077,6 +23139,9 @@ t[271655]={name="Thendal Apprentice's Shirt",quality=1,sell=1}
 t[271657]={name="Fresh Chum",quality=1}
 t[271658]={name="Thendal Apprentice's Pants",quality=0,req=1,sell=1}
 t[271659]={name="Thendal Apprentice's Boots",quality=1,sell=1}
+end)()
+D.items = D.items or {}
+;(function() local t = D.items
 t[271661]={name="Thendal Novice's Boots",quality=1,sell=1}
 t[271662]={name="Thendal Novice's Pants",quality=0,req=1,sell=1}
 t[271663]={name="Thendal Novice's Shirt",quality=1,sell=1}
@@ -23119,7 +23184,7 @@ t[271740]={de=true,name="Knife-Polishing Rag",quality=2,sell=1216}
 t[271742]={name="Shen'dorei Peacekeeper's Vest",quality=1,req=1}
 t[271743]={name="Shen'dorei Peacekeeper's Pauldrons",quality=1,req=1}
 t[271744]={name="Ensemble: Shen'dorei Peacekeeper's Garb",quality=1,req=1}
-t[271745]={name="Bloody Map",quality=1,req=24}
+t[271745]={name="Bloody Map",quality=1}
 t[271746]={name="Shen'dorei Skyseer's Belt",quality=1,req=1}
 t[271747]={name="Shen'dorei Skyseer's Boots",quality=1,req=1}
 t[271748]={name="Shen'dorei Skyseer's Cloak",quality=1,req=1}
@@ -23139,9 +23204,6 @@ t[271761]={name="Al'Aketh Zealot's Helm",quality=1,req=1}
 t[271762]={name="Al'Aketh Zealot's Leggings",quality=1,req=1}
 t[271763]={name="Al'Aketh Zealot's Vest",quality=1,req=1}
 t[271764]={name="Al'Aketh Zealot's Pauldrons",quality=1,req=1}
-end)()
-D.items = D.items or {}
-;(function() local t = D.items
 t[271765]={name="Ensemble: Al'Aketh Zealot's Garb",quality=1,req=1}
 t[271766]={de=true,name="Heavehammer",quality=3,sell=3103}
 t[271767]={de=true,name="Healer's Staff",quality=3,sell=16}
@@ -23153,6 +23215,8 @@ t[271776]={name="Glade Viper Venom",quality=1}
 t[271777]={name="Gnawed Skull",quality=1}
 t[271778]={name="Intact Tallstrider Beak",quality=1}
 t[271779]={name="Tallstrider Call",quality=1,req=1}
+t[271789]={name="Nordrassil's Hope",quality=5,req=1}
+t[271790]={name="Nordrassil's Hope",quality=5,req=1}
 t[271793]={name="Plains Buzzard Feather",quality=1}
 t[271794]={de=true,name="Centaur Spear",quality=2,req=35,sell=12329}
 t[271795]={de=true,name="Wanderer's Broadsword",quality=2,req=35,sell=12373}
@@ -23189,8 +23253,8 @@ t[271894]={name="Fiery Crystal",quality=1}
 t[271898]={name="Charged Crystal",quality=1}
 t[271902]={name="Noxious Crystal",quality=1}
 t[271903]={de=true,name="Enriched Seal",quality=3,req=48,sell=23691}
-t[271904]={de=true,name="Volunteer's Lucky Seal",quality=3,req=28,sell=13921}
-t[271905]={de=true,name="Enriched Seal",quality=3,req=28,sell=6908}
+t[271904]={de=true,name="Volunteer's Lucky Seal",quality=3,req=33,sell=13921}
+t[271905]={de=true,name="Enriched Seal",quality=3,req=33,sell=6908}
 t[271906]={de=true,name="Volunteer's Lucky Seal",quality=3,req=48,sell=2984}
 t[271907]={name="Expeditionary's Cape",quality=3,req=58}
 t[271908]={de=true,name="Theramore Signet",quality=3,req=58,sell=24115}
@@ -23243,7 +23307,7 @@ t[271965]={name="Jewelcrafting Chisel",quality=0,req=1,sell=2}
 t[271972]={name="Partially Digested Journal Page",quality=1}
 t[271992]={name="Phantasmal Blade",quality=2,req=1}
 t[271993]={name="Monster Weapon",quality=0,req=1}
-t[271994]={name="Undermine Satchel",quality=1,req=60}
+t[271994]={name="Undermine Satchel",quality=1}
 t[272000]={name="Golden Statue",quality=3,sell=3000000}
 t[272001]={de=true,name="Gold Ring",quality=2,sell=1000000}
 t[272004]={name="Marsh Gas Vial",quality=1}
@@ -23269,7 +23333,7 @@ t[272055]={name="Darkspear Islands Enriched Ration",quality=1,req=45,sell=100}
 t[272056]={name="Darkspear Islands Silk Bandage",quality=1,req=25,sell=50}
 t[272057]={name="Darkspear Islands Mageweave Bandage",quality=1,req=35,sell=75}
 t[272058]={name="Darkspear Islands Runecloth Bandage",quality=1,req=45,sell=100}
-t[272059]={de=true,name="Darkspear Voodoo Seal",quality=3,req=28,sell=23691}
+t[272059]={de=true,name="Darkspear Voodoo Seal",quality=3,req=33,sell=23691}
 t[272060]={de=true,name="Relentless Raider's Seal",quality=3,req=48,sell=13921}
 t[272061]={de=true,name="Darkspear Voodoo Seal",quality=3,req=48,sell=6908}
 t[272062]={de=true,name="Relentless Raider's Seal",quality=3,req=33,sell=2984}
@@ -23319,7 +23383,7 @@ t[272105]={de=true,name="Darkspear Pauldrons",quality=4,req=60,sell=23843}
 t[272106]={name="Darkspear Epaulets",quality=4,req=60}
 t[272107]={name="Darkspear Mantle",quality=4,req=60}
 t[272108]={name="Darkspear Spaulders",quality=4,req=60}
-t[272124]={name="Translated Tale of I'lalai",quality=1,req=30}
+t[272124]={name="Translated Tale of I'lalai",quality=1}
 t[272126]={name="Makeshift Bandages",quality=1,req=1}
 t[272127]={name="Drinking Water Sample",quality=1}
 t[272151]={name="Damaged Undermine Supply Crate",quality=2}
@@ -23386,7 +23450,7 @@ t[272437]={de=true,name="Adaptive Combat Assistant",quality=3,req=60,sell=16250}
 t[272438]={de=true,name="Weakness Analyzer",quality=3,req=60,sell=16250}
 t[272439]={de=true,name="Serenity Field",quality=3,req=60,sell=16250}
 t[272440]={de=true,name="Defender's Grip Stabilizer",quality=3,req=60,sell=16250}
-t[272448]={name="Purified Kor Gem",quality=1,req=20}
+t[272448]={name="Purified Kor Gem",quality=1}
 t[272449]={name="Scout's Tabard",quality=1,sell=2500}
 t[272450]={name="Stone Guard's Herald",quality=1,sell=10000}
 t[272451]={de=true,name="Sergeant's Cloak",quality=3,req=45,sell=4285}
@@ -23578,6 +23642,9 @@ t[272702]={de=true,name="Premier Silk Cuffs",quality=3,req=55}
 t[272703]={de=true,name="Premier Silk Gloves",quality=3,req=55}
 t[272704]={de=true,name="Premier Leather Boots",quality=3,req=55}
 t[272705]={de=true,name="Premier Beasthide Footwraps",quality=3,req=55}
+end)()
+D.items = D.items or {}
+;(function() local t = D.items
 t[272706]={de=true,name="Premier Leather Bracers",quality=3,req=55}
 t[272707]={de=true,name="Premier Beasthide Armsplints",quality=3,req=55}
 t[272708]={de=true,name="Premier Leather Gauntlets",quality=3,req=55}
@@ -23642,9 +23709,6 @@ t[272767]={de=true,name="Premier Knight-Captain's Leather Cinch",quality=4,req=6
 t[272768]={de=true,name="Premier Knight-Champion's Beasthide Boots",quality=4,req=60}
 t[272769]={de=true,name="Premier Knight-Captain's Leather Armsplints",quality=4,req=60}
 t[272770]={de=true,name="Premier Knight-Captain's Chainmail Bracers",quality=4,req=60}
-end)()
-D.items = D.items or {}
-;(function() local t = D.items
 t[272771]={de=true,name="Premier Knight-Champion's Chainmail Boots",quality=4,req=60}
 t[272772]={de=true,name="Premier Lieutenant Commander's Chainmail Grips",quality=4,req=60}
 t[272773]={de=true,name="Premier Knight-Captain's Chainmail Girdle",quality=4,req=60}
@@ -23799,7 +23863,7 @@ t[273112]={name="Blueprint: Alchemy Laboratory",quality=2,sell=120000}
 t[273113]={name="Blueprint: Master Forge",quality=2,sell=120000}
 t[273115]={name="Blueprint: Iron Oven",quality=2,sell=120000}
 t[273116]={name="Blueprint: Arcane Forge",quality=2,sell=120000}
-t[273117]={name="Blueprint: Anarchist's Workbench",quality=2,req=10,sell=120000}
+t[273117]={name="Blueprint: Anarchist's Workbench",quality=2,sell=120000}
 t[273118]={name="Blueprint: Plague Doctor's Laboratory",quality=2,sell=120000}
 t[273119]={name="Blueprint: Fishing Hut",quality=2,sell=120000}
 t[273120]={name="Blueprint: Seed Hybridizer",quality=2,sell=120000}
@@ -24081,6 +24145,9 @@ t[273576]={name="Enchant Weapon - Mighty Spirit",quality=1,req=1}
 t[273577]={name="Enchant Weapon - Mighty Intellect",quality=1,req=1}
 t[273578]={name="Enchant Gloves - Threat",quality=1,req=1}
 t[273579]={name="Enchant Gloves - Shadow Power",quality=1,req=1}
+end)()
+D.items = D.items or {}
+;(function() local t = D.items
 t[273580]={name="Enchant Gloves - Frost Power",quality=1,req=1}
 t[273581]={name="Enchant Gloves - Fire Power",quality=1,req=1}
 t[273582]={name="Enchant Gloves - Healing Power",quality=1,req=1}
@@ -24145,9 +24212,6 @@ t[273646]={name="Half-Eaten Boots",quality=3,req=22}
 t[273647]={name="Worgpelt Leggings",quality=3,req=21}
 t[273654]={de=true,name="Crystal Thread Cloak",quality=2,sell=1322}
 t[273658]={name="Bloody Parchment",quality=1,req=23}
-end)()
-D.items = D.items or {}
-;(function() local t = D.items
 t[273659]={name="Bloody Parchment",quality=1,req=1}
 t[273771]={name="Sentinel's Sight",quality=1}
 t[273772]={name="Blackthorne Intelligence",quality=1}
@@ -24342,7 +24406,7 @@ t[274028]={name="Blood Red Bandana",quality=1}
 t[274029]={name="Ornate Shackle Key",quality=1}
 t[274030]={name="Malleable Essence of Nature",quality=4,req=1}
 t[274035]={de=true,name="Staghide Drape",quality=2,sell=11142}
-t[274041]={name="Document Box",quality=1,req=48,sell=250000}
+t[274041]={name="Document Box",quality=1,sell=250000}
 t[274042]={name="Skullduggery Belt",quality=3,req=29}
 t[274043]={name="Irradiated Shield",quality=3,req=29}
 t[274044]={name="Twisted Fire Totem",quality=1}
@@ -24480,8 +24544,8 @@ t[274385]={name="Abomination Chain",req=37}
 t[274386]={de=true,name="Toy Soldier",quality=2,sell=15303}
 t[274387]={name="Swiftfeather Arrow",quality=4,req=60}
 t[274388]={name="Swiftstrike Shot",quality=4,req=60}
-t[274389]={name="Schematic: Swiftfeather Arrow",quality=4,req=10}
-t[274390]={name="Schematic: Swiftstrike Shot",quality=4,req=10}
+t[274389]={name="Schematic: Swiftfeather Arrow",quality=4,req=1}
+t[274390]={name="Schematic: Swiftstrike Shot",quality=4,req=1}
 t[274391]={name="Formula: Enchant Off Hand - Superior Intellect",quality=3,req=1,sell=1250}
 t[274392]={name="Formula: Enchant Off Hand - Excellent Spirit",quality=3,req=1,sell=1250}
 t[274393]={name="Formula: Enchant Off Hand - Wisdom",quality=3,req=1,sell=1500}
@@ -24579,11 +24643,14 @@ t[274657]={name="Hydra Leather Legs",quality=3,req=43}
 t[274658]={name="Dune Hacker",quality=3,req=42}
 t[274659]={name="Bloodsand Belt",quality=3,req=42}
 t[274660]={name="Sandarr's Shoulders",quality=3,req=42}
-t[274683]={name="QA Tabard of Weighted Dice",quality=4}
+t[274683]={name="QA Tabard of Weighted Dice",quality=4,req=1}
 t[274684]={name="Level 23 Mining Supplies",quality=3}
 t[274686]={name="Level 38 Mining Supplies",quality=3}
 t[274687]={name="Level 57 Mining Supplies",quality=3}
 t[274688]={name="Level 60 Mining Supplies",quality=3}
+end)()
+D.items = D.items or {}
+;(function() local t = D.items
 t[274689]={name="Level 23 Herbalism Supplies",quality=3}
 t[274690]={name="Level 38 Herbalism Supplies",quality=3}
 t[274691]={name="Level 57 Herbalism Supplies",quality=3}
@@ -24643,14 +24710,11 @@ t[274917]={name="Brittle Trap",quality=1,req=2}
 t[274918]={name="Warding Candle",quality=1,sell=102}
 t[274919]={de=true,name="Neophyte's Wand",quality=2,sell=8660}
 t[274920]={de=true,name="Twilight Carver",quality=2,sell=10484}
-t[274922]={name="Riverglades Marsh Gas",quality=1,req=36,sell=204}
+t[274922]={name="Riverglades Marsh Gas",quality=1,sell=204}
 t[274926]={name="Matriarch Quiver",quality=2,req=35,sell=1000}
 t[274928]={de=true,name="Curly's Chopper",quality=2,sell=11101}
 t[274929]={de=true,name="Hurley's Felling Axe",quality=2,sell=13927}
 t[274930]={name="Umber Galestrider",quality=3,req=40}
-end)()
-D.items = D.items or {}
-;(function() local t = D.items
 t[274931]={name="Fur-Lined Bracers",quality=2}
 t[274932]={name="Coyote Hide Wraps",quality=2}
 t[274933]={name="Swift Umber Galestrider",quality=4,req=60}
@@ -24715,7 +24779,7 @@ t[275036]={name="Pauldron of Order",quality=2}
 t[275040]={name="Head-Harvest Crossbow",quality=2}
 t[275041]={name="Bloodied Sash",quality=2}
 t[275042]={name="Farholde Keep Tabard",quality=1,sell=12500}
-t[275043]={de=true,name="Bloodmaster's Ring",quality=3,req=36,sell=7886}
+t[275043]={de=true,name="Bloodmaster's Ring",quality=3,sell=7886}
 t[275044]={de=true,name="Bloodsport Band",quality=3,sell=7915}
 t[275045]={de=true,name="Ogre Horn Ring",quality=3,sell=7943}
 t[275046]={de=true,name="Twilight Overlord Drape",quality=2,sell=5381}
@@ -24810,7 +24874,7 @@ t[275666]={de=true,name="Whitemane's Plateau",quality=2,sell=15330}
 t[275668]={de=true,name="Summit Drape",quality=2,sell=12318}
 t[275669]={de=true,name="Punchy's Punchers",quality=2,sell=9889}
 t[275671]={de=true,name="Field Agent Beverage",quality=2,sell=14303}
-t[275682]={name="Excitable Slime",quality=1,req=1,sell=1}
+t[275682]={name="Excitable Slime",quality=1,sell=1}
 t[275685]={de=true,name="Stormwind Intelligence Seal",quality=2,sell=15475}
 t[275688]={name="Power Recycler",quality=1}
 t[275698]={de=true,name="Yaely's Mending Tool",quality=2,sell=37714}
@@ -24921,7 +24985,7 @@ t[276203]={de=true,name="Primitive Fishing Pole",quality=3,req=40,sell=18922}
 t[276204]={de=true,name="Thrash's Trash",quality=3,req=40,sell=7597}
 t[276235]={name="Seeping Slime Essence",quality=1}
 t[276236]={name="Holstered Replica Ironforge Air Rifle",quality=3}
-t[276242]={name="Replica Dartol's Rod of Transformation",quality=1,req=18}
+t[276242]={name="Replica Dartol's Rod of Transformation",quality=1,req=1}
 t[276271]={name="Monster - Staff, Skyborne (White)",quality=0,req=1,sell=2}
 t[276272]={de=true,name="Master Angler's Fishing Hat",quality=3,req=1}
 t[276273]={de=true,name="Empty Fish Bucket",quality=3,req=1}
@@ -25016,11 +25080,11 @@ t[276887]={de=true,name="Big Bad Basher",quality=2,req=1}
 t[276888]={de=true,name="Quilboar Toothpick",quality=2,req=1}
 t[276889]={de=true,name="Thornwoven Shield",quality=2,req=1}
 t[276890]={name="Zarla's Journal",quality=1,req=1}
-t[276891]={name="Spidersilk Pouch",quality=2,req=23,sell=2500}
-t[276892]={name="Spidersilk Sack",quality=2,req=23,sell=2500}
+t[276891]={name="Spidersilk Pouch",quality=2,sell=2500}
+t[276892]={name="Spidersilk Sack",quality=2,sell=2500}
 t[276893]={name="Blackmaw Ritual Totem",quality=1,req=1}
 t[276894]={name="Ancient Gurubashi Idol",quality=1,req=1}
-t[276895]={de=true,name="Transformative Cocoon",quality=2,req=23}
+t[276895]={de=true,name="Transformative Cocoon",quality=2,req=1}
 t[276896]={name="Everlasting Silvermoon Shimmerwine",quality=3,req=1,sell=5000}
 t[276897]={de=true,name="A Lesson in Destruction",quality=3,req=1}
 t[276898]={de=true,name="Salve and Salvation",quality=3,req=1}
@@ -25087,6 +25151,9 @@ t[276979]={name="Pattern: Cloudy Gustwoven Spaulders",quality=2,sell=25000}
 t[276980]={name="Pattern: Cloudy Windraveled Cover",quality=2,sell=25000}
 t[276981]={name="Pattern: Cloudy Windraveled Drapes",quality=2,sell=25000}
 t[276982]={name="Pattern: Cloudy Stormsewn Cowl",quality=2,sell=25000}
+end)()
+D.items = D.items or {}
+;(function() local t = D.items
 t[276983]={name="Pattern: Cloudy Stormsewn Epaulets",quality=2,sell=25000}
 t[276984]={name="Plans: Azure Skyforged Helm",quality=2,sell=25000}
 t[276985]={name="Plans: Azure Skyforged Pauldrons",quality=2,sell=25000}
@@ -25151,9 +25218,6 @@ t[277043]={de=true,name="Cloudy Gustwoven Spaulders",quality=2,req=30}
 t[277044]={de=true,name="Cloudy Windraveled Cover",quality=2,req=30}
 t[277045]={de=true,name="Cloudy Windraveled Drapes",quality=2,req=30}
 t[277046]={de=true,name="Cloudy Stormsewn Cowl",quality=2,req=30}
-end)()
-D.items = D.items or {}
-;(function() local t = D.items
 t[277047]={de=true,name="Cloudy Stormsewn Epaulets",quality=2,req=30}
 t[277048]={de=true,name="Azure Skyforged Helm",quality=2,req=30}
 t[277049]={de=true,name="Azure Skyforged Pauldrons",quality=2,req=30}
@@ -25182,7 +25246,7 @@ t[277071]={name="Al'Aketh Strap",quality=2,req=4}
 t[277072]={name="Al'Aketh Pants",quality=2,req=6}
 t[277073]={name="Al'Aketh Footwraps",quality=2,req=5}
 t[277074]={name="Al'Aketh Vestments",quality=2,req=6}
-t[277075]={name="Al'aketh Cuffs",quality=2,req=4}
+t[277075]={name="Al'Aketh Cuffs",quality=2,req=4}
 t[277076]={name="Al'Aketh Handwraps",quality=2,req=5}
 t[277077]={name="Al'Aketh Cord",quality=2,req=4}
 t[277078]={name="Al'Aketh Leggings",quality=2,req=6}
@@ -25227,12 +25291,12 @@ t[277117]={name="Savage Gladiator Shoulders",quality=3,req=52}
 t[277119]={name="Gatehouse Shipment",quality=1}
 t[277128]={name="Bloodtalon Matriarch Eggs",quality=1}
 t[277129]={name="Fragment of the Firelands",quality=1}
-t[277132]={name="Harvester Override Signalcaster",quality=2,sell=200}
+t[277132]={bound=true,name="Harvester Override Signalcaster",quality=2,sell=200}
 t[277135]={name="Forgotten Loa Idol",quality=1}
 t[277136]={name="Brooch of the Wardens",quality=2}
 t[277140]={name="An'she's Radiance",quality=1}
 t[277153]={name="Intricate Filigree",quality=1,sell=20000}
-t[277154]={name="Corrupted Gemstone",quality=1}
+t[277154]={name="Corrupted Gemstone",quality=1,req=60}
 t[277158]={name="Wrapped Reading Material",quality=1}
 t[277172]={name="Corrupted Chillhowl Shard",quality=3}
 t[277174]={name="Corrupted Dreadspinner Shard",quality=3}
@@ -25246,16 +25310,16 @@ t[277196]={name="Field Accounts of Horde Razings",quality=1}
 t[277197]={name="Cycles of Morality",quality=1}
 t[277198]={name="Gatehouse Shipment",quality=1}
 t[277199]={name="Pouch of Smoldering Incense",quality=1}
-t[277200]={name="Scorched Leather Pouch",quality=1,req=1,sell=62}
+t[277200]={name="Scorched Leather Pouch",quality=1,sell=62}
 t[277202]={de=true,name="Artifact Seeker's Pendant",quality=3}
-t[277203]={de=true,name="Scholarly Pendant",quality=2,req=1}
-t[277204]={de=true,name="Erudite's Amulet",quality=2,req=1}
+t[277203]={de=true,name="Scholarly Pendant",quality=2}
+t[277204]={de=true,name="Erudite's Amulet",quality=2}
 t[277205]={de=true,name="Cloak of the Divine Storm",quality=3}
 t[277206]={de=true,name="Brilliant Cloak",quality=2}
 t[277207]={de=true,name="Well-Weathered Cloak",quality=2}
 t[277208]={de=true,name="Determined Band",quality=2}
 t[277209]={de=true,name="Ponderous Loop",quality=2}
-t[277210]={de=true,name="Pyrewood Signet Ring",quality=3,req=1}
+t[277210]={de=true,name="Pyrewood Signet Ring",quality=3}
 t[277211]={de=true,name="Dudd's Thinkin' Cap",quality=2}
 t[277212]={de=true,name="Soulwoven Epaulets",quality=2,req=40}
 t[277213]={name="Dro'zem's Tunic",quality=3,req=20}
@@ -25314,7 +25378,7 @@ t[277288]={de=true,name="Pathfinder's Clearway",quality=2,req=1}
 t[277289]={de=true,name="Traveler's Shawl",quality=2,req=1}
 t[277329]={name="Torch of Eternal Flame",quality=1}
 t[277331]={name="Handful of Complicated Parts",quality=1}
-t[277332]={name="Scuffed Shipping Crate",quality=1,req=9,sell=375}
+t[277332]={name="Scuffed Shipping Crate",quality=1,sell=375}
 t[277470]={name="Schematic: Harvester Override Signalcaster",quality=1,sell=300}
 t[277483]={name="Scroll of Frog Familiar",quality=1,req=16,sell=75}
 t[277484]={name="Scroll of Confuse Beast",quality=1,req=16,sell=37}
@@ -25383,7 +25447,7 @@ t[277972]={name="Mirrorscale's Wing",quality=1}
 t[277973]={name="Stag Lord's Bauble",quality=1}
 t[277974]={name="Twice Reordered Package",quality=1}
 t[277976]={name="Gozwin's Mechanic's Log",quality=1}
-t[277977]={name="Canvas Latchbag",quality=1,req=4,sell=62}
+t[277977]={name="Canvas Latchbag",quality=1,sell=62}
 t[277979]={de=true,name="Mauler's Mutton",quality=2,req=1}
 t[277980]={de=true,name="Ogre Bone",quality=2,req=1}
 t[277981]={de=true,name="Souvenir Ogre Tooth",quality=2,req=1}
@@ -25423,29 +25487,46 @@ t[278186]={name="Brilliantly Polished Bangle",quality=1}
 t[278191]={name="Desert Debris",quality=1}
 t[278194]={name="Crate of Radioactive Refuse",quality=1}
 t[278201]={name="Mirkweed Pods",quality=1,req=20}
+t[278204]={name="Wildkeeper's Cord"}
+t[278207]={name="Ironoak Breastplate"}
+t[278209]={name="Bandalar's Grasp"}
 t[278225]={name="Surgical Spidersilk",quality=1}
+t[278228]={name="Halberd of Regret"}
 t[278242]={name="Duskbat Wing Membrane",quality=1}
 t[278243]={name="Darkhound Hide",quality=1}
 t[278244]={name="Vile Fin Murloc Skin",quality=1}
 t[278265]={name="Nutritious Slime Sludge",quality=1,req=1,sell=1}
+t[278270]={name="Decayer's Drape"}
 t[278398]={name="Excavation Tools",quality=1}
 t[278402]={name="Unstudied Artifact",quality=1}
 t[278403]={name="Explorers' League Mining Helmet",quality=1}
 t[278404]={name="Pristine Mattock",quality=1}
 t[278423]={de=true,name="Monster - Mining Pick",quality=2,req=1,sell=2}
+t[278424]={name="Girdle of the Drowned"}
+t[278430]={name="Rothide Handguards"}
 t[278462]={name="Packaged Tonics",quality=1}
 t[278468]={de=true,name="Premier Grand Marshal's Barricade",quality=4,req=60}
 t[278469]={de=true,name="Premier High Warlord's Barricade",quality=4,req=60}
+t[278508]={name="Last Seer's Handwraps"}
+t[278513]={name="Belt of Fallen Kingdoms"}
 t[278515]={name="Mus'hale's Stolen Supplies",quality=1,req=1}
+t[278539]={name="Astral Veil"}
 t[278543]={name="Pouch of Tomb Dust",quality=1}
+t[278549]={name="Bracers of Royal Authority"}
+t[278553]={name="Prestor's Stride"}
 t[278567]={name="Stromgarde Hood",quality=2}
 t[278569]={name="Yesterday's Leftovers",quality=1,req=1,sell=1}
 t[278570]={name="Mardenholde Armbands",quality=3,req=58}
+t[278657]={name="Deepwell Armguards"}
+t[278663]={name="Cabochon-Stitched Leggings"}
+t[278667]={name="Sorrow's Reflection"}
 t[278744]={name="Mirage Mirror",quality=2,req=35}
 t[278796]={name="Condensed Elemental Fragment",quality=0,sell=3153}
 t[278797]={name="Crystallized Elemental Shard",quality=0,sell=4808}
 t[278836]={name="Head of Rend Blackhand",quality=1}
 t[278868]={name="Tremayne Family Blacksmithing Techniques",quality=1,req=36}
+t[278938]={name="Venomclasp Gauntlets"}
+t[278961]={name="Earthshaker Sabatons"}
 t[279020]={name="Unstable Potion",quality=1}
 t[279023]={name="Inert Potion",quality=0}
 t[279024]={name="Corrupted Chestguard of the Warden",req=60}
@@ -25545,8 +25626,8 @@ t[279317]={name="Pattern: Rime-encrusted Boots",quality=4,sell=125000}
 t[279318]={name="Pattern: Fel Cape",quality=4,sell=125000}
 t[279319]={name="Pattern: Cloak of Earth and Sky",quality=4,sell=125000}
 t[279320]={name="Pattern: Felblood Soul Bag",quality=4,sell=125000}
-t[279321]={name="Schematic: SAF-T Ultra Precision Scope",quality=4,req=10,sell=125000}
-t[279322]={name="Schematic: Hyper Deluxe Sniper Rifle Mk XVII",quality=4,req=10,sell=125000}
+t[279321]={name="Schematic: SAF-T Ultra Precision Scope",quality=4,sell=125000}
+t[279322]={name="Schematic: Hyper Deluxe Sniper Rifle Mk XVII",quality=4,sell=125000}
 t[279331]={name="Moonwell Remnants",quality=1}
 t[279378]={name="Lunar Pendant",quality=1,req=1}
 t[279379]={name="Jar of Snow",quality=1}
@@ -25573,13 +25654,18 @@ t[279468]={name="Monster Feet (DNT)",quality=0,req=1}
 t[279469]={name="Grimy Key",quality=1}
 t[279470]={name="Monster Hand (DNT)",quality=0,req=1}
 t[279471]={name="Alcaz Operative Insignia",req=1}
+end)()
+D.items = D.items or {}
+;(function() local t = D.items
 t[279472]={name="Pristine Pesterhide Pelt",quality=1}
 t[279473]={name="Makeshift Belt",quality=2,req=1}
 t[279474]={name="Dustwallow Dirk",quality=3,req=1}
 t[279480]={name="Bigger Rock on Bigger Stick",quality=3,req=1}
 t[279481]={name="Package of Pristine Pelts",quality=1}
+t[279486]={name="Dynastic Breastplate"}
 t[279505]={name="Jagged Orcish Sword",quality=1,req=22}
 t[279507]={name="Curved Orcish Dagger",quality=1,req=22}
+t[279511]={name="Rootsilk Cuffs"}
 t[279537]={name="Rotheap Innards",req=1}
 t[279589]={name="Menethil Statuette",quality=1}
 t[279591]={name="Marek's Croc-Hunting Knife",quality=1}
@@ -25654,9 +25740,6 @@ t[279901]={name="Expeditionary Legplates",quality=3,req=1}
 t[279902]={name="Reinforced Muck Protectors",quality=3,req=1}
 t[279903]={name="Diemetradon Scale Spaulders",quality=3,req=1}
 t[279904]={name="Crystalline Pauldrons",quality=3,req=1}
-end)()
-D.items = D.items or {}
-;(function() local t = D.items
 t[279905]={name="Ravasaur Hide Footpads",quality=3,req=1}
 t[279906]={name="Potent Treads",quality=3,req=1}
 t[279908]={name="Crystal-Infused Cleaver",quality=3,req=1}
@@ -25670,10 +25753,10 @@ t[279931]={name="Lost Researcher's Hood",quality=3,req=1}
 t[279932]={name="Slime-Resistant Shroud",quality=3,req=1}
 t[279934]={name="Shed Dark Dragonscale",quality=1}
 t[279935]={name="Book Bag",quality=1}
-t[279936]={name="Book Bag",quality=1,req=1,sell=62}
+t[279936]={name="Book Bag",quality=1,sell=62}
 t[279937]={name="Collecting Basket",quality=1}
 t[279938]={name="Trapper's Workbench",quality=1}
-t[279939]={name="Collecting Basket",quality=1,req=4,sell=62}
+t[279939]={name="Collecting Basket",quality=1,sell=62}
 t[279940]={name="Toxin Study",quality=1}
 t[279941]={name="Tanning Rack",quality=1}
 t[279943]={name="Spinning Wheel",quality=1}
@@ -25710,7 +25793,7 @@ t[279982]={name="Iron Oven",quality=1}
 t[279985]={name="Arcane Salvager",quality=1}
 t[279987]={name="Arcane Forge",quality=1}
 t[279988]={name="Anvil",quality=1}
-t[279989]={name="Anarchist's Workbench",quality=1,req=10}
+t[279989]={name="Anarchist's Workbench",quality=1}
 t[279990]={name="Alchemy Laboratory",quality=1}
 t[279991]={name="Dry Branch",quality=1}
 t[279993]={name="Titanic Keystone",quality=1,req=1}
@@ -25772,10 +25855,10 @@ t[280084]={name="Furbolg Rib Protector",quality=3,req=52}
 t[280085]={name="Tunnelweb Pincer",quality=3,req=52}
 t[280086]={name="Octofinger Gauntlets",quality=3,req=52}
 t[280087]={name="Soft Nightsaber Pelt",quality=1}
-t[280088]={name="Soft Saber Sack",quality=1,req=4,sell=62}
+t[280088]={name="Soft Saber Sack",quality=1,sell=62}
 t[280092]={name="Wyrmtail",quality=1}
 t[280095]={name="Cryptwalker Bracers",quality=2}
-t[280096]={name="Tomb Robber's Gloves",quality=3}
+t[280096]={name="Tomb Robber's Gloves",quality=2}
 t[280099]={name="Crimson Crate",quality=1,req=1}
 t[280103]={name="Razormaw Incisor",quality=1,req=1}
 t[280132]={name="Perfect Razormaw Egg",quality=1,req=1}
@@ -25784,23 +25867,23 @@ t[280180]={name="Shipping Label",quality=1,req=10}
 t[280181]={name="Redstone Basilisk Scale",quality=1}
 t[280203]={name="Jameson's Training Sword",quality=1}
 t[280304]={name="Invisible Dagger",quality=4,req=1}
-t[280306]={de=true,name="Whimsical Waistwrap",quality=2,req=30,sell=1710}
-t[280307]={de=true,name="Gizmo Girdle",quality=2,req=30,sell=1716}
-t[280308]={de=true,name="Clanking Cord",quality=2,req=30,sell=1033}
-t[280310]={de=true,name="Floppy Goggles",quality=2,req=40,sell=4987}
-t[280311]={de=true,name="Bent Goggles",quality=2,req=40,sell=3764}
-t[280312]={de=true,name="Stuckbutton Goggles",quality=2,req=40,sell=3784}
-t[280313]={de=true,name="Dented Goggles",quality=2,req=40,sell=2201}
+t[280306]={bound=true,de=true,name="Whimsical Waistwrap",quality=2,req=30,sell=1710}
+t[280307]={bound=true,de=true,name="Gizmo Girdle",quality=2,req=30,sell=1716}
+t[280308]={bound=true,de=true,name="Clanking Cord",quality=2,req=30,sell=1033}
+t[280310]={bound=true,de=true,name="Floppy Goggles",quality=2,req=40,sell=4987}
+t[280311]={bound=true,de=true,name="Bent Goggles",quality=2,req=40,sell=3764}
+t[280312]={bound=true,de=true,name="Stuckbutton Goggles",quality=2,req=40,sell=3784}
+t[280313]={bound=true,de=true,name="Dented Goggles",quality=2,req=40,sell=2201}
 t[280317]={name="Frying Pan",quality=1,req=1,sell=2}
 t[280319]={name="Unruptured Stalker Gland",quality=1,req=1}
-t[280321]={name="Schematic: Whimsical Waistwrap",quality=2,req=5,sell=875}
-t[280322]={name="Schematic: Gizmo Girdle",quality=2,req=5,sell=875}
-t[280323]={name="Schematic: Clanking Cord",quality=2,req=5,sell=875}
-t[280324]={name="Schematic: Serrated Strap",quality=2,req=5,sell=1250}
-t[280325]={name="Schematic: Floppy Goggles",quality=2,req=5,sell=1000}
-t[280326]={name="Schematic: Bent Goggles",quality=2,req=5,sell=1000}
-t[280327]={name="Schematic: Stuckbutton Goggles",quality=2,req=5,sell=1000}
-t[280328]={name="Schematic: Dented Goggles",quality=2,req=5,sell=1000}
+t[280321]={name="Schematic: Whimsical Waistwrap",quality=2,req=1,sell=875}
+t[280322]={name="Schematic: Gizmo Girdle",quality=2,req=1,sell=875}
+t[280323]={name="Schematic: Clanking Cord",quality=2,req=1,sell=875}
+t[280324]={name="Schematic: Serrated Strap",quality=2,req=1,sell=1250}
+t[280325]={name="Schematic: Floppy Goggles",quality=2,req=1,sell=1000}
+t[280326]={name="Schematic: Bent Goggles",quality=2,req=1,sell=1000}
+t[280327]={name="Schematic: Stuckbutton Goggles",quality=2,req=1,sell=1000}
+t[280328]={name="Schematic: Dented Goggles",quality=2,req=1,sell=1000}
 t[280330]={name="Carnage's Head",quality=1,req=1}
 t[280331]={name="Malignant Rotclaw Flesh",quality=1,req=1}
 t[280347]={name="Shadowgale Squirrel",quality=1,sell=1250}
@@ -25824,7 +25907,7 @@ t[280413]={name="Flintfire's Shipment",quality=1}
 t[280417]={name="Damaged Blue Crystal",quality=1}
 t[280426]={name="Sack of Fish",quality=1}
 t[280430]={name="Mountaineer Gretchen's Report",quality=1}
-t[280438]={name="Abominable Head",quality=1,req=16}
+t[280438]={name="Abominable Head",quality=1,req=15}
 t[280449]={name="Skyborne Tabard",quality=1,sell=12500}
 t[280450]={name="Manaflare Robes",req=60}
 t[280451]={name="Manaflare Gloves",req=60}
@@ -25832,13 +25915,13 @@ t[280452]={name="Manaflare Boots",req=60}
 t[280453]={name="Manaflare Pants",req=60}
 t[280454]={name="Manaflare Mantle",req=60}
 t[280455]={name="Manaflare Crown",req=60}
-t[280456]={name="Weevil K. Neevil",quality=1,req=25,sell=2}
+t[280456]={name="Weevil K. Neevil",quality=1,sell=2}
 t[280459]={name="Crystal Infused Scale",quality=1}
 t[280502]={name="Relic of the Fang",quality=1}
 t[280504]={name="Mudsoaked Scrap",quality=1}
 t[280505]={name="Old Leather Jacket",quality=2}
 t[280544]={name="Cerulean Prideclaw",quality=4,req=60}
-t[280567]={name="Small Sack of Gems",quality=1,req=15}
+t[280567]={name="Small Sack of Gems",quality=1,req=1}
 t[280604]={de=true,name="Rage of the Storm",quality=3,req=1}
 t[280605]={de=true,name="Tidebringer's Claw",quality=3,req=1}
 t[280607]={de=true,name="Lightning's Grasp",quality=3,req=1}
@@ -25858,7 +25941,7 @@ t[280699]={name="Undercity Cockroach",quality=1,sell=1250}
 t[280703]={name="Jungle Boa",quality=1,sell=1250}
 t[280729]={name="Shen'dorei Tabard",quality=1,req=1,sell=1}
 t[280740]={name="Shen'dorei Windwell",quality=1,req=1,sell=750000}
-t[280766]={de=true,name="Satchel of Potions",quality=2,req=24}
+t[280766]={de=true,name="Satchel of Potions",quality=2,req=1}
 t[280794]={name="Brown Ground Squirrel Whistle",quality=1,sell=1250}
 t[280795]={name="Red Ground Squirrel Whistle",quality=1,sell=1250}
 t[280797]={name="Rabbit Crate (Arctic)",quality=1,sell=500}
@@ -25972,7 +26055,7 @@ t[281036]={name="Barrens Operations Best Practices",quality=1,req=1}
 t[281037]={name="One \"Gerenzo\", of Stonetalon",quality=1,req=1}
 t[281038]={name="Feather of Jai'vhanel",quality=1}
 t[281039]={name="Mulgore Expansion Plans",quality=1,req=1}
-t[281040]={name="Prepared Incense",quality=1,req=3}
+t[281040]={name="Prepared Incense",quality=1}
 t[281041]={name="Bundle of Herbs",quality=1}
 t[281042]={name="Bundle of Dried Cedar Twigs",quality=1}
 t[281043]={name="Sinew Thread",quality=1}
@@ -25980,7 +26063,7 @@ t[281044]={name="Ceremonial Flint and Tinder",quality=1}
 t[281046]={name="Raven Hill Tome",quality=1}
 t[281048]={name="Clearcutter Key",quality=1,req=1}
 t[281052]={name="Ombassa's Hide",quality=1}
-t[281059]={name="Loose Clearcutter Blade",quality=1,req=5,sell=25}
+t[281059]={name="Loose Clearcutter Blade",quality=1,req=1,sell=25}
 t[281060]={de=true,name="Replica Ironforge Air Rifle",quality=3}
 t[281139]={name="Thunderhorn's Report",quality=1,req=1}
 t[281142]={name="Merrick's Bow",quality=1,req=18}
@@ -25988,13 +26071,13 @@ t[281143]={name="Ira's Dagger",quality=1,req=18}
 t[281145]={name="Silvia's Sword",quality=1,req=18}
 t[281146]={name="Grant's Mace",req=1}
 t[281147]={name="Grant's Shield",quality=1,req=18}
-t[281149]={name="Memories of Valor",quality=0,req=18}
+t[281149]={name="Memories of Valor",quality=0}
 t[281166]={name="Panda Collar",quality=3}
 t[281167]={name="Zergling Leash",quality=3}
 t[281168]={name="Diablo Stone",quality=3}
 t[281228]={name="Filled Freshwater Phial",quality=1}
 t[281229]={name="Empty Phial",quality=1}
-t[281234]={name="Potion of Winterspring Shrouding",quality=1,req=55}
+t[281234]={name="Potion of Winterspring Shrouding",quality=1,req=1}
 t[281240]={name="Tom's Gift",quality=1,req=1}
 t[281241]={name="Chillwind Chimaera Fur",quality=1}
 t[281242]={name="Winterspring Owl Feather",quality=1}
@@ -26002,7 +26085,7 @@ t[281243]={name="Hollee's Note",quality=1,req=1}
 t[281246]={name="Toxic Skullcap",req=1}
 t[281250]={de=true,name="Forest Oracle's Cloak",quality=2}
 t[281251]={de=true,name="Courier's Wristguards",quality=2}
-t[281252]={de=true,name="Harpy Claw Ring",quality=2,req=18}
+t[281252]={de=true,name="Harpy Claw Ring",quality=2}
 t[281253]={de=true,name="Mountaineer's Greataxe",quality=2}
 t[281254]={de=true,name="Invader's Mace",quality=2}
 t[281256]={de=true,name="Repurposed Hair Band",quality=2}
@@ -26014,10 +26097,10 @@ t[281261]={de=true,name="Crystal-flecked Cord",quality=2}
 t[281262]={de=true,name="Crystal-flecked Waistguard",quality=2}
 t[281263]={de=true,name="Wicked Lich's Finger",quality=2}
 t[281264]={de=true,name="Ghastly Bow",quality=2}
-t[281265]={de=true,name="Roadwatcher's Confidence",quality=2,req=10}
+t[281265]={de=true,name="Roadwatcher's Confidence",quality=2}
 t[281266]={name="Furred Belt",quality=1}
 t[281267]={de=true,name="Raptorscale Pants",quality=2}
-t[281268]={name="Depleted Ritual Band",quality=1,req=4}
+t[281268]={name="Depleted Ritual Band",quality=1}
 t[281269]={de=true,name="Mogra's Friendship Bracelet",quality=2}
 t[281270]={de=true,name="Thra's Friendship Bracelet",quality=2}
 t[281271]={de=true,name="Puk's Friendship Bracelet",quality=2}
@@ -26031,7 +26114,7 @@ t[281278]={de=true,name="Shoulderplates of Scaleslaying",quality=2}
 t[281279]={de=true,name="Hailgiant's Fists",quality=2}
 t[281280]={de=true,name="Mountain Climbers",quality=2}
 t[281281]={de=true,name="Frost's Whisper Pendant",quality=2}
-t[281282]={name="A Little Somethin'",quality=1,req=40,sell=20000}
+t[281282]={name="A Little Somethin'",quality=1,sell=20000}
 t[281283]={de=true,name="Patchwing Pants",quality=2,sell=1}
 t[281284]={de=true,name="Howlhide Vest",quality=2,sell=1}
 t[281285]={de=true,name="Finscale Soles",quality=2,sell=1}
@@ -26074,6 +26157,9 @@ t[281322]={name="Frosthowl's Footwarmers",quality=1}
 t[281323]={de=true,name="Spirit-buckle Belt",quality=2}
 t[281324]={de=true,name="Sailing Tunic",quality=2}
 t[281327]={name="Hissing Serum",req=1}
+end)()
+D.items = D.items or {}
+;(function() local t = D.items
 t[281328]={name="Valory Family Crest",quality=0}
 t[281330]={name="Message from the Supreme Magister",quality=1,req=30}
 t[281331]={name="Windshaper Ritual Dagger",quality=1,req=30}
@@ -26099,8 +26185,8 @@ t[281628]={de=true,name="Blade of Bandarion",quality=3}
 t[281629]={name="Patrol Orders",quality=1,req=1}
 t[281630]={name="Scarlet Keyring",quality=1}
 t[281631]={name="Collector's Edition Tabard",quality=1}
-t[281634]={de=true,name="Field Researcher's Loop",quality=3,req=20}
-t[281635]={de=true,name="Philanthropist's Ring",quality=3,req=20}
+t[281634]={de=true,name="Field Researcher's Loop",quality=3}
+t[281635]={de=true,name="Philanthropist's Ring",quality=3}
 t[281636]={de=true,name="Museum Keeper's Chain",quality=3}
 t[281637]={de=true,name="Antique Bulwark",quality=3}
 t[281648]={name="Gul'gash's Greathammer",quality=3,req=44}
@@ -26110,7 +26196,7 @@ t[281660]={de=true,name="Iron Star",quality=2,sell=2531}
 t[281661]={name="Well-Worn Pitchfork",quality=2,req=33}
 t[281665]={name="Twilight Forgehammer",quality=3,req=41}
 t[281666]={name="Robes of the Blind Cultist",quality=2,req=41}
-t[281673]={de=true,name="Loop of Sacrifice",quality=2,req=20}
+t[281673]={de=true,name="Loop of Sacrifice",quality=2}
 t[281675]={de=true,name="Lakeshire Firefighter's Headband",quality=2}
 t[281676]={name="Rog'mar Trainee Shoulderpads",quality=2,req=36}
 t[281680]={name="Customer Service Care Package",quality=2,req=1}
@@ -26157,9 +26243,6 @@ t[281724]={de=true,name="Restored Smasher",quality=2,req=1,sell=1}
 t[281725]={de=true,name="Restored Spear",quality=2,req=1,sell=1}
 t[281727]={de=true,name="Restored Greatstaff",quality=2,req=1,sell=1}
 t[281728]={de=true,name="Restored Shortsword",quality=2,req=1,sell=1}
-end)()
-D.items = D.items or {}
-;(function() local t = D.items
 t[281729]={de=true,name="Restored Longsword",quality=2,req=1,sell=1}
 t[281730]={de=true,name="Restored Bauble",quality=2,req=1,sell=1}
 t[281731]={de=true,name="Restored Buckler",quality=2,req=1,sell=1}
@@ -26213,8 +26296,8 @@ t[282094]={name="Blackheart's Vest",quality=2,req=47}
 t[282097]={name="Unbreakable Golem Grips",quality=2,req=43}
 t[282283]={de=true,name="Malignant Root",quality=3,req=1}
 t[282284]={de=true,name="Webwood Slicer",quality=2,req=1}
-t[282285]={name="Clearcutter Key",quality=1,req=5,sell=100}
-t[282286]={name="Shipwright's Satchel",quality=1,req=13,sell=200}
+t[282285]={name="Clearcutter Key",quality=1,req=1,sell=100}
+t[282286]={name="Shipwright's Satchel",quality=1,sell=200}
 t[282294]={name="Guild Tabard",quality=1,sell=2500}
 t[282315]={name="Ancient Hilt",req=1}
 t[282337]={name="Befouled Water Globe",req=1}
@@ -26403,7 +26486,7 @@ t[284859]={name="Silithid Sinew Crossbow",quality=2,req=44}
 t[284866]={name="Windserpent Scaled Cloak",quality=2,req=46}
 t[284868]={name="Holy Hand Grenade of Alterac",quality=1,sell=1500}
 t[284869]={name="Unsanctified Grenade",quality=1,sell=1500}
-t[284870]={name="Schematic: Unsanctified Grenade",quality=1,req=10,sell=3000}
+t[284870]={name="Schematic: Unsanctified Grenade",quality=1,sell=3000}
 t[284871]={name="Recipe: Transmute Legionite",quality=1,sell=12500}
 t[285043]={name="Snarling Fang",quality=2,req=42}
 t[285047]={name="Yeti Hide Stompers",quality=2,req=45}
@@ -26444,23 +26527,23 @@ t[285269]={name="Thendal Watcher's Boots",quality=2,req=5}
 t[285272]={name="Skyseer's Belt",quality=2,req=5}
 t[285273]={name="Scout Ranger's Belt",quality=2,req=5}
 t[285274]={name="Thendal Watcher's Belt",quality=2,req=5}
-t[285275]={de=true,name="Satchel of Copper Bombs",quality=2,req=13,sell=821}
-t[285276]={de=true,name="Satchel of Bronze Bombs",quality=2,req=28,sell=4484}
-t[285277]={de=true,name="Satchel of Iron Bombs",quality=2,req=41,sell=13124}
-t[285278]={de=true,name="Satchel of Dark Iron Bombs",quality=2,req=52,sell=26602}
-t[285279]={de=true,name="Cracked Blacksmith Hammer",quality=2,req=17,sell=1411}
-t[285280]={de=true,name="Mithril Blacksmith Hammer",quality=2,req=34,sell=7658}
-t[285281]={de=true,name="Arcanite Blacksmith Hammer",quality=3,req=49,sell=26186}
+t[285275]={bound=true,de=true,name="Satchel of Copper Bombs",quality=2,req=13,sell=821}
+t[285276]={bound=true,de=true,name="Satchel of Bronze Bombs",quality=2,req=28,sell=4484}
+t[285277]={bound=true,de=true,name="Satchel of Iron Bombs",quality=2,req=41,sell=13124}
+t[285278]={bound=true,de=true,name="Satchel of Dark Iron Bombs",quality=2,req=52,sell=26602}
+t[285279]={bound=true,de=true,name="Cracked Blacksmith Hammer",quality=2,req=17,sell=1411}
+t[285280]={bound=true,de=true,name="Mithril Blacksmith Hammer",quality=2,req=34,sell=7658}
+t[285281]={bound=true,de=true,name="Arcanite Blacksmith Hammer",quality=3,req=49,sell=26186}
 t[285282]={name="Jagged Knives",quality=2,req=13}
 t[285283]={name="Serrated Axes",quality=2,req=33}
 t[285284]={name="Balanced Knives",quality=2,req=51}
 t[285285]={name="Schematic: Satchel of Copper Bombs",quality=2,req=1,sell=1000}
-t[285286]={name="Schematic: Satchel of Bronze Bombs",quality=2,req=5,sell=1000}
-t[285287]={name="Schematic: Satchel of Iron Bombs",quality=2,req=10,sell=1000}
-t[285288]={name="Schematic: Satchel of Dark Iron Bombs",quality=2,req=10,sell=1000}
+t[285286]={name="Schematic: Satchel of Bronze Bombs",quality=2,req=1,sell=1000}
+t[285287]={name="Schematic: Satchel of Iron Bombs",quality=2,req=1,sell=1000}
+t[285288]={name="Schematic: Satchel of Dark Iron Bombs",quality=2,req=1,sell=1000}
 t[285289]={name="Plans: Cracked Blacksmith Hammer",quality=2,req=1,sell=1000}
-t[285290]={name="Plans: Mithril Blacksmith Hammer",quality=2,req=5,sell=1000}
-t[285291]={name="Plans: Arcanite Blacksmith Hammer",quality=3,req=10,sell=1000}
+t[285290]={name="Plans: Mithril Blacksmith Hammer",quality=2,req=1,sell=1000}
+t[285291]={name="Plans: Arcanite Blacksmith Hammer",quality=3,req=1,sell=1000}
 t[285292]={name="Dull Sawblade",quality=3,req=16}
 t[285326]={name="Leafre's Ring of Armor Piercing",req=1}
 t[285327]={name="Kirin Tor Tabard",quality=1,req=1}
@@ -26508,15 +26591,15 @@ t[286075]={name="Herak's Head",quality=1,req=1}
 t[286076]={name="Schematic: Small Purple Rocket",quality=2,sell=175}
 t[286077]={name="Schematic: Small White Rocket",quality=2,sell=175}
 t[286078]={name="Schematic: Small Yellow Rocket",quality=2,sell=175}
-t[286079]={name="Schematic: Large Purple Rocket",quality=2,req=5,sell=275}
-t[286080]={name="Schematic: Large White Rocket",quality=2,req=5,sell=275}
-t[286081]={name="Schematic: Large Yellow Rocket",quality=2,req=5,sell=275}
-t[286082]={name="Schematic: Purple Rocket Cluster",quality=2,req=5,sell=175}
-t[286083]={name="Schematic: White Rocket Cluster",quality=2,req=5,sell=175}
-t[286084]={name="Schematic: Yellow Rocket Cluster",quality=2,req=5,sell=175}
-t[286085]={name="Schematic: Large Purple Rocket Cluster",quality=2,req=10,sell=275}
-t[286086]={name="Schematic: Large White Rocket Cluster",quality=2,req=10,sell=275}
-t[286087]={name="Schematic: Large Yellow Rocket Cluster",quality=2,req=10,sell=275}
+t[286079]={name="Schematic: Large Purple Rocket",quality=2,sell=275}
+t[286080]={name="Schematic: Large White Rocket",quality=2,sell=275}
+t[286081]={name="Schematic: Large Yellow Rocket",quality=2,sell=275}
+t[286082]={name="Schematic: Purple Rocket Cluster",quality=2,sell=175}
+t[286083]={name="Schematic: White Rocket Cluster",quality=2,sell=175}
+t[286084]={name="Schematic: Yellow Rocket Cluster",quality=2,sell=175}
+t[286085]={name="Schematic: Large Purple Rocket Cluster",quality=2,sell=275}
+t[286086]={name="Schematic: Large White Rocket Cluster",quality=2,sell=275}
+t[286087]={name="Schematic: Large Yellow Rocket Cluster",quality=2,sell=275}
 t[286104]={name="Longwalker Malah's Report",quality=1,req=1}
 t[286139]={name="Monster - 1H Mace, Barrow Deeps - Red",quality=0,req=1,sell=3}
 t[286140]={name="Monster - Shield, Paladin",quality=0,req=1,sell=1}
@@ -26577,6 +26660,9 @@ t[286316]={name="Mason's Copper Coin",quality=0,sell=1}
 t[286317]={name="Ofalo's Copper Coin",quality=0,sell=1}
 t[286318]={name="Sair's Copper Coin",quality=0,sell=1}
 t[286325]={name="Avala's Core",quality=1,req=1}
+end)()
+D.items = D.items or {}
+;(function() local t = D.items
 t[286326]={name="Riptear's Heart",quality=1,req=1}
 t[286327]={name="Rhonin's Gold Coin",quality=0,sell=4}
 t[286328]={name="Elaadrin Evengale's Silver Coin",quality=0,sell=3}
@@ -26645,7 +26731,7 @@ t[286732]={name="Shiny Silver Coin",req=4}
 t[286733]={name="Fightin' Fish",quality=1}
 t[286734]={name="Ban'ethil Quiver",req=4}
 t[286735]={name="Sentinel's Slasher",quality=1}
-t[286737]={name="Avala's Binding",quality=1,req=5}
+t[286737]={name="Avala's Binding",quality=1}
 t[286740]={name="Proud Brave's Guard",quality=1}
 t[286741]={name="Centaur Skull Basher",quality=1}
 t[286742]={name="Riptear's Cleaver",quality=2}
@@ -26658,12 +26744,9 @@ t[286749]={name="Wrathroot",quality=2,req=5}
 t[286750]={name="Wisesight Wand",quality=2,req=7}
 t[286751]={name="Ghostfang's Steps",quality=2,req=7}
 t[286752]={name="Igleggings",quality=2,req=9}
-t[286753]={name="Snarlsnout Shooter",quality=2,req=5}
+t[286753]={name="Snarlsnout Shooter",quality=2,req=7}
 t[286754]={name="Ukta's Conduit",quality=2,req=9}
-end)()
-D.items = D.items or {}
-;(function() local t = D.items
-t[286755]={name="Helm Splitter",quality=2,req=6}
+t[286755]={name="Helm Splitter",quality=2,req=8}
 t[286756]={name="Spectral Wolf Pack",quality=4,req=60}
 t[286977]={name="Sword of the Fallen",quality=3,req=18}
 t[286978]={name="Rotmender's Garb",quality=3,req=18}
@@ -26928,4 +27011,5 @@ t[289560]={name="Formula: Enchant Boots - Speed",quality=2,sell=1550}
 t[290333]={de=true,name="Berdun's Trusty Rifle",quality=2,sell=11026}
 t[291005]={name="Camper's Lure",quality=1}
 t[291874]={name="Ruined Herb Seeds",quality=0,sell=1}
+t[293714]={name="Damaged Undermine Supply Crate",quality=2}
 end)()

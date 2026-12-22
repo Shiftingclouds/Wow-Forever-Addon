@@ -136,7 +136,10 @@ def test_nav_buttons_open_their_pages(ui):
     names = {}
     for b in UI.navButtons.values():
         names[b.label.GetText(b.label)] = b
-    assert list(names) == ["Suggested", "Crafting", "Professions", "Dungeons", "Favourites", "Recent", "Settings"]
+    assert list(names) == ["Suggested", "Crafting", "Professions", "Dungeons", "Farms & gold",
+                           "Favourites", "Recent", "Settings"]
+    names["Farms & gold"].Click(names["Farms & gold"])
+    assert current(ui) == ("farms",)
     names["Professions"].Click(names["Professions"])
     assert current(ui) == ("professions",)
     names["Recent"].Click(names["Recent"])
@@ -1288,12 +1291,15 @@ def test_home_cards_show_every_suggestion_and_open_their_pages(here):
         home = UI.PageFrame("home")
         return {c.label.GetText(c.label): c for c in home.cards.values() if c.IsShown(c)}
 
-    assert list(cards()) == ["Linen Cloak · 2 materials short", "Tailoring 30 · next steps"]
+    assert list(cards()) == ["Tailoring 30 · next steps"]
+    plan = UI.PageFrame("home").plan
+    assert plan.IsShown(plan) and plan.title.GetText(plan.title) == "Linen Cloak"
+    assert plan.summary.GetText(plan.summary) == "0 of 2 materials ready"
     card = cards()["Tailoring 30 · next steps"]
     card.Click(card)
     assert current(here) == ("profession", 197)
-    card = cards()["Linen Cloak · 2 materials short"]
-    card.Click(card)
+    UI.Open("home")
+    plan.open.Click(plan.open)
     assert current(here) == ("recipe", 2387)
 
 

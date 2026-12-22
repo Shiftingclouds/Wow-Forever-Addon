@@ -98,6 +98,36 @@ function Prices.Auction(itemID)
   return auctionPrice(itemID)
 end
 
+-- Auctionator counts calendar days. Unknown ages stay out of the market views.
+Prices.MAX_AGE = 2
+function Prices.Quote(itemID)
+  local price = auctionPrice(itemID)
+  if not price then return nil end
+  local fn = _G.Auctionator.API.v1.GetAuctionAgeByItemID
+  if type(fn) ~= "function" then return nil end
+  local ok, age = pcall(fn, ADDON, itemID)
+  if ok and validPrice(age) and age <= Prices.MAX_AGE then return price, age end
+end
+
+function Prices.Watch(callback)
+  if not auctionFn() then return false end
+  local fn = _G.Auctionator.API.v1.RegisterForDBUpdate
+  return type(fn) == "function" and pcall(fn, ADDON, callback)
+end
+
+-- A player click starts a read-only search in the already open auction house.
+function Prices.Check(names)
+  local window = _G.AuctionFrame or _G.AuctionHouseFrame
+  if not window or not window:IsShown() then
+    ns.Print("Open the auction house first, then click Check AH.")
+    return false
+  end
+  local fn = auctionFn() and _G.Auctionator.API.v1.MultiSearchExact
+  if type(fn) == "function" and pcall(fn, ADDON, names) then return true end
+  ns.Print("Auctionator could not start the search. Check that it is enabled and ready.")
+  return false
+end
+
 local estimate
 
 -- The cheapest way to make one of the item from its materials, or nil.

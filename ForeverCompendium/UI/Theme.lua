@@ -54,16 +54,16 @@ ns.Theme = {
     layout = {
         border = 1, titleBar = 32, nav = 160, search = 220, header = 36, footer = 28,
         button = 22, scrollBar = 4, icon = 20, linkWidth = 460, linkHeight = 108, minimapButton = 31,
-        minimapIcon = 18, minimapBack = 24, minimapRing = 50, minimapOutside = 5, line = 18, pageHeader = 56,
+        minimapIcon = 22, minimapBack = 24, minimapRing = 50, minimapOutside = 5, line = 18, pageHeader = 56,
         hoverCard = 320, itemCol = 200, numbersCol = 130, professionCol = 110, numberCell = 36, strip = 20,
-        divider = 1, card = 52, helper = 300, helperRows = 6, tag = 18, tagWidth = 54,
+        divider = 1, card = 52, plan = 136, helper = 300, helperRows = 6, tag = 18, tagWidth = 54,
         cardGap = 6, cardPad = 6, missEdge = 2, ruler = 150, rulerTail = 15, rulerBar = 4,
         rulerMark = 2, navButton = 26, progress = 6, grip = 14,
     },
     texture = {
-        -- the images under Art\ are drawn by tools/fc_tools/art.py; the minimap ones are Blizzard art by file ID
+        -- The minimap frame uses the client artwork around our own book.
         flat = "Interface\\Buttons\\WHITE8x8",
-        minimapIcon = "Interface\\Icons\\INV_Misc_Book_09",
+        minimapIcon = "Interface\\AddOns\\ForeverCompendium\\Art\\Painted\\book.tga",
         minimapRing = 136430,
         minimapBack = 136467,
         minimapHighlight = 136477,

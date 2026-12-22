@@ -1,13 +1,13 @@
 local ADDON, ns = ...
 
--- Name search over recipes, items, professions, creatures and zones.
+-- Name search over recipes, items, professions, creatures, zones and dungeons.
 -- Game-free; never raises when ns.Data is missing. The lowercased name list is
 -- built once per data table; a search then only scans that list.
 local Search = {}
 ns.Search = Search
 Search._builds = 0
 
-local KIND_ORDER = { profession = 1, recipe = 2, item = 3, npc = 4, zone = 5 }
+local KIND_ORDER = { profession = 1, recipe = 2, item = 3, npc = 4, zone = 5, dungeon = 6 }
 
 local function add(index, tbl, kind, needParent)
   if not tbl then return end
@@ -29,6 +29,7 @@ local function indexOf(data)
     add(index, data.professions, "profession")
     add(index, data.npcs, "npc")
     add(index, data.maps, "zone", true)
+    add(index, data.dungeons, "dungeon")
     cachedFor, cachedIndex = data, index
     Search._builds = Search._builds + 1
   end
@@ -42,7 +43,7 @@ local function before(a, b)
   return a.id < b.id
 end
 
-function Search.Find(text, limit)
+function Search.Find(text, limit, kind)
   local data = ns.Data
   if not data or type(text) ~= "string" or #text < 2 then return {} end
   limit = limit or 30
@@ -51,7 +52,7 @@ function Search.Find(text, limit)
   local index = indexOf(data)
   for i = 1, #index do
     local e = index[i]
-    if e.lower:find(needle, 1, true) then
+    if (not kind or e.kind == kind) and e.lower:find(needle, 1, true) then
       found[#found + 1] = {
         kind = e.kind, id = e.id, name = e.name, lower = e.lower,
         starts = e.lower:sub(1, #needle) == needle and 0 or 1,

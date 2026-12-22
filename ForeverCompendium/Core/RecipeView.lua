@@ -129,12 +129,12 @@ local function skillOf(state, skillLine)
   return nil
 end
 
-local function matRows(r, state)
+local function matRows(r, state, crafts)
   local rows = {}
   local zone = state and state.zone
   local mats = r.mats or {}
   for i = 1, #mats, 2 do
-    local item, need = mats[i], mats[i + 1] or 1
+    local item, need = mats[i], (mats[i + 1] or 1) * crafts
     local have = ns.Counts.Have(item)
     local source = ns.Sources.For(item, zone, state and state.faction)[1]
     local row = {
@@ -153,13 +153,14 @@ local function matRows(r, state)
   return rows
 end
 
-function RecipeView.Build(spellID, state)
+function RecipeView.Build(spellID, state, crafts)
   local r = ns.Recipes.Get(spellID)
   if not r then return nil end
+  crafts = ns.Recipes.BatchSize(crafts or (state and state.pinned == spellID and state.pinnedCrafts))
   local prof = professionName(r.skillLine)
   local view = { spell = spellID, title = r.name or ("Recipe " .. tostring(spellID)),
     skillLine = r.skillLine, profession = prof, enchant = r.enchant and true or false,
-    makes = r.makes, makesCount = r.makesCount or 1 }
+    makes = r.makes, makesCount = (r.makesCount or 1) * crafts, crafts = crafts }
   view.subParts = {
     prof and { text = prof, page = "profession", id = r.skillLine } or { text = "Profession" },
   }
@@ -173,7 +174,7 @@ function RecipeView.Build(spellID, state)
   local skill = skillOf(state, r.skillLine)
   view.yourColour = skill and ns.Recipes.Colour(r, skill) or nil
   view.known = knowsSpell(spellID)
-  view.mats = matRows(r, state)
+  view.mats = matRows(r, state, crafts)
   view.learnParts, view.learnTrainer = learnParts(r, view.known, state)
   view.learn = joined(view.learnParts)
   view.usedIn = {}
@@ -185,7 +186,7 @@ function RecipeView.Build(spellID, state)
   end
   local total, complete = ns.Prices.RecipeCost(r)
   if total then
-    view.cost = ns.Prices.Format(total)
+    view.cost = ns.Prices.Format(total * crafts)
     view.costNote = complete and "Vendor and Auctionator prices" or "Some materials have no price"
   end
   return view

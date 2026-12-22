@@ -105,8 +105,12 @@ local function drawRoute(m, view, floor)
                 end
                 line:SetStartPoint("TOPLEFT", m, pts[j] * w, -pts[j + 1] * h)
                 line:SetEndPoint("TOPLEFT", m, pts[j + 2] * w, -pts[j + 3] * h)
-                line:SetThickness(main and 2 or 1)
-                W.LineColor(line, main and "accent" or "textDim")
+                local lit = main
+                if m.leg then
+                    lit = path == m.leg.path and j >= m.leg.first and j < m.leg.last
+                end
+                line:SetThickness(lit and (m.leg and 3 or 2) or 1)
+                W.LineColor(line, lit and "accent" or "textDim")
                 line:Show()
             end
         end
@@ -136,7 +140,7 @@ end
 
 local function buildMarker(m)
     local W = ns.Widgets
-    local k = CreateFrame("Frame", nil, m)
+    local k = CreateFrame("Button", nil, m)
     k:SetSize(MARKER, MARKER)
     k.shape = W.Rounded(k, "tag", "bg", "btnBorder")
     k.label = W.Text(k, "")
@@ -145,6 +149,10 @@ local function buildMarker(m)
     k:EnableMouse(true)
     k:SetScript("OnEnter", showStep)
     k:SetScript("OnLeave", hideStep)
+    k:SetScript("OnClick", function(self)
+        if m.onMarker and self.step then m.onMarker(self.step.index) end
+    end)
+    k:SetScript("OnHide", hideStep)
     return k
 end
 
@@ -165,7 +173,11 @@ local function drawStops(m, view, floor)
             k.done, k.target = step.done, step.index == view.target
             k.step = step
             k.label:SetText(tostring(step.index))
-            if k.done then
+            k.focused = k.step.index == m.focusStop
+            if k.focused then
+                k.shape:Color("warn", "white")
+                W.TextColor(k.label, "bg")
+            elseif k.done then
                 k.shape:Color("bg", "okLine")
                 W.TextColor(k.label, "good")
             elseif k.target then

@@ -104,7 +104,13 @@ UI.RegisterPage("item", {
         if view.req then facts[2] = view.req end
         f.lines[2]:SetText(table.concat(facts, DOT))
         local items = {}
-        ns.List.Section(items, "WHERE TO GET IT", sourceRows(view.sources))
+        local sources = sourceRows(view.sources)
+        if ns.Data.farms and ns.Data.farms[id] then
+            table.insert(sources, 1, { kind = "links", parts = {
+                { text = "Compare farming spots", page = "farms", id = id },
+            } })
+        end
+        ns.List.Section(items, "WHERE TO GET IT", sources)
         ns.List.Section(items, "MADE BY", recipeRows(view.madeBy))
         local heading = "USED IN (" .. #view.usedIn .. ")"
         if onlyMine and canNarrow then

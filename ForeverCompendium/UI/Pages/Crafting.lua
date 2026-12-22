@@ -95,48 +95,6 @@ local function fillRow(row, e)
     W.TextColor(row.numbers, e.colour or "textDim")
 end
 
--- Filter box ------------------------------------------------------------------------------
-
-local function buildFilterBox(f)
-    local T, W = ns.Theme, ns.Widgets
-    local box = CreateFrame("EditBox", nil, f)
-    box.shape = W.Rounded(box, "tag", "well", "border")
-    box:SetSize(T.layout.search, T.layout.button)
-    W.Font(box, "body", "body")
-    W.TextColor(box, "text")
-    box:SetTextInsets(T.space.s, T.space.s, 0, 0)
-    box:SetAutoFocus(false)
-    box:SetMaxLetters(60)
-    local hint = W.Text(box, "Filter by name", true)
-    hint:SetPoint("LEFT", box, "LEFT", T.space.s, 0)
-    local function updateHint(self)
-        hint:SetShown(self:GetText() == "" and not self:HasFocus())
-    end
-    local ticket, queued = 0, false   -- a queued filter runs only if no newer one replaced it
-    local function apply()
-        queued = false
-        f:SetFilter(box:GetText())
-    end
-    box:SetScript("OnEditFocusGained", updateHint)
-    box:SetScript("OnEditFocusLost", updateHint)
-    box:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
-    box:SetScript("OnEnterPressed", function(self)
-        self:ClearFocus()
-        ticket = ticket + 1
-        apply()
-    end)
-    box:SetScript("OnTextChanged", function(self, userInput)
-        updateHint(self)
-        if not userInput or queued then return end
-        queued = true
-        local mine = ticket
-        C_Timer.After(UI.SEARCH_DELAY, function()
-            if mine == ticket then apply() end
-        end)
-    end)
-    return box
-end
-
 -- Chips ------------------------------------------------------------------------------------
 
 local function hasRecipes(skillLine)
@@ -209,7 +167,7 @@ local function buildPage(parent)
     f.chipArea:SetPoint("TOPRIGHT", f, "TOPRIGHT", 0, 0)
     f.chipArea:SetHeight(2 * L.button + S.xs)
     buildModeChips(f)
-    f.filterBox = buildFilterBox(f)
+    f.filterBox = W.FilterBox(f)
     f.filterBox:SetPoint("TOPRIGHT", f, "TOPRIGHT", 0, -(L.button + S.xs))
 
     local y = 2 * L.button + 2 * S.xs

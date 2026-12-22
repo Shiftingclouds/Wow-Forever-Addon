@@ -1,6 +1,7 @@
 ## Interface: 16001
 ## Title: Forever Compendium
-## Notes: A plain reference for crafting and professions in WoW: Forever. /fc
+## IconTexture: Interface\AddOns\ForeverCompendium\Art\Painted\book.tga
+## Notes: Crafting, farming, auction prices and dungeon guides for WoW: Forever. /fc
 ## Version: 0.1.0
 ## SavedVariables: ForeverCompendiumDB
 ## OptionalDeps: Auctionator, TomTom
@@ -22,7 +23,9 @@ Core\RecipeView.lua
 Core\ProfessionView.lua
 Core\HelperView.lua
 Core\CraftList.lua
+Core\Farms.lua
 Core\Dungeon.lua
+Core\Landmarks.lua
 Core\Travel.lua
 Core\Search.lua
 Core\Nav.lua
@@ -44,6 +47,7 @@ UI\Pages\Npc.lua
 UI\Pages\Zone.lua
 UI\Pages\Recipe.lua
 UI\Pages\Crafting.lua
+UI\Pages\Farms.lua
 UI\Pages\Profession.lua
 UI\Pages\Dungeon.lua
 UI\Pages\Settings.lua

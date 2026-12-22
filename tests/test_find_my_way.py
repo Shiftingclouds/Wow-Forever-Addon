@@ -1,0 +1,190 @@
+"""Landmarks are observations. Only encounter events and Done change a run."""
+import pytest
+
+
+@pytest.fixture
+def guide(fc):
+    fc.load_all()
+    fc.ns.UI.EnsureData()
+    fc.load("ForeverCompendium_Data/Dungeons.lua")
+    fc.g = fc.lua.globals()
+    fc.fire = fc.g.WowStub.Fire
+    fc.slash = fc.g.SlashCmdList.FOREVERCOMPENDIUM
+    fc.d = fc.ns.Dungeon
+    fc.lua.execute("clock = 100; function GetTime() return clock end")
+
+    def enter(instance):
+        fc.g.UIStub.instance = instance
+        fc.fire("PLAYER_ENTERING_WORLD")
+        return fc.g.ForeverCompendiumDungeonGuide
+
+    fc.enter = enter
+    yield fc
+    assert list(fc.g.WowStub.printed.values()) == []
+
+
+def click(b):
+    b.Click(b)
+
+
+def text(fs):
+    return fs.GetText(fs)
+
+
+def test_last_confirmed_kill_is_independent_of_manual_steps(guide):
+    fc = guide
+    g = fc.enter(36)
+    click(g.nextButton)
+    click(g.lost)
+    assert "No confirmed" in text(g.last)
+    fc.fire("BOSS_KILL", 2741)
+    fc.fire("ENCOUNTER_END", 2741, "", 1, 5, 1)
+    assert fc.d.View().done == 1 and fc.d.View().confirmed == 1
+    click(g.resume)
+    click(g.nextButton)
+    fc.slash("lost")
+    assert "Rhahk'Zor" in text(g.last)
+    assert fc.d.View().done == 2 and fc.d.View().target == 4
+    fc.d.Back()
+    assert fc.d.View().confirmed == 1
+    fc.d.Back()
+    assert fc.d.View().confirmed is None
+
+
+def test_room_expires_and_unknown_or_old_room_is_never_current(guide):
+    fc = guide
+    g = fc.enter(36)
+    fc.g.UIStub.subzone = "Mast Room"
+    fc.g.WowStub.HoldTimers()
+    fc.fire("ZONE_CHANGED_INDOORS")
+    assert text(g.room) == "You are in: Mast Room"
+    fc.g.clock = 400
+    fc.g.WowStub.RunTimers()
+    assert text(g.room) == "Last room  Mast Room"
+    fc.fire("ZONE_CHANGED")
+    assert text(g.room) == "You are in: Mast Room"
+    fc.g.UIStub.subzone = "Unlisted"
+    fc.fire("ZONE_CHANGED")
+    assert text(g.room) == "Last room  Mast Room"
+    fc.enter(None)
+    fc.enter(36)
+    click(g.lost)
+    assert text(g.room) == "Last room  Mast Room"
+
+
+def test_ruins_landmarks_do_not_guess_position_or_complete_a_boss(guide):
+    fc = guide
+    g = fc.enter(2999)
+    fc.g.UIStub.subzone = "Market Street"
+    fc.fire("ZONE_CHANGED")
+    click(g.lost)
+    assert g.recovery.selected == 4 and "Red-eyed statue" in text(g.next)
+    assert g.map.position is None and g.map.where.IsShown(g.map.where)
+    assert not g.nextButton.IsVisible(g.nextButton)
+    click(g.map.markers[3])
+    assert g.recovery.selected == 3 and "fireplace" in text(g.go)
+    assert g.map.markers[3].focused
+    click(g.here)
+    assert fc.d.View().landmark == 3 and g.recovery.matched
+    assert fc.d.View().done == 0 and fc.d.View().target == 1
+    assert g.map.leg and g.map.leg.first < g.map.leg.last
+    assert {l.thickness for l in g.map.lines.values() if l.IsShown(l)} == {1, 3}
+    click(g.resume)
+    assert g.map.leg is None and not g.map.markers[3].focused
+    fc.slash("lost")
+    assert g.recovery.selected == 3
+    fc.fire("BOSS_KILL", 3353)
+    assert fc.d.View().landmark is None and fc.d.View().target == 2
+    assert fc.d.View().done == 1
+    fc.d.Reset()
+    assert fc.d.View().confirmed is None and fc.d.View().room is None
+
+
+def test_shadowfang_passage_floors_and_fresh_game_reports(guide):
+    fc = guide
+    g = fc.enter(33)
+    for kill in (2748, 2749, 2750, 2751, 2752):
+        fc.fire("BOSS_KILL", kill)
+    click(g.close)
+    assert not g.IsShown(g)
+    fc.slash("lost")
+    assert g.IsShown(g) and g.recovery.selected == 5
+    click(g.here)
+    assert g.map.floor == 316 and "The Vacant Den" in text(g.tip)
+    assert text(g.here.label) == "Next map"
+    click(g.here)
+    assert g.map.floor == 312 and "Lower Observatory" in text(g.tip)
+    assert g.map.position.uiMap == 312
+    fc.g.UIStub.subzone = "Lower Observatory"
+    fc.fire("ZONE_CHANGED_INDOORS")
+    assert g.map.floor == 313 and text(g.here.label) == "First map"
+    assert g.recovery.matched and fc.d.View().landmark == 5
+    assert fc.d.View().done == 5 and fc.d.View().target == 7
+    click(g.resume)
+    assert g.map.floor == 313
+    fc.fire("BOSS_KILL", 2754)
+    fc.d.Choose(7)
+    fc.g.UIStub.subzone = ""
+    fc.fire("ZONE_CHANGED")
+    fc.slash("lost")
+    click(g.here)
+    assert [p.floor for p in g.recovery.trail.values()] == [315, 314, 313]
+
+
+def test_courtyard_is_visited_twice_and_does_not_skip_the_dining_hall(guide):
+    fc = guide
+    g = fc.enter(33)
+    fc.d.Choose(4)
+    click(g.lost)
+    click(g.map.markers[1])
+    click(g.here)
+    assert [p.floor for p in g.recovery.trail.values()] == [310, 311, 310]
+    click(g.here)
+    fc.g.UIStub.subzone = "The Courtyard"
+    fc.fire("ZONE_CHANGED")
+    assert g.map.floor == 311
+    click(g.here)
+    assert g.map.floor == 310
+    assert fc.d.View().done == 0 and fc.d.View().target == 4
+
+
+def test_dungeon_changes_clear_reference_and_selection(guide):
+    fc = guide
+    g = fc.enter(36)
+    fc.fire("BOSS_KILL", 2741)
+    click(g.lost)
+    click(g.here)
+    assert fc.d.View().landmark == 1
+    fc.enter(33)
+    assert g.recovery is None and g.map.leg is None
+    assert not fc.d.Locate("deadmines", 1) and not fc.d.Locate("shadowfang", 400)
+    fc.enter(36)
+    assert fc.d.View().done == 1 and fc.d.View().landmark is None
+
+
+def test_every_dungeon_has_a_browsable_map_and_controls_fit(guide):
+    fc = guide
+    g = fc.enter(33)
+    choices = 0
+    for key, rec in fc.ns.Data.dungeons.items():
+        # Wings may share an instance. Preview every key independently.
+        view = fc.d.Preview(key)
+        lm = fc.ns.Landmarks
+        result = lm.Build(view)
+        assert result is not None, key
+        floors = set()
+        for n in range(1, result.count + 1):
+            info = lm.Build(view, n)
+            assert info.choice.name and info.choice.detail
+            floors.add(info.choice.floor)
+            choices += 1
+        assert floors == {f.map for f in rec.floors.values()}, key
+        if fc.d.Enter(rec.instance) == key:
+            assert g.nextButton.GetRight(g.nextButton) <= g.lost.GetLeft(g.lost), key
+            click(g.lost)
+            assert g.following.GetRight(g.following) < g.resume.GetLeft(g.resume), key
+            assert g.GetHeight(g) < 600, key
+            if not len(rec.stops):
+                assert not view.complete and "No boss route" in text(g.goal)
+            click(g.resume)
+    assert choices > 160

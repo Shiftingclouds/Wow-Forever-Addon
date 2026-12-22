@@ -10,8 +10,9 @@ end)()
 D.meta = D.meta or {}
 ;(function() local t = D.meta
 t.build="1.60.1.71139"
-t.built="2026-12-02"
-t.foreverdb="20e125359d02111d"
+t.built="2026-12-14"
+t.farmDate="2026-12-14"
+t.foreverdb="073ef682b99c5e2f"
 end)()
 D.pathOverrides = D.pathOverrides or {}
 D.professions = D.professions or {}

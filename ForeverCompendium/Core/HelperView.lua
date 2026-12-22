@@ -147,19 +147,53 @@ local function totalLine(rows)
   return TOTAL .. ns.Prices.Format(sum)
 end
 
-function HelperView.Build(skillLine, state)
+-- The same fixed batch the player sees on Suggested. Keep it independent
+-- of the next skill breakpoint, even when both goals use the same recipe.
+local function pinnedStep(plan)
+  local r = ns.Recipes.Get(plan.spell)
+  local n = { kind = "craft", pinned = true, spell = plan.spell, name = plan.name,
+    crafts = plan.crafts, enchant = r.enchant, unknown = not plan.known,
+    canMake = math.min(plan.crafts, canMake(r, plan.crafts)), craftCount = 0 }
+  n.parts = { { text = plan.crafts .. TIMES }, { text = plan.name, page = "recipe", id = plan.spell } }
+  n.text = joined(n.parts)
+  local yield = (r.makesCount or 1) * plan.crafts
+  if n.unknown then
+    n.sub = "Learn this recipe first"
+  elseif plan.next then
+    n.sub = n.canMake .. " of " .. plan.crafts .. " crafts ready"
+  elseif n.enchant then
+    n.sub = "Apply from your profession window"
+  else
+    n.sub = "Ready in bags" .. DOT .. "Makes " .. yield
+    n.craftCount = plan.crafts
+  end
+  return n
+end
+
+function HelperView.Build(skillLine, state, skillMode)
   local data = ns.Data
   if not data then return nil end
   local prof = data.professions and data.professions[skillLine]
   local mine = stateProfession(state, skillLine)
   if not prof or not mine then return nil end
-  local steps, costMode = ns.ProfessionView.Steps(skillLine, state)
-  if not steps then return nil end
   local kind = prof.kind or "craft"
-  local view = { skillLine = skillLine, costMode = costMode, kind = kind }
+  local view = { skillLine = skillLine, kind = kind }
   view.titleParts = { { text = prof.name or ("Profession " .. tostring(skillLine)), page = "profession", id = skillLine },
     { text = " " .. mine.skill .. " / " .. mine.max } }
   view.title = joined(view.titleParts)
+  local pinned = state.pinned and ns.Recipes.Get(state.pinned)
+  if pinned and pinned.skillLine == skillLine then
+    view.pin = ns.Suggest.Plan(state)
+    if not skillMode then
+      view.now = pinnedStep(view.pin)
+      view.details = detailRows(view.now, state)
+      view.total = totalLine(view.details)
+      return view
+    end
+  end
+  local steps, costMode = ns.ProfessionView.Steps(skillLine, state)
+  if not steps then return nil end
+  view.costMode = costMode
   local gather = kind == "gather"
   if gather and steps[1] and steps[1].kind == "trainer" then
     view.now = { kind = "gather", text = GATHER_NOW, parts = { { text = GATHER_NOW } } }

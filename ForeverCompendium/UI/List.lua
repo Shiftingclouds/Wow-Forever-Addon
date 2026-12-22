@@ -15,7 +15,7 @@ function Proto:Visible()
 end
 
 function Proto:MaxOffset()
-    return math.max(0, #self.items - self:Visible())
+    return math.max(0, math.ceil(#self.items / self.columns) - self:Visible())
 end
 
 -- A list already on screen keeps its place (clamped to the new length), so a
@@ -41,15 +41,24 @@ function Proto:Refresh()
     local count, rh = self:Visible(), self.rowHeight
     local inset = ns.Theme.layout.scrollBar + ns.Theme.space.xs
     self.offset = math.min(self.offset, self:MaxOffset())
-    for i = 1, count do
-        local index = self.offset + i
+    -- Offset and scrollbar are measured in whole rows, even for paired cards.
+    for i = 1, count * self.columns do
+        local index = self.offset * self.columns + i
         local item, row = self.items[index], self.rows[i]
         if item then
             if not row then
                 row = self.buildRow(self)
-                row:SetHeight(rh)
-                row:SetPoint("TOPLEFT", self, "TOPLEFT", 0, -(i - 1) * rh)
-                row:SetPoint("TOPRIGHT", self, "TOPRIGHT", -inset, -(i - 1) * rh)
+                if self.columns == 2 then
+                    local top = -math.floor((i - 1) / 2) * rh
+                    local left = i % 2 == 1
+                    row:SetHeight(rh - ns.Theme.space.s)
+                    row:SetPoint("TOPLEFT", self, left and "TOPLEFT" or "TOP", 0, top)
+                    row:SetPoint("TOPRIGHT", self, left and "TOP" or "TOPRIGHT", -inset, top)
+                else
+                    row:SetHeight(rh)
+                    row:SetPoint("TOPLEFT", self, "TOPLEFT", 0, -(i - 1) * rh)
+                    row:SetPoint("TOPRIGHT", self, "TOPRIGHT", -inset, -(i - 1) * rh)
+                end
                 self.rows[i] = row
             end
             self.fillRow(row, item, index)
@@ -58,9 +67,9 @@ function Proto:Refresh()
             row:Hide()
         end
     end
-    for i = count + 1, #self.rows do self.rows[i]:Hide() end
+    for i = count * self.columns + 1, #self.rows do self.rows[i]:Hide() end
 
-    local total = #self.items
+    local total = math.ceil(#self.items / self.columns)
     if total > count then
         local height = self:GetHeight()
         local thumb = math.max(rh / 2, height * count / total)
@@ -77,10 +86,11 @@ function Proto:Refresh()
 end
 
 -- buildRow(list) -> row frame; fillRow(row, item, index) shows one item.
-function List.Create(parent, rowHeight, buildRow, fillRow)
+function List.Create(parent, rowHeight, buildRow, fillRow, columns)
     local list = CreateFrame("Frame", nil, parent)
     for name, fn in pairs(Proto) do list[name] = fn end
     list.rowHeight, list.buildRow, list.fillRow = rowHeight, buildRow, fillRow
+    list.columns = columns == 2 and 2 or 1
     list.items, list.rows, list.offset = {}, {}, 0
     local width = ns.Theme.layout.scrollBar
     list.track = ns.Widgets.Fill(list, "panelAlt", "BACKGROUND")
@@ -104,13 +114,15 @@ local function buildLinkRow(list)
     row.hover = W.Fill(row, "panelAlt", "BACKGROUND")
     row.hover:SetAllPoints(row)
     row.hover:Hide()
+    row.symbol = W.Symbol(row, "book", 21)
+    row.symbol:SetPoint("LEFT", row, "LEFT", space.s, 0)
     row.note = W.Text(row, "", true)
     W.Font(row.note, "body", "small")
     row.note:SetPoint("RIGHT", row, "RIGHT", -space.s, 0)
     row.note:SetWordWrap(false)
     row.label = W.Text(row, "")
     row.label:SetWordWrap(false)
-    row.label:SetPoint("LEFT", row, "LEFT", space.s, 0)
+    row.label:SetPoint("LEFT", row.symbol, "RIGHT", space.s, 0)
     row.label:SetPoint("RIGHT", row.note, "LEFT", -space.s, 0)
     row:SetScript("OnEnter", function(self) self.hover:Show() end)
     row:SetScript("OnLeave", function(self) self.hover:Hide() end)
@@ -128,7 +140,11 @@ end
 
 local function fillLinkRow(row, item)
     row.item = item
+    local page = item.page
+    row.symbol:SetSymbol(({ recipe = true, item = true, zone = true, npc = true, profession = true,
+        dungeon = true, crafting = true, farms = true })[page] and page or "book", item.id)
     row.label:SetText(item.text or "")
+    ns.Widgets.TextColor(row.label, "accent")
     row.note:SetText(item.note or "")
 end
 

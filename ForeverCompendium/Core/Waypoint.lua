@@ -86,4 +86,5 @@ function Waypoint.Show(map, x, y, label)
     elseif not opened then
         ns.Print("Open your map to see the pin for " .. label .. ".")
     end
+    return pinned
 end

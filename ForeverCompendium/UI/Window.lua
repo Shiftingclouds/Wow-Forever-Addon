@@ -21,6 +21,7 @@ local NAV = {
     { label = "Crafting", page = "crafting" },
     { label = "Professions", page = "professions" },
     { label = "Dungeons", page = "dungeons" },
+    { label = "Farms & gold", page = "farms" },
     { label = "Favourites", page = "favourites" },
     { label = "Recent", page = "recent" },
     { label = "Settings", page = "settings" },
@@ -223,7 +224,10 @@ local function showPage(def, page, id)
 end
 
 local function renderPage(page, id)
-    for _, f in pairs(pageFrames) do f:Hide() end
+    -- Keep focus, scroll position and hovered controls through a bag update.
+    for name, f in pairs(pageFrames) do
+        if name ~= page or dataMissing() then f:Hide() end
+    end
     UI.message:Hide()
     UI.starButton:Hide()
     UI.wowheadButton:Hide()
@@ -236,7 +240,8 @@ local function renderPage(page, id)
         return
     end
     setChrome(true)
-    for _, b in ipairs(UI.navButtons) do b:MarkSelected(b.page == page) end
+    local parent = ({ profession = "professions", recipe = "crafting", dungeon = "dungeons" })[page]
+    for _, b in ipairs(UI.navButtons) do b:MarkSelected(b.page == (parent or page)) end
     local def = pages[page]
     if not def then
         UI.title:SetText(labelFor(page))
@@ -244,6 +249,17 @@ local function renderPage(page, id)
         return
     end
     local ok, err = pcall(showPage, def, page, id)
+    UI.title:ClearAllPoints()
+    if UI.backButton:IsShown() then
+        UI.title:SetPoint("LEFT", UI.backButton, "RIGHT", ns.Theme.space.m, 0)
+    else
+        UI.title:SetPoint("LEFT", UI.header, "LEFT", 0, 0)
+    end
+    if UI.starButton:IsShown() then
+        UI.title:SetPoint("RIGHT", UI.starButton, "LEFT", -ns.Theme.space.m, 0)
+    else
+        UI.title:SetPoint("RIGHT", UI.header, "RIGHT", 0, 0)
+    end
     if not ok then
         if pageFrames[page] then pageFrames[page]:Hide() end
         showMessage(BROKEN_TEXT)
@@ -306,19 +322,17 @@ local function buildSearchBox(parent)
     local T, W = ns.Theme, ns.Widgets
     local box = CreateFrame("EditBox", "ForeverCompendiumSearchBox", parent)
     box.shape = W.Rounded(box, "tag", "well", "border")
-    box:SetSize(T.layout.search, T.layout.button)
+    box:SetSize(T.layout.search + 56, T.layout.button + 2)
     W.Font(box, "body", "body")
     W.TextColor(box, "text")
-    box:SetTextInsets(T.space.s, T.space.s, 0, 0)
     box:SetAutoFocus(false)
     box:SetMaxLetters(60)
-    local hint = W.Text(box, "Search", true)
-    hint:SetPoint("LEFT", box, "LEFT", T.space.s, 0)
-    local function updateHint(self)
-        hint:SetShown(self:GetText() == "" and not self:HasFocus())
-    end
-    box:SetScript("OnEditFocusGained", updateHint)
-    box:SetScript("OnEditFocusLost", updateHint)
+    W.SearchField(box, "Search items, recipes, places...", function()
+        cancelQueuedSearch()
+        box:SetText("")
+        if ns.Nav.Current() == "search" then UI.Back() end
+        box:SetFocus()
+    end)
     box:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
     box:SetScript("OnEnterPressed", function(self)
         self:ClearFocus()
@@ -326,8 +340,14 @@ local function buildSearchBox(parent)
         runSearch(self:GetText())
     end)
     box:SetScript("OnTextChanged", function(self, userInput)
-        updateHint(self)
-        if userInput then queueSearch(self:GetText()) end
+        self:UpdateField()
+        if not userInput then return end
+        if #self:GetText() < 2 then
+            cancelQueuedSearch()
+            if ns.Nav.Current() == "search" then UI.Back() end
+        else
+            queueSearch(self:GetText())
+        end
     end)
     return box
 end
@@ -380,8 +400,10 @@ local function build()
     else
         W.VertexColor(bar.hairline, "hairline")
     end
+    bar.emblem = W.Symbol(bar, "book", 26, "accent")
+    bar.emblem:SetPoint("LEFT", bar, "LEFT", S.m, 0)
     local name = W.Heading(bar, "FOREVER COMPENDIUM")
-    name:SetPoint("LEFT", bar, "LEFT", S.m, 0)
+    name:SetPoint("LEFT", bar.emblem, "RIGHT", S.s, 0)
     UI.name = name
     local close = W.Button(bar, "Close", function() frame:Hide() end)
     close:SetPoint("RIGHT", bar, "RIGHT", -S.s, 0)
@@ -400,16 +422,39 @@ local function build()
     nav.divider:SetWidth(L.border)
     UI.nav = nav
     UI.navButtons = {}
+    local navY = S.l
     for i, entry in ipairs(NAV) do
+        local group = entry.page == "home" and "EXPLORE" or entry.page == "favourites" and "LIBRARY"
+        if group then
+            if i > 1 then navY = navY + S.l end
+            local caption = W.Caption(nav, group)
+            caption:SetPoint("TOPLEFT", nav, "TOPLEFT", S.l, -navY)
+            navY = navY + L.line + S.xs
+        elseif entry.page == "settings" then
+            navY = navY + S.s
+            local divider = W.Fill(nav, "border")
+            divider:SetPoint("TOPLEFT", nav, "TOPLEFT", S.l, -navY)
+            divider:SetPoint("TOPRIGHT", nav, "TOPRIGHT", -S.l, -navY)
+            divider:SetHeight(1)
+            navY = navY + S.m
+        end
         local b = W.NavButton(nav, entry.label, function() UI.Open(entry.page) end)
         b.page = entry.page
         -- full nav width (wider if the text needs it); text on the left, one anchor only
         b.minWidth = L.nav - 2 * S.s
+        b:SetHeight(L.navButton + S.xs)
+        b.symbol = W.Symbol(b, entry.page, 25)
+        b.symbol:SetPoint("LEFT", b, "LEFT", 6, 0)
+        b.indicator = W.Fill(b, "accent", "ARTWORK")
+        b.indicator:SetSize(2, L.line)
+        b.indicator:SetPoint("LEFT", b, "LEFT", 0, 0)
         b.label:ClearAllPoints()
-        b.label:SetPoint("LEFT", b, "LEFT", S.s, 0)
+        b.label:SetPoint("LEFT", b.symbol, "RIGHT", S.s, 0)
+        W.Font(b.label, "strong", "body")
         b.label:SetJustifyH("LEFT")
         b:SetLabel(entry.label)
-        b:SetPoint("TOPLEFT", nav, "TOPLEFT", S.s, -S.s - (i - 1) * (L.navButton + S.xs / 2))
+        b:SetPoint("TOPLEFT", nav, "TOPLEFT", S.s, -navY)
+        navY = navY + b:GetHeight() + S.xs / 2
         UI.navButtons[i] = b
     end
     -- where the data comes from and which game build it was made for
@@ -443,6 +488,7 @@ local function build()
     end)
     UI.starButton:SetPoint("RIGHT", header, "RIGHT", 0, 0)
     UI.title = W.Heading(header, "")
+    UI.title:SetWordWrap(false)
     W.Font(UI.title, "heading", "title")
     UI.title:SetPoint("LEFT", UI.backButton, "RIGHT", S.m, 0)
     UI.title:SetPoint("RIGHT", UI.starButton, "LEFT", -S.m, 0)
@@ -515,6 +561,7 @@ local function build()
     UI.sizeGrip = grip
 
     frame:SetScript("OnHide", function()
+        cancelQueuedSearch()
         UI.searchBox:ClearFocus()
         UI.HoverCard.Hide()
     end)
@@ -566,6 +613,7 @@ end
 -- Public -------------------------------------------------------------------------
 
 function UI.Open(page, id)
+    cancelQueuedSearch()
     ensureWindow()
     if not dataMissing() then
         local def = pages[page]
@@ -584,8 +632,10 @@ function UI.Toggle()
 end
 
 function UI.Back()
+    cancelQueuedSearch()
     if not frame or dataMissing() then return end
     local page, id = ns.Nav.Back()
+    if page == "search" then UI.searchBox:SetText(id or "") end
     if page ~= nil then render(page, id) end
 end
 
@@ -599,6 +649,7 @@ end
 
 -- Open the window on the search results for text (/fc <text>).
 function UI.Search(text)
+    cancelQueuedSearch()
     ensureWindow()
     UI.searchBox:SetText(text or "")
     if dataMissing() then

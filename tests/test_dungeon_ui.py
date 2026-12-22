@@ -265,6 +265,49 @@ def test_a_dungeon_page_lists_every_step_and_shows_the_map(dg):
     assert (f.mapButton.map, f.mapButton.x, f.mapButton.y) == (1436, 0.382, 0.7748), "the entrance"
 
 
+def test_floor_buttons_fit_above_the_map_for_every_dungeon(dg):
+    ui = dg.ns.UI
+    ui.Toggle()
+    dg.load("ForeverCompendium_Data/Dungeons.lua")
+    for width, height in [(880, 580), (1600, 580)]:
+        ui.SetWindowSize(width, height)
+        for key, rec in dg.ns.Data.dungeons.items():
+            ui.Open("dungeon", key)
+            page = ui.PageFrame("dungeon")
+            m = page.map
+            assert page.shownID == key and m.GetBottom(m) >= page.GetBottom(page), key
+            buttons = [b for b in page.floorChips.values() if b.IsShown(b)]
+            assert len(buttons) == len(rec.floors), key
+            previous = None
+            for i in range(1, len(rec.floors) + 1):
+                b = page.floorChips[i]
+                assert b.GetLeft(b) >= page.list.GetRight(page.list), key
+                assert b.GetRight(b) <= page.header.GetRight(page.header), key
+                assert b.GetBottom(b) >= m.GetTop(m) and b.GetTop(b) <= page.header.GetBottom(page.header), key
+                if previous:
+                    assert (b.GetLeft(b) >= previous.GetRight(previous)
+                            or b.GetTop(b) <= previous.GetBottom(previous)), key
+                previous = b
+
+
+def test_same_named_floors_are_numbered_and_selection_survives_resize(dg):
+    ui = dg.ns.UI
+    ui.Toggle()
+    dg.load("ForeverCompendium_Data/Dungeons.lua")
+    ui.Open("dungeon", "blackmawhold")
+    page = ui.PageFrame("dungeon")
+    buttons = page.floorChips
+    assert [buttons[i].label.GetText(buttons[i].label) for i in range(1, 7)] == [
+        f"Floor {i}" for i in range(1, 7)]
+    buttons[6].Click(buttons[6])
+    for width, height in [(1400, 900), (880, 580)]:
+        ui.SetWindowSize(width, height)
+        assert buttons[6].selected and page.map.floor == page.view.floors[6].map
+    ui.Open("dungeon", "deadmines")
+    assert buttons[1].label.GetText(buttons[1].label) == "Deadmines"
+    assert not buttons[6].IsShown(buttons[6])
+
+
 def test_the_guide_title_opens_the_dungeon_page(dg):
     g = enter(dg)
     g.pageButton.Click(g.pageButton)

@@ -22,25 +22,56 @@ local function professionName(p)
 end
 
 local function title(p, tail)
-  return professionName(p) .. " " .. p.skill .. " \194\183 " .. tail
+  local short = professionName(p) .. " " .. p.skill
+  return short .. " \194\183 " .. tail, short
 end
 
-local function shortCount(recipe)
-  local n = 0
-  local rows = ns.Counts.Missing(recipe, 1)
-  for i = 1, #rows do
-    if rows[i].short > 0 then n = n + 1 end
+-- The home page and footer agree about which material to get next.
+-- Prefer stock the player already owns. Only bags count as ready.
+function Suggest.Plan(state)
+  local r = state.pinned and ns.Recipes.Get(state.pinned)
+  if not r then return nil end
+  local crafts = ns.Recipes.BatchSize(state.pinnedCrafts)
+  local plan = { spell = r.spell, name = r.name, makes = r.makes, crafts = crafts,
+    skillLine = r.skillLine, known = ns.State.Knows(r.spell), ready = 0, total = 0 }
+  local mats = r.mats or {}
+  local best = 0
+  for i = 1, #mats, 2 do
+    local id, need = mats[i], (mats[i + 1] or 1) * crafts
+    local stock = ns.Counts.Have(id)
+    plan.total = plan.total + 1
+    if stock.bags >= need then
+      plan.ready = plan.ready + 1
+    else
+      local priority = stock.bank > 0 and 3 or (stock.alts > 0 and 2 or 1)
+      if priority > best then
+        best = priority
+        plan.next = { item = id, count = need - stock.bags, bank = stock.bank, alts = stock.alts }
+      end
+    end
   end
-  return n
+  local n = plan.next
+  if n then
+    if n.bank > 0 or n.alts > 0 then
+      local owned = math.min(n.count, n.bank > 0 and n.bank or n.alts)
+      local text = n.bank > 0 and ("Take " .. owned .. " from your bank.")
+        or ("Check your other characters for " .. owned .. ".")
+      if owned < n.count then text = text .. " You'll still need " .. (n.count - owned) .. " more." end
+      n.source = { kind = "stock", text = text }
+    else
+      n.source = ns.Sources.For(n.item, state.zone, state.faction)[1]
+    end
+  end
+  return plan
 end
 
 function Suggest.For(state)
   local out, seen = {}, {}
-  local function add(page, id, text)
+  local function add(page, id, text, short)
     local key = page .. ":" .. tostring(id)
     if seen[key] or #out >= MAX then return end
     seen[key] = true
-    out[#out + 1] = { page = page, id = id, title = text }
+    out[#out + 1] = { page = page, id = id, title = text, shortTitle = short }
   end
   local profs = state.professions or {}
 
@@ -52,12 +83,12 @@ function Suggest.For(state)
     end
   end
 
-  local pinned = state.pinned and ns.Recipes.Get(state.pinned)
-  if pinned then
-    local n = shortCount(pinned)
-    if n > 0 then
-      add("recipe", pinned.spell, pinned.name .. " \194\183 " .. n .. (n == 1 and " material short" or " materials short"))
-    end
+  local plan = Suggest.Plan(state)
+  if plan then
+    local n = plan.total - plan.ready
+    local status = n == 0 and "materials ready" or n .. (n == 1 and " material short" or " materials short")
+    add("recipe", plan.spell, plan.name .. " \194\183 " .. status)
+    out[#out].plan = plan
   end
 
   for _, p in ipairs(profs) do
@@ -107,18 +138,15 @@ function Suggest.Strip(state)
   if state.quest and state.quest ~= "" then
     out[#out + 1] = { key = "quest", text = "On: " .. state.quest }
   end
-  local pinned = state.pinned and ns.Recipes.Get(state.pinned)
-  if pinned then
-    for _, row in ipairs(ns.Counts.Missing(pinned, 1)) do
-      if row.short > 0 then
-        local text = "Need: " .. row.short .. " " .. ns.Recipes.ItemName(row.item)
-        local source = ns.Sources.For(row.item, state.zone, state.faction)[1]
-        if source and source.text then text = text .. " \194\183 " .. source.text end
-        out[#out + 1] = { key = "need", text = text, page = "recipe", id = pinned.spell,
-          item = row.item, count = row.short, source = source }
-        break
-      end
-    end
+  local plan = Suggest.Plan(state)
+  if plan and plan.next then
+    local step = plan.next
+    local text = "Need: " .. step.count .. " " .. ns.Recipes.ItemName(step.item)
+    if step.source and step.source.text then text = text .. " \194\183 " .. step.source.text end
+    out[#out + 1] = { key = "need", text = text, page = "recipe", id = plan.spell,
+      item = step.item, count = step.count, source = step.source }
+  elseif plan then
+    out[#out + 1] = { key = "ready", text = "Materials ready for " .. plan.name, page = "recipe", id = plan.spell }
   end
   return out
 end
