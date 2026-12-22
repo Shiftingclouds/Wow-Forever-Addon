@@ -1,0 +1,81 @@
+/* The profession pop-ups in the Night Sky look. Colours, letters, icons and the
+   running trim come from ../suggested/look.css; this file only lays them out. */
+.stage { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px 12px; }
+.game { width: 370px; height: 500px; display: grid; place-items: center; text-align: center; padding: 0 60px;
+  color: #a9afb9; background: #2c3037; border: 1px solid #434954; border-radius: 6px; }
+.others { display: grid; gap: 20px; margin-left: 20px; }
+.others > div > p { margin: 0 0 6px; color: #c9cdd4; }
+
+.fc.pop { display: block; width: 340px; height: auto; padding: 12px; background: var(--bg); border-color: #37317a; border-radius: 12px; line-height: 1.3; }
+.pop > * + * { margin-top: 10px; }
+
+/* heading: which profession, how far */
+.pop-h { position: relative; display: grid; grid-template-columns: 48px 1fr; column-gap: 10px; align-items: center; }
+.fc.pop .pop-h > .ic { width: 48px; height: 48px; --per: 78px; }
+.pop-n { font: 700 28px/1 var(--title); }
+.fc.pop .pop-n .link { color: var(--text); }
+.far { display: flex; align-items: center; gap: 10px; margin-top: 3px; font-size: 14px; line-height: 18px; color: var(--dim); white-space: nowrap; }
+.far .bar { flex: 1; }
+.fc.pop .x { position: absolute; top: 0; right: 0; width: 26px; height: 26px; display: grid; place-items: center; border: 1px solid #4b4590; border-radius: 13px; color: var(--dim); }
+.fc.pop .x:hover { color: #fff; border-color: #8a81ee; }
+
+/* skill path or pinned batch */
+.modes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.fc.pop .mode { position: relative; height: 32px; text-align: center; font-size: 15px; border: 1px solid #2f2a66; border-radius: var(--rb); background: url("../suggested/art/sky-dim.png") -300px -120px / 460px 230px #0a0820; }
+.fc.pop .mode[aria-pressed="true"] { font-weight: 700; border-color: #b9b2ff; background: url("../suggested/art/sky-lit.png") -118px -84px / 460px 230px #0d0930; }
+.fc.pop .mode:hover { border-color: #8a81ee; }
+
+/* the one thing to do now */
+.fc.pop .now { height: auto; padding: 12px; border-radius: 10px; background-position: -210px -150px; }
+.now-t { display: grid; grid-template-columns: 50px 1fr; gap: 0 12px; align-items: center; }
+.fc.pop .now-t > .ic { width: 50px; height: 50px; }
+.now-n { font: 700 23px/1.02 var(--title); text-wrap: balance; }
+.fc.pop .now-n .link { color: #ffe9b0; text-decoration: none; }
+.fc.pop .now-n .link:hover { color: #fff; }
+.now p.gain { display: flex; align-items: center; gap: 6px; margin-top: 9px; }
+.gain svg { flex: none; }
+.now .say { margin-top: 9px; }
+.fc.pop .now .red { display: flex; width: 100%; height: 38px; margin-top: 11px; font-size: 17px; }
+.fc.pop .now .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 11px; }
+.fc.pop .now .two .red { margin: 0; padding: 0 8px; font-size: 16px; }
+.fc.pop .now .two .btn { height: 38px; padding: 0 8px; border-radius: 10px; }
+.now .why { margin-top: 7px; color: var(--dim); font-size: 14px; }
+
+/* materials: always in view, nothing to click open */
+.fc.pop .mats { display: block; padding: 8px 10px 9px; }
+.mats-h { display: flex; justify-content: space-between; align-items: baseline; }
+.mats-h h4 { font-size: 20px; }
+.mats-h span { color: var(--dim); font-size: 14px; }
+.mat { display: grid; grid-template-columns: 36px 1fr auto; gap: 1px 10px; align-items: center; margin-top: 9px; }
+.fc.pop .mat > .ic { width: 36px; height: 36px; --per: 58px; grid-row: 1 / 3; }
+.fc.pop .mat .link { font-weight: 700; }
+.mat .how { grid-column: 2 / 4; text-wrap: pretty; font-size: 14px; line-height: 1.25; color: var(--dim); }
+.fc.pop .mat .how .link { font-weight: 400; }
+.mat .got { display: inline-flex; align-items: center; gap: 4px; color: #ffe08a; font-weight: 700; }
+.fc.pop .mat .tag { height: 23px; font-size: 14px; }
+.fc.pop .total { display: flex; align-items: center; gap: 6px; margin-top: 9px; padding-top: 8px; border-top: 1px solid #2a2650; }
+
+/* a painted picture stands free, as in the menu; only items have a frame */
+.fc.pop .pic[src$=".png"] { border-color: transparent; }
+
+/* what comes after */
+.fc.pop .after { display: grid; grid-template-columns: 30px 1fr auto; gap: 10px; align-items: center; padding: 0 4px; }
+.fc.pop .after > .ic { width: 30px; height: 30px; --per: 50px; }
+.after small { display: block; font-size: 14px; color: var(--dim); }
+
+/* the card beside an item, and the address box */
+.fc.card { width: 300px; padding: 10px 12px; }
+.card-t { display: grid; grid-template-columns: 40px 1fr; gap: 0 10px; align-items: center; }
+.fc.card .card-t > .ic { width: 40px; height: 40px; }
+.card-t strong { font: 700 21px/1.05 var(--title); }
+.card-t span { font-size: 14px; color: var(--dim); }
+.fc.card ul { display: grid; gap: 4px; margin-top: 9px; }
+.fc.card li { display: flex; gap: 6px; align-items: center; }
+.fc.card .more { margin-top: 6px; font-size: 14px; color: var(--dim); }
+.fc.addr { width: 440px; padding: 14px 16px; }
+.addr h4 { font-size: 24px; }
+.fc.addr input { width: 100%; height: 34px; margin-top: 9px; padding: 0 14px; font: inherit; color: var(--text); background: var(--panel); border: 1px solid #4b4590; border-radius: 17px; }
+.fc.addr .foot { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+.addr .foot p { flex: 1; font-size: 14px; color: var(--dim); }
+
+@media (prefers-reduced-motion: reduce) { .fc *, .fc *::before, .fc *::after { animation: none !important; } }
