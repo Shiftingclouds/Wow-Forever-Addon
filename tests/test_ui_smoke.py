@@ -8,6 +8,8 @@ from pathlib import Path
 
 import pytest
 
+from letters import unfold
+
 ROOT = Path(__file__).resolve().parent.parent
 MISSING = ("The data addon (ForeverCompendium_Data) is not installed or is turned off. "
            "Enable it in the AddOns list and reload.")
@@ -1614,6 +1616,7 @@ def open_window(fc, skill_line=197):
     G.WowStub.HoldTimers()                  # the game refreshes the state a moment after the event
     G.WowStub.Fire("TRADE_SKILL_SHOW")
     G.WowStub.RunTimers()
+    unfold(G.ForeverCompendiumHelper)
 
 
 def close_window(fc):

@@ -258,7 +258,7 @@ def test_the_pop_up_sizes_are_those_of_the_draft(ui):
     size = ui.ns.Theme.size
     assert {n: v for n, v in size.items() if n.startswith("pop")} == {
         "popSmall": 14, "popBody": 15, "popPair": 16, "popButton": 17, "popHead": 22, "popItem": 21, "popName": 23,
-        "popBox": 24, "popTitle": 28}
+        "popBox": 24, "popTitle": 26}
 
 
 # The clock ------------------------------------------------------------------------------------

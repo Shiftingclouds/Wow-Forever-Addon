@@ -87,7 +87,7 @@ ns.Theme = {
     },
     size = { small = 12, body = 13, heading = 15, title = 22,
         popSmall = 14, popBody = 15, popPair = 16, popButton = 17, popHead = 22, popItem = 21, popName = 23,
-        popBox = 24, popTitle = 28 },
+        popBox = 24, popTitle = 26 },
     space = { xs = 4, s = 8, m = 12, l = 16, xl = 24 },
     rowHeight = 26,
     window = { width = 880, height = 580 },

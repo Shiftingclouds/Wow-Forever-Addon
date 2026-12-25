@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from letters import cut_off, overlaps, seen, use_real_widths, written
+from letters import cut_off, overlaps, seen, unfold, use_real_widths, written
 from test_levelling_advice import CRAFTS, PACK, Player
 
 THEMES = ("night", "glass", "warcraft", "slate", "arcane", "contrast")
@@ -37,7 +37,7 @@ class Panel:
     def open(self, line=197):
         self.g.UIStub.openProfession = line
         self.fire("TRADE_SKILL_SHOW")
-        return self.frame
+        return unfold(self.frame)
 
     @property
     def frame(self):

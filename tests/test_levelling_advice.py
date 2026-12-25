@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from letters import cut_off, use_real_widths
+from letters import cut_off, unfold, use_real_widths
 
 ROOT = Path(__file__).resolve().parent.parent
 PACK = ROOT / "ForeverCompendium_Data"
@@ -63,7 +63,7 @@ class Player:
     def open(self, line):
         self.g.UIStub.openProfession = line
         self.fire("TRADE_SKILL_SHOW")
-        return self.panel
+        return unfold(self.panel)
 
     @property
     def panel(self):

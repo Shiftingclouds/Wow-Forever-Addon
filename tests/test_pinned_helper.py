@@ -1,6 +1,8 @@
 """The helper never changes a player's pin or crafts without a click."""
 import pytest
 
+from letters import unfold
+
 
 @pytest.fixture
 def player(fc):
@@ -24,7 +26,7 @@ def player(fc):
         fc.g.WowStub.HoldTimers()
         fc.fire("TRADE_SKILL_SHOW")
         fc.g.WowStub.RunTimers()
-        return fc.g.ForeverCompendiumHelper
+        return unfold(fc.g.ForeverCompendiumHelper)
 
     fc.open = open_profession
     fc.calls = lambda: list(fc.g.UIStub.tradeCalls.values())

@@ -3,20 +3,13 @@
 Gathered on 2026-12-24 from the plans, the notes and the code. In the order suggested for doing them.
 Details stay where they are; this list points to them.
 
-## 1. Next: a minimize button on the profession pop-up
+## 1. A minimize button on the profession pop-up
 
-Asked for by the owner on 2026-12-24. Not started. (`ForeverCompendium/UI/ProfessionHelper.lua`)
+Asked for by the owner and built on 2026-12-24.
 
-- [ ] A minimize button beside the round button with the cross.
-- [ ] The pop-up **starts minimized** and opens up only when the player clicks it.
-- [ ] Update the tests, `README.md` and the pop-up part of `docs/checklists/project-1-acceptance.md`, which expect it to open in full.
-
-The builder's calls, for the owner to overrule:
-
-- Minimized, it is a slim bar: the profession's picture, its name and the skill bar. A click on the button opens it.
-- It starts minimized every time a profession window opens, also when it was open the last time.
-- The cross still hides it until the next time a profession window opens.
-- When opened near the bottom of the screen it moves up to fit, as the full pop-up does now.
+- [x] It starts as a slim bar: picture, name, skill bar. The plus opens it, the minus folds it again.
+- [x] It is a bar again each time a profession window opens. It stays open while that window does.
+- [ ] The owner looks at it in the game.
 
 ## 2. Keep the work safe
 

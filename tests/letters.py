@@ -89,6 +89,13 @@ WALK = """
     return Boxes"""
 
 
+def unfold(panel):
+    """Open the panel beside the profession window, which starts as a slim bar, with a click."""
+    if panel is not None and panel.fold.upright.IsShown(panel.fold.upright):
+        panel.fold.Click(panel.fold)
+    return panel
+
+
 def seen(lua, frame):
     """Everything visible in a frame, in the order it was made: its kind, its place, its words."""
     return list(lua.execute(WALK, frame).values())

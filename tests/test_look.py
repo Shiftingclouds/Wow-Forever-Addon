@@ -5,6 +5,8 @@ image, colour and size; whether the game draws them cleanly is the owner's
 in-game check."""
 import pytest
 
+from letters import unfold
+
 
 @pytest.fixture
 def ui(fc):
@@ -545,6 +547,7 @@ def panel(fc):
     fc.ns.DB().helper = True
     fc.ns.State.Refresh()
     fc.ns.UI.Helper.Refresh()
+    unfold(fc.lua.globals().ForeverCompendiumHelper)
     yield fc
     assert list(fc.lua.globals().WowStub.printed.values()) == []
 

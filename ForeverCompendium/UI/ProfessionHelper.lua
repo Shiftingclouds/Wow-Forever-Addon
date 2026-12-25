@@ -4,7 +4,8 @@ local ADDON, ns = ...
 -- saying what is best to make now, how many, where to get what is missing, and
 -- what comes next, with one main button for the step in hand. It is shown only
 -- while a profession window is open (owner's request: the one exception, with the
--- window, to "nothing appears until the player opens it"); it never plays a sound
+-- window, to "nothing appears until the player opens it"), and then as a slim bar
+-- that the player opens with a click (owner's request); it never plays a sound
 -- or prints, and it starts a craft only from the player's click on its button.
 --
 -- What it says comes from Core/HelperView; how it looks from the draft in
@@ -26,9 +27,11 @@ local PRICE_DELAY = 0.5   -- a burst of new auction prices redraws once, this lo
 -- of a row of each size of letters.
 local EDGE, LIST, GAP = 13, 11, 10
 local SMALL, BODY, NAME, TITLE = 18, 20, 26, 32
+local SIGN = 12         -- the plus or minus on the button that folds the panel
 
 local frame              -- built on first show
 local dismissed = false  -- the x was pressed: hidden until the next window opens
+local folded = true      -- a slim bar until the player opens it (owner's request), with each new window
 local crafting           -- the spell the button last started, while it is still the best
 local making             -- the batch the button last started, until it is over (see resting)
 local busy = false       -- a refresh is running (loading the data refreshes the state)
@@ -367,6 +370,29 @@ local function buildAfter()
     return after
 end
 
+-- The round button that folds the panel to a slim bar and opens it again: a minus
+-- on the open panel, a plus on the bar.
+local function buildFold()
+    local W, L = ns.Widgets, ns.Theme.layout
+    local b = W.PopButton(frame, "", "close", function()
+        folded = not folded
+        Helper.Refresh()
+    end)
+    b:SetWidth(L.popClose)
+    b.across, b.upright = W.Fill(b, "textDim", "ARTWORK"), W.Fill(b, "textDim", "ARTWORK")
+    b.across:SetSize(SIGN, 2)
+    b.upright:SetSize(2, SIGN)
+    b.across:SetPoint("CENTER", b, "CENTER", 0, 0)
+    b.upright:SetPoint("CENTER", b, "CENTER", 0, 0)
+    local function tint(color)
+        W.VertexColor(b.across, color)
+        W.VertexColor(b.upright, color)
+    end
+    b:HookScript("OnEnter", function() tint("text") end)
+    b:HookScript("OnLeave", function() tint("textDim") end)
+    return b
+end
+
 local function build()
     local L, W = ns.Theme.layout, ns.Widgets
     frame = W.PopUp("ForeverCompendiumHelper")
@@ -398,13 +424,15 @@ local function build()
     frame.progress = W.Progress(frame)
     frame.far = W.Label(frame, "", "calm", "popSmall", "textDim")
     frame.close = W.PopButton(frame, "", "close", function()
-        dismissed = true
+        dismissed, folded = true, true
         Helper.Hide()
     end)
     frame.close.symbol = W.Symbol(frame.close, "close", 15, "textDim")
     frame.close.symbol:SetPoint("CENTER", frame.close, "CENTER", 0, 0)
     frame.close:SetWidth(L.popClose)
     frame.close:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -EDGE, -EDGE)
+    frame.fold = buildFold()
+    frame.fold:SetPoint("RIGHT", frame.close, "LEFT", -ns.Theme.space.xs, 0)
     frame.pinMode = modeButton("Pinned recipe", false)
     frame.skillMode = modeButton("Raise my skill", true)
     frame.card = buildCard()
@@ -461,7 +489,7 @@ local function drawHeading(view)
     local L, S = ns.Theme.layout, ns.Theme.space
     local left = EDGE + L.popIcon + GAP
     local name = frame.title:Set({ { text = view.name, page = "profession", id = view.skillLine } },
-        L.helper - left - EDGE - L.popClose - S.s)
+        L.helper - left - EDGE - 2 * L.popClose - S.xs - S.s)
     local high = math.max(L.popIcon, name + 3 + SMALL)
     picture(frame.picture, nil, ns.Widgets.ProfessionArt(view.skillLine))
     put(frame.picture, frame, EDGE, EDGE + math.floor((high - L.popIcon) / 2))
@@ -764,10 +792,25 @@ local function plan(view, top, why, after)
         or try(spot.most, least, false, 2) or try(spot.most, least, false, 3) or try(nil, 0, false, 3)
 end
 
+-- Folded: only which profession, and how far.
+local function drawBar(view)
+    for _, part in ipairs({ frame.pinMode, frame.skillMode, frame.card, frame.mats, frame.after }) do
+        show(part, false)
+    end
+    frame:SetHeight(drawHeading(view) + EDGE)
+    place(findSpot())
+end
+
 local function draw(view)
     frame.view = view
+    show(frame.fold.upright, folded)
+    if folded then
+        drawBar(view)
+        return
+    end
     local card, mats, details = frame.card, frame.mats, view.details
     local start = drawModes(view, drawHeading(view)) + GAP
+    show(card, true)
     local high, why = drawCard(view.now)
     mats.ready:SetText(view.readyText)
     for i = 1, #details do
@@ -874,7 +917,7 @@ end)
 
 ns.On("TRADE_SKILL_CLOSE", function()
     crafting, making = nil, nil
-    skillMode = false
+    skillMode, folded = false, true
     Helper.Hide()
 end)
 
