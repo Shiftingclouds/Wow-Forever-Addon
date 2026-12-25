@@ -235,3 +235,50 @@ def test_where_the_way_on_starts_at_the_marker_the_words_say_go_through(guide):
     click(g.here)                    # the next map has a line, and says so
     assert text(g.tip) == "Follow the bright route toward marker 5."
     assert [ln for ln in g.map.lines.values() if ln.IsShown(ln) and ln.thickness == 3]
+
+
+# The bright way in more dungeons ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize("floors, stops, gap, bright", [
+    ([1], [1, 1], 0, True),                 # one line on one floor
+    ([1, 2], [1, 2], 0, True),              # each floor once
+    ([1, 1], [1, 1], 0, True),              # two pieces that join
+    ([1, 1], [1, 1], .3, False),            # two pieces with a hole between them
+    ([1, 2, 1], [1, 2, 1], 0, False),       # back on a floor: the order is not certain
+    ([1, 2, 3], [1, 3, 2], 0, False),       # floors in the order of their numbers, not of the walk
+    ([1, 2, 3], [1, 2, 3], 0, True),
+])
+def test_the_way_is_bright_only_where_the_recorded_line_is_certain(fc, floors, stops, gap, bright):
+    fc.load_core()
+    lua = fc.lua
+    paths, x = [], 0.0
+    for f in floors:
+        paths.append(lua.table_from({"floor": f, "kind": "main", "pts": lua.table(x, .5, x + .1, .5)}))
+        x += .1 + gap
+    rec = lua.table_from({"stops": lua.table(*[lua.table_from({"floor": f}) for f in stops])})
+    assert bool(fc.ns.Landmarks.Certain(rec, lua.table(*paths))) is bright
+
+
+def test_from_every_landmark_the_bright_way_leads_to_the_next_boss(guide):
+    """In every dungeon entered by its instance: the way starts on the landmark's floor, ends on the
+    goal's, never leaves out a floor of the route and stays on recorded points."""
+    fc, bright = guide, set()
+    for key, rec in fc.ns.Data.dungeons.items():
+        fc.enter(None)
+        if fc.d.Enter(rec.instance) != key:
+            continue
+        view = fc.d.View()
+        for start in range(1, len(view.steps) + 1):
+            if not view.steps[start].floor or not fc.d.Locate(key, start):
+                continue
+            view = fc.d.View()
+            info = fc.ns.Landmarks.Build(view, start)
+            if not info.trail:
+                continue
+            bright.add(key)
+            legs = list(info.trail.values())
+            assert legs[0].floor == view.steps[start].floor and legs[-1].floor == view.step.floor, (key, start)
+            assert all(1 <= p.first < p.last <= len(p.path.pts) or p.first == p.last for p in legs), (key, start)
+            assert all(a.floor != b.floor or a.path is not b.path for a, b in zip(legs, legs[1:])), (key, start)
+    assert len(bright) >= 18, sorted(bright)
+    assert not bright & {"alcazprison", "blackmawhold", "diremaul_west", "lowerblackrock", "scholomance"}

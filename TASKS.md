@@ -47,7 +47,7 @@ Built on 2026-12-24 (`Core/Reach.lua`). An ordinary creature up to your level is
 
 ## 6. Smaller things
 
-- [ ] "I'm lost": bright routes for more dungeons. Three have them: Ruins of Lordaeron, Shadowfang Keep and Deadmines.
+- [x] "I'm lost": bright routes for more dungeons. Since 2026-12-24 in 30 of 35: wherever the recorded route is one unbroken line (`Landmarks.Certain`). Without: Alcaz Prison, Blackmaw Hold, Dire Maul West, Lower Blackrock Spire and Scholomance, whose routes come back to a floor in an order nobody has checked.
 - [x] Blacksmithing above about 239: checked 2026-12-24 with the newer data. The path goes on to 242, and there and at 260 it names the plans to buy and who sells them (Magnus Frostwake, Western Plaguelands).
 
 ## Not doing

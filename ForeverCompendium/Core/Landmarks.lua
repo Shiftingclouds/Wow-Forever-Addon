@@ -99,9 +99,38 @@ local function onPath(paths, choice, step)
     return which, at
 end
 
--- These routes have been checked for ordered, connected passes. In other
--- dungeons the source can group paths by map number instead of traversal.
+-- These routes have been checked for ordered, connected passes, though they
+-- come back to a floor.
 local ordered = { shadowfang = true, deadmines = true, ruinsoflordaeron = true }
+
+-- In other dungeons the source can group paths by map number instead of
+-- traversal. The way is certain where every floor is crossed in one go (its
+-- pieces join end to start) and the bosses lie on the floors in that order.
+local JOINED = .02
+function Landmarks.Certain(rec, paths)
+    if #paths == 0 then return false end
+    local at, last = { [paths[1].floor] = 1 }, 1
+    for i = 2, #paths do
+        local before, path = paths[i - 1], paths[i]
+        if path.floor ~= before.floor then
+            if at[path.floor] then return false end
+            last = last + 1
+            at[path.floor] = last
+        else
+            local n = #before.pts
+            if distance(path.pts, 1, { x = before.pts[n - 1], y = before.pts[n] }) > JOINED ^ 2 then return false end
+        end
+    end
+    local floor = 1
+    for _, stop in ipairs(rec.stops or {}) do
+        local here = stop.floor and at[stop.floor]
+        if here then
+            if here < floor then return false end
+            floor = here
+        end
+    end
+    return true
+end
 
 -- Where a stop belongs on the main route. A boss at the end of a side path is
 -- placed where that path leaves the route, not at the point nearest to the
@@ -123,12 +152,13 @@ local function joins(paths, sides, choice, step)
 end
 
 local function trail(view, rec, start, finish)
-    if not ordered[view.key] or not finish or start == finish then return end
+    if not finish or start == finish then return end
     local paths, sides = {}, {}
     for _, path in ipairs(view.paths) do
         local list = path.kind == "main" and paths or sides
         list[#list + 1] = path
     end
+    if not ordered[view.key] and not Landmarks.Certain(rec, paths) then return end
     local first, a = onPath(paths, start, joins(paths, sides, start, view.steps[start.stop]))
     local last, b = onPath(paths, finish, joins(paths, sides, finish, view.step))
     if not first or not last or (first == last and a == b) then return end
