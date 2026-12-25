@@ -589,6 +589,15 @@ function Glow:Follow(frame)
     follow(self, frame)
 end
 
+-- Another size, for an icon that is used again.
+function Glow:Resize(size)
+    if size == self.size then return end
+    self.size = size
+    self:SetSize(size, size)
+    self.picture:SetSize(size, size)
+    try(self, "Update")
+end
+
 -- Show what kind of picture the icon has now, and let the wave follow.
 local function present(icon, kind, file)
     if file ~= nil and icon.texture:SetTexture(file) == false then file = nil end    -- the plain symbol instead
@@ -620,6 +629,7 @@ end
 --   SetItem(itemID)     an item; a plain symbol until its picture arrives
 --   SetPainted(name)    one of our painted pictures ("tailoring", "gold")
 --   SetTexture(file)    any other: a game icon gets a frame, our own stands free
+-- Resize(size) makes it larger or smaller.
 function Widgets.GlowIcon(parent, size, beat)
     local icon = Widgets.Icon(parent, nil)
     local setItem = icon.SetItem
@@ -688,8 +698,8 @@ function Sky:Update()
     self.picture:SetShown(on)
     Widgets.VertexColor(self.picture, def.tint)
     local round = on and self.shape.rounded and cornerArt(self.corners, ns.Theme.texture.cut10)
-    for _, tex in pairs(self.corners) do
-        tex:SetShown(round and true or false)
+    for name, tex in pairs(self.corners) do
+        tex:SetShown(round and (not self.band or self.band == name) or false)
         Widgets.VertexColor(tex, self.ground)
     end
     if on then self:Place() end
@@ -704,6 +714,14 @@ end
 -- The colour the card stands on, by its name, when it is not the window's.
 function Sky:Behind(colorName)
     self.ground = colorName
+    self:Update()
+end
+
+-- A band of sky along an edge of the window instead of a card: no outline, and
+-- round only at this one corner ("bottomright").
+function Sky:Band(corner)
+    self.band = corner
+    self.shape:SetShown(false)
     self:Update()
 end
 
@@ -741,6 +759,263 @@ Widgets.OnRepaint(function()
     for sky in pairs(skies) do sky:Update() end
 end)
 
+-- The line under the title ------------------------------------------------------------------------
+
+local Line = {}
+Line.__index = Line
+
+function Line:Paint()
+    if self.plain then return end
+    local motion = ns.Theme.motion
+    local from = -self.phase % 1
+    local laps = math.min(self.frame:GetWidth() / motion.lap, motion.laps - 1)     -- it never runs off the strip
+    self.tex:SetTexCoord(from / motion.laps, (from + laps) / motion.laps, 0, 1)
+end
+
+function Line:Step(seconds)
+    if hasLeft(self) then return end
+    local motion = ns.Theme.motion
+    self.phase = (self.phase + seconds * motion.run / motion.lap) % 1
+    self:Paint()
+end
+
+function Line:Update()
+    local tex, texture = self.tex, ns.Theme.texture
+    self.plain = self.broken or not starry() or tex:SetTexture(texture.rainbow) == false
+    if self.plain then
+        local soft = tex:SetTexture(texture.hairline) ~= false
+        if not soft then tex:SetTexture(texture.flat) end
+        tex:SetTexCoord(0, 1, 0, 1)
+        Widgets.VertexColor(tex, soft and "hairline" or "border")
+    else
+        Widgets.VertexColor(tex, "white")
+    end
+    local on = self.on and not self.plain
+    tex:SetHeight(on and 2 or ns.Theme.layout.border)
+    self:Paint()
+    if on and moving() and self.frame:IsVisible() then
+        Clock.Start(self)
+    else
+        Clock.Stop(self)
+        if self.leaving then self:Leave() end
+    end
+end
+
+function Line:Hover(on)
+    self.leaving = nil
+    if on == self.on then return end
+    self.on = on
+    try(self, "Update")
+end
+
+function Line:Leave()
+    self:Hover(false)
+end
+
+-- A thin rainbow along the bottom of a frame, inside the window's rim. It is a
+-- little bolder and runs while the frame is pointed at. In the other themes, and
+-- without its picture, a bright line that fades out at its ends.
+function Widgets.RunningLine(frame)
+    local line = setmetatable({ frame = frame, on = false, phase = 0 }, Line)
+    local px = ns.Theme.layout.border
+    line.tex = frame:CreateTexture(nil, "ARTWORK")
+    line.tex:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", px, 0)
+    line.tex:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -px, 0)
+    freely(line.tex)
+    follow(line, frame)
+    frame:HookScript("OnHide", function() line:Hover(false) end)
+    frame:HookScript("OnSizeChanged", function() try(line, "Paint") end)
+    known[line] = true
+    try(line, "Update")
+    return line
+end
+
+-- The painting that stands out of its card ---------------------------------------------------------------
+
+local Scene = {}
+Scene.__index = Scene
+
+function Scene:Step(seconds)
+    hasLeft(self)
+    local motion = ns.Theme.motion
+    self.phase = (self.phase + seconds / motion.tint) % 1
+    local change = seconds / motion.fade
+    self.strength = self.on and math.min(1, self.strength + change) or math.max(0, self.strength - change)
+    self:Paint()
+    if self.strength == 0 then Clock.Stop(self) end
+end
+
+function Scene:Paint()
+    self.light:SetShown(self.strength > 0)
+    if self.strength > 0 then Widgets.VertexColor(self.light, "edge", self.phase, self.strength) end
+end
+
+function Scene:Update()
+    local L, picture = ns.Theme.layout, self.picture
+    -- the outline picture is square and stays on the card
+    local painted = picture.illustrated and true or false
+    local high = painted and L.scene or L.plan - 4 * ns.Theme.space.m
+    picture:SetSize(painted and 2 * high or high, high)
+    picture:ClearAllPoints()
+    if painted then picture:SetPoint("TOPRIGHT", self.card, "TOPRIGHT", 0, L.sceneUp)
+    else picture:SetPoint("RIGHT", self.card, "RIGHT", -2 * ns.Theme.space.xl, 0) end
+    local able = painted and starry() and not self.broken
+        and self.light:SetTexture(ART .. "glow-" .. picture.art .. ".tga") ~= false
+    if able and moving() and self.frame:IsVisible() and (self.on or self.strength > 0) then
+        Clock.Start(self)
+    else
+        Clock.Stop(self)
+        self.strength = able and self.on and self.frame:IsVisible() and 1 or 0
+        if self.leaving then self:Leave() end
+    end
+    self:Paint()
+end
+
+function Scene:Hover(on)
+    self.leaving = nil
+    if on == self.on then return end
+    self.on = on
+    try(self, "Update")
+end
+
+function Scene:Leave()
+    self:Hover(false)
+end
+
+-- The large painting at the right of a card (Theme.layout.plan high). It stands
+-- above the card and in front of its running edge. Pointed at, the light behind it
+-- fades from colour to colour; it is too large for anything quicker. Method of the
+-- frame it returns: SetScene("valley" or "gate"). Its picture is frame.picture.
+function Widgets.Scene(card)
+    local L = ns.Theme.layout
+    local frame = CreateFrame("Frame", nil, card)
+    frame:SetFrameLevel(card:GetFrameLevel() + 5)
+    frame:SetPoint("TOPRIGHT", card, "TOPRIGHT", 0, L.sceneUp)
+    frame:SetSize(2 * L.scene, L.scene)
+    frame.picture = Widgets.Symbol(frame, "valley", L.scene, "accent")
+    frame.light = frame:CreateTexture(nil, "BACKGROUND")
+    frame.light:SetPoint("TOPLEFT", frame, "TOPLEFT", -L.sceneGlow, L.sceneGlow)
+    frame.light:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", L.sceneGlow, -L.sceneGlow)
+    local scene = setmetatable({ frame = frame, card = card, picture = frame.picture, light = frame.light,
+        on = false, phase = 0, strength = 0 }, Scene)
+    function frame:SetScene(name)
+        if name == self.scene then return end
+        self.scene = name
+        self.picture:SetSymbol(name)
+        try(scene, "Update")
+    end
+    frame:SetScript("OnShow", function() try(scene, "Update") end)
+    frame:SetScript("OnHide", function()
+        scene.on, scene.leaving, scene.strength = false, nil, 0
+        try(scene, "Update")
+    end)
+    follow(scene, frame)
+    known[scene] = true
+    try(scene, "Update")
+    return frame
+end
+
+-- Shimmering words ------------------------------------------------------------------------------------
+
+local Shimmer = {}
+Shimmer.__index = Shimmer
+local PER_LETTER, SHIMMERS = 0.07, 0.1      -- of the rainbow from letter to letter; seconds between two looks
+
+-- The letters one by one, each in its own light colour of the rainbow.
+function Shimmer:Paint()
+    local out = {}
+    local i = 0
+    for letter in self.words:gmatch("[%z\1-\127\194-\244][\128-\191]*") do
+        local r, g, b = Widgets.Color("edge", i * PER_LETTER - self.phase)
+        i = i + 1
+        out[i] = ("|cff%02x%02x%02x%s|r"):format(127 + r * 128, 127 + g * 128, 127 + b * 128, letter)
+    end
+    self.label:SetText(table.concat(out))
+end
+
+function Shimmer:Step(seconds)
+    self.phase = (self.phase + seconds / ns.Theme.motion.shimmer) % 1
+    self.waited = self.waited + seconds
+    if self.waited < SHIMMERS then return end
+    self.waited = 0
+    self:Paint()
+end
+
+function Shimmer:Update()
+    if starry() and not self.broken then self:Paint() else self.label:SetText(self.words) end
+    if moving() and self.watch:IsVisible() then Clock.Start(self) else Clock.Stop(self) end
+end
+
+function Shimmer:Still()
+    self.label:SetText(self.words)
+end
+
+-- A heading in title letters whose colours pass through it slowly, all the time it
+-- is seen. In the other themes it is written in dim text. Returns the text, with
+-- the plain words in label.words.
+function Widgets.Shimmer(parent, words, sizeName)
+    local text = Widgets.Label(parent, words, "story", sizeName, "textDim")
+    text.words = words
+    local shimmer = setmetatable({ label = text, words = words, phase = 0, waited = 0 }, Shimmer)
+    shimmer.watch = CreateFrame("Frame", nil, parent)
+    shimmer.watch:SetScript("OnShow", function() try(shimmer, "Update") end)
+    shimmer.watch:SetScript("OnHide", function() Clock.Stop(shimmer) end)
+    known[shimmer] = true
+    try(shimmer, "Update")
+    return text
+end
+
+-- A menu entry ------------------------------------------------------------------------------------------
+
+local MENU_SKY, MENU_BEAT = 460, 1.1
+
+-- A bar of night sky with a painted picture and a name; x and y: its part of the
+-- sky. The chosen one has the bright sky, a star and a thin rainbow edge. Method:
+-- MarkSelected(on).
+function Widgets.MenuBar(parent, text, picture, x, y, onClick)
+    local L, gap = ns.Theme.layout, ns.Theme.space.s + 2
+    local b = CreateFrame("Button", nil, parent)
+    b:SetHeight(L.menuBar)
+    b:RegisterForClicks("LeftButtonUp")
+    b.sky = Widgets.Sky(b, "dim", x, y, MENU_SKY)
+    b.shape = b.sky.shape
+    b.icon = Widgets.GlowIcon(b, L.menuIcon, MENU_BEAT)
+    b.icon:SetPoint("LEFT", b, "LEFT", gap, 0)
+    b.icon:SetPainted(picture)
+    b.symbol = b.icon.picture
+    b.label = Widgets.Label(b, text, "calm", "popPair", "text")
+    b.label:SetPoint("LEFT", b.icon, "RIGHT", gap, 0)
+    b.star = Widgets.Star(b, 12)
+    b.star:Set("accent")
+    b.star:SetPoint("RIGHT", b, "RIGHT", -gap, 0)
+    local over = false
+    local function paint()
+        b.shape:Color(b.selected and "selected" or over and "panelAlt" or "panel",
+            b.selected and "accent" or over and "btnBorderHover" or "border")
+    end
+    function b:MarkSelected(on)
+        on = on and true or false
+        if on == self.selected then return end           -- said again at every refresh
+        self.selected = on
+        if on then self.sky:Set("lit", 118, 84) else self.sky:Set("dim", x, y, MENU_SKY) end
+        Widgets.Font(self.label, on and "calmStrong" or "calm", "popPair")
+        self.star:SetShown(on)
+        self.trim:Rest(on)
+        paint()
+    end
+    b:SetScript("OnEnter", function() over = true paint() end)
+    b:SetScript("OnLeave", function() over = false paint() end)
+    b:SetScript("OnHide", function() over = false paint() end)
+    b:SetScript("OnClick", function(self, mouse)
+        Widgets.ReleaseKeyboard()
+        onClick(self, mouse)
+    end)
+    b.trim = Widgets.Trim(b, 2)
+    b.icon:Follow(b)
+    b:MarkSelected(false)
+    return b
+end
+
 -- The main button -------------------------------------------------------------------------------
 
 -- The one main action of a page or pop-up: violet with white letters in Night
@@ -762,6 +1037,7 @@ function Widgets.MainButton(parent, text, onClick)
     b.label = Widgets.Label(b, "", "calmStrong", "popButton", "mainText")
     b.label:SetPoint("CENTER", b, "CENTER", 0, 0)
     b.label:SetJustifyH("CENTER")
+    local pictureRoom = 0
     Widgets.ShadowColor(b.label, "mainShade")
     b.trim = newTrim(b, 2, false, 10)
     b.trim.nightOnly = true
@@ -784,7 +1060,24 @@ function Widgets.MainButton(parent, text, onClick)
         if newText == self.text then return end          -- said again at every refresh
         self.text = newText
         self.label:SetText(newText or "")
-        self:SetWidth(math.max(Widgets.TextWidth(self.label) + 2 * T.space.l, self.minWidth or 0))
+        self:SetWidth(math.max(Widgets.TextWidth(self.label) + 2 * T.space.l + pictureRoom, self.minWidth or 0))
+    end
+    -- A small painted picture before the words (nil: none).
+    function b:SetPicture(name)
+        if name == self.pictureName then return end
+        self.pictureName = name
+        if name and not self.picture then
+            self.picture = Widgets.Symbol(self, name, T.layout.mini + 2, "mainText")
+            self.picture:SetPoint("RIGHT", self.label, "LEFT", -T.space.s, 0)
+        end
+        if name then self.picture:SetPainted(name) end
+        if self.picture then self.picture:SetShown(name ~= nil) end
+        pictureRoom = name and T.layout.mini + 2 + T.space.s or 0
+        self.label:ClearAllPoints()
+        self.label:SetPoint("CENTER", self, "CENTER", pictureRoom / 2, 0)
+        local words = self.text
+        self.text = nil
+        self:SetLabel(words)
     end
     -- Exactly this wide. A label too long for that takes a second row, and the
     -- button is as much higher. Returns its height.

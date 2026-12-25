@@ -333,22 +333,24 @@ def test_the_window_is_solid_black_inside_a_metal_rim(win):
 
 def test_the_title_bar_has_no_fill_and_a_bright_hairline_under_it(win):
     UI, T = win.ns.UI, win.ns.Theme
+    win.ns.Widgets.SetTheme("slate")
     bar = UI.titleBar
     assert bar.shape is None, "nothing drawn across the bar"
-    assert bar.hairline.texture == T.texture.hairline and colour(bar.hairline.color) == rgba(win, "hairline")
-    assert bar.hairline.GetHeight(bar.hairline) == T.layout.border
-    assert bar.hairline.GetBottom(bar.hairline) == bar.GetBottom(bar)
-    assert UI.name.GetText(UI.name) == "FOREVER COMPENDIUM"
+    line = bar.line.tex
+    assert line.texture == T.texture.hairline and colour(line.color) == rgba(win, "hairline")
+    assert line.GetHeight(line) == T.layout.border
+    assert line.GetBottom(line) == bar.GetBottom(bar)
     win.ns.Widgets.SetTheme("glass")
-    assert colour(bar.hairline.color) == [1, 1, 1, 0.42]
+    assert colour(line.color) == [1, 1, 1, 0.42]
 
 
 def test_a_missing_hairline_image_becomes_a_plain_divider(fc):
     fc.load_all()
     fc.lua.globals().UIStub.missingTextures[fc.ns.Theme.texture.hairline] = True
     fc.ns.UI.Toggle()
-    bar = fc.ns.UI.titleBar
-    assert bar.hairline.texture == fc.ns.Theme.texture.flat and colour(bar.hairline.color) == rgba(fc, "border")
+    fc.ns.Widgets.SetTheme("slate")
+    line = fc.ns.UI.titleBar.line.tex
+    assert line.texture == fc.ns.Theme.texture.flat and colour(line.color) == rgba(fc, "border")
 
 
 def test_the_chosen_menu_entry_has_the_soft_highlight(win):
@@ -356,8 +358,8 @@ def test_the_chosen_menu_entry_has_the_soft_highlight(win):
     UI.Open("crafting")
     by_page = {b.page: b for b in UI.navButtons.values()}
     assert colour(by_page["crafting"].shape.fill.color) == rgba(win, "selected")
-    assert colour(by_page["home"].shape.fill.color) == rgba(win, "clear")
-    assert by_page["home"].shape.line is None
+    assert colour(by_page["home"].shape.fill.color) == rgba(win, "panel")
+    assert colour(by_page["home"].shape.line.color) == rgba(win, "border")
     assert UI.nav.shape is None and UI.nav.divider.GetWidth(UI.nav.divider) == win.ns.Theme.layout.border
 
 
@@ -366,7 +368,7 @@ def test_where_you_are_is_a_status_bar_along_the_bottom(win):
     assert UI.strip.IsShown(UI.strip) is True
     assert UI.strip.GetTop(UI.strip) <= UI.content.GetBottom(UI.content), "below the page, not above it"
     assert UI.strip.GetLeft(UI.strip) >= UI.nav.GetRight(UI.nav)
-    assert UI.wowheadButton.GetLeft(UI.wowheadButton) >= UI.strip.GetRight(UI.strip), "Wowhead at its right end"
+    assert UI.strip.GetRight(UI.strip) <= UI.sizeGrip.GetLeft(UI.sizeGrip), "clear of the grip in the corner"
 
 
 def test_the_page_starts_right_under_its_title(win):
@@ -379,38 +381,38 @@ def test_there_is_no_row_of_suggestion_buttons(win):
     assert UI.suggestRow is None and UI.SuggestRow is None
     UI.Open("home")
     home = UI.PageFrame("home")
-    assert [c.label.GetText(c.label) for c in home.cards.values() if c.IsShown(c)] == ["Tailoring 30 · next steps"]
+    assert [c.label.GetText(c.label) for c in home.cards.values() if c.IsShown(c)] == ["Tailoring"]
 
 
-def test_the_data_source_sits_under_the_menu(win):
+def test_the_wowhead_hint_sits_under_the_menu(win):
     UI = win.ns.UI
-    assert UI.footer.GetText(UI.footer) == win.ns.Recipes.Footer()
-    assert UI.footer.GetLeft(UI.footer) >= UI.nav.GetLeft(UI.nav) and UI.footer.GetRight(UI.footer) <= UI.nav.GetRight(UI.nav)
-    assert UI.footer.wordWrap is True
+    hint = UI.wowheadHint
+    assert hint.GetLeft(hint) >= UI.nav.GetLeft(UI.nav) and hint.GetRight(hint) <= UI.nav.GetRight(UI.nav)
+    assert hint.wordWrap is True
     last = max(UI.navButtons.values(), key=lambda b: -b.GetBottom(b))
-    assert UI.footer.GetTop(UI.footer) < last.GetBottom(last)
+    assert hint.GetTop(hint) < last.GetBottom(last)
 
 
 def test_the_search_box_is_rounded(win):
     box = win.ns.UI.searchBox
-    assert box.shape.fill.texture == win.ns.Theme.texture.fill9
-    assert colour(box.shape.fill.color) == rgba(win, "well") and colour(box.shape.line.color) == rgba(win, "border")
-    assert box.font[1] == win.ns.Theme.font.body
+    assert box.shape.fill.texture == win.ns.Theme.texture.fill17
+    assert colour(box.shape.fill.color) == rgba(win, "well") and colour(box.shape.line.color) == rgba(win, "btnBorder")
+    assert box.font[1] == win.ns.Theme.font.calm
 
 
 def test_the_page_title_is_large(win):
-    assert win.ns.UI.title.font[2] == 22 and win.ns.UI.title.font[1] == win.ns.Theme.font.heading
+    assert win.ns.UI.title.font[2] == 29 and win.ns.UI.title.font[1] == win.ns.Theme.font.story
 
 
 def test_a_home_card_is_a_card_that_lights_up_under_the_mouse(win):
     UI = win.ns.UI
     UI.Open("home")
     card = next(c for c in UI.PageFrame("home").cards.values() if c.IsShown(c))
-    assert card.shape.fill.texture == win.ns.Theme.texture.fill8
+    assert card.shape.fill.texture == win.ns.Theme.texture.fill10
     card.GetScript(card, "OnEnter")(card)
     assert colour(card.shape.line.color) == rgba(win, "accent")
     card.GetScript(card, "OnLeave")(card)
-    assert colour(card.shape.line.color) == rgba(win, "edgeTop")
+    assert colour(card.shape.line.color) == rgba(win, "border")
 
 
 # Pages -----------------------------------------------------------------------------

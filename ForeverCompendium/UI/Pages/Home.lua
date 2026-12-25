@@ -1,8 +1,9 @@
 local ADDON, ns = ...
 
 -- The home page (navigation: Suggested), the Favourites and Recent lists,
--- and the search results. Home shows the suggestions as large cards above
--- the favourites and recents.
+-- and the search results. Home shows, from top to bottom: one large card about
+-- where you are or what you pinned, your professions with what to do next in
+-- each, and tiles of the favourites and recents.
 local UI = ns.UI
 
 local KIND_LABEL = { recipe = "Recipe", item = "Item", profession = "Profession", npc = "Creature",
@@ -19,78 +20,194 @@ local function entryItems(entries)
     return items
 end
 
--- A heading, an empty-list line and a link list filling the rest of column.
-local function section(column, headingText, emptyText, page)
-    local W, S = ns.Widgets, ns.Theme.space
-    local heading = W.Heading(column, headingText)
-    heading:SetPoint("TOPLEFT", column, "TOPLEFT", S.m, -S.m)
-    local more = W.Chip(column, "View all", function() UI.Open(page) end)
-    more:SetPoint("TOPRIGHT", column, "TOPRIGHT", -S.s, -S.s)
-    local list = ns.List.Links(column)
-    list.more = more
-    list:SetPoint("TOPLEFT", column, "TOPLEFT", S.xs, -ns.Theme.layout.header)
-    list:SetPoint("BOTTOMRIGHT", column, "BOTTOMRIGHT", -S.xs, -S.s)
-    list.empty = W.Text(column, emptyText, true)
-    list.empty:SetPoint("TOPLEFT", list, "TOPLEFT", S.s, -S.xs)
-    -- held inside the column: the sentence wraps instead of running into the next one
-    list.empty:SetPoint("RIGHT", list, "RIGHT", -S.s, 0)
-    list.empty:SetWordWrap(true)
-    list.explore = W.Button(column, page == "favourites" and "Browse recipes" or "Find a farm", function()
-        if page == "favourites" then UI.Open("crafting") else UI.Farms.Open("farm") end
-    end)
-    list.explore:SetPoint("TOPLEFT", list, "TOPLEFT", S.s, -3 * ns.Theme.layout.line)
-    return list
-end
+local FAVOURITES_EMPTY = "Nothing saved yet. Use the Favourite button on any page to keep it here."
+local RECENT_EMPTY = "Pages you open will be listed here."
+local CARDS = 3
 
+-- A page's list: its rows, or the sentence and the button of an empty one.
 local function fill(list, items)
     list:SetItems(items)
     list.empty:SetShown(#items == 0)
     if list.explore then
-        list.explore:SetShown(#items == 0)
-        list.more:SetShown(#items > 0)
+        list.explore:SetShown(#items == 0 and not list.folded)
+        list.more:SetShown(#items > 0 and not list.folded)
     end
 end
 
-local FAVOURITES_EMPTY = "No favourites yet. Use the Favourite button on a page to add it here."
-local RECENT_EMPTY = "Nothing viewed yet."
-local CARDS = 3
+-- Favourites and Recent ---------------------------------------------------------------------
 
--- A large suggestion card: a panel with the suggestion's title; a click
--- opens its page.
+local HEAD = 34
+
+-- A card of dim sky with a heading and tiles; empty, a sentence and a way on.
+local function section(column, x, y, headingText, emptyText, page)
+    local W, S, L = ns.Widgets, ns.Theme.space, ns.Theme.layout
+    column.sky = W.Sky(column, "dim", x, y)
+    local grid = W.Tiles(column)
+    grid.column = column
+    grid.heading = W.Label(column, headingText, "story", "popHead", "text")
+    grid.more = W.PopButton(column, "View all", "round", function() UI.Open(page) end)
+    grid.more:SetPoint("TOPRIGHT", column, "TOPRIGHT", -L.tileGap, -S.xs)
+    grid.empty = W.Label(column, emptyText, "calm", "popBody", "text")
+    grid.empty:SetWordWrap(true)
+    grid.explore = W.PopButton(column, page == "favourites" and "Browse recipes" or "Find a farm", "quiet", function()
+        if page == "favourites" then UI.Open("crafting") else UI.Farms.Open("farm") end
+    end)
+    grid.explore:SetPoint("TOPLEFT", grid.empty, "BOTTOMLEFT", 0, -S.m)
+    -- open: tiles under the heading; folded: small pictures beside it
+    function grid:Arrange(folded)
+        self:ClearAllPoints()
+        self.heading:ClearAllPoints()
+        self.empty:ClearAllPoints()
+        if folded then
+            self.heading:SetPoint("LEFT", column, "LEFT", S.m, 0)
+            self:SetPoint("TOPLEFT", column, "TOPLEFT", 2 * S.m + math.ceil(W.TextWidth(self.heading)), -L.tileGap)
+            self.empty:SetPoint("LEFT", self, "LEFT", 0, 0)
+        else
+            self.heading:SetPoint("TOPLEFT", column, "TOPLEFT", S.s + 2, -S.xs)
+            self:SetPoint("TOPLEFT", column, "TOPLEFT", L.tileGap, -HEAD)
+            self.empty:SetPoint("TOPLEFT", self, "TOPLEFT", S.l, -S.xl)
+        end
+        self:SetPoint("BOTTOMRIGHT", column, "BOTTOMRIGHT", -L.tileGap, L.tileGap)
+        self.empty:SetPoint("RIGHT", self, "RIGHT", folded and 0 or -S.l, 0)
+        self.empty:SetText(folded and "Nothing yet." or emptyText)
+        self:Fold(folded)
+    end
+    grid:Arrange(false)
+    return grid
+end
+
+-- The professions ------------------------------------------------------------------------------
+
+local NARROW = 300        -- a card under this width has its number beside the bar
+
 local function card(parent)
-    local W, S = ns.Widgets, ns.Theme.space
+    local W, S, L = ns.Widgets, ns.Theme.space, ns.Theme.layout
     local c = CreateFrame("Button", nil, parent)
-    c.shape = W.Rounded(c, "card", "panel", "edgeTop")
-    c:SetHeight(ns.Theme.layout.card)
+    c.shape = W.Rounded(c, "card10", "panel", "border")
     c:RegisterForClicks("LeftButtonUp")
-    c.label = W.Heading(c, "")
-    c.symbol = W.Symbol(c, "professions", 36, "accent")
-    c.symbol:SetPoint("LEFT", c, "LEFT", S.s, 0)
-    c.arrow = W.Symbol(c, "arrow", 15)
-    c.arrow:SetPoint("RIGHT", c, "RIGHT", -S.s, 0)
-    c.bar = W.Progress(c)
-    c.bar:SetPoint("BOTTOMLEFT", c, "BOTTOMLEFT", 52, S.s)
-    c.bar:SetPoint("BOTTOMRIGHT", c, "BOTTOMRIGHT", -S.m, S.s)
-    c.bar:SetHeight(4)
+    c.icon = W.GlowIcon(c, L.profIcon)
+    c.symbol = c.icon.picture
+    c.icon:SetPoint("LEFT", c, "LEFT", S.s, 0)
+    c.label = W.Label(c, "", "story", "popItem", "text")
     c.label:SetWordWrap(false)
-    c.label:SetPoint("LEFT", c.symbol, "RIGHT", S.s, 4)
-    c.label:SetPoint("RIGHT", c.arrow, "LEFT", -S.xs, 4)
+    c.number = W.Label(c, "", "calm", "popSmall", "textDim")
+    c.number:SetWordWrap(false)
+    c.step = W.Label(c, "", "calm", "popBody", "text")
+    c.step:SetWordWrap(true)
+    c.arrow = W.Symbol(c, "arrow", 15)
+    c.arrow:SetPoint("TOPRIGHT", c, "TOPRIGHT", -S.m, -S.m)
+    c.bar = W.Progress(c)
+    c.bar:SetHeight(L.progress - 1)
     c:SetScript("OnEnter", function(self)
         self.shape:Color("panelAlt", "accent")
         W.VertexColor(self.arrow, "accent")
     end)
-    c:SetScript("OnLeave", function(self)
-        self.shape:Color("panel", "edgeTop")
+    local function rest(self)
+        self.shape:Color("panel", "border")
         W.VertexColor(self.arrow, "textDim")
-    end)
+    end
+    c:SetScript("OnLeave", rest)
+    c:SetScript("OnHide", rest)
     c:SetScript("OnClick", function(self)
-        if self.page then ns.UI.Open(self.page, self.id) end
+        if self.page then UI.Open(self.page, self.id) end
     end)
+    c.trim = W.Trim(c, 2, false, 10)
+    c.icon:Follow(c)
     return c
 end
 
--- The pin gets a permanent place above the suggestions. Only one action
--- competes for attention, and no button on this page performs a craft.
+-- Lay a card out for its width: name, number, what to do next and the bar, in the
+-- middle of its height. Folded only the name, the number and the bar are left.
+local function placeCard(c, width, folded)
+    local W, S, L, size = ns.Widgets, ns.Theme.space, ns.Theme.layout, ns.Theme.size
+    local height = folded and L.foldRow or L.card
+    c:SetSize(width, height)
+    local narrow = width < NARROW
+    local icon = (folded and L.foldRow - S.m) or (narrow and L.foldRow) or L.profIcon
+    c.icon:Resize(icon)
+    c.arrow:SetShown(not narrow)
+    local left = icon + (narrow and 2 or 2.5) * S.s
+    local room = width - left - S.m
+    local number = math.ceil(W.TextWidth(c.number)) + 1
+    local bar = c.hasBar
+    local nameRoom = narrow and room or room - number - S.s - 2 * S.m
+    W.FitText(c.label, "story", { "popItem", "popButton" }, nameRoom)
+    local rows = 0
+    c.step:SetShown(not folded)
+    if not folded then
+        local stepRoom = narrow and room or room - S.s
+        local lines, words = 0, c.step:GetText() or ""
+        c.step:SetWidth(0)
+        for _ in ipairs(ns.List.WrapText(words, stepRoom, function(text)
+            c.step:SetText(text)
+            return W.TextWidth(c.step)
+        end)) do lines = lines + 1 end
+        c.step:SetText(words)
+        c.step:SetWidth(stepRoom)
+        rows = math.min(lines, 2)
+        c.step:SetHeight(rows * (size.popBody + 2))
+    end
+    -- beside the bar the number needs a row of its own height
+    local barHigh = bar and (narrow and size.popSmall + S.xs or L.progress + S.xs) or 0
+    local total = size.popItem + rows * (size.popBody + 2) + barHigh
+    local y = math.max(1, math.floor((height - total) / 2))
+    c.label:ClearAllPoints()
+    c.label:SetPoint("TOPLEFT", c, "TOPLEFT", left, -y)
+    c.step:ClearAllPoints()
+    c.step:SetPoint("TOPLEFT", c, "TOPLEFT", left, -(y + size.popItem + 1))
+    local barY = height - y - (narrow and (size.popSmall + L.progress) / 2 or L.progress)
+    c.number:ClearAllPoints()
+    c.bar:ClearAllPoints()
+    if narrow then
+        c.number:SetPoint("RIGHT", c, "TOPRIGHT", -S.s, -(barY + 2))
+        c.bar:SetWidth(math.max(1, room - number - S.xs))
+    else
+        c.number:SetPoint("LEFT", c.label, "RIGHT", S.s, -2)
+        c.bar:SetWidth(room)
+    end
+    c.bar:SetPoint("TOPLEFT", c, "TOPLEFT", left, -barY)
+    c.bar:SetShown(bar)
+    if bar then c.bar:Set(c.bar.fraction) end
+end
+
+local function fillCard(c, s, state)
+    local prof = s.page == "profession" and ns.State.Profession(s.id)
+    c.page, c.id = s.page, s.id
+    c.icon:SetPainted(prof and ns.Widgets.ProfessionArt(s.id) or "crafting")
+    c.label:SetText(prof and (ns.Links.To("profession", s.id).page and ns.Links.To("profession", s.id).text
+        or prof.name) or s.title)
+    c.hasBar = prof and prof.max > 0 or false
+    c.number:SetText(c.hasBar and (prof.skill .. " of " .. prof.max) or "")
+    if c.hasBar then c.bar.fraction = prof.skill / prof.max end
+    c.step:SetText(prof and ns.Suggest.NextStep(s.id, state) or "Find something to make.")
+end
+
+-- The card at the top -----------------------------------------------------------------------------
+
+-- The bright sky with an edge that always runs. Three cards share the place: what
+-- you pinned, the zone you are in, and inside a dungeon its map.
+local function topCard(parent)
+    local W = ns.Widgets
+    local p = CreateFrame("Frame", nil, parent)
+    p:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, 0)
+    p:SetPoint("TOPRIGHT", parent, "TOPRIGHT", 0, 0)
+    p:SetHeight(ns.Theme.layout.plan)
+    p.sky = W.Sky(p, "lit", 60, 96)
+    p.trim = W.Trim(p, 2, true, 10)
+    return p
+end
+
+local LINKS = { font = "calm", size = "popBody", color = "text", link = "link", over = "white",
+    underline = "btnBorderHover", height = 20 }
+local function linkStyle()
+    local style = {}
+    for k, v in pairs(LINKS) do style[k] = v end
+    return style
+end
+
+-- A pinned recipe ------------------------------------------------------------------------------------
+
+-- The one thing to do now. No button on this page performs a craft.
 local function takeStep(p)
     local plan = p.plan
     local step = plan.next
@@ -108,52 +225,128 @@ local function takeStep(p)
     end
 end
 
+local MOST_STARS, COUNT_WIDTH, STEP_HEIGHT = 8, 210, 62
+
+-- Where to get it: up to three pieces beside each other, each with a small picture.
+-- What is too long for that is one text of two rows. Method: Set(list of { art = a
+-- painted picture, parts = link parts }, room) returns how many rows it takes.
+local function whereLine(parent)
+    local W, S, L = ns.Widgets, ns.Theme.space, ns.Theme.layout
+    local line = CreateFrame("Frame", nil, parent)
+    line.entries = {}
+    local lead = L.mini + S.xs + 1
+    local function entry(i, art, parts, room)
+        local e = line.entries[i]
+        if not e then
+            e = CreateFrame("Frame", nil, line)
+            e.icon = W.GlowIcon(e, L.mini)
+            e.icon:SetPoint("TOPLEFT", e, "TOPLEFT", 0, 0)
+            e.icon:Follow(e)
+            e.text = W.Words(e, linkStyle())
+            e.text:SetPoint("TOPLEFT", e, "TOPLEFT", lead, 0)
+            line.entries[i] = e
+        end
+        e.icon:SetPainted(art)
+        local high = e.text:Set(parts, room - lead)
+        e:SetSize(lead + e.text.wide, high)
+        e:Show()
+        return e
+    end
+    function line:Set(list, room)
+        local x, rows = 0, 1
+        for i, piece in ipairs(list) do
+            local e = entry(i, piece.art, piece.parts, room)
+            e:ClearAllPoints()
+            e:SetPoint("TOPLEFT", self, "TOPLEFT", x, 0)
+            x = x + e:GetWidth() + S.l
+            rows = math.max(rows, e:GetHeight() / LINKS.height)
+        end
+        local count = #list
+        if count > 1 and (x - S.l > room or rows > 1) then
+            local parts = {}
+            for i, piece in ipairs(list) do
+                if i > 1 then parts[#parts + 1] = { text = ", " } end
+                for _, part in ipairs(piece.parts or { piece }) do parts[#parts + 1] = part end
+            end
+            count, rows = 1, entry(1, list[1].art, parts, room):GetHeight() / LINKS.height
+        end
+        for i = count + 1, #self.entries do self.entries[i]:Hide() end
+        self:SetSize(room, rows * LINKS.height)
+        return rows
+    end
+    return line
+end
+
+local SOURCE_ART = { drop = "npc", skin = "skinning", vendor = "npc", craft = "recipe", gather = "zone",
+    stock = "item" }
+
+local function whereEntries(step)
+    local source = step.source
+    if not source then return { { art = "search", parts = { { text = "No source recorded yet." } } } } end
+    local list = {}
+    if source.kind == "vendor" and source.npc then
+        list[1] = { art = "npc", parts = { ns.Links.To("npc", source.npc) } }
+        if source.map and ns.Links.To("zone", source.map).page then
+            list[2] = { art = "zone", parts = { ns.Links.To("zone", source.map) } }
+        end
+        if (source.price or 0) > 0 then
+            list[#list + 1] = { art = "gold",
+                parts = { { text = ns.Prices.Format(source.price * step.count) .. " total" } } }
+        end
+    else
+        list[1] = { art = SOURCE_ART[source.kind] or "item", parts = ns.Links.Parts(source) }
+    end
+    return list
+end
+
 local function planPanel(parent)
     local W, S, L = ns.Widgets, ns.Theme.space, ns.Theme.layout
-    local p = W.Panel(parent, "panelAlt")
-    p:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, 0)
-    p:SetPoint("TOPRIGHT", parent, "TOPRIGHT", 0, 0)
-    p:SetHeight(L.plan)
-    p.progress = W.Progress(p)
-    p.progress:SetWidth(L.ruler + S.xl)
-    p.progress:SetPoint("TOPRIGHT", p, "TOPRIGHT", -S.l, -(L.header + S.s))
-    p.summary = W.Text(p, "")
-    p.summary:SetPoint("BOTTOMRIGHT", p.progress, "TOPRIGHT", 0, S.s)
+    local p = topCard(parent)
     p.open = CreateFrame("Button", nil, p)
-    p.open:SetPoint("TOPLEFT", p, "TOPLEFT", S.l, -S.m)
-    p.open:SetPoint("TOPRIGHT", p, "TOPRIGHT", -p.progress:GetWidth() - 2 * S.l, -S.m)
-    p.open:SetHeight(L.header + S.s)
-    p.open:SetScript("OnClick", function() UI.Open("recipe", p.plan.spell) end)
-    p.icon = W.Icon(p.open, nil)
-    p.icon:SetSize(L.header, L.header)
+    p.open:SetPoint("TOPLEFT", p, "TOPLEFT", S.l + S.xs, -S.m)
+    p.open:SetPoint("TOPRIGHT", p, "TOPRIGHT", -(COUNT_WIDTH + 2 * S.l), -S.m)
+    p.open:SetHeight(L.stepIcon)
+    p.icon = W.GlowIcon(p.open, L.stepIcon)
     p.icon:SetPoint("LEFT", p.open, "LEFT", 0, 0)
-    p.caption = W.Text(p.open, "")
-    W.Font(p.caption, "strong", "small")
-    W.TextColor(p.caption, "accent")
-    p.title = W.Heading(p.open, "")
-    W.Font(p.title, "heading", "title")
+    p.icon:Follow(p.open)
+    p.title = W.Label(p.open, "", "story", "pinTitle", "text")
     p.title:SetWordWrap(false)
-    p.open:SetScript("OnEnter", function() W.TextColor(p.title, "accent") end)
-    p.open:SetScript("OnLeave", function() W.TextColor(p.title, "text") end)
+    p.caption = W.Label(p.open, "", "calm", "popBody", "text")
+    p.open:SetScript("OnClick", function() UI.Open("recipe", p.plan.spell) end)
+    p.open:HookScript("OnEnter", function() W.TextColor(p.title, "missName") end)
+    p.open:HookScript("OnLeave", function() W.TextColor(p.title, "text") end)
 
-    local box = W.Panel(p, "bg")
-    box:SetPoint("TOPLEFT", p, "TOPLEFT", S.s, -(L.header + S.xl + S.xs))
-    box:SetPoint("BOTTOMRIGHT", p, "BOTTOMRIGHT", -S.s, S.s)
-    box.shape:Color(nil, "border")
-    p.action = W.RedButton(box, "", function() takeStep(p) end)
+    p.summary = W.Label(p, "", "calm", "popBody", "text")
+    p.summary:SetPoint("TOPRIGHT", p, "TOPRIGHT", -(S.xl - 1), -(S.m + S.xs))
+    p.stars = {}
+    for i = 1, MOST_STARS do
+        p.stars[i] = W.Star(p, L.mini)
+        p.stars[i]:SetPoint("TOPRIGHT", p, "TOPRIGHT", -(S.xl - 1) - (i - 1) * (L.mini + S.xs), -(S.m + S.xl + 2))
+    end
+    p.progress = W.Progress(p)
+    p.progress:SetWidth(COUNT_WIDTH - S.l)
+    p.progress:SetPoint("TOPRIGHT", p, "TOPRIGHT", -(S.xl - 1), -(S.m + S.xl + S.s))
+
+    local box = CreateFrame("Frame", nil, p)
+    p.box = box
+    box:SetPoint("BOTTOMLEFT", p, "BOTTOMLEFT", S.l, S.m)
+    box:SetPoint("BOTTOMRIGHT", p, "BOTTOMRIGHT", -S.l, S.m)
+    box:SetHeight(STEP_HEIGHT)
+    box.sky = W.Sky(box, "dim", 420, 30)
+    box.sky.shape:Color(nil, "btnBorder")
+    p.stepIcon = W.GlowIcon(box, L.stepIcon)
+    p.stepIcon:SetPoint("LEFT", box, "LEFT", S.s, 0)
+    p.action = W.MainButton(box, "", function() takeStep(p) end)
     p.action:SetPoint("RIGHT", box, "RIGHT", -S.m, 0)
-    p.action.minWidth = L.professionCol
-    p.tag = W.Tag(box)
-    p.tag:SetPoint("TOPLEFT", box, "TOPLEFT", S.m, -S.m)
-    p.item = W.ItemButton(box, nil)
-    p.item:SetPoint("LEFT", p.tag, "RIGHT", S.s, 0)
-    W.Font(p.item.name, "strong", "heading")
-    p.ready = W.Heading(box, "")
-    p.ready:SetPoint("TOPLEFT", box, "TOPLEFT", S.m, -S.m)
-    W.TextColor(p.ready, "good")
-    p.where = W.LinkText(box, nil)
-    p.where:SetPoint("BOTTOMLEFT", box, "BOTTOMLEFT", S.m, S.s)
-    p.where:SetPoint("RIGHT", p.action, "LEFT", -S.m, 0)
+    p.item = W.ItemName(box)
+    p.item:SetPoint("LEFT", box, "TOPLEFT", S.s + L.stepIcon + S.m, -(S.l + 2))
+    p.stepIcon:Follow(p.item)
+    p.need = W.NeedTag(box)
+    p.need:SetPoint("LEFT", p.item, "RIGHT", S.m, 0)
+    p.ready = W.Label(box, "", "story", "popHead", "starHave")
+    p.ready:SetPoint("LEFT", box, "TOPLEFT", S.s + L.stepIcon + S.m, -(S.l + 2))
+    p.where = whereLine(box)
+    p.where:SetPoint("BOTTOMLEFT", box, "BOTTOMLEFT", S.s + L.stepIcon + S.m, S.s - 2)
     return p
 end
 
@@ -162,200 +355,216 @@ local function showPlan(p, plan)
     p.plan = plan
     p:SetShown(plan ~= nil)
     if not plan then return end
-    p.icon:SetShown(plan.makes ~= nil)
-    if plan.makes then p.icon:SetItem(plan.makes) end
-    local inset = plan.makes and L.header + S.m or 0
-    p.caption:ClearAllPoints()
-    p.caption:SetPoint("TOPLEFT", p.open, "TOPLEFT", inset, 0)
-    p.title:ClearAllPoints()
-    p.title:SetPoint("BOTTOMLEFT", p.open, "BOTTOMLEFT", inset, 0)
-    p.title:SetPoint("RIGHT", p.open, "RIGHT", 0, 0)
-    p.caption:SetText("PINNED  \194\183  " .. plan.crafts .. (plan.crafts == 1 and " CRAFT" or " CRAFTS"))
+    -- the recipe
+    if plan.makes then p.icon:SetItem(plan.makes) else p.icon:SetPainted(W.ProfessionArt(plan.skillLine)) end
+    local left = L.stepIcon + S.m
     p.title:SetText(plan.name)
+    W.FitText(p.title, "story", { "pinTitle", "popName", "navHead", "popButton" }, p.open:GetWidth() - left)
+    p.title:ClearAllPoints()
+    p.title:SetPoint("LEFT", p.open, "TOPLEFT", left, -S.l)
+    p.caption:SetText("Pinned: making " .. plan.crafts)
+    p.caption:ClearAllPoints()
+    p.caption:SetPoint("LEFT", p.open, "BOTTOMLEFT", left, S.s)
+    -- how much of it is there
     p.summary:SetText(plan.total == 0 and "No materials required"
         or (plan.ready .. " of " .. plan.total .. (plan.total == 1 and " material ready" or " materials ready")))
+    local stars = plan.total <= MOST_STARS
+    for i, star in ipairs(p.stars) do
+        star:SetShown(stars and i <= plan.total)
+        -- they are placed from the right, and the full ones come first
+        if stars and i <= plan.total then star:Set(plan.total - i < plan.ready and "have" or "lack") end
+    end
+    p.progress:SetShown(not stars)
     p.progress:Set(plan.total > 0 and plan.ready / plan.total or 1)
     W.VertexColor(p.progress.fill, plan.next and "accent" or "good")
+    -- the next thing to get
     local step = plan.next
-    p.tag:SetShown(step ~= nil)
     p.item:SetShown(step ~= nil)
     p.ready:SetShown(step == nil)
+    p.need:Set(step and step.count or 0)
     p.waypoint = false
     p.farmable = false
+    local rows
     if step then
         local source = step.source
         p.waypoint = source and source.map and source.x and source.y and source.npc
         p.farmable = not p.waypoint and ns.Sources.Farmed(step.item, source)
+        p.action:SetPicture(p.waypoint and "pin" or nil)
         p.action:SetLabel(p.waypoint and "Show on map" or
             (source and source.recipe and "How to make") or
             (p.farmable and "Find farms") or
             (source and source.kind == "stock" and "View recipe") or "View item")
-        p.tag:Set(step.count .. " short", false)
-        p.item:SetItem(step.item)
-        p.item:SetMaxWidth(math.max(1, p:GetWidth() - p.action:GetWidth() - p.tag:GetWidth() - 4 * S.l))
-        local parts = source and ns.Links.Parts(source) or { { text = "No source recorded yet." } }
-        if source and source.kind == "vendor" and (source.price or 0) > 0 then
-            parts[#parts + 1] = { text = "  \194\183  " .. ns.Prices.Format(source.price * step.count) .. " total" }
-        end
-        p.where:SetParts(parts)
+        p.stepIcon:SetItem(step.item)
+        local room = p.box:GetWidth() - p.action:GetWidth() - L.stepIcon - S.s - 3 * S.m
+        p.item:Set(step.item, room - p.need:GetWidth() - S.m, { "popTitle", "popItem", "popButton", "popBody" })
+        rows = p.where:Set(whereEntries(step), room)
     else
+        p.stepIcon:SetPainted(W.ProfessionArt(plan.skillLine))
         p.ready:SetText(plan.total == 0 and "No materials required" or "All materials are in your bags")
+        p.action:SetPicture(nil)
         p.action:SetLabel(plan.known and "View recipe" or "How to learn")
         local profession = ns.Links.To("profession", plan.skillLine)
-        p.where:SetParts(plan.known and profession.page and
+        rows = p.where:Set({ { art = plan.known and "crafting" or "recipe", parts = plan.known and profession.page and
             { { text = "Open " }, profession, { text = " in game to craft." } }
-            or { { text = plan.known and "Open your profession window to craft." or "Check how to learn this recipe." } })
+            or { { text = plan.known and "Open your profession window to craft." or "Check how to learn this recipe." } }
+        } }, p.box:GetWidth() - p.action:GetWidth() - L.stepIcon - S.s - 3 * S.m)
     end
+    p.box:SetHeight(STEP_HEIGHT + (rows - 1) * LINKS.height)
 end
 
--- The local guide occupies the pin's space until the player chooses a batch.
+-- The zone you are in ---------------------------------------------------------------------------------
+
+local DETAIL_ROWS = 2
+
 local function localPanel(parent)
-    local W, S, L = ns.Widgets, ns.Theme.space, ns.Theme.layout
-    local p = W.Panel(parent, "panelAlt")
-    p:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, 0)
-    p:SetPoint("TOPRIGHT", parent, "TOPRIGHT", 0, 0)
-    p:SetHeight(L.plan)
-    p.picture = W.Symbol(p, "valley", L.plan - S.s, "accent")
-    p.picture:SetPoint("RIGHT", p, "RIGHT", -S.m, 0)
-    p.caption = W.Caption(p, "", "accent")
-    p.caption:SetPoint("TOPLEFT", p, "TOPLEFT", S.l, -S.m)
-    p.title = W.Heading(p, "")
-    W.Font(p.title, "heading", "title")
-    p.title:SetPoint("TOPLEFT", p.caption, "BOTTOMLEFT", 0, -S.xs)
-    p.title:SetPoint("RIGHT", p.picture, "LEFT", -S.l, 0)
+    local W, S = ns.Widgets, ns.Theme.space
+    local p = topCard(parent)
+    p.scene = W.Scene(p)
+    p.picture = p.scene.picture
+    p.title = W.Label(p, "", "story", "heroTitle", "text")
     p.title:SetWordWrap(false)
-    p.detail = W.LinkText(p, nil)
-    p.detail:SetPoint("TOPLEFT", p.title, "BOTTOMLEFT", 0, -S.s)
-    p.detail:SetPoint("RIGHT", p.picture, "LEFT", -S.m, 0)
-    p.main = W.RedButton(p, "Find farms", function()
+    p.title:SetPoint("LEFT", p, "TOPLEFT", S.l + 2, -(S.xl + S.s))
+    p.detail = W.Words(p, linkStyle())
+    p.detail:SetPoint("TOPLEFT", p, "TOPLEFT", S.l + 2, -(2 * S.xl + S.xs))
+    p.main = W.MainButton(p, "Nearby farms", function()
         if p.dungeon then UI.Open("dungeon", p.dungeon)
         else UI.Farms.Open("farm", "", p.nearby) end
     end)
-    p.main:SetPoint("BOTTOMLEFT", p, "BOTTOMLEFT", S.l, S.l)
-    p.more = W.Button(p, "Zone guide", function()
+    p.main:SetPoint("BOTTOMLEFT", p, "BOTTOMLEFT", S.l + 2, S.m)
+    p.more = W.PopButton(p, "Zone guide", "quiet", function()
         if p.dungeon then UI.DungeonGuide.Lost()
         elseif p.zone then UI.Open("zone", p.zone)
         else UI.Farms.Open("sell") end
     end)
-    p.more:SetPoint("LEFT", p.main, "RIGHT", S.s, 0)
+    p.more:SetPoint("LEFT", p.main, "RIGHT", S.s + 2, 0)
     return p
 end
 
+-- "53 materials here, such as X, Y and Z.", with as many of the examples as asked for.
+local function materialsHere(nearby, most)
+    local examples = math.min(#nearby.examples, most)
+    local parts = { { text = nearby.count .. (nearby.count == 1 and " material here" or " materials here")
+        .. (examples == 0 and "." or examples == nearby.count and ": " or ", such as ") } }
+    for i = 1, examples do
+        if i > 1 then parts[#parts + 1] = { text = i == examples and " and " or ", " } end
+        parts[#parts + 1] = ns.Links.To("item", nearby.examples[i])
+    end
+    if examples > 0 then parts[#parts + 1] = { text = "." } end
+    return parts
+end
+
 local function showLocal(p, state)
+    local W, S, L = ns.Widgets, ns.Theme.space, ns.Theme.layout
     local z = state.zone or {}
     local map = ns.Data.maps and ns.Data.maps[z.map]
     local nearby = not z.inInstance and ns.Farms.Nearby(z.map)
     p.dungeon = z.inInstance and ns.Dungeon.Current() or nil
     p.zone = map and z.map or nil
     p.nearby = nearby and nearby.count > 0 or false
-    p.picture:SetSymbol(p.dungeon and "gate" or "valley")
+    p.scene:SetScene(p.dungeon and "gate" or "valley")
+    local room = p:GetWidth() - 2 * L.scene - 2 * S.l
+    local function detail(parts) return p.detail:Set(parts, room) end
     if p.dungeon then
         local run = ns.Dungeon.View()
-        p.caption:SetText("IN THIS DUNGEON")
         p.title:SetText(run.title)
-        local detail = run.step and ("Next   " .. run.step.name) or
-            (run.complete and "Dungeon complete" or "Explore the floor maps")
-        p.detail:SetParts({ { text = detail } })
-        p.main:SetLabel("Dungeon map")
+        detail({ { text = run.step and ("Next: " .. run.step.name) or
+            (run.complete and "Dungeon complete" or "Explore the floor maps") } })
+        p.main:SetLabel("Full guide")
         p.more:SetLabel("I'm lost")
     else
-        p.caption:SetText(p.nearby and ("IN THIS ZONE   /   " .. nearby.count
-            .. (nearby.count == 1 and " MATERIAL" or " MATERIALS")) or "FARMS & GOLD")
         p.title:SetText(p.nearby and (map and map.name or z.name) or "Find a farming spot")
-        local parts = {}
         if p.nearby then
-            for i, id in ipairs(nearby.examples) do
-                if i > 1 then parts[#parts + 1] = { text = "   \194\183   " } end
-                parts[#parts + 1] = ns.Links.To("item", id)
-            end
+            local most = 3
+            while detail(materialsHere(nearby, most)) > DETAIL_ROWS * LINKS.height and most > 0 do most = most - 1 end
         else
-            parts[1] = { text = "Search by material, creature or zone, then pin a spot on your map." }
+            detail({ { text = "Search by material, creature or zone, then pin a spot on your map." } })
         end
-        p.detail:SetParts(parts)
         p.main:SetLabel(p.nearby and "Nearby farms" or "Browse farms")
         p.more:SetLabel(p.zone and "Zone guide" or "Sell materials")
     end
+    W.FitText(p.title, "story", { "heroTitle", "pageTitle", "popHead" }, room)
 end
 
--- Only the cards in use share the width.
-local function layoutCards(f)
-    local S, L = ns.Theme.space, ns.Theme.layout
-    local top = L.plan + S.s
+-- The page ------------------------------------------------------------------------------------------------
+
+-- The sections one under the other; only the cards in use share the width.
+local function layoutPage(f)
+    local L = ns.Theme.layout
+    local gap = L.gap
+    local top = L.plan + gap
     local count = math.max(1, f.count or 0)
-    local width = math.max(1, (f:GetWidth() - (count - 1) * S.s) / count)
-    for i, c in ipairs(f.cards) do
+    local width = math.max(1, (f:GetWidth() - (count - 1) * gap) / count)
+    for i = 1, f.count or 0 do
+        local c = f.cards[i]
+        placeCard(c, width, false)
         c:ClearAllPoints()
-        c:SetPoint("TOPLEFT", f, "TOPLEFT", (i - 1) * (width + S.s), -top)
-        c:SetWidth(width)
-        if c.fullTitle then
-            c.label:SetText(c.fullTitle)
-            if c.shortTitle and ns.Widgets.TextWidth(c.label) > c.label:GetWidth() then
-                c.label:SetText(c.shortTitle)
-            end
-        end
-        if c.bar:IsShown() then c.bar:Set(c.bar.fraction) end
+        c:SetPoint("TOPLEFT", f, "TOPLEFT", (i - 1) * (width + gap), -top)
     end
-    if (f.count or 0) > 0 then top = top + L.card + S.m end
-    f.hint:SetShown(not f.plan.plan)
-    if not f.plan.plan then top = top + L.line + S.m end
+    if (f.count or 0) > 0 then top = top + L.card + gap end
+    f.hint:SetShown(f.localGuide:IsShown() and not f.localGuide.dungeon)
+    if f.hint:IsShown() then
+        f.hint:ClearAllPoints()
+        f.hint:SetPoint("TOPLEFT", f, "TOPLEFT", ns.Theme.space.xs, -top)
+        top = top + LINKS.height + gap
+    end
     f.columns:ClearAllPoints()
     f.columns:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -top)
     f.columns:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 0, 0)
 end
 
+local function draw(f)
+    local state = ns.State.Get()
+    local plan
+    f.count = 0
+    for _, s in ipairs(ns.Suggest.For(state)) do
+        if s.plan then
+            plan = s.plan
+        else
+            f.count = f.count + 1
+            fillCard(f.cards[f.count], s, state)
+            f.cards[f.count]:Show()
+        end
+    end
+    for i = f.count + 1, #f.cards do f.cards[i]:Hide() end
+    showPlan(f.plan, plan)
+    f.localGuide:SetShown(not plan)
+    if not plan then showLocal(f.localGuide, state) end
+    layoutPage(f)
+    fill(f.favourites, entryItems(ns.Nav.Favourites()))
+    fill(f.recents, entryItems(ns.Nav.Recents()))
+end
+
 UI.RegisterPage("home", {
     title = function() return "Suggested" end,
     build = function(parent)
-        local S, L = ns.Theme.space, ns.Theme.layout
+        local W = ns.Widgets
         local f = CreateFrame("Frame", nil, parent)
         f.plan = planPanel(f)
         f.localGuide = localPanel(f)
         f.cards = {}
         for i = 1, CARDS do f.cards[i] = card(f) end
-        f.hint = ns.Widgets.LinkText(f, { { text = "Choose a recipe", page = "crafting" },
-            { text = " and pin it to track materials here." } })
-        f.hint:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -(L.plan + S.s + L.card + S.m))
-        f.hint:SetPoint("TOPRIGHT", f, "TOPRIGHT", 0, -(L.plan + S.s + L.card + S.m))
+        local style = linkStyle()
+        style.underline = nil
+        f.hint = W.Words(f, style)
+        f.hint:Set({ { text = "Choose a recipe", page = "crafting" },
+            { text = " and pin it to track its materials here." } }, 700)
         local columns = CreateFrame("Frame", nil, f)
         f.columns = columns
-        local left = ns.Widgets.Panel(columns)
+        local half = ns.Theme.layout.gap / 2
+        local left = CreateFrame("Frame", nil, columns)
         left:SetPoint("TOPLEFT", columns, "TOPLEFT", 0, 0)
-        left:SetPoint("BOTTOMRIGHT", columns, "BOTTOM", -S.xs, 0)
-        local right = ns.Widgets.Panel(columns)
-        right:SetPoint("TOPLEFT", columns, "TOP", S.xs, 0)
+        left:SetPoint("BOTTOMRIGHT", columns, "BOTTOM", -half, 0)
+        local right = CreateFrame("Frame", nil, columns)
+        right:SetPoint("TOPLEFT", columns, "TOP", half, 0)
         right:SetPoint("BOTTOMRIGHT", columns, "BOTTOMRIGHT", 0, 0)
-        f.favourites = section(left, "Favourites", FAVOURITES_EMPTY, "favourites")
-        f.recents = section(right, "Recent", RECENT_EMPTY, "recent")
-        f:SetScript("OnSizeChanged", layoutCards)
+        f.favourites = section(left, 40, 60, "Favourites", FAVOURITES_EMPTY, "favourites")
+        f.recents = section(right, 330, 20, "Recent", RECENT_EMPTY, "recent")
+        f:SetScript("OnSizeChanged", function(self)
+            if self.count and not UI.sizing then draw(self) end
+        end)
         return f
     end,
-    show = function(f)
-        local list = ns.Suggest.For(ns.State.Get())
-        local plan
-        f.count = 0
-        for _, s in ipairs(list) do
-            if s.plan then
-                plan = s.plan
-            else
-                f.count = f.count + 1
-                local c = f.cards[f.count]
-                c.page, c.id = s.page, s.id
-                c.fullTitle, c.shortTitle = s.title, s.shortTitle
-                c.symbol:SetSymbol(s.page, s.id)
-                local prof = s.page == "profession" and ns.State.Profession(s.id)
-                c.bar:SetShown(prof and prof.max > 0 or false)
-                if prof and prof.max > 0 then c.bar:Set(prof.skill / prof.max) end
-                c:Show()
-            end
-        end
-        for i = f.count + 1, #f.cards do f.cards[i]:Hide() end
-        showPlan(f.plan, plan)
-        f.localGuide:SetShown(not plan)
-        if not plan then showLocal(f.localGuide, ns.State.Get()) end
-        layoutCards(f)
-        fill(f.favourites, entryItems(ns.Nav.Favourites()))
-        fill(f.recents, entryItems(ns.Nav.Recents()))
-    end,
+    show = draw,
 })
 
 local function listPage(titleText, entries, emptyText)

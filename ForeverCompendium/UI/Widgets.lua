@@ -399,20 +399,23 @@ function Widgets.ReleaseKeyboard()
     end
 end
 
--- One clear target and one focus treatment for all three search fields.
-function Widgets.SearchField(box, hintText, clear)
+-- One clear target and one focus treatment for all three search fields. large: the
+-- one in the title bar, which is higher and has larger letters.
+function Widgets.SearchField(box, hintText, clear, large)
     searchFields[#searchFields + 1] = box
-    box:SetTextInsets(26, 25, 0, 0)
-    box.icon = Widgets.Symbol(box, "search", 17)
-    box.icon:SetPoint("LEFT", box, "LEFT", 5, 0)
+    local left, room = large and 12 or 5, large and 38 or 26
+    box:SetTextInsets(room, large and 32 or 25, 0, 0)
+    box.icon = Widgets.Symbol(box, "search", large and 20 or 17)
+    box.icon:SetPoint("LEFT", box, "LEFT", left, 0)
     box.hint = Widgets.Text(box, hintText, true)
-    box.hint:SetPoint("LEFT", box, "LEFT", 26, 0)
+    if large then Widgets.Font(box.hint, "calm", "popBody") end
+    box.hint:SetPoint("LEFT", box, "LEFT", room, 0)
     box.hint:SetPoint("RIGHT", box, "RIGHT", -6, 0)
     box.hint:SetWordWrap(false)
     local b = CreateFrame("Button", nil, box)
     box.clear = b
     b:SetSize(22, 22)
-    b:SetPoint("RIGHT", box, "RIGHT", -2, 0)
+    b:SetPoint("RIGHT", box, "RIGHT", large and -7 or -2, 0)
     b.icon = Widgets.Symbol(b, "close", 15)
     b.icon:SetPoint("CENTER", b, "CENTER", 0, 0)
     b:SetScript("OnClick", clear)
@@ -423,7 +426,7 @@ function Widgets.SearchField(box, hintText, clear)
         local hasText = self:GetText() ~= ""
         b:SetShown(hasText)
         self.hint:SetShown(not hasText and not focus)
-        self.shape:Color(focus and "panelAlt" or "well", focus and "accent" or "border")
+        self.shape:Color(focus and "panelAlt" or "well", focus and "accent" or large and "btnBorder" or "border")
         self.icon:Tint(focus and "accent" or "textDim")
     end
     box:SetScript("OnEditFocusGained", box.UpdateField)
@@ -477,6 +480,22 @@ end
 function Widgets.TextWidth(fontString)
     if fontString.GetUnboundedStringWidth then return fontString:GetUnboundedStringWidth() end
     return fontString:GetStringWidth()
+end
+
+-- The first of these sizes (names in the theme, large to small) in which a line of
+-- text fits the room; in the smallest a longer one is cut. Returns its width and size.
+function Widgets.FitText(fontString, fontName, sizes, room)
+    local width, size
+    for _, name in ipairs(sizes) do
+        size = name
+        Widgets.Font(fontString, fontName, name)
+        fontString:SetWidth(0)
+        width = math.ceil(Widgets.TextWidth(fontString)) + 1
+        if width <= room then break end
+    end
+    width = math.max(1, math.min(width, room))
+    fontString:SetWidth(width)
+    return width, size
 end
 
 -- Buttons ----------------------------------------------------------------------------
@@ -1112,6 +1131,25 @@ function Widgets.ItemButton(parent, itemID)
         sizeItemButton(self)
     end
     b:SetItem(itemID)
+    return b
+end
+
+-- The name of the one item a card is about, in title letters. It answers to the
+-- mouse like every item. Method: Set(itemID, room, sizes): the first of these text
+-- sizes in which the name fits the room.
+function Widgets.ItemName(parent)
+    local b = CreateFrame("Button", nil, parent)
+    b.name = label(b, "", "story", "popTitle", "missName")
+    b.name:SetWordWrap(false)
+    b.name:SetPoint("LEFT", b, "LEFT", 0, 0)
+    local take = itemScripts(b, function(on) Widgets.TextColor(b.name, on and "white" or "missName") end)
+    function b:Set(itemID, room, sizes)
+        b.name:SetText(ns.Recipes.ItemName(itemID))
+        local width, size = Widgets.FitText(b.name, "story", sizes, room)
+        self:SetSize(width, ns.Theme.size[size] + ns.Theme.space.xs)
+        take(itemID)
+        return width
+    end
     return b
 end
 

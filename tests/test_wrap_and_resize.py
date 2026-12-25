@@ -251,7 +251,7 @@ def test_a_wider_list_puts_the_step_back_on_one_line(win, lst):
 
 def test_the_window_starts_at_its_first_size_and_can_be_resized(win):
     f = win.UI.frame
-    assert (f.GetWidth(f), f.GetHeight(f)) == (880, 580)
+    assert (f.GetWidth(f), f.GetHeight(f)) == (960, 680)
     assert f.resizable, "the game is told the window can be resized"
     assert win.UI.sizeGrip.IsShown(win.UI.sizeGrip), "a grip in the corner to drag"
 
@@ -267,7 +267,7 @@ def test_setting_a_size_grows_the_window_and_is_remembered(win):
 def test_the_window_never_gets_smaller_than_its_first_size_or_bigger_than_the_screen(win):
     f = win.UI.frame
     win.UI.SetWindowSize(300, 200)
-    assert (f.GetWidth(f), f.GetHeight(f)) == (880, 580)
+    assert (f.GetWidth(f), f.GetHeight(f)) == (960, 680)
     win.UI.SetWindowSize(5000, 5000)
     assert (f.GetWidth(f), f.GetHeight(f)) == (1920, 1080)
 
@@ -276,12 +276,12 @@ def test_dragging_the_grip_sizes_the_window_and_letting_go_saves_it(win):
     f, grip = win.UI.frame, win.UI.sizeGrip
     grip.scripts.OnMouseDown(grip, "LeftButton")
     assert f.sizing == "BOTTOMRIGHT"
-    f.SetSize(f, 1000, 640)                      # what the game does while the mouse is dragged
+    f.SetSize(f, 1000, 740)                      # what the game does while the mouse is dragged
     grip.scripts.OnMouseUp(grip, "LeftButton")
     assert not f.sizing
     saved = win.ns.DB().window
-    assert (saved.w, saved.h) == (1000, 640)
-    assert (f.GetWidth(f), f.GetHeight(f)) == (1000, 640)
+    assert (saved.w, saved.h) == (1000, 740)
+    assert (f.GetWidth(f), f.GetHeight(f)) == (1000, 740)
 
 
 def test_a_wider_window_wraps_the_note_over_fewer_rows(win):
@@ -289,7 +289,7 @@ def test_a_wider_window_wraps_the_note_over_fewer_rows(win):
     page = win.UI.PageFrame("dungeon")
     drawn = lambda: [i.text for i in page.list["items"].values() if i.kind == "text"]
     before = len(drawn())
-    win.UI.SetWindowSize(1500, 580)
+    win.UI.SetWindowSize(1500, 680)
     assert len(drawn()) < before
     assert "   " + NOTE in drawn(), "the whole note on one row now"
     assert not any(r.text.IsTruncated(r.text) for r in text_rows(page)[1])
@@ -298,7 +298,7 @@ def test_a_wider_window_wraps_the_note_over_fewer_rows(win):
 def test_the_dungeon_map_grows_with_the_window(win):
     win.UI.Open("dungeon", "deadmines")
     m = win.UI.PageFrame("dungeon").map
-    assert m.GetWidth(m) == 330
+    assert m.GetWidth(m) == 347
     win.UI.SetWindowSize(1400, 900)
     assert m.GetWidth(m) > 500
     assert m.GetBottom(m) >= win.UI.content.GetBottom(win.UI.content), "the map stays inside the page"
@@ -309,7 +309,7 @@ def test_resetting_the_window_puts_the_size_back_too(win):
     win.UI.SetWindowSize(1100, 700)
     win.UI.ResetPosition()
     f = win.UI.frame
-    assert (f.GetWidth(f), f.GetHeight(f)) == (880, 580)
+    assert (f.GetWidth(f), f.GetHeight(f)) == (960, 680)
     assert win.ns.DB().window.w is None
 
 

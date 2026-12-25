@@ -116,6 +116,22 @@ function Suggest.For(state)
   return out
 end
 
+-- What to do next in a profession, in a few words: the first step of the same
+-- levelling path that the profession page and the helper show.
+function Suggest.NextStep(skillLine, state)
+  local steps = ns.ProfessionView.Steps(skillLine, state)
+  if not steps then
+    return isGathering(skillLine) and "See where to gather" or "See its recipes"
+  end
+  local step = steps[1]
+  if not step then return "Nothing left to level" end
+  if step.kind == "rank" then return "Learn " .. step.name end
+  local r = step.spell and ns.Recipes.Get(step.spell)
+  if not r then return isGathering(skillLine) and "See where to gather" or "No better recipe yet" end
+  if step.kind == "craft" and not step.unknown then return "Make " .. step.crafts .. " " .. r.name end
+  return "Learn " .. r.name
+end
+
 local function knownMap(map)
   local data = ns.Data
   return map ~= nil and data and data.maps and data.maps[map] ~= nil
@@ -123,38 +139,43 @@ end
 
 -- Entries { key, text, page|nil, id|nil }; text is the whole entry as one line.
 -- The place links to the zone page outside instances when the pack knows the
--- map. The need entry also carries item, count and source (the record from
--- Sources.For) so the strip can draw the item and source names as links.
+-- map. For the strip, which draws a picture, a name and a number: art (one of our
+-- painted pictures), name and number, and short: the place without its subzone.
+-- The need entry also carries item, count and source (the record from
+-- Sources.For).
 function Suggest.Strip(state)
   local out = {}
   local z = state.zone or {}
-  local place, map
+  local place, short, map
   if z.inInstance then
-    place = z.instanceName
+    place, short = z.instanceName, z.instanceName
   elseif z.name and z.name ~= "" then
-    place = z.name
+    place, short = z.name, z.name
     if z.subzone and z.subzone ~= "" then place = place .. " \194\183 " .. z.subzone end
     if knownMap(z.map) then map = z.map end
   end
   if place and place ~= "" then
-    out[#out + 1] = { key = "place", text = place, page = map and "zone" or nil, id = map }
+    out[#out + 1] = { key = "place", text = place, name = place, short = short,
+      art = z.inInstance and "dungeons" or "zone", page = map and "zone" or nil, id = map }
   end
-  out[#out + 1] = { key = "level", text = "Level " .. (state.level or 0) }
+  out[#out + 1] = { key = "level", text = "Level " .. (state.level or 0), name = "Level", number = state.level or 0 }
   for _, p in ipairs(state.professions or {}) do
-    out[#out + 1] = { key = "prof", text = professionName(p) .. " " .. p.skill, page = "profession", id = p.skillLine }
+    out[#out + 1] = { key = "prof", text = professionName(p) .. " " .. p.skill, name = professionName(p),
+      number = p.skill, page = "profession", id = p.skillLine }
   end
   if state.quest and state.quest ~= "" then
-    out[#out + 1] = { key = "quest", text = "On: " .. state.quest }
+    out[#out + 1] = { key = "quest", text = "On: " .. state.quest, name = "On: " .. state.quest, art = "recipe" }
   end
   local plan = Suggest.Plan(state)
   if plan and plan.next then
     local step = plan.next
     local text = "Need: " .. step.count .. " " .. ns.Recipes.ItemName(step.item)
     if step.source and step.source.text then text = text .. " \194\183 " .. step.source.text end
-    out[#out + 1] = { key = "need", text = text, page = "recipe", id = plan.spell,
-      item = step.item, count = step.count, source = step.source }
+    out[#out + 1] = { key = "need", text = text, name = "Need", number = step.count,
+      page = "recipe", id = plan.spell, item = step.item, count = step.count, source = step.source }
   elseif plan then
-    out[#out + 1] = { key = "ready", text = "Materials ready for " .. plan.name, page = "recipe", id = plan.spell }
+    out[#out + 1] = { key = "ready", text = "Materials ready for " .. plan.name, name = "Materials ready",
+      art = "pin", page = "recipe", id = plan.spell }
   end
   return out
 end

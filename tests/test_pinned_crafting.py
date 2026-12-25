@@ -90,7 +90,7 @@ def test_materials_ready_persists_and_does_not_claim_an_unknown_recipe_is_known(
     p = pin(tailor)
     g = tailor.lua.globals()
     assert p.plan.ready == 1 and p.plan.next.count == 1
-    assert p.progress.fraction == .5 and p.action.GetText(p.action) == "Show on map"
+    assert p.progress.fraction == .5 and p.action.label.text == "Show on map"
     tailor.lua.execute("local ns = ...; ns.Waypoint.Show = function(map, x, y) Destination = {map,x,y} end", tailor.ns)
     s = p.plan.next.source
     p.action.Click(p.action)
@@ -100,11 +100,11 @@ def test_materials_ready_persists_and_does_not_claim_an_unknown_recipe_is_known(
     g.WowStub.Fire("BAG_UPDATE_DELAYED")
     assert p.IsVisible(p) and p.progress.fraction == 1 and p.plan.next is None
     assert p.ready.IsShown(p.ready) and not p.item.IsShown(p.item)
-    assert p.action.GetText(p.action) == "How to learn"
+    assert p.action.label.text == "How to learn"
     assert tailor.ns.Suggest.Strip(tailor.ns.State.Get())[3].key == "ready"
     tailor.known.add(2387)
     g.WowStub.Fire("NEW_RECIPE_LEARNED", 2387)
-    assert p.action.GetText(p.action) == "View recipe"
+    assert p.action.label.text == "View recipe"
     p.action.Click(p.action)
     assert tailor.ui.Current() == ("recipe", 2387)
 
@@ -113,7 +113,7 @@ def test_pinned_batch_fits_on_small_and_large_windows(tailor):
     tailor.bags[2996] = 4
     p = pin(tailor)
     home = tailor.ui.PageFrame("home")
-    for width, height in [(880, 580), (1400, 820), (880, 580)]:
+    for width, height in [(960, 680), (1400, 820), (960, 680)]:
         tailor.ui.SetWindowSize(width, height)
         assert p.title.GetRight(p.title) < p.progress.GetLeft(p.progress)
         assert p.title.GetBottom(p.title) > p.item.GetTop(p.item)
@@ -131,7 +131,7 @@ def test_multiple_outputs_and_enchantments(tailor):
     tailor.ui.Open("recipe", 7418)
     p = pin(tailor, 2)
     assert p.plan.crafts == 2 and p.plan.spell == 7418
-    assert not p.icon.IsShown(p.icon)
+    assert p.icon.picture.texture.endswith("enchanting.tga"), "it makes no item: the profession stands for it"
 
 
 def test_component_rounds_up_without_replacing_the_pin(tailor):

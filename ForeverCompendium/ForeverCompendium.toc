@@ -35,6 +35,7 @@ UI\Widgets.lua
 UI\Night.lua
 UI\HoverCard.lua
 UI\List.lua
+UI\Tile.lua
 UI\Strip.lua
 UI\Window.lua
 UI\Link.lua

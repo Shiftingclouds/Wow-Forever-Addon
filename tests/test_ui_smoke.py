@@ -75,7 +75,6 @@ def test_first_open_loads_data_and_shows_home(ui):
     assert ui.ns.UI.message.IsShown(ui.ns.UI.message) is False
     home = ui.ns.UI.PageFrame("home")
     assert home.IsShown(home) is True
-    assert ui.ns.UI.footer.GetText(ui.ns.UI.footer) == ui.ns.Recipes.Footer()
 
 
 def test_missing_data_addon_shows_only_the_sentence(fc):
@@ -93,12 +92,11 @@ def test_missing_data_addon_shows_only_the_sentence(fc):
     assert list(g(fc).WowStub.printed.values()) == []
 
 
-def test_open_registered_page_calls_show_and_sets_footer(page):
+def test_open_registered_page_calls_show(page):
     UI = page.ns.UI
     UI.Open("test", 5)
     assert shown_ids(page) == [5]
     assert UI.title.GetText(UI.title) == "Test 5"
-    assert UI.footer.GetText(UI.footer) == page.ns.Recipes.Footer()
     assert UI.wowheadButton.IsShown(UI.wowheadButton) is True
     assert UI.message.IsShown(UI.message) is False
 
@@ -118,7 +116,6 @@ def test_unregistered_page_says_not_built_yet(ui):
     assert UI.message.IsShown(UI.message) is True
     assert UI.message.GetText(UI.message) == "This page is not built yet."
     assert UI.wowheadButton.IsShown(UI.wowheadButton) is False
-    assert UI.footer.GetText(UI.footer) == ui.ns.Recipes.Footer()
 
 
 def test_back_returns_to_previous_page(page):
@@ -355,7 +352,7 @@ def test_saved_position_off_screen_is_clamped(fc):
     fc.ns.UI.Toggle()
     point, rel, relPoint, x, y = fc.ns.UI.frame.GetPoint(fc.ns.UI.frame, 1)
     assert (point, relPoint) == ("TOPLEFT", "BOTTOMLEFT")
-    assert x == 1920 - 880 and y == 580
+    assert x == 1920 - 960 and y == 680
 
 
 def test_first_open_is_centred(ui):
@@ -1130,6 +1127,9 @@ def test_step_recipe_name_opens_the_recipe(prof):
 def test_full_path_button_toggles_the_list_and_its_label(prof):
     # keep Linen Cloak useful to the end, so the whole path is longer than three steps
     prof.lua.execute("local r = FCData.recipes[2387]; r.yellow = 26; r.grey = 300; r.spell = nil")
+    # the page Suggested has worked the path out already; at another level it is done anew
+    prof.game(Level=lambda: 20)
+    prof.ns.State.Refresh()
     prof.ns.UI.Open("profession", 197)
     short = len(shown_items(prof, "profession"))
     b = button(prof, "Full path 1-300")
@@ -1338,8 +1338,7 @@ def piece(fc, root, text):
 
 
 def test_strip_shows_place_level_and_professions(here):
-    assert strip_texts(here) == ["Elwynn Forest · Goldshire", "Level 12", "Tailoring 30"]
-    assert len(shown(here, here.ns.UI.strip, "divider")) == 2
+    assert strip_texts(here) == ["Elwynn Forest · Goldshire", "Level", "12", "Tailoring", "30"]
 
 
 def test_strip_updates_while_open_and_not_while_closed(here):
@@ -1347,7 +1346,7 @@ def test_strip_updates_while_open_and_not_while_closed(here):
     here.level = 13
     here.where = {"map": 1429, "name": "Elwynn Forest", "subzone": "Northshire"}
     here.ns.State.Refresh()
-    assert strip_texts(here)[:2] == ["Elwynn Forest · Northshire", "Level 13"]
+    assert strip_texts(here)[:3] == ["Elwynn Forest · Northshire", "Level", "13"]
     UI.Toggle()                                   # closed
     here.lua.execute("""
         local ns = ...
@@ -1358,10 +1357,10 @@ def test_strip_updates_while_open_and_not_while_closed(here):
     here.level = 14
     here.ns.State.Refresh()
     assert g(here).StripDraws == 0
-    assert strip_texts(here)[1] == "Level 13"
+    assert strip_texts(here)[2] == "13"
     UI.Toggle()                                   # opened again: drawn once
     assert g(here).StripDraws == 1
-    assert strip_texts(here)[1] == "Level 14"
+    assert strip_texts(here)[2] == "14"
     UI.Open("crafting")                           # moving between pages does not redraw it
     assert g(here).StripDraws == 1
 
@@ -1371,25 +1370,22 @@ def test_strip_place_and_profession_open_their_pages(here):
     p = piece(here, UI.strip, "Elwynn Forest · Goldshire")
     p.Click(p)
     assert current(here) == ("zone", 1429)
-    p = piece(here, UI.strip, "Tailoring 30")
+    p = piece(here, UI.strip, "Tailoring")
     p.Click(p)
     assert current(here) == ("profession", 197)
-    level = piece(here, UI.strip, "Level 12")
+    level = piece(here, UI.strip, "Level")
     assert level.IsMouseEnabled(level) is False
 
 
-def test_strip_need_entry_links_the_recipe_item_and_source(here):
+def test_strip_need_entry_shows_the_item_and_opens_the_recipe(here):
     here.ns.DB().pinnedRecipe = 2387
+    here.ns.UI.SetWindowSize(1400, 700)
     here.ns.State.Refresh()
-    texts_ = strip_texts(here)
-    assert "Need: 1" in texts_ and "Bolt of Linen Cloth" in texts_, texts_
-    p = piece(here, here.ns.UI.strip, "Need: 1")
+    assert strip_texts(here)[-2:] == ["Need", "1"]
+    p = piece(here, here.ns.UI.strip, "Need")
+    assert p.itemID == 2996, "its picture and its hover card"
     p.Click(p)
     assert current(here) == ("recipe", 2387)
-    item = piece(here, here.ns.UI.strip, "Bolt of Linen Cloth")
-    assert item.itemID == 2996
-    item.Click(item)
-    assert current(here) == ("item", 2996)
 
 
 def test_strip_is_one_line_cut_at_its_width(here):
@@ -1416,11 +1412,11 @@ def test_home_cards_show_every_suggestion_and_open_their_pages(here):
         home = UI.PageFrame("home")
         return {c.label.GetText(c.label): c for c in home.cards.values() if c.IsShown(c)}
 
-    assert list(cards()) == ["Tailoring 30 · next steps"]
+    assert list(cards()) == ["Tailoring"]
     plan = UI.PageFrame("home").plan
     assert plan.IsShown(plan) and plan.title.GetText(plan.title) == "Linen Cloak"
     assert plan.summary.GetText(plan.summary) == "0 of 2 materials ready"
-    card = cards()["Tailoring 30 · next steps"]
+    card = cards()["Tailoring"]
     card.Click(card)
     assert current(here) == ("profession", 197)
     UI.Open("home")
@@ -1433,7 +1429,7 @@ def test_home_page_shows_the_suggestions_as_cards(here):
     UI.Open("home")
     home = UI.PageFrame("home")
     cards = [c for c in home.cards.values() if c.IsShown(c)]
-    assert [c.label.GetText(c.label) for c in cards] == ["Tailoring 30 · next steps"]
+    assert [c.label.GetText(c.label) for c in cards] == ["Tailoring"]
     assert all(c.GetBottom(c) >= home.favourites.GetTop(home.favourites) for c in cards)
     cards[0].Click(cards[0])
     assert current(here) == ("profession", 197)

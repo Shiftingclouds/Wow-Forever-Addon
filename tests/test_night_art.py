@@ -249,7 +249,7 @@ def test_the_buttons_shine_is_an_even_fade_at_its_full_height(drawn):
 
 def test_a_glow_is_soft_and_is_gone_before_the_picture_ends(drawn):
     assert night.SPREAD == TOKENS["layout"]["iconGlow"]
-    painted = {p.stem for p in night.PAINTED.glob("*.tga")} - {"valley", "gate"}
+    painted = {p.stem for p in night.PAINTED.glob("*.tga")}
     glows = {name for name in drawn if name.startswith("glow")}
     assert glows == {"glow"} | {f"glow-{name}" for name in painted}
     for name in glows:
@@ -259,6 +259,13 @@ def test_a_glow_is_soft_and_is_gone_before_the_picture_ends(drawn):
         assert max(edge) == 0, name
         values = [px(x, y)[3] for x in range(width) for y in range(height)]
         assert max(values) > 200 and len(set(values)) > 20, name
+
+
+def test_the_light_behind_a_landscape_has_its_shape_and_reaches_past_it(drawn):
+    assert night.REACH == TOKENS["layout"]["sceneGlow"]
+    for name in ("glow-valley", "glow-gate"):
+        width, height, _ = read_tga(drawn[name])
+        assert (width, height) == (128, 64), name
 
 
 # Keeping out of each other's way ----------------------------------------------------------------

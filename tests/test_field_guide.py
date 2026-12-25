@@ -51,8 +51,9 @@ def test_original_symbols_match_the_pack():
 def test_zone_material_links_and_nearby_filters(guide):
     fc, ui = guide, guide.ui
     p = fc.home.localGuide
-    assert p.caption.text.endswith("2 MATERIALS")  # 3 sites, 2 different materials
-    click(p.detail.pieces[1])
+    pieces = [r.pieces[i] for r in p.detail.rows.values() for i in range(1, r.count + 1)]
+    assert pieces[0].label.text.startswith("2 materials here")  # 3 sites, 2 different materials
+    click(next(b for b in pieces if b.page == "item" and b.id == 2589))
     assert ui.Current() == ("item", 2589)
     ui.Back()
     click(p.more)
@@ -79,7 +80,7 @@ def test_unknown_map_can_still_browse_and_does_not_filter_to_nowhere(guide):
     fc.game(Zone=lambda: fc.lua.table(map=999999))
     fc.ns.State.Refresh()
     p = fc.home.localGuide
-    assert p.main.GetText(p.main) == "Browse farms"
+    assert p.main.label.text == "Browse farms"
     click(p.main)
     assert len(fc.ui.PageFrame("farms").list["items"]) == 4
 
@@ -89,7 +90,7 @@ def test_pin_takes_priority_and_links_to_exact_material(guide):
     fc.ns.DB().pinnedRecipe = 2963
     fc.ns.State.Refresh()
     assert not h.localGuide.IsShown(h.localGuide)
-    assert h.plan.action.GetText(h.plan.action) == "Find farms"
+    assert h.plan.action.label.text == "Find farms"
     click(h.plan.action)
     f = fc.ui.PageFrame("farms")
     assert f.opt.exact == 2589 and len(f.list["items"]) == 3
@@ -114,7 +115,7 @@ def test_dungeon_opens_its_map_from_home(fc):
     assert not list(g.WowStub.printed.values())
 
 
-def test_three_cards_shorten_then_expand_and_keep_progress(guide):
+def test_three_cards_keep_their_names_whole_and_their_progress(guide):
     fc = guide
     fc.game(Professions=lambda: fc.lua.table(*[
         fc.lua.table(skillLine=i, skill=125, max=150, name=name)
@@ -127,7 +128,8 @@ def test_three_cards_shorten_then_expand_and_keep_progress(guide):
         assert card.bar.fraction == pytest.approx(125 / 150)
     fc.ui.frame.SetSize(fc.ui.frame, 1260, 780)
     fc.ui.Refresh()
-    assert h.cards[1].label.text == h.cards[1].fullTitle
+    assert h.cards[1].label.text == "Blacksmithing" and h.cards[1].number.text == "125 of 150"
+    assert not any(c.label.IsTruncated(c.label) for c in h.cards.values())
 
 
 def test_search_category_precedes_limit_and_survives_refresh(guide):

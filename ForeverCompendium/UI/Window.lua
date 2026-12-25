@@ -1,8 +1,8 @@
 local ADDON, ns = ...
 
--- The window: title bar with search, left navigation (the data source under
--- it), page header (back, title, favourite), the page area, and a status bar
--- along the bottom with the "You are here" strip and the Wowhead button.
+-- The window: title bar with search, the menu on the left, page header (back,
+-- title, Wowhead, favourite), the page area, and the "You are here" strip along
+-- the bottom.
 -- Pages register with UI.RegisterPage and are built the first time they are
 -- shown.
 local UI = ns.UI or {}
@@ -16,15 +16,16 @@ local BROKEN_TEXT = "This page could not be shown."
 local SEARCH_DELAY = 0.2
 UI.SEARCH_DELAY = SEARCH_DELAY   -- pages with a filter box throttle the same way
 local MIN_SCALE, MAX_SCALE = 0.5, 2
+-- x, y: the part of the night sky behind the entry
 local NAV = {
-    { label = "Suggested", page = "home" },
-    { label = "Crafting", page = "crafting" },
-    { label = "Professions", page = "professions" },
-    { label = "Dungeons", page = "dungeons" },
-    { label = "Farms & gold", page = "farms" },
-    { label = "Favourites", page = "favourites" },
-    { label = "Recent", page = "recent" },
-    { label = "Settings", page = "settings" },
+    { label = "Suggested", page = "home", x = 0, y = 0, group = "Explore" },
+    { label = "Crafting", page = "crafting", x = 300, y = 120 },
+    { label = "Professions", page = "professions", x = 150, y = 60 },
+    { label = "Dungeons", page = "dungeons", x = 210, y = 170 },
+    { label = "Farms & gold", page = "farms", x = 20, y = 140 },
+    { label = "Favourites", page = "favourites", x = 340, y = 20, group = "Library" },
+    { label = "Recent", page = "recent", x = 90, y = 210 },
+    { label = "Settings", page = "settings", x = 390, y = 190, apart = true },
 }
 
 BINDING_HEADER_FOREVERCOMPENDIUM = "Forever Compendium"
@@ -78,11 +79,24 @@ local function savedWindow()
     return db.window
 end
 
+-- The size setting (1 is 100%).
+function UI.Scale()
+    local scale = tonumber(savedWindow().scale) or 1
+    return math.min(math.max(scale, MIN_SCALE), MAX_SCALE)
+end
+
+-- The scale the window is shown at: the setting, or less where the window would
+-- not fit the screen.
+local function shownScale()
+    local size = ns.Theme.window
+    return math.min(UI.Scale(), UIParent:GetWidth() / size.width, UIParent:GetHeight() / size.height)
+end
+
 -- The window is never smaller than the size it was designed at, and never
 -- bigger than the screen.
 local function clampSize(w, h)
     local T = ns.Theme
-    local scale = math.min(math.max(tonumber(savedWindow().scale) or 1, MIN_SCALE), MAX_SCALE)
+    local scale = shownScale()
     local maxW = math.max(T.window.width, UIParent:GetWidth() / scale)
     local maxH = math.max(T.window.height, UIParent:GetHeight() / scale)
     w = math.min(math.max(tonumber(w) or T.window.width, T.window.width), maxW)
@@ -92,8 +106,7 @@ end
 
 local function restorePosition()
     local saved = savedWindow()
-    local scale = tonumber(saved.scale)
-    if scale then frame:SetScale(math.min(math.max(scale, MIN_SCALE), MAX_SCALE)) end
+    frame:SetScale(shownScale())
     frame:SetSize(clampSize(saved.w, saved.h))
     frame:ClearAllPoints()
     local x, y = tonumber(saved.x), tonumber(saved.y)
@@ -109,20 +122,15 @@ end
 
 local function savePosition()
     local saved = savedWindow()
-    saved.x, saved.y, saved.scale = frame:GetLeft(), frame:GetTop(), frame:GetScale()
+    saved.x, saved.y, saved.scale = frame:GetLeft(), frame:GetTop(), UI.Scale()
 end
 
 -- Size ------------------------------------------------------------------------
 
--- The size setting (1 is 100%). The window, what pops out of it (the hover card,
--- the address box) and the profession helper follow it; the dungeon guide keeps
+-- The window, what pops out of it (the hover card,
+-- the address box) and the profession helper follow the size setting; the dungeon guide keeps
 -- its own size, so it stays where it was put.
 local scaled = setmetatable({}, { __mode = "k" })
-
-function UI.Scale()
-    local scale = tonumber(savedWindow().scale) or 1
-    return math.min(math.max(scale, MIN_SCALE), MAX_SCALE)
-end
 
 function UI.ScaleWith(other)
     scaled[other] = true
@@ -133,13 +141,14 @@ end
 function UI.SetScale(scale)
     scale = math.min(math.max(tonumber(scale) or 1, MIN_SCALE), MAX_SCALE)
     local saved = savedWindow()
-    local old = UI.Scale()
+    local old = shownScale()
     -- a window that was never dragged hangs from its middle: note where its
     -- corner is before it grows
     if frame and not (tonumber(saved.x) and tonumber(saved.y)) then savePosition() end
     local x, y = tonumber(saved.x), tonumber(saved.y)
-    if x and y then saved.x, saved.y = x * old / scale, y * old / scale end
     saved.scale = scale
+    local new = shownScale()
+    if x and y then saved.x, saved.y = x * old / new, y * old / new end
     if frame then restorePosition() end
     for other in pairs(scaled) do other:SetScale(scale) end
     if UI.Helper then UI.Helper.Refresh() end    -- it finds its place beside the game's window again
@@ -237,7 +246,6 @@ local function renderPage(page, id, opened)
     UI.starButton:Hide()
     UI.wowheadButton:Hide()
     currentURL = nil
-    UI.footer:SetText(ns.Recipes.Footer())
     if dataMissing() then
         setChrome(false)
         UI.title:SetText("Forever Compendium")
@@ -260,8 +268,18 @@ local function renderPage(page, id, opened)
     else
         UI.title:SetPoint("LEFT", UI.header, "LEFT", 0, 0)
     end
-    if UI.starButton:IsShown() then
-        UI.title:SetPoint("RIGHT", UI.starButton, "LEFT", -ns.Theme.space.m, 0)
+    -- Wowhead and Favourite at the right, whichever of them the page has
+    local right
+    for _, b in ipairs({ UI.starButton, UI.wowheadButton }) do
+        if b:IsShown() then
+            b:ClearAllPoints()
+            if right then b:SetPoint("RIGHT", right, "LEFT", -ns.Theme.space.s, 0)
+            else b:SetPoint("RIGHT", UI.header, "RIGHT", 0, 0) end
+            right = b
+        end
+    end
+    if right then
+        UI.title:SetPoint("RIGHT", right, "LEFT", -ns.Theme.space.m, 0)
     else
         UI.title:SetPoint("RIGHT", UI.header, "RIGHT", 0, 0)
     end
@@ -327,9 +345,9 @@ end
 local function buildSearchBox(parent)
     local T, W = ns.Theme, ns.Widgets
     local box = CreateFrame("EditBox", "ForeverCompendiumSearchBox", parent)
-    box.shape = W.Rounded(box, "tag", "well", "border")
-    box:SetSize(T.layout.search + 56, T.layout.button + 2)
-    W.Font(box, "body", "body")
+    box.shape = W.Rounded(box, "pill", "well", "btnBorder")
+    box:SetSize(T.layout.searchTop, T.layout.popField)
+    W.Font(box, "calm", "popBody")
     W.TextColor(box, "text")
     box:SetAutoFocus(false)
     box:SetMaxLetters(60)
@@ -338,7 +356,7 @@ local function buildSearchBox(parent)
         box:SetText("")
         if ns.Nav.Current() == "search" then UI.Back() end
         box:SetFocus()
-    end)
+    end, true)
     box:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
     box:SetScript("OnEnterPressed", function(self)
         self:ClearFocus()
@@ -361,6 +379,16 @@ local function buildSearchBox(parent)
     end)
     return box
 end
+
+-- The name of the addon: in Night Sky a picture, with stars in its letters.
+local function drawTitle()
+    local night = ns.Themes[ns.Theme.current].sky
+        and UI.titlePicture:SetTexture(ns.Theme.texture.title) ~= false or false
+    UI.titlePicture:SetShown(night)
+    UI.name:SetShown(not night)
+end
+
+local HINT = "Right-click any name for its Wowhead page."
 
 local function build()
     local T, W = ns.Theme, ns.Widgets
@@ -387,7 +415,7 @@ local function build()
     UI.frame = frame
 
     -- title bar: drag to move; search box and close button on the right.
-    -- Nothing is drawn across it; a bright hairline runs under it.
+    -- Nothing is drawn across it; a thin line runs under it.
     local bar = CreateFrame("Frame", nil, frame)
     bar:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, 0)
     bar:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 0, 0)
@@ -400,26 +428,23 @@ local function build()
         savePosition()
     end)
     UI.titleBar = bar
-    bar.hairline = bar:CreateTexture(nil, "ARTWORK")
-    bar.hairline:SetPoint("BOTTOMLEFT", bar, "BOTTOMLEFT", L.border, 0)
-    bar.hairline:SetPoint("BOTTOMRIGHT", bar, "BOTTOMRIGHT", -L.border, 0)
-    bar.hairline:SetHeight(L.border)
-    if bar.hairline:SetTexture(T.texture.hairline) == false then
-        bar.hairline:SetTexture(T.texture.flat)
-        W.VertexColor(bar.hairline, "border")
-    else
-        W.VertexColor(bar.hairline, "hairline")
-    end
-    bar.emblem = W.Symbol(bar, "book", 26, "accent")
-    bar.emblem:SetPoint("LEFT", bar, "LEFT", S.m, 0)
-    local name = W.Heading(bar, "FOREVER COMPENDIUM")
-    name:SetPoint("LEFT", bar.emblem, "RIGHT", S.s, 0)
-    UI.name = name
-    local close = W.Button(bar, "Close", function() frame:Hide() end)
-    close:SetPoint("RIGHT", bar, "RIGHT", -S.s, 0)
+    bar.line = W.RunningLine(bar)
+    bar.emblem = W.GlowIcon(bar, L.book)
+    bar.emblem:SetPainted("book")
+    bar.emblem:SetPoint("LEFT", bar, "LEFT", S.m + 2, 0)
+    bar.emblem:Follow(bar.emblem)
+    UI.titlePicture = bar:CreateTexture(nil, "ARTWORK")
+    UI.titlePicture:SetSize(L.brandWidth, L.brandHeight)
+    UI.titlePicture:SetPoint("LEFT", bar.emblem, "RIGHT", S.m - 2, 0)
+    UI.name = W.Label(bar, "Forever Compendium", "story", "brand", "text")
+    UI.name:SetPoint("LEFT", bar.emblem, "RIGHT", S.m, 0)
+    drawTitle()
+    W.OnRepaint(drawTitle)
+    local close = W.PopButton(bar, "Close", "pill", function() frame:Hide() end)
+    close:SetPoint("RIGHT", bar, "RIGHT", -S.m, 0)
     UI.closeButton = close
     UI.searchBox = buildSearchBox(bar)
-    UI.searchBox:SetPoint("RIGHT", close, "LEFT", -S.s, 0)
+    UI.searchBox:SetPoint("RIGHT", close, "LEFT", -S.m, 0)
 
     -- left navigation: no fill, a thin divider on its right
     local nav = CreateFrame("Frame", nil, frame)
@@ -431,61 +456,34 @@ local function build()
     nav.divider:SetPoint("BOTTOMRIGHT", nav, "BOTTOMRIGHT", 0, L.border)
     nav.divider:SetWidth(L.border)
     UI.nav = nav
-    UI.navButtons = {}
-    local navY = S.l
+    UI.navButtons, UI.navHeads = {}, {}
+    local navY = S.m
     for i, entry in ipairs(NAV) do
-        local group = entry.page == "home" and "EXPLORE" or entry.page == "favourites" and "LIBRARY"
-        if group then
-            if i > 1 then navY = navY + S.l end
-            local caption = W.Caption(nav, group)
-            caption:SetPoint("TOPLEFT", nav, "TOPLEFT", S.l, -navY)
-            navY = navY + L.line + S.xs
-        elseif entry.page == "settings" then
-            navY = navY + S.s
-            local divider = W.Fill(nav, "border")
-            divider:SetPoint("TOPLEFT", nav, "TOPLEFT", S.l, -navY)
-            divider:SetPoint("TOPRIGHT", nav, "TOPRIGHT", -S.l, -navY)
-            divider:SetHeight(1)
-            navY = navY + S.m
+        if i > 1 and (entry.group or entry.apart) then navY = navY + S.s end
+        if entry.group then
+            local head = W.Shimmer(nav, entry.group, "navHead")
+            head:SetPoint("TOPLEFT", nav, "TOPLEFT", S.m + S.s, -navY)
+            UI.navHeads[#UI.navHeads + 1] = head
+            navY = navY + L.navButton + S.xs
         end
-        local b = W.NavButton(nav, entry.label, function() UI.Open(entry.page) end)
+        local b = W.MenuBar(nav, entry.label, entry.page, entry.x, entry.y, function() UI.Open(entry.page) end)
         b.page = entry.page
-        -- full nav width (wider if the text needs it); text on the left, one anchor only
-        b.minWidth = L.nav - 2 * S.s
-        b:SetHeight(L.navButton + S.xs)
-        b.symbol = W.Symbol(b, entry.page, 25)
-        b.symbol:SetPoint("LEFT", b, "LEFT", 6, 0)
-        b.indicator = W.Fill(b, "accent", "ARTWORK")
-        b.indicator:SetSize(2, L.line)
-        b.indicator:SetPoint("LEFT", b, "LEFT", 0, 0)
-        b.label:ClearAllPoints()
-        b.label:SetPoint("LEFT", b.symbol, "RIGHT", S.s, 0)
-        W.Font(b.label, "strong", "body")
-        b.label:SetJustifyH("LEFT")
-        b:SetLabel(entry.label)
-        b:SetPoint("TOPLEFT", nav, "TOPLEFT", S.s, -navY)
-        navY = navY + b:GetHeight() + S.xs / 2
+        b:SetWidth(L.nav - 2 * S.m)
+        b:SetPoint("TOPLEFT", nav, "TOPLEFT", S.m, -navY)
+        navY = navY + L.menuBar + S.xs
         UI.navButtons[i] = b
     end
-    -- where the data comes from and which game build it was made for
-    UI.footer = W.Text(nav, "", true)
-    W.Font(UI.footer, "body", "small")
-    UI.footer:SetPoint("BOTTOMLEFT", nav, "BOTTOMLEFT", S.s + S.xs, S.m)
-    UI.footer:SetPoint("BOTTOMRIGHT", nav, "BOTTOMRIGHT", -S.s, S.m)
-    UI.footer:SetWordWrap(true)
-    UI.footer:SetJustifyV("BOTTOM")
-    -- how to reach Wowhead from anything on a page
-    UI.wowheadHint = W.Text(nav, "Right-click any name for its Wowhead page.", true)
-    W.Font(UI.wowheadHint, "body", "small")
-    UI.wowheadHint:SetPoint("BOTTOMLEFT", UI.footer, "TOPLEFT", 0, S.m)
-    UI.wowheadHint:SetPoint("BOTTOMRIGHT", UI.footer, "TOPRIGHT", 0, S.m)
+    -- how to reach Wowhead from anything on a page; UI.Notice speaks here too
+    UI.wowheadHint = W.Label(nav, HINT, "calm", "body", "textDim")
+    UI.wowheadHint:SetPoint("BOTTOMLEFT", nav, "BOTTOMLEFT", S.m + S.s, S.m)
+    UI.wowheadHint:SetPoint("BOTTOMRIGHT", nav, "BOTTOMRIGHT", -S.m, S.m)
     UI.wowheadHint:SetWordWrap(true)
     UI.wowheadHint:SetJustifyV("BOTTOM")
 
-    -- page header: back, title, favourite
+    -- page header: back, title, the page's Wowhead address, favourite
     local header = CreateFrame("Frame", nil, frame)
-    header:SetPoint("TOPLEFT", nav, "TOPRIGHT", S.m, -S.s)
-    header:SetPoint("TOPRIGHT", bar, "BOTTOMRIGHT", -S.m, -S.s)
+    header:SetPoint("TOPLEFT", nav, "TOPRIGHT", S.l, -S.s)
+    header:SetPoint("TOPRIGHT", bar, "BOTTOMRIGHT", -S.l, -S.s)
     header:SetHeight(L.header)
     UI.header = header
     UI.backButton = W.Button(header, "Back", function() UI.Back() end)
@@ -497,38 +495,38 @@ local function build()
         updateStar(page, id)
     end)
     UI.starButton:SetPoint("RIGHT", header, "RIGHT", 0, 0)
-    UI.title = W.Heading(header, "")
+    UI.wowheadButton = W.Chip(header, "Wowhead", function()
+        if currentURL then UI.GiveAddress(currentURL) end
+    end)
+    UI.wowheadButton:SetPoint("RIGHT", UI.starButton, "LEFT", -S.s, 0)
+    UI.title = W.Label(header, "", "story", "pageTitle", "text")
     UI.title:SetWordWrap(false)
-    W.Font(UI.title, "heading", "title")
     UI.title:SetPoint("LEFT", UI.backButton, "RIGHT", S.m, 0)
     UI.title:SetPoint("RIGHT", UI.starButton, "LEFT", -S.m, 0)
 
-    -- status bar along the bottom: the "You are here" strip, and the Wowhead
-    -- button when the page has an address
+    -- the strip along the bottom, on its own band of sky inside the window's rim
     local status = CreateFrame("Frame", nil, frame)
-    status:SetPoint("BOTTOMLEFT", nav, "BOTTOMRIGHT", S.m, S.xs)
-    status:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -S.m, S.xs)
+    status:SetPoint("BOTTOMLEFT", nav, "BOTTOMRIGHT", 0, L.border)
+    status:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -L.border, L.border)
     status:SetHeight(L.footer)
-    status.divider = W.Fill(status, "border", "ARTWORK")
-    status.divider:SetPoint("TOPLEFT", status, "TOPLEFT", -S.m, 0)
-    status.divider:SetPoint("TOPRIGHT", status, "TOPRIGHT", S.m - L.border, 0)
+    status.sky = W.Sky(status, "dim", 260, 150)
+    status.sky:Band("bottomright")
+    status.divider = W.Fill(status, "listLine", "ARTWORK")
+    status.divider:SetPoint("TOPLEFT", status, "TOPLEFT", 0, 0)
+    status.divider:SetPoint("TOPRIGHT", status, "TOPRIGHT", 0, 0)
     status.divider:SetHeight(L.border)
     UI.statusBar = status
-    UI.wowheadButton = W.Button(status, "Wowhead", function()
-        if currentURL then UI.GiveAddress(currentURL) end
-    end)
-    UI.wowheadButton:SetPoint("RIGHT", status, "RIGHT", -S.s, 0)   -- clear of the corner grip
     UI.strip = UI.Strip.Create(status)
-    UI.strip:SetPoint("LEFT", status, "LEFT", 0, 0)
-    UI.strip:SetPoint("RIGHT", UI.wowheadButton, "LEFT", -S.s, 0)
+    UI.strip:SetPoint("LEFT", status, "LEFT", S.s, 0)
+    UI.strip:SetPoint("RIGHT", status, "RIGHT", -(S.l + S.xs), 0)     -- clear of the corner grip
 
     -- page area: right under the title, down to the status bar
     content = CreateFrame("Frame", nil, frame)
     content:SetPoint("TOPLEFT", header, "BOTTOMLEFT", 0, -S.xs)
     content:SetPoint("TOPRIGHT", header, "BOTTOMRIGHT", 0, -S.xs)
-    content:SetPoint("BOTTOM", status, "TOP", 0, S.s)
+    content:SetPoint("BOTTOM", status, "TOP", 0, S.s - L.border)
     UI.content = content
-    UI.message = W.Text(content, "")
+    UI.message = W.Label(content, "", "calm", "popBody", "text")
     UI.message:SetPoint("TOPLEFT", content, "TOPLEFT", 0, 0)
     UI.message:SetPoint("TOPRIGHT", content, "TOPRIGHT", 0, 0)
     UI.message:SetWordWrap(true)
@@ -601,7 +599,6 @@ local function ensureWindow()
     if opening then drawAwareness() end
 end
 
-local HINT = "Right-click any name for its Wowhead page."
 local NOTICE_SECONDS = 4
 local noticeTicket = 0
 

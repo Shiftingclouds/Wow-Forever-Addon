@@ -1387,7 +1387,8 @@ def test_moving_colours_can_be_switched_off_and_everything_stands_still(ui, icon
     b = ui.g.UIStub.FindButton(page, "Moving colours: off")
     assert b.selected is False
     b.Click(b)
-    assert ui.ns.DB().motion is True and clock(ui).Count() == 2
+    # the two above and the two headings of the menu
+    assert ui.ns.DB().motion is True and clock(ui).Count() == 4
 
 
 def test_the_switch_is_kept(fc):

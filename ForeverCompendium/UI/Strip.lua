@@ -1,128 +1,156 @@
 local ADDON, ns = ...
 
--- The "You are here" strip: one line across the top of the page area with
--- the entries of Suggest.Strip (place, level, professions, quest, and what
--- the pinned recipe still needs). An entry with a page is a link, the rest
--- plain text; a thin divider separates entries. Text that does not fit is
--- cut at the right edge (the game ends a cut font string with an ellipsis),
--- never wrapped. Segments and dividers are kept and reused.
--- The window builds it (Strip.Create) and calls strip:Refresh().
+-- The strip along the bottom of the window: where you are, your level, your
+-- professions, and what the pinned recipe still needs (the entries of
+-- Suggest.Strip). Each has a picture, a name in its own colour and a number, and
+-- opens its page. They share the width evenly. When there is too little of it the
+-- place loses its subzone first; then the least important entries stay away.
+-- Segments are kept and reused. The window builds it (Strip.Create) and calls
+-- strip:Refresh().
 local UI = ns.UI or {}
 ns.UI = UI
 local Strip = {}
 UI.Strip = Strip
 
-local DOT = " \194\183 "
+local GAP, LEAST = 7, 14        -- between picture, name and number; between two entries
+local PROFESSIONS = { "hueMint", "hueLilac" }
+local HUES = { place = "huePlace", level = "hueLevel", need = "missName", ready = "starHave", quest = "textDim" }
+local LEAVE_FIRST = { quest = 1, need = 2, ready = 2, prof = 3 }     -- the others always stay
 
--- One entry: a link text, and for the need entry an item button and a
--- second link text for where to get it.
 local function buildSegment(strip)
-    local W = ns.Widgets
-    local seg = CreateFrame("Frame", nil, strip)
-    seg:SetHeight(ns.Theme.layout.strip)
-    seg.lead = W.LinkText(seg, nil)
-    seg.item = W.ItemButton(seg, nil)
-    seg.tail = W.LinkText(seg, nil)
-    seg.children = { seg.lead, seg.item, seg.tail }
+    local W, L = ns.Widgets, ns.Theme.layout
+    local seg = CreateFrame("Button", nil, strip)
+    seg:SetHeight(L.strip)
+    seg:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    seg.icon = W.GlowIcon(seg, L.strip)
+    seg.icon:SetPoint("LEFT", seg, "LEFT", 0, 0)
+    seg.star = W.Star(seg, L.mini)
+    seg.star:SetPoint("LEFT", seg, "LEFT", 0, 0)
+    seg.name = W.Label(seg, "", "story", "stripName", "text")
+    seg.name:SetWordWrap(false)
+    seg.number = W.Label(seg, "", "calmStrong", "popItem", "white")
+    seg.number:SetWordWrap(false)
+    seg:SetScript("OnEnter", function(self)
+        W.TextColor(self.name, "white")
+        if self.itemID then UI.HoverCard.Show(self, self.itemID) end
+    end)
+    seg:SetScript("OnLeave", function(self)
+        W.TextColor(self.name, self.hue)
+        if self.itemID then UI.HoverCard.Hide() end
+    end)
+    seg:SetScript("OnClick", function(self, button)
+        if not self.page then return end
+        if button == "RightButton" then
+            UI.ShowWowhead(self.page, self.id)
+        elseif not (self.itemID and UI.ShiftLink(self.itemID)) then
+            UI.Open(self.page, self.id)
+        end
+    end)
+    seg.icon:Follow(seg)
     return seg
 end
 
-local function fillSegment(seg, e)
-    local used = { true, false, false }
-    if e.key == "need" and e.item ~= nil then
-        seg.lead:SetParts({ { text = "Need: " .. tostring(e.count or 1), page = e.page, id = e.id } })
-        seg.item:SetItem(e.item)
-        used[2] = true
-        if e.source then
-            local parts = { { text = DOT } }
-            for _, p in ipairs(ns.Links.Parts(e.source)) do parts[#parts + 1] = p end
-            seg.tail:SetParts(parts)
-            used[3] = true
-        end
+local function fillSegment(seg, e, hue)
+    local W = ns.Widgets
+    seg.entry, seg.page, seg.id, seg.itemID, seg.hue = e, e.page, e.id, e.item, hue
+    seg:EnableMouse(e.page ~= nil)
+    seg.icon:SetShown(e.key ~= "level")
+    seg.star:SetShown(e.key == "level")
+    if e.key == "level" then
+        seg.star:Set(hue)
+    elseif e.item then
+        seg.icon:SetItem(e.item)
     else
-        seg.lead:SetParts({ { text = e.text or "", page = e.page, id = e.id } })
-        seg.item:SetItem(nil)
+        seg.icon:SetPainted(e.art or W.ProfessionArt(e.id))
     end
-    seg.used = used
+    W.TextColor(seg.name, hue)
+    seg.number:SetText(e.number and tostring(e.number) or "")
+    seg.number:SetShown(e.number ~= nil)
 end
 
-local function naturalWidth(child)
-    if child.NaturalWidth then return child:NaturalWidth() end
-    child:SetMaxWidth(0)   -- an item button: its full width
-    return child:GetWidth()
+-- The width of a segment with this name.
+local function measure(seg, name)
+    local W, L = ns.Widgets, ns.Theme.layout
+    seg.name:SetWidth(0)
+    seg.name:SetText(name)
+    seg.lead = (seg.entry.key == "level" and L.mini or L.strip) + GAP
+    seg.words = math.ceil(W.TextWidth(seg.name)) + 1
+    seg.tail = seg.entry.number and GAP + math.ceil(W.TextWidth(seg.number)) + 1 or 0
+    return seg.lead + seg.words + seg.tail
 end
 
--- Lay a segment's children out left to right inside width (nil: no limit);
--- returns the width used.
-local function layoutSegment(seg, width)
-    local x = 0
-    for i, child in ipairs(seg.children) do
-        if i == 2 and seg.used[2] then x = x + ns.Theme.space.xs end   -- room before the icon
-        local w = 0
-        if seg.used[i] then
-            w = naturalWidth(child)
-            if width and x + w > width then w = math.max(0, math.floor(width - x)) end
-        end
-        if w > 0 then
-            child:ClearAllPoints()
-            child:SetPoint("LEFT", seg, "LEFT", x, 0)
-            if child.NaturalWidth then child:SetWidth(w) else child:SetMaxWidth(w) end
-            child:Show()
-            x = x + w
-        else
-            child:Hide()
-        end
-    end
-    return x
-end
-
--- A width of 0 means not laid out yet: nothing is cut, and OnSizeChanged
--- lays the strip out again.
+-- A width of 0 means not laid out yet: OnSizeChanged lays the strip out again.
 local function layout(strip)
-    local S, L = ns.Theme.space, ns.Theme.layout
     local avail = strip:GetWidth()
-    local limit = avail > 0 and avail or nil
-    local x = 0
+    if avail <= 0 then return end
+    local shown, total = {}, 0
     for i = 1, #strip.segments do
-        local seg, div = strip.segments[i], strip.dividers[i - 1]
-        if i > strip.count then
-            seg:Hide()
-            if div then div:Hide() end
+        local seg = strip.segments[i]
+        if i <= strip.count then
+            seg.wide = measure(seg, seg.entry.name)
+            shown[#shown + 1] = seg
+            total = total + seg.wide
         else
-            if div then
-                local room = not limit or x + 2 * S.s + L.divider < limit
-                div:ClearAllPoints()
-                div:SetPoint("LEFT", strip, "LEFT", x + S.s, 0)
-                div:SetShown(room)
-                x = x + 2 * S.s + L.divider
-            end
-            local left = limit and math.max(0, limit - x) or nil
-            local w = left == 0 and 0 or layoutSegment(seg, left)
-            seg:ClearAllPoints()
-            seg:SetPoint("LEFT", strip, "LEFT", x, 0)
-            seg:SetWidth(math.max(w, 1))
-            seg:SetShown(w > 0)
-            x = x + w
+            seg:Hide()
         end
+    end
+    local function fits() return total + #shown * LEAST <= avail end
+    for _, seg in ipairs(shown) do
+        if not fits() and seg.entry.short then
+            total = total - seg.wide
+            seg.wide = measure(seg, seg.entry.short)
+            total = total + seg.wide
+        end
+    end
+    while not fits() do
+        local last, first
+        for i, seg in ipairs(shown) do
+            local order = LEAVE_FIRST[seg.entry.key]
+            if order and (not first or order <= first) then last, first = i, order end
+        end
+        if not last then break end
+        total = total - shown[last].wide
+        shown[last]:Hide()
+        table.remove(shown, last)
+    end
+    if not fits() and shown[1] then                      -- only a very long place is left: it is cut
+        local over = total + #shown * LEAST - avail
+        shown[1].words = math.max(1, shown[1].words - over)
+        shown[1].wide = shown[1].lead + shown[1].words
+        shown[1].name:SetWidth(shown[1].words)
+        total = total - over
+    end
+    local gap = (avail - total) / math.max(#shown, 1)
+    local x = gap / 2
+    for _, seg in ipairs(shown) do
+        seg.name:ClearAllPoints()
+        seg.name:SetPoint("LEFT", seg, "LEFT", seg.lead, 0)
+        seg.number:ClearAllPoints()
+        seg.number:SetPoint("LEFT", seg, "LEFT", seg.lead + seg.words + GAP, 0)
+        seg:ClearAllPoints()
+        seg:SetPoint("LEFT", strip, "LEFT", x, 0)
+        seg:SetWidth(seg.wide)
+        seg:Show()
+        x = x + seg.wide + gap
     end
 end
 
 local function refresh(self)
     local entries = ns.Suggest.Strip(ns.State.Get())
     self.count = #entries
-    for i = 1, #entries do
+    local professions = 0
+    for i, e in ipairs(entries) do
         local seg = self.segments[i]
         if not seg then
             seg = buildSegment(self)
             self.segments[i] = seg
         end
-        if i > 1 and not self.dividers[i - 1] then
-            local div = ns.Widgets.Fill(self, "border", "ARTWORK")
-            div:SetSize(ns.Theme.layout.divider, ns.Theme.layout.line)
-            div.isDivider = true
-            self.dividers[i - 1] = div
+        local hue = HUES[e.key]
+        if e.key == "prof" then
+            hue = PROFESSIONS[professions % #PROFESSIONS + 1]
+            professions = professions + 1
         end
-        fillSegment(seg, entries[i])
+        fillSegment(seg, e, hue or "text")
     end
     layout(self)
 end
@@ -130,7 +158,7 @@ end
 function Strip.Create(parent)
     local strip = CreateFrame("Frame", nil, parent)
     strip:SetHeight(ns.Theme.layout.strip)
-    strip.segments, strip.dividers, strip.count = {}, {}, 0
+    strip.segments, strip.count = {}, 0
     strip.Refresh = refresh
     strip:SetScript("OnSizeChanged", layout)
     return strip

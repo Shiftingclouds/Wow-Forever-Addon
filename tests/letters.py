@@ -107,10 +107,11 @@ def written(lua, frame):
 
 
 def cut_off(lua, frame):
-    """The words that need more room than they have. A text that may wrap has room for two rows."""
+    """The words that need more room than they have. A text that may wrap has room for two rows:
+    one inside a button, or one that was told to wrap."""
     out = []
     for b in written(lua, frame):
-        rows = 1 if b.region.wordWrap is False or b.inside is None else 2
+        rows = 1 if b.region.wordWrap is False or (b.inside is None and not b.region.wordWrap) else 2
         if text_width(b.size, b.text, font_file(b.font)) > rows * (b.right - b.left) + .01:
             out.append(b.text)
     return out

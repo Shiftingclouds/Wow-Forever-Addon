@@ -59,6 +59,11 @@ ns.Theme = {
         mainEdge       = { 0.851, 0.639, 0.286, 1.0 },
         mainText       = { 1.0, 0.875, 0.549, 1.0 },
         skyLit         = { 0.85, 0.85, 0.85, 1.0 },   -- dims the bright sky, so that text on it stays readable
+        -- the strip along the bottom: the place, the level, and the professions in turn
+        huePlace       = { 1.0, 0.878, 0.541, 1.0 },
+        hueLevel       = { 1.0, 0.616, 0.733, 1.0 },
+        hueMint        = { 0.525, 0.918, 0.816, 1.0 },
+        hueLilac       = { 0.812, 0.678, 1.0, 1.0 },
     },
     -- The colours that run along an edge and roll over an icon, evenly spaced and
     -- round again (Widgets.Color takes one of these names and a place, 0 to 1).
@@ -71,9 +76,10 @@ ns.Theme = {
     -- many of them the strip picture holds, pixels a second of an edge pointed at
     -- and of one that always runs, seconds a wave takes to cross an icon, the
     -- length of that wave in icons, seconds to fade in, and seconds for a whole
-    -- icon to go through the colours where the game cannot draw the wave.
+    -- icon (or the light behind the painting) to go through the colours, and for the
+    -- colours to pass through a heading of the menu.
     motion = { steps = 30, lap = 450, laps = 8, run = 330, slow = 137.5, beat = 1.5, roll = 1.65, fade = 0.15,
-        tint = 2.4 },
+        tint = 2.4, shimmer = 5 },
     font = {
         -- bundled (SIL Open Font Licence); "fallback" is the game's own font, used when one does not load
         body = "Interface\\AddOns\\ForeverCompendium\\Fonts\\EncodeSansSemiCondensed-Regular.ttf",
@@ -87,18 +93,25 @@ ns.Theme = {
     },
     size = { small = 12, body = 13, heading = 15, title = 22,
         popSmall = 14, popBody = 15, popPair = 16, popButton = 17, popHead = 22, popItem = 21, popName = 23,
-        popBox = 24, popTitle = 26 },
+        popBox = 24, popTitle = 26,
+        navHead = 20, stripName = 19, pageTitle = 29, heroTitle = 36, pinTitle = 28, mapTitle = 31, brand = 33 },
     space = { xs = 4, s = 8, m = 12, l = 16, xl = 24 },
     rowHeight = 26,
-    window = { width = 880, height = 580 },
+    window = { width = 960, height = 680 },
     layout = {
-        border = 1, titleBar = 32, nav = 160, search = 220, header = 36, footer = 28,
+        border = 1, titleBar = 50, nav = 188, search = 220, header = 36, footer = 46,
         button = 22, scrollBar = 4, icon = 20, linkWidth = 440, minimapButton = 31,
         minimapIcon = 22, minimapBack = 24, minimapRing = 50, minimapOutside = 5, line = 18, pageHeader = 56,
-        hoverCard = 300, itemCol = 200, numbersCol = 130, professionCol = 110, numberCell = 36, strip = 20,
-        divider = 1, card = 52, plan = 136, helper = 340, tag = 18, tagWidth = 54,
+        hoverCard = 300, itemCol = 200, numbersCol = 130, professionCol = 110, numberCell = 36, strip = 30,
+        divider = 1, card = 80, plan = 160, helper = 340, tag = 18, tagWidth = 54,
         cardGap = 6, cardPad = 6, missEdge = 2, ruler = 150, rulerTail = 15, rulerBar = 4,
         rulerMark = 2, navButton = 26, progress = 6, grip = 14,
+        -- the window: its title picture and book, the search box, the menu; gap: between the cards of a page
+        brandWidth = 320, brandHeight = 40, book = 38, searchTop = 300, menuBar = 41, menuIcon = 32, gap = 9,
+        -- the Suggested page: the painting, how far it stands above its card and its light around it; the
+        -- pictures on the cards; and the same sections folded to make room for a dungeon map
+        scene = 192, sceneUp = 37, sceneGlow = 24, profIcon = 56, stepIcon = 50, tileIcon = 46, tileItem = 40,
+        mini = 20, tileGap = 5, foldRow = 48, foldTile = 37, foldIcon = 27,
         mainButton = 38, needTag = 25, needTagSmall = 24, star = 16, iconGlow = 1.4, cornerArt = 16, trimBand = 4,
         -- the profession pop-ups: pictures, the round close button, a switch, the address field
         popIcon = 48, nowIcon = 50, matIcon = 36, nextIcon = 30, cardIcon = 40, popClose = 26, popMode = 32,
@@ -124,6 +137,7 @@ ns.Theme = {
         fill5 = "Interface\\AddOns\\ForeverCompendium\\Art\\fill5.tga",
         line5 = "Interface\\AddOns\\ForeverCompendium\\Art\\line5.tga",
         hairline = "Interface\\AddOns\\ForeverCompendium\\Art\\hairline.tga",
+        title = "Interface\\AddOns\\ForeverCompendium\\Art\\Title\\title.tga",   -- drawn by tools/title_picture.py
         -- the Night Sky pictures, drawn by fc_tools.night
         skyLit = "Interface\\AddOns\\ForeverCompendium\\Art\\Night\\sky-lit.tga",
         skyDim = "Interface\\AddOns\\ForeverCompendium\\Art\\Night\\sky-dim.tga",

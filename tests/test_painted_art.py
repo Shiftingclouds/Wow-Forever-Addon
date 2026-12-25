@@ -45,7 +45,7 @@ def opened(fc):
 def test_book_and_artwork_switch_repaint_already_built_frames(opened):
     fc, ui = opened, opened.ui
     stamp = ui.minimapButton.emblem
-    assert stamp.texture == ui.titleBar.emblem.texture == fc.ns.Theme.texture.minimapIcon
+    assert stamp.texture == ui.titleBar.emblem.picture.texture == fc.ns.Theme.texture.minimapIcon
     assert "## IconTexture: " + stamp.texture in (ADDON / "ForeverCompendium.toc").read_text(encoding="utf-8")
     pic = ui.PageFrame("home").localGuide.picture
     assert pic.texture.endswith(r"Painted\valley.tga")

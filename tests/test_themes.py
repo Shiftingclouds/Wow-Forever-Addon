@@ -132,7 +132,7 @@ def test_switching_theme_repaints_what_is_already_on_screen_and_is_remembered(ui
     assert rgba(UI.frame.shape.fill.color) == theme_colour(ui, "warcraft", "bg")
     assert rgba(UI.frame.shape.backing.color) == theme_colour(ui, "warcraft", "bg")
     assert rgba(UI.title.textColor) == theme_colour(ui, "warcraft", "text")
-    assert rgba(UI.footer.textColor) == theme_colour(ui, "warcraft", "textDim")
+    assert rgba(UI.wowheadHint.textColor) == theme_colour(ui, "warcraft", "textDim")
     assert rgba(UI.searchBox.textColor) == theme_colour(ui, "warcraft", "text")
     assert ui.ns.DB().theme == "warcraft"
 

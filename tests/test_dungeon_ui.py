@@ -625,7 +625,7 @@ def test_with_the_panel_off_the_run_is_still_followed(dg):
     dg.ns.UI.Toggle()
     dg.ns.UI.Open("home")
     shown = texts(dg, dg.ns.UI.PageFrame("home").localGuide)
-    assert "IN THIS DUNGEON" in shown and "Dungeon map" in shown
+    assert shown[0] == "Deadmines" and "Full guide" in shown and "I'm lost" in shown
 
 
 def test_with_the_panel_off_the_page_and_the_lost_command_say_so(dg):

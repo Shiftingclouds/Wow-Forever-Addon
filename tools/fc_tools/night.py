@@ -344,6 +344,35 @@ def _painted_glow(path):
     return _glow(lambda u, v: rows[int(v * height)][int(u * width)] / 255)
 
 
+# The light behind a landscape painting: SCENE pixels, and how far it reaches past the
+# painting, as a part of its width and height (Theme.layout.sceneGlow on 384 by 192).
+SCENE = (128, 64)
+REACH = 24
+LANDSCAPES = ("gate", "valley")
+
+
+def _scene_glow(path):
+    width, height, rows = _read_alpha(path)
+    across, down = SCENE
+    wide, high = 384 + 2 * REACH, 192 + 2 * REACH
+
+    def spot(px, py):
+        u = ((px + .5) / across * wide - REACH) / 384
+        v = ((py + .5) / down * high - REACH) / 192
+        return rows[int(v * height)][int(u * width)] / 255 if 0 <= u < 1 and 0 <= v < 1 else 0
+    light = [[spot(x, y) for x in range(across)] for y in range(down)]
+    for _ in range(6):
+        for _pass in range(2):
+            light = [[(row[x - 1] if x else 0) / 4 + row[x] / 2 + (row[x + 1] if x < len(row) - 1 else 0) / 4
+                      for x in range(len(row))] for row in light]
+            light = [list(column) for column in zip(*light)]
+
+    def pixel(x, y):
+        edge = min(x, y, across - 1 - x, down - 1 - y)
+        return 255, 255, 255, round(min(1, light[y][x] * 1.6) * min(1, edge / 3) * 255)
+    return art._tga(across, down, pixel)
+
+
 # All of them ---------------------------------------------------------------------------
 
 def images():
@@ -365,8 +394,7 @@ def images():
         for name, thick in THICK.items():
             out[f"arc{radius}x{name}"] = _arc(radius, thick)
     for path in sorted(PAINTED.glob("*.tga")):
-        if path.stem not in ("valley", "gate"):                   # the two landscapes never glow
-            out[f"glow-{path.stem}"] = _painted_glow(path)
+        out[f"glow-{path.stem}"] = (_scene_glow if path.stem in LANDSCAPES else _painted_glow)(path)
     return out
 
 
