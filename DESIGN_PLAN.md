@@ -83,7 +83,7 @@ Sizes: window 960 by 680, title bar 50, menu 188, bottom strip 46, card corners 
 
 - [x] Default and smallest size become 960 by 680 (from 880 by 580). Check that 110% and 125% still fit the owner's screen; if not, limit the size to the screen.
 - [x] Title picture, round search box and round Close button. The thin rainbow under the title runs only while the title bar is pointed at.
-- [x] Menu entries become star-field bars with 32 px icons. The selected bar is brighter, has a rainbow edge and a small star.
+- [x] Menu entries become star-field bars with 32 px icons. The selected bar is brighter, has a soft light round it and a small star.
 - [x] "Explore" and "Library" in title lettering, coloured letter by letter with colour codes, one slow pass every 5 s.
 - [x] Bottom strip: a picture, name and number for the place, level and each profession, each in its own colour.
 - [x] Move the data source line (`Recipes.Footer`) from under the menu to the foot of Settings.

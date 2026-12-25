@@ -40,7 +40,11 @@ Where they disagree, Night Sky wins.
 ### Movement
 
 - **Icons:** full colour at rest. Pointed at, a rainbow rolls across them in waves and spills out as a glow: 1.1 s in the menu ("perfect speed"), 1.5 s on larger icons.
-- **Edges:** the top card's edge always runs. Others run only when pointed at; a tile's edge is the boldest. A switch that is on keeps a thin still edge (1 px), so one thing moves by itself, not two.
+- **Thin edges everywhere:** everything with an outline has a 1 px rainbow edge that moves slowly by itself: windows, cards, tiles, lists, buttons, search boxes ("really thin outlines everywhere of moving rainbow light", 2026-12-24). This replaces "one thing moves by itself, not two". Small tags with a number or a word (`easy`, `Need 2 more`) keep a plain outline, because their colour says something.
+- **Bold edge:** the top card always has it. A card or tile gets it when pointed at, in place of its thin one; a tile's is the boldest.
+- **Buttons look raised:** light on the upper edge, shade on the lower one. Pointed at, a soft light in the rainbow's colours shines round them; pressed, they go down by a pixel. The one chosen of several keeps a weaker light, and so does the main button.
+- **Windows** cast a soft shadow on the game.
+- All of this is Night Sky only. The other themes stay plain.
 - **Large paintings** only fade from colour to colour (2.4 s).
 - **Every movement** can be switched off in Settings.
 

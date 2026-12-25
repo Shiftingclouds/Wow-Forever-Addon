@@ -7,8 +7,8 @@ Details stay where they are; this list points to them.
 
 Asked for by the owner and built on 2026-12-24.
 
-- [x] It starts as a slim bar: picture, name, skill bar. The plus opens it, the minus folds it again.
-- [x] It is a bar again each time a profession window opens. It stays open while that window does.
+- [x] It starts as a tiny square with the profession's picture, on the upper right corner of the profession window. A click opens it, the minus folds it again. (The slim bar built first was "still way too large".)
+- [x] It is a square again each time a profession window opens. It stays open while that window does.
 - [ ] The owner looks at it in the game.
 
 ## 2. Keep the work safe
@@ -49,6 +49,14 @@ Built on 2026-12-24 (`Core/Reach.lua`). An ordinary creature up to your level is
 
 - [x] "I'm lost": bright routes for more dungeons. Since 2026-12-24 in 30 of 35: wherever the recorded route is one unbroken line (`Landmarks.Certain`). Without: Alcaz Prison, Blackmaw Hold, Dire Maul West, Lower Blackrock Spire and Scholomance, whose routes come back to a floor in an order nobody has checked.
 - [x] Blacksmithing above about 239: checked 2026-12-24 with the newer data. The path goes on to 242, and there and at 260 it names the plans to buy and who sells them (Magnus Frostwake, Western Plaguelands).
+
+## 7. Asked for on 2026-12-24, after the first look at the new pages
+
+- [x] Really thin outlines of moving rainbow light everywhere; buttons that look raised and glow; shadows under the windows.
+- [x] `Farms & gold`: `Closest to me` and `Most money now`.
+- [x] "easy" and "not alone" where they can be seen: on every row of `Farms & gold`, on the card that appears when you point at an item, and in colour on item pages. They were missing in the game because it had not been restarted since the new file was installed.
+- [x] A new safe copy of everything: `D:\WoW Addon Backup\2026-12-24`.
+- [ ] The owner restarts the game and looks at all of it.
 
 ## Not doing
 
