@@ -638,6 +638,37 @@ function Widgets.Tag(parent)
     return t
 end
 
+-- How hard something is to farm (ns.Reach): green when it is easy, yellow when it takes
+-- effort or a skill, red when it cannot be done alone. The words say it too, so the
+-- colour is never the only signal. As wide as its words; pop: with the larger letters of the
+-- pop-ups. Method: Set(grade, lack).
+local GRADES = { easy = { "good", "okFill", "okLine" }, effort = { "warn", "well", "btnBorder" },
+    skill = { "warn", "well", "btnBorder" }, group = { "bad", "shortFill", "shortLine" } }
+-- The colour for words that say it, or the dim one of ordinary notes.
+function Widgets.GradeColor(grade)
+    return GRADES[grade] and GRADES[grade][1] or "textDim"
+end
+
+function Widgets.Grade(parent, pop)
+    local t = CreateFrame("Frame", nil, parent)
+    t:SetSize(1, ns.Theme.layout[pop and "mini" or "tag"])
+    t.shape = Widgets.Rounded(t, "tag", "okFill", "okLine")
+    t.label = label(t, "", "strong", pop and "popSmall" or "small", "good")
+    t.label:SetPoint("CENTER", t, "CENTER", 0, 0)
+    t.label:SetJustifyH("CENTER")
+    t.label:SetWordWrap(false)
+    function t:Set(grade, lack)
+        local colors = GRADES[grade]
+        self:SetShown(colors ~= nil)
+        if not colors then return end
+        self.label:SetText(lack or ns.Reach.WORDS[grade])
+        Widgets.TextColor(self.label, colors[1])
+        self.shape:Color(colors[2], colors[3])
+        self:SetWidth(math.ceil(Widgets.TextWidth(self.label)) + 2 * ns.Theme.space.s)
+    end
+    return t
+end
+
 -- A thin progress bar. Method: Set(fraction), 0 to 1.
 function Widgets.Progress(parent)
     local bar = CreateFrame("Frame", nil, parent)

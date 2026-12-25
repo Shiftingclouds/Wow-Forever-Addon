@@ -34,6 +34,9 @@ local function build()
     frame.icon = W.GlowIcon(frame, ns.Theme.layout.cardIcon)
     frame.title = words("story", "popItem", "text", NAME, true)
     frame.have = words("calm", "popSmall", "textDim", SMALL)
+    frame.level = W.Label(frame, "At your level", "calm", "popSmall", "textDim")
+    frame.grade = W.Grade(frame, true)
+    frame.grade:SetPoint("LEFT", frame.level, "RIGHT", ns.Theme.space.s, 0)
     frame.rows = {}      -- reused, one per place, in order
     frame.more = words("calm", "popSmall", "textDim", SMALL)
     Card.frame = frame
@@ -99,6 +102,12 @@ function Card.Show(anchor, itemID)
     put(frame.have, left, top + name)
 
     local y = TOP + high + 10
+    frame.level:SetShown(view.grade ~= nil)
+    frame.grade:Set(view.grade, view.lack)
+    if view.grade then
+        put(frame.level, SIDE, y)
+        y = y + BODY + ns.Theme.space.xs + 2
+    end
     for i = 1, math.max(#view.rows, #frame.rows) do
         local row, source = frame.rows[i], view.rows[i]
         if source and not row then

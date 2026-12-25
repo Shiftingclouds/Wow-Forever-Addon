@@ -49,9 +49,9 @@ local function sourceRows(sources)
         local linked
         for j = 1, #s.parts do linked = linked or s.parts[j].page end
         if not linked then
-            rows[i] = { kind = "text", text = s.text .. (s.reach and DOT .. s.reach or "") }
+            rows[i] = { kind = "text", text = s.text .. (s.reach and DOT .. s.reach or ""), grade = s.grade }
         else
-            rows[i] = { kind = "links", wrap = true, parts = s.parts, note = s.reach, map = s.map, x = s.x, y = s.y,
+            rows[i] = { kind = "links", wrap = true, parts = s.parts, note = s.reach, grade = s.grade, map = s.map, x = s.x, y = s.y,
                 label = s.npc and ns.Links.To("npc", s.npc).text }
         end
     end
@@ -116,7 +116,7 @@ UI.RegisterPage("item", {
                 { text = "Compare farming spots", page = "farms", id = id },
             } })
         end
-        if view.reach then table.insert(sources, 1, { kind = "text", text = view.reach }) end
+        if view.reach then table.insert(sources, 1, { kind = "text", text = view.reach, grade = view.grade }) end
         ns.List.Section(items, "Where to get it", sources)
         ns.List.Section(items, "Made by", recipeRows(view.madeBy))
         local heading = "Used in (" .. #view.usedIn .. ")"

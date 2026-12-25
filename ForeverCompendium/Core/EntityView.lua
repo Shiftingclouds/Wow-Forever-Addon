@@ -202,6 +202,7 @@ function EntityView.Item(itemID, state)
   byReach(view.sources)
   local grade, lack = ns.Reach.Item(itemID, state)
   view.reach = grade and (AT_YOUR_LEVEL[grade] and "At your level: " .. AT_YOUR_LEVEL[grade] or "To farm it yourself: " .. lack .. ".")
+  view.grade = grade
   view.madeBy = recipeRows(ns.Recipes.Making(itemID))
   view.usedIn = useRows(ns.Recipes.UsedIn(itemID), state)
   view.usedInMine = 0   -- how many the character knows or can learn at their skill

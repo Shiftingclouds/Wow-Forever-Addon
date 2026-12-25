@@ -123,3 +123,36 @@ def test_a_gatherer_is_told_to_raise_the_skill_and_a_crafter_which_kind(reach, s
     assert first(393) == ["Needs more skill: "]
     assert first(197)[-1] == "Needs a gathering skill: "
     assert first(182) == [], "the herbs themselves are listed on that page"
+
+
+def test_the_words_have_colours_on_the_item_page_and_a_place_on_the_card_beside_an_item(fc):
+    fc.load_all()
+    g, lua = fc.lua.globals(), fc.lua
+    fc.game(Level=lambda: 8)
+    fc.ns.UI.EnsureData()
+    lua.execute("""
+        FCData.npcs[90001] = {name="Easy Wolf", min=5, max=6, spots={{1429,.5,.5}}}
+        FCData.npcs[90002] = {name="Hard Wolf", min=30, max=31, spots={{1429,.5,.5}}}
+        FCData.sources[2589] = {drops={{npc=90001,pct=40,n=40,of=100},{npc=90002,pct=40,n=40,of=100}}}
+        FCData.sources[765] = {drops={{npc=90002,pct=40,n=40,of=100}}}
+    """)
+    fc.ns.State.Refresh()
+    color = lambda r: list(r.textColor.values())[:3]
+    theme = lambda name: list(fc.ns.Theme.color[name].values())[:3]
+    fc.ns.UI.Open("item", 2589)
+    rows = [r for r in fc.ns.UI.PageFrame("item").list.rows.values() if r.IsShown(r)]
+    notes = {r.note.text: color(r.note) for r in rows if r.note.text}
+    assert notes["level 5-6 · easy"] == theme("good") and notes["level 30-31 · not alone"] == theme("bad")
+    top = [r for r in rows if (r.text.text or "").startswith("At your level")][0]
+    assert top.text.text == "At your level: easy to farm." and color(top.text) == theme("good")
+    others = [r for r in rows if r is not top and r.text.IsShown(r.text)]
+    assert all(color(r.text) == theme("textDim") for r in others), "a row used again is dim again"
+    show = lambda item: fc.ns.UI.HoverCard.Show(fc.ns.UI.frame, item)
+    show(2589)
+    card = fc.ns.UI.HoverCard.frame
+    assert card.level.text == "At your level" and card.grade.label.text == "easy" and card.grade.IsShown(card.grade)
+    show(765)
+    assert card.grade.label.text == "not alone"
+    show(999999)
+    assert not card.grade.IsShown(card.grade) and not card.level.IsShown(card.level)
+    assert not list(g.WowStub.printed.values())

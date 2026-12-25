@@ -88,6 +88,19 @@ local function heading(n1, w1, n2, w2)
   return wind, yards
 end
 
+-- From where one stands to a place, both as World gives them: "150 yards north-east",
+-- "right here", or "in Kalimdor" for another continent; and the yards (nil there).
+function Travel.Far(c1, n1, w1, c2, n2, w2)
+  if c1 ~= c2 then
+    local rec = maps()[c2]
+    return Travel.Within(rec and rec.name or "another land"), nil
+  end
+  local away = yardsBetween(n1, w1, n2, w2)
+  if away < NEAR then return "right here", away end
+  local wind, yards = heading(n1, w1, n2, w2)
+  return yards .. " yards " .. wind, away
+end
+
 local function capital(text)
   return (text:gsub("^%l", string.upper))
 end

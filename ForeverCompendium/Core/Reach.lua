@@ -19,7 +19,7 @@ local ABOVE = 3                         -- an ordinary creature this many levels
 local ELITE_EASY, ELITE_EFFORT = 10, 5  -- how far below the character an elite has to be
 local BOSS_MORE = 10                    -- and a boss so much further
 local ELITE, RARE_ELITE, BOSS = 1, 2, 3
-local MINING, HERBS, SKINNING = 186, 182, 393
+local MINING, HERBS, SKINNING, FISHING = 186, 182, 393, 356
 local RARELY = 10                       -- a source this many times worse than the best is no way to farm
 local WORTH = 20                        -- per cent a creature must give of what is gathered or skinned
 
@@ -122,6 +122,20 @@ function Reach.Source(source, state)
     return grade and WORDS[grade], grade
   end
   return nil
+end
+
+-- The same for a farm site (ns.Data.farms): grade, and what is lacking when that is a skill.
+local GATHERS = { herb = HERBS, ore = MINING, skin = SKINNING, fish = FISHING }
+function Reach.Site(site, state)
+  local data, line = ns.Data, GATHERS[site.kind]
+  local npc = site.npc and data.npcs and data.npcs[site.npc]
+  local level = creatureLevel(npc)
+  if line then
+    local short = lacks(state, line, site.skill or (site.kind == "skin" and level and skinSkill(level)) or 1)
+    if short then return SKILL, short end
+  end
+  if npc then return Reach.Creature(level, npc.rank, levelOf(state)) end
+  return zones({ site.map }, levelOf(state))
 end
 
 Reach.Order = ORDER

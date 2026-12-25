@@ -2,7 +2,6 @@ local ADDON, ns = ...
 local Farms = {}
 ns.Farms = Farms
 
-local kinds = { herb = 182, ore = 186, skin = 393, fish = 356 }
 Farms.names = { herb = "Herbs", ore = "Mining", skin = "Skinning", fish = "Fishing", drop = "Drops" }
 
 -- The saved farm sites; a new list when there is none, or a damaged one.
@@ -106,21 +105,69 @@ local function better(a, b)
     return a.item < b.item
 end
 
+-- "Closest to me": from where the player stands at this moment to the nearest spot of
+-- a site: which of its points, how far in words, and in yards (nil across the sea).
+-- Nil when the game does not say where that is (inside a dungeon).
+local function distances()
+    local zone, World = ns.Game.Zone(), ns.Travel.World
+    if not zone or zone.inInstance or not zone.map then return nil end
+    local c, n, w = World(zone.map, zone.x, zone.y)
+    if not c then return nil end
+    return function(site)
+        local point, far, yards
+        for i = 1, #site.points, 2 do
+            local c2, n2, w2 = World(site.map, site.points[i], site.points[i + 1])
+            if c2 then
+                local text, away = ns.Travel.Far(c, n, w, c2, n2, w2)
+                if not far or (away and away < yards) then
+                    point, far, yards = (i + 1) / 2, text, away or math.huge
+                end
+            end
+        end
+        return point, far, yards
+    end
+end
+
+-- "Most money now": what one kill, herb or vein is worth on average, at today's auction
+-- price or what a vendor pays, whichever is more. Nil when neither is known, or how
+-- often it comes is not.
+local function worthOf(data, id, site, quote)
+    local item = data.items[id]
+    local paid = math.max(quote and quote.price or 0, item and item.sell or 0)
+    local pct = site.pct or (site.got and site.sample and site.sample >= 10 and 100 * site.got / site.sample)
+    if paid <= 0 or not pct then return nil end
+    return paid * pct / 100, paid
+end
+
+-- Behind what one can farm: too hard, or the skill is missing; then what is only there
+-- on some occasion. A worth that rests on a few loots stands behind too.
+local function standing(row)
+    return row.event and 2 or row.reachable and not row.unsure and 0 or 1
+end
+
+local function sorted(a, b)
+    local s, t = standing(a), standing(b)
+    if s ~= t then return s < t end
+    if a.worth ~= b.worth then return (a.worth or 0) > (b.worth or 0) end
+    if a.yards ~= b.yards then return (a.yards or math.huge) < (b.yards or math.huge) end
+    if a.e.name ~= b.e.name then return a.e.name < b.e.name end
+    return better(a, b)
+end
+
 local function sites(data, state, opt, quote)
     local saved = watched()
-    local missing, skills, pick, rows = {}, {}, {}, {}
-    for _, p in ipairs(state.professions) do skills[p.skillLine] = p.skill end
+    local missing, pick, rows = {}, {}, {}
     for _, m in ipairs(ns.Counts.Missing(ns.Recipes.Get(state.pinned), state.pinnedCrafts)) do
         if m.short > 0 then missing[m.item] = m.short end
     end
     local market = opt.mode == "sell"
+    local distance = not market and opt.sort == "near" and distances() or nil
+    local money = not market and opt.sort == "money"
     for _, e in ipairs(entries(data)) do
         local id, site = e.item, e.site
         local here = state.zone.map == site.map
-        local line = kinds[site.kind]
-        local qualified = not line or (skills[line] or 0) >= math.max(1, site.skill or 1)
-        local level = site.npc and e.high or e.low
-        local reachable = qualified and (not level or state.level == 0 or level <= state.level + 2)
+        local grade, lack = ns.Reach.Site(site, state)
+        local reachable = grade ~= "group" and grade ~= "skill"
         if (not opt.here or here) and (not opt.mine or reachable)
             and (not opt.reports or site.recent)
             and (not opt.kind or opt.kind == site.kind)
@@ -130,9 +177,16 @@ local function sites(data, state, opt, quote)
             local q = quote(id)
             if not market or q then
                 local row = { item = id, e = e, here = here, reachable = reachable, event = site.event ~= nil,
+                    grade = grade, lack = lack,
                     longShot = (site.pct or 100) < 1 or (site.sample or 10) < 10,
                     saved = saved[id], need = missing[id], quote = q }
-                if not market then
+                if distance then row.point, row.far, row.yards = distance(site) end
+                row.yards = distance and (row.yards or math.huge) or nil
+                if money then
+                    row.worth, row.paid = worthOf(data, id, site, q or nil)
+                    row.unsure = site.sample ~= nil and site.sample < 10 and (site.npc ~= nil or site.pct ~= 100)
+                    if row.worth and (not pick[id] or sorted(row, pick[id])) then pick[id] = row end
+                elseif not market then
                     rows[#rows + 1] = row
                 elseif not pick[id] or better(row, pick[id]) then
                     pick[id] = row
@@ -142,13 +196,15 @@ local function sites(data, state, opt, quote)
     end
     -- One material per market row. Comparing asks per unit does not estimate yields.
     for id, row in pairs(pick) do
-        if opt.bags then row.bags = ns.Counts.Have(id).bags end
-        if not opt.bags or row.bags > 0 then
+        if opt.bags and market then row.bags = ns.Counts.Have(id).bags end
+        if money then
+            rows[#rows + 1] = row
+        elseif not opt.bags or row.bags > 0 then
             row.value = row.quote.price * (row.bags or 1)
             rows[#rows + 1] = row
         end
     end
-    table.sort(rows, function(a, b)
+    table.sort(rows, (distance or money) and sorted or function(a, b)
         if market and a.value ~= b.value then return a.value > b.value end
         if not market and (not a.need) ~= (not b.need) then return a.need ~= nil end
         if not market and a.event ~= b.event then return b.event end

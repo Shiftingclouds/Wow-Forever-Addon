@@ -126,14 +126,21 @@ local function buildRow(list)
     row.value:SetJustifyH("RIGHT")
     row.value:SetWordWrap(false)
     row.details = line(row, 27, false, 106)
+    row.grade = W.Grade(row)
+    row.grade:SetPoint("TOPLEFT", row, "TOPLEFT", 8, -26)
     row.info = line(row, 45, true, 106)
     W.Font(row.info, "body", "small")
     return row
 end
 
+-- What the price of "Most money now" is for.
+local ONE = { drop = "kill", skin = "skin", herb = "herb", ore = "vein", fish = "catch" }
+
 local function fillRow(row, r)
     local f = row:GetParent():GetParent()
-    if row.record == nil or row.record.e ~= r.e then row.point = 1 end
+    -- "Closest to me" starts at the nearest of the spots; another one stays while its row does
+    if row.record == nil or row.record.e ~= r.e or row.nearest ~= r.point then row.point = r.point or 1 end
+    row.nearest = r.point
     row.record = r
     row.surface.shape:Color(r.need and "missFill" or (r.saved and "well" or "panel"),
         r.need and "shortLine" or (r.saved and "selected" or "border"))
@@ -147,7 +154,9 @@ local function fillRow(row, r)
     row.value:SetPoint("LEFT", row.item, "RIGHT", 8, 0)
     local anchor = (r.spell or r.run) and row.action or (f.tracking and row.watch or row.timer)
     row.value:SetPoint("RIGHT", anchor, "LEFT", -10, 0)
-    W.TextColor(row.value, r.value and "good" or "text")
+    W.TextColor(row.value, (r.value or r.worth) and "good" or r.far and "accent" or "text")
+    row.grade:Set(r.grade, r.lack)
+    row.details:SetPoint("TOPLEFT", row, "TOPLEFT", r.grade and 8 + row.grade:GetWidth() + 8 or 8, -27)
     if r.run then
         local run = r.run
         row.action:SetLabel("Pin start")
@@ -172,8 +181,10 @@ local function fillRow(row, r)
     row.watch:MarkSelected(r.saved or false)
     displayPoint(row)
     local label = q and (money(r.value or q.price) .. (r.bags and (" for " .. r.bags) or " each")) or ""
-    row.value:SetText(label)
+    row.value:SetText(r.far or r.worth and "~" .. money(r.worth) .. " a " .. ONE[s.kind] or label)
     local facts = { Farms.names[s.kind] }
+    if r.worth then facts[1] = money(r.paid) .. " each" .. (not (q and q.price >= r.paid) and " from a vendor" or "")
+    elseif r.far and q then facts[#facts + 1] = label end
     if r.longShot then facts[#facts + 1] = (s.sample or 10) < 10 and "Small sample" or "Rare" end
     if r.need then table.insert(facts, 1, "Need " .. r.need .. " for pin") end
     if s.event then facts[#facts + 1] = "Only during " .. s.event end
@@ -196,6 +207,14 @@ local function hint(f, rows)
     elseif opt.mode == "sell" then
         return count(#rows, "material") .. DOT .. (opt.bags and "Bag value" or "Unit price")
             .. " at AH asks up to 2 days old" .. DOT .. "Sites " .. date
+    elseif opt.sort == "near" then
+        if #rows > 0 and not rows[1].far then
+            return "The game does not say where you are in here, so nothing can be sorted by distance"
+        end
+        return count(#rows, "site") .. DOT .. "Closest first, from where you stand" .. DOT .. "What is too hard for you is last"
+    elseif opt.sort == "money" then
+        return count(#rows, "material") .. DOT .. "Most money first: price times how often it drops" .. DOT
+            .. (ns.Prices.Available() and "AH up to 2 days old, or the vendor" or "Vendor prices: with Auctionator also the AH")
     elseif opt.mode == "saved" then
         return count(#rows, "site") .. DOT .. "Saved materials and bag shortages for your pinned craft" .. DOT .. "Sites " .. date
     end
@@ -272,6 +291,15 @@ local function buildPage(parent)
         end)
         f.filters[key] = b
     end
+    -- the order of the list; pressed again it is the usual one
+    f.orders = {}
+    for _, spec in ipairs({ {"near", "Closest to me"}, {"money", "Most money now"} }) do
+        local key = spec[1]
+        f.orders[key] = W.Chip(f, spec[2], function()
+            f.opt.sort = f.opt.sort ~= key and key or nil
+            f:Apply(true)
+        end)
+    end
     f.note = line(f, 90, true)
     W.Font(f.note, "body", "small")
     f.list = ns.List.Create(f, 68, buildRow, fillRow)
@@ -318,19 +346,25 @@ local function buildPage(parent)
             b:SetShown(locations)
             b:MarkSelected((opt.kind or "all") == b.kindID)
         end
-        self.reset:SetShown(opt.here or opt.kind ~= nil or opt.mine or opt.reports or opt.bags
+        self.reset:SetShown(opt.here or opt.kind ~= nil or opt.mine or opt.reports or opt.bags or opt.sort ~= nil
             or opt.exact ~= nil or (opt.text or "") ~= "")
         self.filterBox.hint:SetText(opt.mode == "craft" and "Filter recipes" or "Filter name or zone")
         self.filters.bags:SetLabel(opt.mode == "craft" and "Ready in bags" or "In bags")
         local prev
-        for _, key in ipairs({ "here", "mine", "reports", "bags" }) do
-            local b = self.filters[key]
-            local show = (key == "bags" and (opt.mode == "sell" or opt.mode == "craft"))
-                or (key ~= "bags" and opt.mode ~= "craft" and opt.mode ~= "runs"
-                    and (key ~= "reports" or opt.mode ~= "sell"))
+        for _, key in ipairs({ "near", "money", "here", "mine", "reports", "bags" }) do
+            local order = self.orders[key]
+            local b = order or self.filters[key]
+            local show
+            if order then
+                show = opt.mode == "farm" or opt.mode == "saved"
+            else
+                show = (key == "bags" and (opt.mode == "sell" or opt.mode == "craft"))
+                    or (key ~= "bags" and opt.mode ~= "craft" and opt.mode ~= "runs"
+                        and (key ~= "reports" or opt.mode ~= "sell"))
+            end
             b:SetShown(show)
             if show then
-                b:MarkSelected(opt[key] ~= nil and opt[key] ~= false)
+                b:MarkSelected(order and opt.sort == key or not order and opt[key] ~= nil and opt[key] ~= false)
                 b:ClearAllPoints()
                 place(b, prev, locations and 62 or 34)
                 prev = b

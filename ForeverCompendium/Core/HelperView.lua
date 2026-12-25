@@ -624,6 +624,7 @@ function HelperView.Hover(itemID, state)
   local sources = ns.Sources.For(itemID, state and state.zone, state and state.faction)
   local view = { title = ns.Recipes.ItemName(itemID), rows = {},
     have = have.bags .. " in bags, " .. have.bank .. " in the bank" }
+  view.grade, view.lack = ns.Reach.Item(itemID, state)
   local rows = view.rows
   local price, sellers = priceText(itemID, sources[1], state and state.faction)
   local places = math.min(#sources, price and not sellers and HOVER_ROWS - 1 or HOVER_ROWS)

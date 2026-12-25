@@ -158,6 +158,7 @@ end
 --     wrap = true: a line too long for the row goes on in the rows below it, else it is cut }
 --   { kind = "item", item = itemID, note = ... | nil }
 --   { kind = "text", text = ... }
+--   any with grade = how hard it is to farm (ns.Reach): its note, or its text, in that colour
 --   { kind = "material", item = itemID, haveText = the text of the count tag, enough = bool,
 --     parts = Links parts of where to get it (always wraps) | nil, map, x, y, label = a place | nil }
 -- A heading and the items under it are drawn as one rounded card.
@@ -272,6 +273,8 @@ local function fillEntryRow(row, item, index)
         row.note:SetPoint("RIGHT", row, "RIGHT", -S.s, 0)
     end
     row.note:SetText(item.note or "")
+    ns.Widgets.TextColor(row.note, ns.Widgets.GradeColor(item.grade))
+    ns.Widgets.TextColor(row.text, ns.Widgets.GradeColor(item.grade))
     if kind == "heading" then
         row.heading:SetText(item.text or "")
     elseif kind == "text" then
@@ -397,7 +400,7 @@ local function wrapped(list, items)
             if #lines == 1 then
                 out[#out + 1] = item
             else
-                for j = 1, #lines do out[#out + 1] = { kind = "text", text = lines[j] } end
+                for j = 1, #lines do out[#out + 1] = { kind = "text", text = lines[j], grade = item.grade } end
             end
         else
             out[#out + 1] = item
