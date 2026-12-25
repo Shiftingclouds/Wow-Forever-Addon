@@ -101,9 +101,9 @@ WALK = """
 
 
 def unfold(panel):
-    """Open the panel beside the profession window, which starts as a slim bar, with a click."""
-    if panel is not None and panel.fold.upright.IsShown(panel.fold.upright):
-        panel.fold.Click(panel.fold)
+    """Open the panel beside the profession window, which starts as a tiny square, with a click."""
+    if panel is not None and panel.square.IsShown(panel.square):
+        panel.square.Click(panel.square)
     return panel
 
 

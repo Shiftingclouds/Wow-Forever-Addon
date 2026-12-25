@@ -97,3 +97,64 @@ def test_the_letters_have_every_character_that_is_shown(folder):
     for font in ("Philosopher-Regular.ttf", "Philosopher-Bold.ttf", "Almendra-Bold.ttf"):
         missing = {f"U+{ord(ch):04X} {ch}": name for ch, name in where.items() if not has_letter(font, ch)}
         assert not missing, (font, missing)
+
+
+# The thin edge is everywhere (owner's request, 2026-12-24) ------------------------------------------------------
+
+PAGES = [("home", None), ("professions", None), ("profession", 197), ("recipe", 2387), ("item", 2589), ("zone", 1429),
+         ("npc", 1), ("dungeons", None), ("crafting", None), ("farms", None), ("favourites", None), ("settings", None)]
+
+
+def outlined(win):
+    """Every frame in view that has an outline of its own, but for the small tags: their colour says something."""
+    out = []
+
+    def walk(f):
+        if not f.IsVisible(f):
+            return
+        shape = f.shape
+        if shape is not None and (shape.line is not None and shape.line.IsShown(shape.line)) and f.Set is None:
+            out.append(f)
+        for c in (f.stubChildren.values() if f.stubChildren is not None else ()):
+            walk(c)
+    walk(win.UI.frame)
+    return out
+
+
+@pytest.mark.parametrize("page, ident", PAGES)
+def test_everything_with_an_outline_has_the_moving_edge(win, page, ident):
+    win.UI.Open(page, ident)
+    found = outlined(win)
+    assert len(found) > 10
+    bare = [f.label.text if f.label is not None else f.GetName(f) for f in found
+            if f.rim is None and not (f.trim is not None and f.trim.always)]
+    assert bare == []
+    assert win.W.Clock.Rims() >= len(found) - 3
+
+
+def test_a_card_of_a_list_has_one_edge_round_all_its_rows(win):
+    win.UI.Open("recipe", 2387)
+    entries = win.UI.PageFrame("recipe").list
+    cards = [c for c in entries.cards.values() if c.IsVisible(c)]
+    heads = [r for r in entries.rows.values() if r.IsVisible(r) and r.segment == "top"]
+    assert len(cards) == len(heads) >= 2
+    for c, r in zip(cards, heads):
+        assert c.GetTop(c) == r.GetTop(r) - win.L.cardGap and c.rim.fits
+    for a, b in zip(cards, cards[1:]):
+        assert a.GetBottom(a) > b.GetTop(b)
+
+
+def test_closed_the_window_costs_nothing(win):
+    win.UI.Open("farms")
+    assert win.W.Clock.Rims() > 10
+    win.UI.Toggle()
+    assert win.W.Clock.Rims() == 0 and win.W.Clock.Count() == 0
+
+
+def test_the_light_round_the_chosen_entry_is_not_cut_off_at_the_corners(win):
+    """The corners of a sky are covered in the colour of the window: the light lies over them."""
+    win.UI.Open("farms")
+    b = menu(win)["Farms & gold"]
+    halo = b.rim.halo
+    assert halo.IsVisible(halo) and halo.layer == "BACKGROUND"
+    assert all(halo.sublevel > c.sublevel for c in b.sky.corners.values())

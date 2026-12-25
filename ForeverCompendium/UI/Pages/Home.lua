@@ -42,6 +42,7 @@ local HEAD = 34
 local function section(column, x, y, headingText, emptyText, page)
     local W, S, L = ns.Widgets, ns.Theme.space, ns.Theme.layout
     column.sky = W.Sky(column, "dim", x, y)
+    W.Rim(column, 10)
     local grid = W.Tiles(column)
     grid.column = column
     grid.heading = W.Label(column, headingText, "story", "popHead", "text")
@@ -112,6 +113,7 @@ local function card(parent)
         if self.page then UI.Open(self.page, self.id) end
     end)
     c.trim = W.Trim(c, 2, false, 10)
+    W.Rim(c, 10)
     c.icon:Follow(c)
     return c
 end
@@ -334,6 +336,7 @@ local function planPanel(parent)
     box:SetHeight(STEP_HEIGHT)
     box.sky = W.Sky(box, "dim", 420, 30)
     box.sky.shape:Color(nil, "btnBorder")
+    W.Rim(box, 10)
     p.stepIcon = W.GlowIcon(box, L.stepIcon)
     p.stepIcon:SetPoint("LEFT", box, "LEFT", S.s, 0)
     p.action = W.MainButton(box, "", function() takeStep(p) end)

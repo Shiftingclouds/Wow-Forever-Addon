@@ -43,6 +43,9 @@ local running = {}                                       -- the effects moving n
 local turn = {}                                          -- those still to move in this step
 local known = setmetatable({}, { __mode = "k" })         -- every effect there is
 local since, waited = 0, 0
+-- The thin edges (Widgets.Rim) run on the same clock, in a list of their own: there are
+-- many, and they need fewer steps.
+local rims, rimSince, rimWaited = {}, 0, 0
 
 local function find(effect)
     for i = 1, #running do
@@ -63,7 +66,19 @@ local function try(effect, method, ...)
         "Forever Compendium: error in moving colours: " .. tostring(err))
 end
 
+local function stepRims(elapsed)
+    rimSince, rimWaited = rimSince + elapsed, rimWaited + elapsed
+    local step = 1 / ns.Theme.motion.rims
+    if rimWaited < step then return end
+    local seconds = rimSince
+    rimSince, rimWaited = 0, rimWaited % step
+    for i = #rims, 1, -1 do                              -- one that fails leaves the list
+        if rims[i] then try(rims[i], "Step", seconds) end
+    end
+end
+
 local function tick(_, elapsed)
+    if #rims > 0 then stepRims(elapsed) end
     since, waited = since + elapsed, waited + elapsed
     local step = 1 / ns.Theme.motion.steps
     if waited < step then return end
@@ -82,24 +97,35 @@ end
 
 function Clock.Start(effect)
     known[effect] = true
-    if effect.broken or find(effect) or not Widgets.Motion() then return end
-    running[#running + 1] = effect
-    if #running == 1 then
-        since, waited = 0, 0
-        Clock.frame:SetScript("OnUpdate", tick)
-    end
+    if effect.broken or effect.at or find(effect) or not Widgets.Motion() then return end
+    local list = effect.thin and rims or running
+    list[#list + 1] = effect
+    if effect.thin then effect.at = #list end            -- its place in the list
+    if #list > 1 then return end
+    if effect.thin then rimSince, rimWaited = 0, 0 else since, waited = 0, 0 end
+    if #running + #rims == 1 then Clock.frame:SetScript("OnUpdate", tick) end
 end
 
 function Clock.Stop(effect)
-    local i = find(effect)
+    local i = effect.at or not effect.thin and find(effect)
     if not i then return end
-    table.remove(running, i)
-    if #running == 0 then Clock.frame:SetScript("OnUpdate", nil) end
+    if effect.thin then                                  -- the last one takes its place
+        local last = table.remove(rims)
+        if last ~= effect then rims[i], last.at = last, i end
+        effect.at = nil
+    else
+        table.remove(running, i)
+    end
+    if #running + #rims == 0 then Clock.frame:SetScript("OnUpdate", nil) end
 end
 
--- How many effects are moving.
+-- How many effects are moving, and how many thin edges besides.
 function Clock.Count()
     return #running
+end
+
+function Clock.Rims()
+    return #rims
 end
 
 -- Every effect looks again at the theme and the setting.
@@ -109,8 +135,8 @@ function Clock.Refresh()
     for i = 1, #list do
         if list[i].Update then try(list[i], "Update") end
     end
-    while #running > 0 and not Widgets.Motion() do       -- off is off, for every effect
-        local effect = running[#running]
+    while #running + #rims > 0 and not Widgets.Motion() do       -- off is off, for every effect
+        local effect = running[#running] or rims[#rims]
         Clock.Stop(effect)
         if effect.Still then try(effect, "Still") end
     end
@@ -178,7 +204,8 @@ end
 -- The four corners of a frame, each showing the same top left corner picture,
 -- turned to fit.
 local function fourCorners(frame, layer, sublevel, size)
-    local k = size / ns.Theme.layout.cornerArt
+    local art = ns.Theme.layout.cornerArt
+    local k = size / (size > art and 2 * art or art)     -- a large corner has a larger picture
     local corners = {}
     for name, turn in pairs({
         topleft = { "TOPLEFT", 0, k, 0, k }, topright = { "TOPRIGHT", k, 0, 0, k },
@@ -210,9 +237,9 @@ local CORNERS = { "topright", "bottomright", "bottomleft", "topleft" }   -- wher
 local Trim = {}
 Trim.__index = Trim
 
--- How thick it is now: one pixel while it only rests.
+-- How thick it is now.
 function Trim:Thick()
-    return self.resting and not self.on and 1 or self.thickness
+    return self.thickness
 end
 
 -- Lengths for the card's present size: a whole number of rainbows goes round,
@@ -320,8 +347,6 @@ function Trim:Update()
     self:Paint()
     local on = self.always or self.on
     if self.nightOnly and self.plain then on = false end
-    -- in the other themes the outline of the card itself says that it is chosen
-    if self.resting and not self.plain then on = true end
     self.frame:SetShown(on)
     self:Run()
 end
@@ -352,15 +377,6 @@ function Trim:Leave()
     self:Hover(false)
 end
 
--- From now on show a thin edge that stands still while nothing points at the card (a
--- switch that is on), or none.
-function Trim:Rest(on)
-    on = on and true or false
-    if on == (self.resting or false) then return end
-    self.resting = on
-    try(self, "Update")
-end
-
 local function newTrim(frame, thickness, always, radius)
     local trim = setmetatable({
         thickness = (thickness or 2) > 2 and 2.25 or 2, always = always and true or false,
@@ -376,14 +392,18 @@ local function newTrim(frame, thickness, always, radius)
     trim.corners = fourCorners(trim.frame, "OVERLAY", 0, trim.radius)
     for _, tex in pairs(trim.corners) do freely(tex) end
     trim.frame:SetScript("OnSizeChanged", function() try(trim, "Resize") end)
-    trim.frame:SetScript("OnShow", function() try(trim, "Update") end)
+    trim.frame:SetScript("OnShow", function()
+        if frame.rim then frame.rim:Cover(true) end
+        try(trim, "Update")
+    end)
     trim.frame:SetScript("OnHide", function()
         Clock.Stop(trim)
+        if frame.rim then frame.rim:Cover(false) end
         -- A card hidden under the mouse is never told that the mouse left it. (An
         -- edge that hides on its own, for the theme, is still pointed at.)
         if trim.on and not frame:IsVisible() then
             trim.on, trim.leaving = false, nil
-            if not trim.resting then trim.frame:Hide() end      -- one at rest is there again with its card
+            trim.frame:Hide()
         end
     end)
     known[trim] = true
@@ -396,12 +416,202 @@ end
 -- the card is pointed at. radius: the corners of the card, 8, 10 (unless said) or
 -- 12. The card has to be higher and wider than twice that (21 for a radius of
 -- 10), or it gets no edge. In the other themes a plain edge. Call it after the
--- card's own OnEnter and OnLeave are set. Methods: Hover(on), for a card that
--- follows something else, and Rest(on), a thin still edge for the one chosen.
+-- card's own OnEnter and OnLeave are set. Method: Hover(on), for a card that
+-- follows something else.
 function Widgets.Trim(frame, thickness, always, radius)
     local trim = newTrim(frame, thickness, always, radius)
     if not always then follow(trim, frame) end
     return trim
+end
+
+-- The thin edge that runs everywhere ---------------------------------------------------------
+
+-- Asked for by the owner on 2026-12-24: really thin outlines of moving rainbow light on
+-- everything that has an outline. It is a Trim one pixel thick, off the mouse, with its
+-- turn in the clock's second list, and it carries the light round a button or a card.
+local Rim = setmetatable({}, { __index = Trim })
+Rim.__index = Rim
+local HOT, CHOSEN = 0.8, 0.4       -- how strong the light is: pointed at, and round the one chosen
+local START = 0.23                 -- each edge starts this much further on in the rainbow
+
+-- One pixel in the units of the theme, but never less than one of the screen: a line
+-- thinner than that would come and go.
+function Rim:Thick()
+    if not GetPhysicalScreenSize then return 1 end
+    local ok, _, high = pcall(GetPhysicalScreenSize)
+    local scale = self.frame:GetEffectiveScale()
+    return ok and high and high > 0 and scale > 0 and math.max(1, 768 / high / scale) or 1
+end
+
+function Rim:Place()
+    local w, h = self.frame:GetWidth(), self.frame:GetHeight()
+    local cut = self.square and 0 or self.radius
+    -- round ends may meet: there is no side between them then
+    self.fits = w >= 2 * cut and h >= 2 * cut and w > 0 and h > 0
+    local sides, thick = self.sides, self:Thick()
+    for i, name in ipairs(SIDES) do
+        local long = (i % 2 == 1 and w or h) - 2 * cut
+        sides[name]:SetShown(self.fits and long > 0)
+        if i % 2 == 1 then sides[name]:SetSize(math.max(long, 1), thick) else sides[name]:SetSize(thick, math.max(long, 1)) end
+    end
+    for _, tex in pairs(self.corners) do tex:SetShown(self.fits and not self.square) end
+    if not self.fits then return end
+    self.w, self.h = w, h
+    local round, motion = 2 * (w + h), ns.Theme.motion
+    self.lap = round / math.min(math.max(math.floor(round / motion.lap + 0.5), 1), 2 * (motion.laps - 1))
+end
+
+function Rim:Step(seconds)
+    self.phase = (self.phase + seconds * ns.Theme.motion.thin / (self.lap or ns.Theme.motion.lap)) % 1
+    if not self.covered then self:Paint() end
+    self:Shine()
+end
+
+-- The light: strong when pointed at, weaker round the one chosen or the main button.
+function Rim:Shine()
+    local halo, strength = self.halo, self.strength
+    if halo and strength > 0 then Widgets.VertexColor(halo, "edge", -self.phase, strength) end
+end
+
+function Rim:Light()
+    local lit = not self.plain and not self.broken
+    self.strength = not lit and 0 or (self.covered or self.over) and HOT or self.strong and CHOSEN or self.base or 0
+    self.frame:SetAlpha(self.covered and 0 or (self.strong or self.over) and 1 or ns.Theme.motion.soft)
+    if self.strength > 0 and self.halo == nil then
+        -- over the fill and the corners of a sky, under the words; its middle is empty
+        local L, tex = ns.Theme.layout, self.card:CreateTexture(nil, "BACKGROUND", nil, 3)
+        tex:SetPoint("TOPLEFT", self.card, "TOPLEFT", -L.haloOut, L.haloOut)
+        tex:SetPoint("BOTTOMRIGHT", self.card, "BOTTOMRIGHT", L.haloOut, -L.haloOut)
+        self.halo = Widgets.Sliced(tex, ns.Theme.texture.halo, L.haloCut) and tex or false
+        if not self.halo then tex:Hide() end
+    end
+    if self.halo then self.halo:SetShown(self.strength > 0) end
+    self:Shine()
+end
+
+function Rim:Update()
+    if self.gone then return end
+    for i, name in ipairs(SIDES) do                      -- from corner to corner; the length is Place's
+        local at = ({ "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "TOPLEFT" })[i]
+        local cut = ns.Theme.texture["arc" .. self.radius .. "x1"] and self.radius or 0
+        local tex = self.sides[name]
+        tex:ClearAllPoints()
+        tex:SetPoint(at, self.frame, at, i % 2 == 1 and cut or 0, i % 2 == 0 and -cut or 0)
+    end
+    self:Dress()
+    self:Place()
+    self:Paint()
+    self:Light()
+    self.frame:SetShown(not self.plain and not self.away)
+    self:Run()
+end
+
+-- There, or away for now (a tab that is not the open one).
+function Rim:Put(on)
+    if self.away == not on then return end
+    self.away = not on
+    try(self, "Update")
+end
+
+function Rim:Run()
+    if self.fits and not self.plain and self.frame:IsVisible() and moving() then Clock.Start(self) else Clock.Stop(self) end
+end
+
+function Rim:Still()
+    self.gone, self.strength = true, 0
+    self.frame:Hide()
+    if self.halo then self.halo:Hide() end
+end
+
+local function set(rim, key, value)
+    if rim[key] == value or rim.gone then return end
+    rim[key] = value
+    try(rim, "Light")
+end
+
+-- The bold edge of the same card is there now (its Trim says so).
+function Rim:Cover(on) set(self, "covered", on and true or false) end
+
+-- A button the mouse is on.
+function Rim:Over(on) set(self, "over", on and true or false) end
+
+-- The one chosen of several: as bright as it gets, with a soft light round it.
+function Rim:Strong(on) set(self, "strong", on and true or false) end
+
+-- A light that is always there, for the main button.
+function Rim:Base(strength) set(self, "base", strength) end
+
+local made = 0
+
+-- Give a frame a really thin rainbow edge that runs slowly by itself. radius: that of its
+-- corners, 5, 8, 9, 10, 11, 12, 13 or 17. Night Sky only; elsewhere the frame's own
+-- outline is all there is. A card with a Trim as well shows that one while it is pointed
+-- at. top: the edge starts so many pixels below the top of the frame. Returns the edge,
+-- kept as frame.rim.
+function Widgets.Rim(frame, radius, top)
+    made = made + 1
+    local rim = setmetatable({ card = frame, thin = true, always = true, thickness = 1, radius = radius or 10,
+        strength = 0, covered = false, over = false, strong = false, phase = made * START % 1, sides = {} }, Rim)
+    rim.frame = CreateFrame("Frame", nil, frame)
+    rim.frame:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, -(top or 0))
+    rim.frame:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, 0)
+    for _, name in ipairs(SIDES) do
+        rim.sides[name] = rim.frame:CreateTexture(nil, "OVERLAY")
+        freely(rim.sides[name])
+    end
+    rim.corners = fourCorners(rim.frame, "OVERLAY", 0, rim.radius)
+    for _, tex in pairs(rim.corners) do freely(tex) end
+    frame.rim = rim
+    rim.frame:SetScript("OnSizeChanged", function() try(rim, "Resize") end)
+    rim.frame:SetScript("OnShow", function() try(rim, "Update") end)
+    rim.frame:SetScript("OnHide", function() Clock.Stop(rim) end)
+    known[rim] = true
+    try(rim, "Update")
+    return rim
+end
+
+-- Make a button look raised: light on its upper edge and shade on its lower one, the thin
+-- edge, and a light round it while it is pointed at. radius: 5, 9, 10, 13 or 17; base: how
+-- strong the light is at rest. Method b:Lift(over, down, off); pressed, the button goes
+-- down with its words. Night Sky only.
+function Widgets.Raise(b, radius, base)
+    b.bevel = b:CreateTexture(nil, "BACKGROUND", nil, 2)
+    b.bevel:SetPoint("TOPLEFT", b, "TOPLEFT", 0, 0)
+    b.bevel:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", 0, 0)
+    local able = Widgets.Sliced(b.bevel, ns.Theme.texture["bevel" .. radius], radius)
+    Widgets.VertexColor(b.bevel, "white")
+    local rim = Widgets.Rim(b, radius)
+    local isOff, isDown, up = false, false, nil          -- up: where the words stand when it is not pressed
+    local function show() b.bevel:SetShown(able and starry() and not isDown and not isOff) end
+    function b:Lift(over, down, off)
+        isOff, down = off and true or false, down and true or false
+        rim:Over(over and not off)
+        rim:Base(not off and base or 0)
+        if down ~= isDown then
+            isDown = down
+            if down then up = { self.label:GetPoint(1) } end
+            if up and up[1] then
+                self.label:ClearAllPoints()
+                self.label:SetPoint(up[1], up[2], up[3], up[4], up[5] - (down and 1 or 0))
+            end
+        end
+        show()
+    end
+    Widgets.OnRepaint(show)
+    b:Lift(false, false, false)
+end
+
+-- A soft shadow under a frame that lies over the game: Night Sky only.
+function Widgets.Shadow(frame)
+    local L, tex = ns.Theme.layout, frame:CreateTexture(nil, "BACKGROUND", nil, -8)
+    tex:SetPoint("TOPLEFT", frame, "TOPLEFT", -L.shadowOut, L.shadowOut - 6)
+    tex:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", L.shadowOut, -L.shadowOut - 6)
+    local able = Widgets.Sliced(tex, ns.Theme.texture.shadow, L.shadowCut)
+    Widgets.VertexColor(tex, "white")
+    local function show() tex:SetShown(able and starry()) end
+    Widgets.OnRepaint(show)
+    show()
+    frame.shadow = tex
 end
 
 -- The icon a rainbow rolls over ----------------------------------------------------------
@@ -1000,7 +1210,7 @@ function Widgets.MenuBar(parent, text, picture, x, y, onClick)
         if on then self.sky:Set("lit", 118, 84) else self.sky:Set("dim", x, y, MENU_SKY) end
         Widgets.Font(self.label, on and "calmStrong" or "calm", "popPair")
         self.star:SetShown(on)
-        self.trim:Rest(on)
+        self.rim:Strong(on)
         paint()
     end
     b:SetScript("OnEnter", function() over = true paint() end)
@@ -1011,6 +1221,7 @@ function Widgets.MenuBar(parent, text, picture, x, y, onClick)
         onClick(self, mouse)
     end)
     b.trim = Widgets.Trim(b, 2)
+    Widgets.Rim(b, 10)
     b.icon:Follow(b)
     b:MarkSelected(false)
     return b
@@ -1023,6 +1234,7 @@ end
 -- SetLabel(text), SetEnabled(on), and minWidth; and Fit(width) for a button as
 -- wide as its card. Switched off it is flat and dim, darker than an ordinary
 -- button that works. small: for a row of ordinary buttons.
+local MAIN_LIGHT = 0.3
 function Widgets.MainButton(parent, text, onClick, small)
     local T = ns.Theme
     local b = CreateFrame("Button", nil, parent)
@@ -1041,6 +1253,7 @@ function Widgets.MainButton(parent, text, onClick, small)
     Widgets.ShadowColor(b.label, "mainShade")
     b.trim = newTrim(b, 2, false, 10)
     b.trim.nightOnly = true
+    Widgets.Raise(b, 10, MAIN_LIGHT)
 
     local function paint()
         local on, over = b:IsEnabled(), b.over and "Hover" or ""
@@ -1050,6 +1263,7 @@ function Widgets.MainButton(parent, text, onClick, small)
         b.shine:SetShown(on and shines and not b.down or false)
         Widgets.TextColor(b.label, on and "mainText" or "textDim")
         b.trim:Hover(on and b.over or false)
+        b:Lift(b.over, b.down, not on)
     end
     local function set(over, down)
         b.over, b.down = over, down

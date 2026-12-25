@@ -1,8 +1,9 @@
-"""The panel beside the profession window starts as a slim bar (owner's request, 2026-12-24):
-"I want it to start minimized and you have to click to have it expand." """
+"""The panel beside the profession window starts as a tiny square at the corner of that window
+(owner's requests, 2026-12-24: "start minimized and you have to click to have it expand", and then
+"way too large; I would like it to be a tiny square at the corner of the profession window")."""
 import pytest
 
-from letters import font_file, text_width, written
+from letters import written
 from test_pop_panel import THEMES, Panel
 
 
@@ -10,6 +11,7 @@ from test_pop_panel import THEMES, Panel
 def p(fc):
     fc.p = Panel(fc)
     fc.p.bags = {2589: 999}
+    fc.p.window = fc.p.g.UIStub.MakeProfessionFrame("ProfessionsFrame")
     yield fc.p
     assert list(fc.p.g.WowStub.printed.values()) == []
 
@@ -17,7 +19,7 @@ def p(fc):
 def start(p, line=197):
     p.g.UIStub.openProfession = line
     p.fire("TRADE_SKILL_SHOW")
-    return p.frame
+    return p.g.ForeverCompendiumHelperSquare
 
 
 def close(p):
@@ -25,118 +27,153 @@ def close(p):
     p.fire("TRADE_SKILL_CLOSE")
 
 
-def fold(p):
-    p.frame.fold.Click(p.frame.fold)
+def click(b):
+    b.Click(b)
 
 
-def is_bar(p):
+def folded(p):
+    k, f = p.g.ForeverCompendiumHelperSquare, p.frame
+    assert k.IsShown(k) != f.IsShown(f), "one of the two, never both"
+    return k.IsShown(k)
+
+
+def test_it_starts_as_a_tiny_square_with_the_professions_picture(p):
+    k = start(p)
+    assert folded(p)
+    assert k.GetWidth(k) == k.GetHeight(k) == 26
+    assert k.icon.picture.file.endswith("Painted\\tailoring.tga")
+    assert written(p.lua, k) == []
+
+
+def test_it_sits_on_the_top_right_corner_and_covers_nothing_of_the_window(p):
+    k, w = start(p), p.window
+    assert k.GetRight(k) == w.GetRight(w) and w.GetTop(w) <= k.GetBottom(k) <= w.GetTop(w) + 4
+    w.ClearAllPoints(w)
+    w.SetPoint(w, "TOPLEFT", p.g.UIParent, "TOPLEFT", 420, -180)
+    assert k.GetRight(k) == w.GetRight(w), "and goes where the window goes"
+
+
+def test_a_place_the_open_panel_was_dragged_to_is_not_the_squares(p):
+    p.ns.DB().helperPos = p.lua.table_from({"x": 900, "y": 700})
+    k, w = start(p), p.window
+    assert k.GetRight(k) == w.GetRight(w)
+    click(k)
     f = p.frame
-    return f.IsShown(f) and not any(x.IsShown(x) for x in (f.card, f.mats, f.after, f.pinMode, f.skillMode))
+    assert (f.GetLeft(f), f.GetTop(f)) == (900, 700)
 
 
-def test_it_starts_as_a_slim_bar(p):
-    f = start(p)
-    assert is_bar(p)
-    assert [b.text for b in written(p.lua, f)] == ["Tailoring", "1 of 75"]
-    assert f.picture.IsShown(f.picture) and f.progress.IsShown(f.progress)
-    assert f.GetHeight(f) < 100
+def test_with_the_window_at_the_top_of_the_screen_it_sits_beside_the_corner(p):
+    w = p.window
+    w.ClearAllPoints(w)
+    w.SetPoint(w, "TOPLEFT", p.g.UIParent, "TOPLEFT", 20, 0)
+    k = start(p)
+    assert k.GetTop(k) <= w.GetTop(w) and k.GetLeft(k) >= w.GetRight(w)
 
 
-def test_a_click_opens_it_and_another_folds_it_again(p):
-    f = start(p)
-    low = f.GetHeight(f)
-    fold(p)
-    assert not is_bar(p) and "Craft 25" in p.reads() and "Materials" in p.reads()
-    assert f.GetHeight(f) > 3 * low
+def test_without_a_window_to_be_found_it_is_still_on_the_screen(fc):
+    p = Panel(fc)
+    k, screen = start(p), p.g.UIParent
+    assert k.IsShown(k) and k.GetRight(k) <= screen.GetWidth(screen) and k.GetBottom(k) >= 0
+
+
+def test_a_click_opens_it_and_the_minus_makes_it_a_square_again(p):
+    k = start(p)
+    click(k)
+    assert not folded(p) and "Craft 25" in p.reads() and "Materials" in p.reads()
     p.fine()
-    fold(p)
-    assert is_bar(p) and f.GetHeight(f) == low
+    click(p.frame.fold)
+    assert folded(p)
 
 
-def test_the_sign_on_the_button_is_a_plus_on_the_bar_and_a_minus_on_the_open_panel(p):
-    f = start(p)
-    assert f.fold.across.IsShown(f.fold.across) and f.fold.upright.IsShown(f.fold.upright)
-    fold(p)
-    assert f.fold.across.IsShown(f.fold.across) and not f.fold.upright.IsShown(f.fold.upright)
+def test_pointed_at_it_says_what_it_is(p):
+    k = start(p)
+    tip = p.g.GameTooltip
+    k.GetScript(k, "OnEnter")(k)
+    said = " ".join(str(v) for v in tip.lines.values()) if tip.lines else tip.text
+    assert "Tailoring" in said and "1 of 75" in said and "lick" in said
+    k.GetScript(k, "OnLeave")(k)
+    assert not tip.IsShown(tip)
 
 
-def test_it_starts_as_a_bar_each_time_the_window_opens(p):
-    start(p)
-    fold(p)
+def test_it_is_a_square_each_time_the_window_opens(p):
+    k = start(p)
+    click(k)
     close(p)
+    assert not k.IsShown(k) and not p.frame.IsShown(p.frame)
     start(p)
-    assert is_bar(p)
+    assert folded(p)
 
 
 def test_it_stays_open_while_the_window_does(p):
     """A bag change, or another profession chosen in the same window, folds nothing."""
     p.skills[171] = ("Alchemy", 1, 75)
-    start(p)
-    fold(p)
+    click(start(p))
     p.fire("BAG_UPDATE_DELAYED")
-    assert not is_bar(p)
+    assert not folded(p)
     start(p, 171)
-    assert not is_bar(p) and "Alchemy" in p.reads()
+    assert not folded(p) and "Alchemy" in p.reads()
 
 
-def test_a_bag_change_does_not_open_the_bar(p):
-    start(p)
+def test_the_square_follows_the_profession_and_a_bag_change_does_not_open_it(p):
+    p.skills[171] = ("Alchemy", 1, 75)
+    k = start(p)
     p.bags = {}
     p.fire("BAG_UPDATE_DELAYED")
-    assert is_bar(p)
-    fold(p)
+    assert folded(p)
+    start(p, 171)
+    assert folded(p) and k.icon.picture.file.endswith("Painted\\alchemy.tga")
+    start(p)
+    click(k)
     assert "Find Linen Cloth" in p.reads(), "it opens on what is true now"
 
 
-def test_after_the_cross_it_comes_back_as_a_bar(p):
-    f = start(p)
-    fold(p)
-    f.close.Click(f.close)
-    assert not f.IsShown(f)
+def test_after_the_cross_it_comes_back_as_a_square(p):
+    k = start(p)
+    click(k)
+    click(p.frame.close)
+    assert not p.frame.IsShown(p.frame) and not k.IsShown(k)
     start(p)
-    assert is_bar(p)
+    assert folded(p)
 
 
-def test_a_pinned_recipe_waits_in_the_bar_too(p):
+def test_a_pinned_recipe_waits_in_the_square_too(p):
     p.pin(2387, 4)
-    f = start(p)
-    assert is_bar(p)
-    fold(p)
+    click(start(p))
+    f = p.frame
     assert f.pinMode.IsShown(f.pinMode) and f.skillMode.IsShown(f.skillMode)
-    fold(p)
-    assert is_bar(p)
 
 
-def test_nothing_moves_in_the_bar(p):
-    start(p)
-    assert p.ns.Widgets.Clock.Count() == 0
-    fold(p)
-    assert p.ns.Widgets.Clock.Count() == 1, "the running edge of the card"
-    fold(p)
-    assert p.ns.Widgets.Clock.Count() == 0
+def test_the_batch_goes_on_and_stops_while_it_is_folded(p):
+    """Folded in the middle of a batch, the panel still stops a recipe that is no longer the best."""
+    click(start(p))
+    p.click()
+    click(p.frame.fold)
+    p.skills[197] = ("Tailoring", 60, 75)
+    p.fire("BAG_UPDATE_DELAYED")
+    p.ns.State.Refresh()
+    p.ns.UI.Helper.Refresh()
+    assert any("Stop" in c for c in p.calls)
 
 
-def test_low_on_the_screen_it_opens_upward_and_goes_back_down(p):
-    p.ns.DB().helperPos = p.lua.table(x=100, y=120)
-    f = start(p)
-    top = f.GetTop(f)
-    assert top == pytest.approx(120)
-    fold(p)
-    assert f.GetBottom(f) >= -.01 and f.GetTop(f) > top
-    fold(p)
-    assert f.GetTop(f) == pytest.approx(top)
+def test_only_the_thin_edge_moves_on_the_square(p):
+    clock = p.ns.Widgets.Clock
+    k = start(p)
+    assert clock.Count() == 0 and clock.Rims() == 1 and k.rim.frame.IsVisible(k.rim.frame)
+    close(p)
+    assert clock.Count() == 0 and clock.Rims() == 0
 
 
 @pytest.mark.parametrize("theme", THEMES)
-@pytest.mark.parametrize("line,name", [(197, "Tailoring"), (164, "Blacksmithing"), (165, "Leatherworking")])
-def test_the_bar_fits_in_every_theme(p, theme, line, name):
+@pytest.mark.parametrize("size", (.9, 1, 1.25))
+def test_it_is_tiny_and_solid_in_every_theme_and_size(p, theme, size):
     p.ns.Widgets.SetTheme(theme)
-    p.skills[line] = (name, 299, 300)
-    f = start(p, line)
-    assert is_bar(p)
-    p.fine()
-    assert f.fold.GetRight(f.fold) <= f.close.GetLeft(f.close), "two buttons side by side"
-    assert f.fold.GetTop(f.fold) == f.close.GetTop(f.close)
-    title = [b for b in written(p.lua, f) if b.text == name]
-    assert len(title) == 1, "the name in one row"
-    assert title[0].left + text_width(title[0].size, name, font_file(title[0].font)) <= f.fold.GetLeft(f.fold)
+    p.ns.DB().scale = size
+    k = start(p)
+    assert folded(p) and k.shape.fill.color[4] == 1
+    assert k.GetWidth(k) * k.GetScale(k) <= 34
+
+
+def test_the_panels_heading_still_has_its_two_buttons(p):
+    click(start(p))
+    f = p.frame
+    assert f.fold.GetRight(f.fold) <= f.close.GetLeft(f.close) and f.fold.GetTop(f.fold) == f.close.GetTop(f.close)

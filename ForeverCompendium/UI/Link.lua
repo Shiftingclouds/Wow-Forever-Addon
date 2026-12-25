@@ -116,6 +116,7 @@ local function build()
 
     local edit = CreateFrame("EditBox", nil, box)
     edit.shape = W.Rounded(edit, "pill", "panel", "btnBorder")
+    W.Rim(edit, 17)
     edit:SetPoint("TOPLEFT", box, "TOPLEFT", side, -top - 36)
     edit:SetPoint("RIGHT", box, "RIGHT", -side, 0)
     edit:SetHeight(L.popField)

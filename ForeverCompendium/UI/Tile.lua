@@ -72,6 +72,7 @@ function Widgets.Tile(parent)
         end
     end)
     t.trim = Widgets.Trim(t, 2.25, false, 8)
+    Widgets.Rim(t, 8)
     t.icon:Follow(t)
 
     function t:SetEntry(entry)

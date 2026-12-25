@@ -135,7 +135,7 @@ def test_round_buttons_end_in_half_circles(drawn, radius, size, name):
     assert line(size // 2, 0)[3] == line(0, size // 2)[3] == 255 and line(size // 2, 1)[3] == 0
 
 
-# The edges there are: 2 pixels, 2.25 for a tile that is pointed at, and 1 for a chosen switch at rest.
+# The edges there are: 2 pixels, 2.25 for a tile that is pointed at, and 1 for the thin one everywhere.
 THICK = {"1": 1, "2": 2, "225": 2.25}
 
 
@@ -146,7 +146,8 @@ def strength(thick):
 
 def test_there_are_these_edges_and_no_other():
     arcs = {name for name in TOKENS["texture"] if name.startswith("arc")}
-    assert arcs == {f"arc{radius}x{thick}" for radius in (8, 10, 12) for thick in THICK}
+    assert arcs == {f"arc{radius}x{thick}" for radius in (8, 10, 12) for thick in THICK} \
+        | {f"arc{radius}x1" for radius in night.RIMS}
 
 
 @pytest.mark.parametrize("radius", (8, 10, 12))

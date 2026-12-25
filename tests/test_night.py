@@ -579,35 +579,6 @@ def test_an_edge_runs_only_while_its_card_is_pointed_at(ui):
     assert not shown(c.trim) and clock(ui).Count() == 0
 
 
-def test_a_chosen_switch_has_a_thin_edge_that_runs_only_when_pointed_at(ui):
-    """So that the one card for now is the only thing that moves by itself."""
-    T, c = ui.ns.Theme, card(ui, 154, 32, always=False)
-    c.trim.Rest(c.trim, True)
-    assert shown(c.trim) and clock(ui).Count() == 0
-    assert across(c.trim) == ({1}, {T.texture.arc10x1}, {T.texture.rainbow})
-    still = side_places(c.trim)
-    tick(ui, .1, 3)
-    assert side_places(c.trim) == still
-    point_at(c)
-    assert clock(ui).Count() == 1 and across(c.trim) == ({2}, {T.texture.arc10x2}, {T.texture.rainbow})
-    tick(ui, .1)
-    assert side_places(c.trim) != still
-    point_at(c, False)
-    assert shown(c.trim) and clock(ui).Count() == 0 and across(c.trim)[0] == {1}
-    point_at(c)
-    c.Hide(c)
-    c.Show(c)
-    assert shown(c.trim) and clock(ui).Count() == 0 and across(c.trim)[0] == {1}, "there again, and at rest"
-    ui.ns.Widgets.SetMotion(False)
-    assert shown(c.trim), "it does not move, so it stays"
-    ui.ns.Widgets.SetTheme("glass")
-    assert not shown(c.trim), "there its own outline says that it is chosen"
-    ui.ns.Widgets.SetTheme("night")
-    assert shown(c.trim)
-    c.trim.Rest(c.trim, False)
-    assert not shown(c.trim) and clock(ui).Count() == 0
-
-
 def across(trim):
     """How thick the four sides are drawn, and the pictures of the corners and the strip."""
     s = trim.sides

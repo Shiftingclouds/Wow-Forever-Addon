@@ -83,6 +83,8 @@ local function build()
     local L, S = T.layout, T.space
     frame = CreateFrame("Frame", "ForeverCompendiumDungeonGuide", UIParent)
     frame.shape = W.Rounded(frame, "window", "bg")
+    W.Rim(frame, 11)
+    W.Shadow(frame)
     frame:SetWidth(L.helper)
     frame:SetFrameStrata("MEDIUM")
     frame:SetClampedToScreen(true)

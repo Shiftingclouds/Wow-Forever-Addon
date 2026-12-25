@@ -197,11 +197,12 @@ CORNER = 16
 # The running edge: 2 pixels, or 2.25 for a tile that is pointed at; and 1 while the
 # edge of a chosen switch stands still. The key is how the pictures are named.
 THICK = {"1": 1, "2": 2, "225": 2.25}
+RIMS = (5, 9, 11, 13, 17)      # corners that only ever have the thin edge
 
 
-def _corner(test):
+def _corner(test, size=CORNER):
     """A top left corner; the game turns it for the other three."""
-    return art._tga(CORNER, CORNER, lambda x, y: (255, 255, 255, round(art._coverage(x, y, test) * 255)))
+    return art._tga(size, size, lambda x, y: (255, 255, 255, round(art._coverage(x, y, test) * 255)))
 
 
 def _cut(radius):
@@ -213,7 +214,8 @@ def _arc(radius, thick):
     """The piece of a running edge that goes round the corner. The game shows it up to
     the radius only; the line runs on past that, so that the smoothing at the cut finds
     more line there and not an empty column."""
-    return _corner(lambda x, y: art._inside(x, y, radius, 0, "full") and not art._inside(x, y, radius, thick, "full"))
+    return _corner(lambda x, y: art._inside(x, y, radius, 0, "full") and not art._inside(x, y, radius, thick, "full"),
+                   2 * CORNER if radius > CORNER else CORNER)
 
 
 # Stars -------------------------------------------------------------------------------
@@ -292,6 +294,47 @@ def _button():
             row = r + (min(row, size - r) - r) * grow + max(0, row - (size - r))
         cover = art._coverage(x, y, lambda px, py: art._inside(px, py, r, 0, "full"))
         return 255, 255, 255, round(cover * (1 - row / BUTTON_HEIGHT) * 255)
+    return art._tga(size, size, pixel)
+
+
+# The light round a button, the shadow under a pop-up, and what makes a button look raised.
+# All three are stretched as nine-slices, so everything that changes lies in their corners.
+HALO = {"size": 64, "out": 8, "cut": 18, "radius": 8}         # Theme.layout.haloOut, haloCut
+SHADOW = {"size": 64, "out": 18, "cut": 30, "radius": 10}     # Theme.layout.shadowOut, shadowCut
+
+
+def _outside(x, y, size, out, radius):
+    """How far a place is outside a rounded square that begins `out` pixels in; negative inside."""
+    half = size / 2
+    dx, dy = abs(x - half) - (half - out - radius), abs(y - half) - (half - out - radius)
+    away = (max(dx, 0) ** 2 + max(dy, 0) ** 2) ** .5 + min(max(dx, dy), 0)
+    return away - radius
+
+
+def _halo():
+    """Strongest at the button's edge; gone after 8 pixels outside and 6 inside."""
+    def pixel(x, y):
+        d = _outside(x + .5, y + .5, HALO["size"], HALO["out"], HALO["radius"])
+        strength = 1 - d / HALO["out"] if d > 0 else 1 + d / 6
+        return 255, 255, 255, round(255 * max(0, strength) ** 1.7)
+    return art._tga(HALO["size"], HALO["size"], pixel)
+
+
+def _shadow():
+    def pixel(x, y):
+        d = _outside(x + .5, y + .5, SHADOW["size"], SHADOW["out"], SHADOW["radius"])
+        return 0, 0, 0, round(210 * max(0, min(1, 1 - d / SHADOW["out"])) ** 1.6)
+    return art._tga(SHADOW["size"], SHADOW["size"], pixel)
+
+
+def _bevel(radius, size=art.SIZE):
+    """Light on the upper edge and shade on the lower one, each gone within the corner."""
+    def pixel(x, y):
+        cover = art._coverage(x, y, lambda px, py: art._inside(px, py, radius, 0, "full", size))
+        light, shade = max(0, 1 - (y + .5) / radius), max(0, 1 - (size - y - .5) / radius)
+        if light > 0:
+            return 255, 255, 255, round(255 * .26 * light * cover)
+        return 0, 0, 0, round(255 * .5 * shade * cover)
     return art._tga(size, size, pixel)
 
 
@@ -380,7 +423,7 @@ def images():
     out = {
         "rainbow": _rainbow(), "rainbow225": _rainbow(THICK["225"]),
         "star": _star(True), "star-hollow": _star(False),
-        "button": _button(),
+        "button": _button(), "halo": _halo(), "shadow": _shadow(),
         "glow": _glow(lambda u, v: 1),
     }
     for radius in (10, 12):
@@ -393,6 +436,10 @@ def images():
     for radius in (8, 10, 12):
         for name, thick in THICK.items():
             out[f"arc{radius}x{name}"] = _arc(radius, thick)
+    for radius in RIMS:
+        out[f"arc{radius}x1"] = _arc(radius, 1)
+    for radius in (5, 9, 10, 13, 17):
+        out[f"bevel{radius}"] = _bevel(radius, 64 if radius == 17 else art.SIZE)
     for path in sorted(PAINTED.glob("*.tga")):
         out[f"glow-{path.stem}"] = (_scene_glow if path.stem in LANDSCAPES else _painted_glow)(path)
     return out

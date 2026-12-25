@@ -7,6 +7,8 @@ window; with any other it fell back to the top-centre of the screen, in the
 same layer as the window."""
 import pytest
 
+from letters import unfold
+
 
 @pytest.fixture
 def hp(fc):
@@ -21,7 +23,7 @@ def hp(fc):
     def show():
         fc.ns.State.Refresh()
         fc.ns.UI.Helper.Refresh()
-        return fc.G.ForeverCompendiumHelper
+        return unfold(fc.G.ForeverCompendiumHelper)
     fc.show = show
     yield fc
     assert list(fc.G.WowStub.printed.values()) == []

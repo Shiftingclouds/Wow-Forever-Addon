@@ -77,9 +77,10 @@ ns.Theme = {
     -- and of one that always runs, seconds a wave takes to cross an icon, the
     -- length of that wave in icons, seconds to fade in, and seconds for a whole
     -- icon (or the light behind the painting) to go through the colours, and for the
-    -- colours to pass through a heading of the menu.
+    -- colours to pass through a heading of the menu; and the thin edges that run everywhere: pixels
+    -- and steps a second, and how strong they are beside a chosen one.
     motion = { steps = 30, lap = 450, laps = 8, run = 330, slow = 137.5, beat = 1.5, roll = 1.65, fade = 0.15,
-        tint = 2.4, shimmer = 5 },
+        tint = 2.4, shimmer = 5, thin = 45, rims = 20, soft = 0.85 },
     font = {
         -- bundled (SIL Open Font Licence); "fallback" is the game's own font, used when one does not load
         body = "Interface\\AddOns\\ForeverCompendium\\Fonts\\Philosopher-Regular.ttf",
@@ -113,6 +114,9 @@ ns.Theme = {
         scene = 192, sceneUp = 37, sceneGlow = 24, profIcon = 56, stepIcon = 50, tileIcon = 46, tileItem = 40,
         mini = 20, tileGap = 5, foldRow = 48, foldTile = 37, foldIcon = 27,
         mainButton = 38, mainSmall = 26, needTag = 25, needTagSmall = 24, star = 16, iconGlow = 1.4, cornerArt = 16, trimBand = 4,
+        -- the light round a button and the shadow of a pop-up: how far they reach out, and how much of each
+        -- corner of their pictures is not stretched; the square at the corner of the profession window
+        haloOut = 8, haloCut = 18, shadowOut = 18, shadowCut = 30, knob = 26, knobIcon = 20,
         -- the profession pop-ups: pictures, the round close button, a switch, the address field
         popIcon = 48, nowIcon = 50, matIcon = 36, nextIcon = 30, cardIcon = 40, popClose = 26, popMode = 32,
         popField = 34, mainRow = 20,
@@ -166,6 +170,18 @@ ns.Theme = {
         arc12x1 = "Interface\\AddOns\\ForeverCompendium\\Art\\Night\\arc12x1.tga",
         arc12x2 = "Interface\\AddOns\\ForeverCompendium\\Art\\Night\\arc12x2.tga",
         arc12x225 = "Interface\\AddOns\\ForeverCompendium\\Art\\Night\\arc12x225.tga",
+        arc5x1 = "Interface\\AddOns\\ForeverCompendium\\Art\\Night\\arc5x1.tga",
+        arc9x1 = "Interface\\AddOns\\ForeverCompendium\\Art\\Night\\arc9x1.tga",
+        arc11x1 = "Interface\\AddOns\\ForeverCompendium\\Art\\Night\\arc11x1.tga",
+        arc13x1 = "Interface\\AddOns\\ForeverCompendium\\Art\\Night\\arc13x1.tga",
+        arc17x1 = "Interface\\AddOns\\ForeverCompendium\\Art\\Night\\arc17x1.tga",
+        halo = "Interface\\AddOns\\ForeverCompendium\\Art\\Night\\halo.tga",
+        shadow = "Interface\\AddOns\\ForeverCompendium\\Art\\Night\\shadow.tga",
+        bevel5 = "Interface\\AddOns\\ForeverCompendium\\Art\\Night\\bevel5.tga",
+        bevel9 = "Interface\\AddOns\\ForeverCompendium\\Art\\Night\\bevel9.tga",
+        bevel10 = "Interface\\AddOns\\ForeverCompendium\\Art\\Night\\bevel10.tga",
+        bevel13 = "Interface\\AddOns\\ForeverCompendium\\Art\\Night\\bevel13.tga",
+        bevel17 = "Interface\\AddOns\\ForeverCompendium\\Art\\Night\\bevel17.tga",
     },
     -- A rounded shape: the image that fills it, the image that outlines it, and how
     -- many pixels of each corner keep their size when the image is stretched.

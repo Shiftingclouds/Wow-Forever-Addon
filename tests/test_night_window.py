@@ -174,7 +174,7 @@ def test_the_chosen_entry_has_the_bright_sky_a_star_and_a_thin_rainbow_edge(win)
         on = name == "Crafting"
         assert bool(b.star.IsVisible(b.star)) == on, name
         assert b.sky.picture.texture == NIGHT + ("sky-lit.tga" if on else "sky-dim.tga"), name
-        assert bool(b.trim.frame.IsVisible(b.trim.frame)) == on, name
+        assert b.rim.frame.IsVisible(b.rim.frame) and bool(b.rim.strong) == on, name
 
 
 def test_a_menu_entry_pointed_at_gets_its_rainbow_and_its_icon_rolls(win):

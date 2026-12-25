@@ -426,6 +426,35 @@ local function cardSegments(items)
     return segments
 end
 
+-- The thin edge round each card of the rows in view: one frame laid over its rows, from
+-- the first that is seen to the last. A card that goes on below ends at the list's edge.
+local function edgeCards(list)
+    local segments, used, first = list.segments or {}, 0, nil
+    local shown = math.min(list:Visible(), #list.items - list.offset)
+    for i = 1, shown do
+        local segment = segments[list.offset + i]
+        if segment and (first == nil or segment == "top") then first = i end
+        local after = i < shown and segments[list.offset + i + 1]
+        if segment and (not after or after == "top") then
+            used = used + 1
+            local card = list.cards[used]
+            if not card then
+                card = CreateFrame("Frame", nil, list)
+                ns.Widgets.Rim(card, 8)
+                list.cards[used] = card
+            end
+            local gap = segments[list.offset + first] == "top" and ns.Theme.layout.cardGap or 0
+            card:ClearAllPoints()
+            card:SetPoint("TOPLEFT", list.rows[first], "TOPLEFT", 0, -gap)
+            card:SetPoint("BOTTOMRIGHT", list.rows[i], "BOTTOMRIGHT", 0, 0)
+            card:Show()
+            card.rim:Resize()
+            first = nil
+        end
+    end
+    for i = used + 1, #list.cards do list.cards[i]:Hide() end
+end
+
 function List.Entries(parent)
     local list = List.Create(parent, ns.Theme.rowHeight, buildEntryRow, fillEntryRow)
     -- measures text in the rows' own font; never shown
@@ -434,6 +463,12 @@ function List.Entries(parent)
     -- the same for the parts of a row that take room from its text
     list.tag, list.button = ns.Widgets.Tag(list), ns.Widgets.MapButton(list)
     list.tag:Hide()
+    list.cards = {}
+    local refresh = list.Refresh
+    function list:Refresh()
+        refresh(self)
+        edgeCards(self)
+    end
     local setItems = list.SetItems
     function list:SetItems(items)
         self.source = items or {}
@@ -485,6 +520,7 @@ function List.Page(parent)
     f.header:SetHeight(L.pageHeader)
     f.header.sky = W.Sky(f.header, "dim", 260, 40)
     f.header.shape = f.header.sky.shape
+    W.Rim(f.header, 10)
     f.lines = {}
     for i = 1, 2 do
         local fs = W.Text(f.header, "", i > 1)

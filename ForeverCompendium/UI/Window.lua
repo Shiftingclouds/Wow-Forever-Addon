@@ -397,6 +397,8 @@ local function build()
 
     frame = CreateFrame("Frame", "ForeverCompendiumFrame", UIParent)
     frame.shape = W.Rounded(frame, "window", "bg")   -- solid black inside the metal rim
+    W.Rim(frame, 11)
+    W.Shadow(frame)
     frame:SetSize(T.window.width, T.window.height)
     -- the corner grip resizes it; the game keeps it inside these bounds while dragging
     frame:SetResizable(true)

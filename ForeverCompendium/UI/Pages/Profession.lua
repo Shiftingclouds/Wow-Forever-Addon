@@ -231,6 +231,7 @@ local function professionCard(list)
         self.arrow:Tint("textDim")
     end)
     c.trim = W.Trim(c, 2, false, 10)
+    W.Rim(c, 10)
     c.icon:Follow(c)
     return c
 end

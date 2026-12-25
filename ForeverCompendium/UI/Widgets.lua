@@ -258,6 +258,8 @@ function Widgets.PopUp(name)
     Widgets.VertexColor(back, "bg")
     frame.back = back
     frame.shape = Widgets.Rounded(frame, "card12", "bg", "listLine")
+    Widgets.Rim(frame, 12)
+    Widgets.Shadow(frame)
     return frame
 end
 
@@ -296,6 +298,7 @@ end
 function Widgets.Panel(parent, colorName)
     local frame = CreateFrame("Frame", nil, parent)
     frame.shape = Widgets.Rounded(frame, "card", colorName or "panel", "edgeTop")
+    Widgets.Rim(frame, 8)
     return frame
 end
 
@@ -428,7 +431,9 @@ function Widgets.SearchField(box, hintText, clear, large)
         self.hint:SetShown(not hasText and not focus)
         self.shape:Color(focus and "panelAlt" or "well", focus and "accent" or large and "btnBorder" or "border")
         self.icon:Tint(focus and "accent" or "textDim")
+        self.rim:Strong(focus)
     end
+    Widgets.Rim(box, large and 17 or 9)
     box:SetScript("OnEditFocusGained", box.UpdateField)
     box:SetScript("OnEditFocusLost", box.UpdateField)
     box:UpdateField()
@@ -545,8 +550,16 @@ local function makeButton(parent, text, onClick, styleName)
     b.label:SetPoint("CENTER", b, "CENTER", 0, 0)
     b.label:SetJustifyH("CENTER")
 
+    -- everything with an outline looks raised in Night Sky (UI/Night.lua)
+    local raised = style.line and Widgets.Raise
+    if raised then Widgets.Raise(b, ns.Theme.shape[style.shape].slice) end
+
     -- hover: under the mouse; a selected button keeps its selected colours
-    local function paint(self, hover)
+    local function paint(self, hover, down)
+        if raised then
+            self:Lift(hover, down)
+            self.rim:Strong(self.selected)
+        end
         local sel = self.selected
         self.shape:Color((sel and style.selFill) or (hover and style.hoverFill) or style.fill,
             (sel and style.selLine) or (hover and style.hoverLine) or style.line)
@@ -568,6 +581,10 @@ local function makeButton(parent, text, onClick, styleName)
 
     b:SetScript("OnEnter", function(self) paint(self, true) end)
     b:SetScript("OnLeave", function(self) paint(self, false) end)
+    b:SetScript("OnMouseDown", function(self) paint(self, true, true) end)
+    b:SetScript("OnMouseUp", function(self) paint(self, self:IsMouseOver()) end)
+    -- one that is hidden under the mouse is never told that the mouse left it
+    b:SetScript("OnHide", function(self) paint(self, false) end)
     b:SetScript("OnClick", function(self, mouse)
         Widgets.ReleaseKeyboard()
         if onClick then onClick(self, mouse) end
@@ -609,6 +626,13 @@ function Widgets.Tab(parent, text, fn, icon)
     b.indicator:SetPoint("BOTTOMLEFT", b, "BOTTOMLEFT", 6, 0)
     b.indicator:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", -6, 0)
     b.indicator:SetHeight(2)
+    -- only the open one has the thin edge
+    Widgets.Rim(b, 5)
+    local mark = b.MarkSelected
+    function b:MarkSelected(on)
+        mark(self, on)
+        self.rim:Put(on and true or false)
+    end
     b:MarkSelected(false)
     return b
 end

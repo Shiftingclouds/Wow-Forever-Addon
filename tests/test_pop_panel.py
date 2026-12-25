@@ -457,11 +457,11 @@ def test_the_card_for_now_has_a_running_edge_and_it_rests_when_closed(p):
     assert clock.Count() == 0, "nothing runs while the panel is closed"
     p.pin(2963, 4)
     p.open()
-    assert clock.Count() == 1, "the card is the one thing that moves by itself, not the switch that is on"
+    assert clock.Count() == 1, "the card has the one bold edge that runs by itself"
     for on, off in ((f.pinMode, f.skillMode), (f.skillMode, f.pinMode)):
         on.Click(on)
-        assert on.trim.frame.IsShown(on.trim.frame) and not off.trim.frame.IsShown(off.trim.frame)
-        assert on.trim.Thick(on.trim) == 1 and f.card.trim.Thick(f.card.trim) == 2
+        assert on.rim.strong and not off.rim.strong and on.rim.frame.alpha > off.rim.frame.alpha
+        assert not on.trim.frame.IsShown(on.trim.frame) and f.card.trim.Thick(f.card.trim) == 2
         assert clock.Count() == 1
         on.scripts.OnEnter(on)
         assert clock.Count() == 2 and on.trim.Thick(on.trim) == 2

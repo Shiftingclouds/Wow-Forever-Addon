@@ -475,6 +475,7 @@ function Map.Create(parent, width)
     front:SetAllPoints(m)
     front:SetFrameLevel(m:GetFrameLevel() + 14)
     m.card.shape = W.Rounded(m.card, "card", "panel", "edgeTop")
+    W.Rim(m.card, 8)
     m.tiles, m.minis, m.lines, m.markers, m.tips = {}, {}, {}, {}, {}
     m.where = W.Text(front, "", true)
     W.Font(m.where, "body", "small")

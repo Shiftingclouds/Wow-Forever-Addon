@@ -55,10 +55,12 @@ local function sizeKey(self) return tostring(self.width) .. "x" .. tostring(self
 local function tellSize(self)
     local fn = self.scripts and self.scripts.OnSizeChanged
     if fn then fn(self, self:GetWidth(), self:GetHeight()) end
-    -- a child laid over the whole of this (SetAllPoints) has a new size too
+    -- a child laid over the whole of this (SetAllPoints), or held by two points, has a new
+    -- size too
     for _, c in ipairs(self.stubChildren or {}) do
         local p = c.points[1]
-        if p and p[1] == "ALL" and (p[2] == nil or p[2] == self) then tellSize(c) end
+        local over = p and p[1] == "ALL" and (p[2] == nil or p[2] == self)
+        if over or (c.points[2] and c.scripts) then tellSize(c) end
     end
 end
 
@@ -66,7 +68,7 @@ local function sizeChanged(self, old)
     if old ~= sizeKey(self) then tellSize(self) end
 end
 
-local Region = {}
+local Region = { tell = tellSize }
 function Region:GetObjectType() return self.kind end
 function Region:IsObjectType(kind) return self.kind == kind end
 function Region:GetName() return self.name end
@@ -91,6 +93,7 @@ function Region:SetPoint(point, rel, relPoint, x, y)
     if type(rel) == "string" then rel = _G[rel] end
     if relPoint ~= nil then checkPoint(relPoint) end
     self.points[#self.points + 1] = { point, rel, relPoint or point, x or 0, y or 0 }
+    if #self.points == 2 and self.scripts then self.tell(self) end      -- held by two points: a size of its own
 end
 function Region:ClearAllPoints() self.points = {} end
 function Region:SetAllPoints(rel) self.points = { { "ALL", rel } } end

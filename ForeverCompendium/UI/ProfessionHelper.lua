@@ -4,8 +4,8 @@ local ADDON, ns = ...
 -- saying what is best to make now, how many, where to get what is missing, and
 -- what comes next, with one main button for the step in hand. It is shown only
 -- while a profession window is open (owner's request: the one exception, with the
--- window, to "nothing appears until the player opens it"), and then as a slim bar
--- that the player opens with a click (owner's request); it never plays a sound
+-- window, to "nothing appears until the player opens it"), and then as a tiny square
+-- at the corner of that window that opens with a click (owner's request); it never plays a sound
 -- or prints, and it starts a craft only from the player's click on its button.
 --
 -- What it says comes from Core/HelperView; how it looks from the draft in
@@ -27,11 +27,12 @@ local PRICE_DELAY = 0.5   -- a burst of new auction prices redraws once, this lo
 -- of a row of each size of letters.
 local EDGE, LIST, GAP = 13, 11, 10
 local SMALL, BODY, NAME, TITLE = 18, 20, 26, 32
-local SIGN = 12         -- the plus or minus on the button that folds the panel
+local SIGN = 12         -- the minus on the button that folds the panel
 
 local frame              -- built on first show
+local square             -- the panel folded: a tiny square at the corner of the profession window
 local dismissed = false  -- the x was pressed: hidden until the next window opens
-local folded = true      -- a slim bar until the player opens it (owner's request), with each new window
+local folded = true      -- the square until the player opens it (owner's request), with each new window
 local crafting           -- the spell the button last started, while it is still the best
 local making             -- the batch the button last started, until it is over (see resting)
 local busy = false       -- a refresh is running (loading the data refreshes the state)
@@ -63,6 +64,23 @@ local function tabsBeyond(window, right, screenScale)
     return furthest - right
 end
 
+-- The game's profession window and its left, right and top edges in the units of the
+-- screen, and how far its tabs stick out; nil when there is none to be measured.
+local function windowEdges()
+    local window = ns.Game.ProfessionFrame()
+    if not window then return nil end
+    local ok, left, right, top, beyond = pcall(function()
+        -- the window may be scaled: turn its edges into screen units
+        local screenScale = UIParent:GetEffectiveScale()
+        local own = window:GetEffectiveScale() / screenScale
+        local rightEdge = window:GetRight() * own
+        return window:GetLeft() * own, rightEdge, window:GetTop() * own,
+            tabsBeyond(window, rightEdge, screenScale)
+    end)
+    if ok and left and right and top then return window, left, right, top, beyond end
+    return nil
+end
+
 -- Where the panel goes: beside the profession window (never over it or its tabs),
 -- unless the player has moved the panel; it keeps the saved place then (kept on
 -- screen). Beside the window it is anchored to it, so it follows when the window
@@ -76,20 +94,9 @@ local function findSpot()
     local x, y = type(pos) == "table" and tonumber(pos.x), type(pos) == "table" and tonumber(pos.y)
     if x and y then return { x = x, y = y, room = high / scale, most = high / scale } end    -- it moves up when it grows
     local width = ns.Theme.layout.helper * scale
-    local window = ns.Game.ProfessionFrame()
-    local ok, left, right, top, beyond
-    if window then
-        ok, left, right, top, beyond = pcall(function()
-            -- the window may be scaled: turn its edges into screen units
-            local screenScale = UIParent:GetEffectiveScale()
-            local own = window:GetEffectiveScale() / screenScale
-            local rightEdge = window:GetRight() * own
-            return window:GetLeft() * own, rightEdge, window:GetTop() * own,
-                tabsBeyond(window, rightEdge, screenScale)
-        end)
-    end
+    local window, left, right, top, beyond = windowEdges()
     local spot
-    if ok and left and right and top then
+    if window then
         -- to the right of the window and its tabs; to its left when the right
         -- has no room; against the screen's right edge when neither side has
         local gap = beyond + S.s
@@ -129,6 +136,23 @@ local function place(spot)
         frame:SetPoint("TOPRIGHT", spot.window, "TOPLEFT", -spot.left / scale, up / scale)
     else
         frame:SetPoint("TOPRIGHT", UIParent, "BOTTOMRIGHT", -(spot.edge or 0) / scale, (spot.top + up) / scale)
+    end
+end
+
+-- The square stands on the upper right corner of the profession window, outside it, so
+-- that it covers neither the window's own buttons nor its tabs; beside that corner when
+-- the window reaches the top of the screen. It is anchored to the window and goes with it.
+-- The place the open panel was dragged to is not the square's.
+local function placeSquare()
+    local window, _, _, top, beyond = windowEdges()
+    local scale = square:GetScale()
+    square:ClearAllPoints()
+    if not window then
+        square:SetPoint("TOPRIGHT", UIParent, "BOTTOMRIGHT", -ns.Theme.space.xl / scale, UIParent:GetHeight() * 3 / 4 / scale)
+    elseif top + 2 + square:GetHeight() * scale <= UIParent:GetHeight() then
+        square:SetPoint("BOTTOMRIGHT", window, "TOPRIGHT", 0, 2 / scale)
+    else
+        square:SetPoint("TOPLEFT", window, "TOPRIGHT", (beyond + 2) / scale, 0)
     end
 end
 
@@ -272,8 +296,7 @@ local function words(parent, fontName, sizeName, color, height, more)
 end
 
 -- One of the two switches, "Pinned recipe" and "Raise my skill". The one that is
--- on has strong letters and a thin rainbow edge that stands still, so that the card
--- is the only thing that moves by itself; its sky is lit.
+-- on has strong letters, the brighter edge and a soft light; its sky is lit.
 local function modeButton(text, path)
     local W, L = ns.Widgets, ns.Theme.layout
     local b = CreateFrame("Button", nil, frame)
@@ -289,13 +312,14 @@ local function modeButton(text, path)
         Helper.Refresh()
     end)
     b.trim = W.Trim(b, 2, false, 10)
+    W.Rim(b, 10)
     function b:MarkSelected(on)
         if on == self.selected then return end
         self.selected = on
         W.Font(self.label, on and "calmStrong" or "calm", "popBody")
         self.sky:Set(on and "lit" or "dim", on and 118 or 300, on and 84 or 120, 460)
         self.sky.shape:Color(on and "selected" or "panel", on and "accent" or "border")
-        self.trim:Rest(on)
+        self.rim:Strong(on)
     end
     b:MarkSelected(false)
     return b
@@ -327,6 +351,7 @@ local function buildMaterials()
     local mats = CreateFrame("Frame", nil, frame)
     mats:SetSize(L.helper - 2 * EDGE, 2 * LIST + L.matIcon)
     W.Sky(mats, "dim", 40, 60)
+    W.Rim(mats, 10)
     mats.heading = W.Label(mats, "Materials", "story", "popHead", "text")
     mats.heading:SetPoint("LEFT", mats, "TOPLEFT", LIST, -22)
     mats.ready = W.Label(mats, "", "calm", "popSmall", "textDim")
@@ -370,26 +395,67 @@ local function buildAfter()
     return after
 end
 
--- The round button that folds the panel to a slim bar and opens it again: a minus
--- on the open panel, a plus on the bar.
+-- The tiny square that opens the panel: the profession's picture and nothing else. What it
+-- is, and how far the skill is, it says when it is pointed at.
+local function buildSquare()
+    local W, L = ns.Widgets, ns.Theme.layout
+    local b = CreateFrame("Button", "ForeverCompendiumHelperSquare", UIParent)
+    b:SetSize(L.knob, L.knob)
+    b:SetFrameStrata("HIGH")
+    b:SetClampedToScreen(true)
+    b:RegisterForClicks("LeftButtonUp")
+    b.shape = W.Rounded(b, "button", "bg", "btnBorderHover")
+    b.icon = W.GlowIcon(b, L.knobIcon)
+    b.icon:SetPoint("CENTER", b, "CENTER", 0, 0)
+    b.label = b.icon                            -- what goes down when it is pressed
+    W.Raise(b, 5)
+    local function paint(over, down)
+        b.shape:Color("bg", over and "accent" or "btnBorderHover")
+        b:Lift(over, down)
+    end
+    b:SetScript("OnEnter", function(self)
+        paint(true)
+        local tip = _G.GameTooltip
+        if not tip then return end
+        local r, g, c = W.Color("text")
+        tip:SetOwner(self, "ANCHOR_RIGHT")
+        tip:SetText(self.words, r, g, c)
+        tip:AddLine("Click to see what to make next.", W.Color("textDim"))
+        tip:Show()
+    end)
+    local function leave(self)
+        paint(false)
+        local tip = _G.GameTooltip
+        if tip and tip:IsOwned(self) then tip:Hide() end
+    end
+    b:SetScript("OnLeave", leave)
+    b:SetScript("OnHide", leave)
+    b:SetScript("OnMouseDown", function() paint(true, true) end)
+    b:SetScript("OnMouseUp", function(self) paint(self:IsMouseOver()) end)
+    b:SetScript("OnClick", function()
+        W.ReleaseKeyboard()
+        folded = false
+        Helper.Refresh()
+    end)
+    b.icon:Follow(b)
+    b:Hide()
+    if UI.ScaleWith then UI.ScaleWith(b) end
+    return b
+end
+
+-- The round button that folds the open panel to the square.
 local function buildFold()
     local W, L = ns.Widgets, ns.Theme.layout
     local b = W.PopButton(frame, "", "close", function()
-        folded = not folded
+        folded = true
         Helper.Refresh()
     end)
     b:SetWidth(L.popClose)
-    b.across, b.upright = W.Fill(b, "textDim", "ARTWORK"), W.Fill(b, "textDim", "ARTWORK")
+    b.across = W.Fill(b, "textDim", "ARTWORK")
     b.across:SetSize(SIGN, 2)
-    b.upright:SetSize(2, SIGN)
     b.across:SetPoint("CENTER", b, "CENTER", 0, 0)
-    b.upright:SetPoint("CENTER", b, "CENTER", 0, 0)
-    local function tint(color)
-        W.VertexColor(b.across, color)
-        W.VertexColor(b.upright, color)
-    end
-    b:HookScript("OnEnter", function() tint("text") end)
-    b:HookScript("OnLeave", function() tint("textDim") end)
+    b:HookScript("OnEnter", function() W.VertexColor(b.across, "text") end)
+    b:HookScript("OnLeave", function() W.VertexColor(b.across, "textDim") end)
     return b
 end
 
@@ -438,6 +504,8 @@ local function build()
     frame.card = buildCard()
     frame.mats = buildMaterials()
     frame.after = buildAfter()
+    square = buildSquare()
+    frame.square = square
 end
 
 -- Drawing ----------------------------------------------------------------------------
@@ -792,25 +860,18 @@ local function plan(view, top, why, after)
         or try(spot.most, least, false, 2) or try(spot.most, least, false, 3) or try(nil, 0, false, 3)
 end
 
--- Folded: only which profession, and how far.
-local function drawBar(view)
-    for _, part in ipairs({ frame.pinMode, frame.skillMode, frame.card, frame.mats, frame.after }) do
-        show(part, false)
-    end
-    frame:SetHeight(drawHeading(view) + EDGE)
-    place(findSpot())
+-- Folded: which profession, as a picture.
+local function drawSquare(view)
+    frame.view = view
+    square.words = view.name .. "  \194\183  " .. view.far
+    picture(square.icon, nil, ns.Widgets.ProfessionArt(view.skillLine))
+    placeSquare()
 end
 
 local function draw(view)
     frame.view = view
-    show(frame.fold.upright, folded)
-    if folded then
-        drawBar(view)
-        return
-    end
     local card, mats, details = frame.card, frame.mats, view.details
     local start = drawModes(view, drawHeading(view)) + GAP
-    show(card, true)
     local high, why = drawCard(view.now)
     mats.ready:SetText(view.readyText)
     for i = 1, #details do
@@ -882,6 +943,13 @@ local function refresh()
         return
     end
     if not frame then build() end
+    if folded then
+        frame:Hide()
+        drawSquare(view)
+        show(square, true)
+        return
+    end
+    square:Hide()
     draw(view)
     -- in front when it appears, and left where it is after that: a bag update
     -- must not put it back on top of the window the player is reading
@@ -896,7 +964,7 @@ function Helper.Refresh()
     local ok, err = pcall(refresh)
     busy = false
     if not ok then
-        if frame then frame:Hide() end
+        Helper.Hide()
         ns.ReportOnce("helper|" .. tostring(err),
             "Forever Compendium: error drawing the profession helper: " .. tostring(err))
     end
@@ -904,6 +972,7 @@ end
 
 function Helper.Hide()
     if frame then frame:Hide() end
+    if square then square:Hide() end
 end
 
 ns.State.OnChange(Helper.Refresh)
@@ -925,7 +994,7 @@ end)
 -- redraw the open panel when the bags change (the path is cached, so only the
 -- counts are new) or a recipe is learned (the path's key holds the known set).
 local function redrawIfShown()
-    if frame and frame:IsShown() then Helper.Refresh() end
+    if frame and (frame:IsShown() or square:IsShown()) then Helper.Refresh() end
 end
 ns.On("BAG_UPDATE_DELAYED", redrawIfShown)
 ns.On("NEW_RECIPE_LEARNED", redrawIfShown)
