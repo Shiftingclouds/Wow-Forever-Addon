@@ -113,7 +113,36 @@ local function zoneParts(zones)
   return parts
 end
 
-local function gatherRows(skillLine, skill)
+-- How hard the node is for this character, and where its skill number is from when that is in doubt.
+local function nodeNote(name, zones, state)
+  local grade, short = ns.Reach.Node(name, zones, state)
+  local words = short and "not yet" or ns.Reach.WORDS[grade]
+  local from = NODE_NOTES[name]
+  return words and from and (words .. DOT .. from) or words or from
+end
+
+-- "Easy: Linen Cloth, Wool Cloth and 3 more", link parts of one row for each grade.
+local MAX_MATERIALS = 8
+function ProfessionView.Materials(skillLine, state)
+  local rows = {}
+  for i, group in ipairs(ns.Reach.Materials(skillLine, state)) do
+    local title = ns.Reach.TITLES[group.grade]
+    if group.grade == "skill" and ns.Data.gather and (skillLine == SKINNING or ns.Data.gather[skillLine]) then
+      title = "Needs more skill: "
+    end
+    local parts = { { text = title } }
+    local shown = math.min(MAX_MATERIALS, #group.items)
+    for j = 1, shown do
+      if j > 1 then parts[#parts + 1] = { text = ", " } end
+      parts[#parts + 1] = ns.Links.To("item", group.items[j])
+    end
+    if shown < #group.items then parts[#parts + 1] = { text = " and " .. (#group.items - shown) .. " more" } end
+    rows[i] = parts
+  end
+  return rows
+end
+
+local function gatherRows(skillLine, skill, state)
   local data = ns.Data
   local nodes = data and data.gather and data.gather[skillLine] or {}
   local index, items = gatherIndex()
@@ -135,7 +164,7 @@ local function gatherRows(skillLine, skill)
     local colour = skill and ns.Recipes.Colour({ yellow = n.skill + 25, grey = n.skill + 100 }, skill) or nil
     if n.grey then colour = skill and skill >= n.grey and "grey" or nil end
     rows[#rows + 1] = { name = n.name, skill = n.skill, zones = zones, item = items[n.name],
-      zoneParts = zoneParts(zones), colour = colour, note = NODE_NOTES[n.name] }
+      zoneParts = zoneParts(zones), colour = colour, note = nodeNote(n.name, zones, state) }
   end
   return rows
 end
@@ -489,7 +518,7 @@ function ProfessionView.Build(skillLine, state)
       view.fishing, view.gatherNote = true, "Farms & gold lists the waters and what is caught there."
     else
       view.label, view.fullLabel = NODE_LABEL, NODE_LABEL
-      view.gather = gatherRows(skillLine, mine.skill)
+      view.gather = gatherRows(skillLine, mine.skill, state)
     end
     return view
   end

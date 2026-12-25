@@ -16,6 +16,7 @@ Core\Counts.lua
 Core\Prices.lua
 Core\State.lua
 Core\Path.lua
+Core\Reach.lua
 Core\Suggest.lua
 Core\Links.lua
 Core\EntityView.lua

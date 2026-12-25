@@ -163,6 +163,31 @@ local function useRows(recipes, state)
   return rows
 end
 
+-- Creatures that stand together in the list, easiest first; the order they came in
+-- otherwise. Those of a raid that is not open stay last.
+local function byReach(sources)
+  local order, at = ns.Reach.Order, {}
+  local from = 1
+  while from <= #sources do
+    local kind, to = sources[from].kind, from
+    while sources[to + 1] and sources[to + 1].kind == kind do to = to + 1 end
+    if kind == "drop" or kind == "skin" then
+      local run = {}
+      for i = from, to do run[#run + 1] = sources[i]; at[sources[i]] = i end
+      local function rank(s) return s.closed and 9 or order[s.grade] or 8 end
+      table.sort(run, function(a, b)
+        if rank(a) ~= rank(b) then return rank(a) < rank(b) end
+        return at[a] < at[b]
+      end)
+      for i = from, to do sources[i] = run[i - from + 1] end
+    end
+    from = to + 1
+  end
+end
+
+local AT_YOUR_LEVEL = { easy = "easy to farm.", effort = "can be farmed with some effort.",
+  group = "near impossible without a group." }
+
 function EntityView.Item(itemID, state)
   local rec = record("items", itemID)
   local view = { known = rec ~= nil, id = itemID }
@@ -172,7 +197,11 @@ function EntityView.Item(itemID, state)
   view.sources = ns.Sources.For(itemID, zoneOf(state), factionOf(state))
   for i = 1, #view.sources do
     view.sources[i].parts = ns.Links.Parts(view.sources[i])
+    view.sources[i].reach, view.sources[i].grade = ns.Reach.Source(view.sources[i], state)
   end
+  byReach(view.sources)
+  local grade, lack = ns.Reach.Item(itemID, state)
+  view.reach = grade and (AT_YOUR_LEVEL[grade] and "At your level: " .. AT_YOUR_LEVEL[grade] or "To farm it yourself: " .. lack .. ".")
   view.madeBy = recipeRows(ns.Recipes.Making(itemID))
   view.usedIn = useRows(ns.Recipes.UsedIn(itemID), state)
   view.usedInMine = 0   -- how many the character knows or can learn at their skill

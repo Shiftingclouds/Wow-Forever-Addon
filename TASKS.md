@@ -37,15 +37,18 @@ Built on 2026-12-24: the window, Suggested, the dungeon map card and every other
 
 ## 5. "Can I farm this at my level?"
 
-Asked for by the owner on 2026-12-02. Only partly there: `Farms & gold` has a `My level & skills` filter.
+Asked for by the owner on 2026-12-02. `Farms & gold` also has a `My level & skills` filter.
 
-- [ ] Item pages: say for each place whether it is feasible at the character's level.
-- [ ] Profession pages: sort materials into easy, with effort, and near impossible without a group.
+Built on 2026-12-24 (`Core/Reach.lua`). An ordinary creature up to your level is easy, up to 3 levels above takes effort; an elite has to be 10 (easy) or 5 (effort) levels below you, a boss 10 more. Veins, herbs and hides also need the skill.
+
+- [x] Item pages: say for each place whether it is feasible at the character's level.
+- [x] Profession pages: sort materials into easy, with effort, and near impossible without a group.
+- [ ] The owner says whether the limits feel right in the game.
 
 ## 6. Smaller things
 
 - [ ] "I'm lost": bright routes for more dungeons. Three have them: Ruins of Lordaeron, Shadowfang Keep and Deadmines.
-- [ ] Blacksmithing above about 239: the advice has only rare-weapon recipes to offer (noted 2026-11-29; check whether the newer data fixed it).
+- [x] Blacksmithing above about 239: checked 2026-12-24 with the newer data. The path goes on to 242, and there and at 260 it names the plans to buy and who sells them (Magnus Frostwake, Western Plaguelands).
 
 ## Not doing
 

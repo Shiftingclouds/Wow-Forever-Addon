@@ -403,7 +403,8 @@ def test_only_the_nodes_nobody_could_check_say_from_classic(fc_gather, state):
     fc_gather.lua.execute("""table.insert(FCData.gather[186], { name = "Small Obsidian Chunk", skill = 305 })""")
     v = fc_gather.ns.ProfessionView.Build(186, state(professions=[(186, "Mining", 70, 75)]))
     assert {r.name: r.note for r in v.gather.values()} == {
-        "Copper Vein": None, "Tin Vein": None, "Lost Vein": None, "Small Obsidian Chunk": "from Classic, not rechecked"}
+        "Copper Vein": None, "Tin Vein": None, "Lost Vein": "not yet",
+        "Small Obsidian Chunk": "not yet · from Classic, not rechecked"}, "no level is known here, so only the skill is judged"
 
 
 # The path follows what it depends on ----------------------------------------------------------------------

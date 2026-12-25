@@ -133,6 +133,13 @@ local function render(f, skillLine)
         ns.List.Section(items, "Next rank", rankRows(view))
         ns.List.Section(items, "Nodes", gatherRows(view))
     end
+    if view.learned then
+        local rows = {}
+        for i, parts in ipairs(ns.ProfessionView.Materials(skillLine, ns.State.Get())) do
+            rows[i] = { kind = "links", wrap = true, parts = parts }
+        end
+        ns.List.Section(items, "Materials at your level", rows)
+    end
     if f.trainers then ns.List.Section(items, "Trainers", trainerRows(view)) end
     f:Fill(skillLine, items)
 end

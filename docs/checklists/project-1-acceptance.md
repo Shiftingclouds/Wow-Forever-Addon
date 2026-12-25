@@ -42,6 +42,9 @@ Lines marked Optional only apply if the situation ever comes up while you play; 
 - [ ] Open a material's page (for example `Lesser Mana Potion` or `Mageroyal`) on a character of one faction. The vendor it names is one your character can use, not one of the other faction. A creature that serves only one faction says `Alliance` or `Horde` in its top line, and on a zone page the other faction's vendors and trainers come last in their group, and their line starts with `Alliance only` or `Horde only`.
 - [ ] A line that is too long for its row, such as one that says where to get something, goes on in the next row. Nothing is cut off at the edge of the window, and no two lines lie on top of each other. No error box on any of these pages.
 
+- [ ] Search for `mageweave cloth`. The first line under `Where to get it` says how hard it is at your level, and each creature has its level and `easy`, `with effort` or `not alone` at the right. Does that match what you can really do?
+- [ ] On a profession page, `Materials at your level` sorts the materials the same way.
+
 ## Recipes and the Crafting page
 
 Use a character with a crafting profession.
