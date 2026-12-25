@@ -485,22 +485,90 @@ local function showLocal(p, state)
     W.FitText(p.title, "story", { "heroTitle", "pageTitle", "popHead" }, room)
 end
 
+-- The dungeon you are in ------------------------------------------------------------------------------------
+
+local MAP_TOP, MAP_EDGE = 72, 4                 -- the map inside its card
+local HANDLE = 20                               -- between the card and what is under it, for the handle
+local SMALL_MAP, SMALL_SHARE = 250, 0.42        -- the card with the sections open: at least, and of the page
+
+local function dungeonPanel(parent, onHandle)
+    local W, S = ns.Widgets, ns.Theme.space
+    local p = topCard(parent)
+    p.more = W.PopButton(p, "I'm lost", "quiet", function() UI.DungeonGuide.Lost() end)
+    p.more:SetPoint("TOPRIGHT", p, "TOPRIGHT", -S.l, -S.m)
+    p.main = W.MainButton(p, "Full guide", function() UI.Open("dungeon", p.key) end)
+    p.main:SetPoint("RIGHT", p.more, "LEFT", -(S.s + 2), 0)
+    p.title = W.Label(p, "", "story", "mapTitle", "text")
+    p.title:SetWordWrap(false)
+    p.title:SetPoint("LEFT", p, "TOPLEFT", S.l + 2, -(S.xl + S.xs))
+    p.floorName = W.Label(p, "", "story", "popItem", "link")
+    p.floorName:SetWordWrap(false)
+    p.floorName:SetPoint("LEFT", p.title, "RIGHT", S.m, -3)
+    p.step = W.Label(p, "", "calm", "popBody", "text")
+    p.step:SetWordWrap(false)
+    p.step:SetPoint("LEFT", p, "TOPLEFT", S.l + 2, -(2 * S.xl + S.s))
+    p.map = UI.DungeonMap.Create(p, 1)
+    p.map.names, p.map.topDown, p.map.markerHint = true, true, UI.DungeonGuide.PICK
+    p.map.onMarker = UI.DungeonGuide.Pick
+    p.map.card.shape:Color("bg", "bg")
+    p.map:SetPoint("TOPLEFT", p, "TOPLEFT", MAP_EDGE, -MAP_TOP)
+    p.handle = W.PopButton(p, "", "handle", onHandle)
+    p.handle:SetFrameLevel(p:GetFrameLevel() + 20)
+    p.handle:SetPoint("CENTER", p, "BOTTOM", 0, 0)
+    return p
+end
+
+local function showDungeon(p, view, height)
+    local W, S = ns.Widgets, ns.Theme.space
+    p.key = view.key
+    p:SetHeight(height)
+    local room = p:GetWidth() - p.main:GetWidth() - p.more:GetWidth() - 4 * S.l
+    p.title:SetText(view.title)
+    local wide = W.FitText(p.title, "story", { "mapTitle", "popHead" }, room)
+    local floor = ns.Dungeon.FloorName(ns.Dungeon.Get(view.key), view.floor)
+    p.floorName:SetText(floor or "")
+    p.floorName:SetWidth(0)
+    -- beside the name where there is room for it, and only when it says something new
+    p.floorName:SetShown(floor ~= nil and floor ~= view.title and wide + S.m + W.TextWidth(p.floorName) <= room)
+    p.map:Fit(p:GetWidth() - 2 * MAP_EDGE, height - MAP_TOP - MAP_EDGE)
+    p.map:Draw(view, view.floor)
+    local say = UI.DungeonGuide.Direction(view)
+    if view.step and not p.map.nextNamed then say = "Next: " .. view.step.name .. ". " .. say end
+    p.step:SetText(say)
+    W.FitText(p.step, "calm", { "popBody", "body" }, room)
+end
+
 -- The page ------------------------------------------------------------------------------------------------
+
+local function bigMap()
+    return ns.DB().bigMap ~= false
+end
+
+-- How high the map card is: what the folded sections leave, or its small size.
+local function mapHeight(f)
+    local L = ns.Theme.layout
+    if not bigMap() then return math.max(SMALL_MAP, math.floor(f:GetHeight() * SMALL_SHARE)) end
+    local below = HANDLE + L.foldRow
+    if f.count > 0 then below = below + L.foldRow + L.gap end
+    return math.max(SMALL_MAP, f:GetHeight() - below)
+end
 
 -- The sections one under the other; only the cards in use share the width.
 local function layoutPage(f)
     local L = ns.Theme.layout
     local gap = L.gap
-    local top = L.plan + gap
-    local count = math.max(1, f.count or 0)
+    local inDungeon = f.dungeonCard:IsShown()
+    local folded = inDungeon and bigMap()
+    local top = inDungeon and f.dungeonCard:GetHeight() + HANDLE or L.plan + gap
+    local count = math.max(1, f.count)
     local width = math.max(1, (f:GetWidth() - (count - 1) * gap) / count)
-    for i = 1, f.count or 0 do
+    for i = 1, f.count do
         local c = f.cards[i]
-        placeCard(c, width, false)
+        placeCard(c, width, folded)
         c:ClearAllPoints()
         c:SetPoint("TOPLEFT", f, "TOPLEFT", (i - 1) * (width + gap), -top)
     end
-    if (f.count or 0) > 0 then top = top + L.card + gap end
+    if f.count > 0 then top = top + (folded and L.foldRow or L.card) + gap end
     f.hint:SetShown(f.localGuide:IsShown() and not f.localGuide.dungeon)
     if f.hint:IsShown() then
         f.hint:ClearAllPoints()
@@ -510,6 +578,9 @@ local function layoutPage(f)
     f.columns:ClearAllPoints()
     f.columns:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -top)
     f.columns:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 0, 0)
+    for _, grid in ipairs({ f.favourites, f.recents }) do
+        if grid.folded ~= folded then grid:Arrange(folded) end
+    end
 end
 
 local function draw(f)
@@ -526,9 +597,18 @@ local function draw(f)
         end
     end
     for i = f.count + 1, #f.cards do f.cards[i]:Hide() end
+    -- where you are comes first inside a dungeon, then what you pinned, then the zone
+    local run = state.zone and state.zone.inInstance and ns.Dungeon.Current() and ns.Dungeon.View()
+    if run then plan = nil end
+    local mapped = run and #run.floors > 0 or false
+    f.dungeonCard:SetShown(mapped)
+    if mapped then
+        f.dungeonCard.handle:SetLabel(bigMap() and "Show the sections below" or "Bigger map")
+        showDungeon(f.dungeonCard, run, mapHeight(f))
+    end
     showPlan(f.plan, plan)
-    f.localGuide:SetShown(not plan)
-    if not plan then showLocal(f.localGuide, state) end
+    f.localGuide:SetShown(not plan and not mapped)
+    if f.localGuide:IsShown() then showLocal(f.localGuide, state) end
     layoutPage(f)
     fill(f.favourites, entryItems(ns.Nav.Favourites()))
     fill(f.recents, entryItems(ns.Nav.Recents()))
@@ -541,6 +621,10 @@ UI.RegisterPage("home", {
         local f = CreateFrame("Frame", nil, parent)
         f.plan = planPanel(f)
         f.localGuide = localPanel(f)
+        f.dungeonCard = dungeonPanel(f, function()
+            ns.DB().bigMap = not bigMap()
+            draw(f)
+        end)
         f.cards = {}
         for i = 1, CARDS do f.cards[i] = card(f) end
         local style = linkStyle()

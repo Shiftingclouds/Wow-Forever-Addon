@@ -510,9 +510,6 @@ local STYLE = {
     chip = { shape = "tag", size = "small", height = "button", text = "textDim",
         fill = "clear", line = "border", hoverFill = "panelAlt", hoverLine = "btnBorderHover",
         hoverText = "text", selLine = "accent", selText = "accent" },
-    -- the main action, drawn by us when the red game button is not available
-    main = { shape = "button", size = "body", height = "button", text = "warn",
-        fill = "btn", line = "btnBorder", hoverFill = "btnHover", hoverLine = "btnBorderHover" },
     -- a menu entry: no outline, a soft highlight when chosen
     nav = { shape = "button", size = "body", height = "navButton", text = "textDim",
         fill = "clear", hoverFill = "panelAlt", hoverText = "text",
@@ -523,6 +520,9 @@ local STYLE = {
     -- a small round one ("Full path"),
     round = { shape = "round", font = "calm", size = "popSmall", height = "popClose", text = "textDim",
         fill = "clear", line = "border", hoverFill = "panelAlt", hoverLine = "btnBorderHover", hoverText = "text" },
+    -- the same on the edge of a card, which must not show through it,
+    handle = { shape = "round", font = "calm", size = "popSmall", height = "popClose", text = "text",
+        fill = "bg", line = "btnBorderHover", hoverFill = "panelAlt", hoverLine = "accent", hoverText = "white" },
     -- the round one that closes,
     close = { shape = "round", font = "calm", size = "popSmall", height = "popClose", text = "textDim",
         fill = "clear", line = "btnBorder", hoverFill = "panelAlt", hoverLine = "btnBorderHover", hoverText = "text" },
@@ -588,7 +588,7 @@ function Widgets.NavButton(parent, text, onClick)
     return makeButton(parent, text, onClick, "nav")
 end
 
--- kind: "quiet", "round", "close" or "pill", see STYLE.
+-- kind: "quiet", "round", "handle", "close" or "pill", see STYLE.
 function Widgets.PopButton(parent, text, kind, onClick)
     return makeButton(parent, text, onClick, kind)
 end
@@ -610,32 +610,6 @@ function Widgets.Tab(parent, text, fn, icon)
     b.indicator:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", -6, 0)
     b.indicator:SetHeight(2)
     b:MarkSelected(false)
-    return b
-end
-
--- The one main action on a screen (Pin, Craft): the red raised button of the
--- game itself, with gold text. Methods: SetLabel(text); SetEnabled comes with
--- the game button, which also draws its own disabled look. On a client
--- without that button it is one of ours with gold text.
-function Widgets.RedButton(parent, text, onClick)
-    local space = ns.Theme.space
-    local ok, b = pcall(CreateFrame, "Button", nil, parent, "UIPanelButtonTemplate")
-    if not ok then
-        -- a client without that template: a plain button with gold text instead
-        return makeButton(parent, text, onClick, "main")
-    end
-    b:SetHeight(ns.Theme.layout.button)
-    function b:SetLabel(newText)
-        self:SetText(newText or "")
-        self.label = self:GetFontString()
-        local width = (self.label and Widgets.TextWidth(self.label) or 0) + 2 * space.m
-        self:SetWidth(math.max(width, self.minWidth or 0))
-    end
-    b:SetScript("OnClick", function(self, mouse)
-        Widgets.ReleaseKeyboard()
-        if onClick then onClick(self, mouse) end
-    end)
-    b:SetLabel(text)
     return b
 end
 

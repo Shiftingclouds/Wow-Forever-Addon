@@ -116,11 +116,11 @@ UI.RegisterPage("item", {
                 { text = "Compare farming spots", page = "farms", id = id },
             } })
         end
-        ns.List.Section(items, "WHERE TO GET IT", sources)
-        ns.List.Section(items, "MADE BY", recipeRows(view.madeBy))
-        local heading = "USED IN (" .. #view.usedIn .. ")"
+        ns.List.Section(items, "Where to get it", sources)
+        ns.List.Section(items, "Made by", recipeRows(view.madeBy))
+        local heading = "Used in (" .. #view.usedIn .. ")"
         if onlyMine and canNarrow then
-            heading = "USED IN, AT YOUR SKILL (" .. view.usedInMine .. " OF " .. #view.usedIn .. ")"
+            heading = "Used in, at your skill (" .. view.usedInMine .. " of " .. #view.usedIn .. ")"
         end
         ns.List.Section(items, heading, useRows(view.usedIn, onlyMine and canNarrow))
         f:Fill(id, items)

@@ -143,8 +143,8 @@ UI.RegisterPage("recipe", {
         -- top line: the product on the left, Pin (the one main action) on the right
         f.itemButton = W.ItemButton(f.header, nil)
         f.itemButton:SetPoint("TOPLEFT", f.header, "TOPLEFT", S.s, -L.cardPad)
-        f.pinButton = W.RedButton(f.header, "Pin", function() pin(f) end)
-        f.pinButton:SetPoint("TOPRIGHT", f.header, "TOPRIGHT", -S.s, -L.cardPad)
+        f.pinButton = W.MainButton(f.header, "Pin", function() pin(f) end, true)
+        f.pinButton:SetPoint("TOPRIGHT", f.header, "TOPRIGHT", -S.s, -L.cardPad + (L.mainSmall - L.button) / 2)
         f.plan = W.Chip(f.header, "View plan", function() UI.Open("home") end)
         f.plan:SetPoint("RIGHT", f.pinButton, "LEFT", -S.s, 0)
         f.plus = W.Button(f.header, "+", function() adjust(f, 1) end)
@@ -192,17 +192,17 @@ UI.RegisterPage("recipe", {
         showRuler(f, view)
         drawBatch(f, pinned)
         local items = {}
-        local heading = f.crafts == 1 and "YOU NEED" or ("YOU NEED FOR " .. f.crafts .. " CRAFTS")
+        local heading = f.crafts == 1 and "You need" or ("You need for " .. f.crafts .. " crafts")
         ns.List.Section(items, heading, materialRows(view.mats))
-        ns.List.Section(items, "HOW YOU MAKE IT", textRows(view.making))
+        ns.List.Section(items, "How you make it", textRows(view.making))
         -- a trainer teaches it: the nearest one's place on the Show on map button
         local t = view.learnTrainer
-        ns.List.Section(items, "HOW YOU LEARN IT", { { kind = "links", wrap = true, parts = view.learnParts,
+        ns.List.Section(items, "How you learn it", { { kind = "links", wrap = true, parts = view.learnParts,
             map = t and t.map, x = t and t.x, y = t and t.y,
             label = t and (t.label or ns.Links.To("npc", t.npc).text) } })
         -- what else it asks for: rows of the same card, which wrap when they are long
         for _, row in ipairs(textRows(view.needs)) do items[#items + 1] = row end
-        ns.List.Section(items, "USED IN", usedInRows(view.usedIn))
+        ns.List.Section(items, "Used in", usedInRows(view.usedIn))
         items[#items + 1] = costRows(view)[1]
         f:Fill(id, items)
     end,

@@ -679,11 +679,11 @@ def test_the_pin_button_pins_for_this_character_only():
     click(f.pinButton)
     click(f.plus)
     assert (fc.ns.State.Get().pinned, fc.ns.State.Get().pinnedCrafts) == (2387, 2)
-    assert f.pinButton.GetText(f.pinButton) == "Unpin"
+    assert f.pinButton.label.text == "Unpin"
     play(fc, "Moonfall")
     fc.ns.State.Refresh()
     ui.Refresh()
-    assert f.pinButton.GetText(f.pinButton) == "Pin"
+    assert f.pinButton.label.text == "Pin"
     click(f.pinButton)
     click(f.pinButton)
     play(fc)

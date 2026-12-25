@@ -250,7 +250,7 @@ def test_a_dungeon_page_lists_every_step_and_shows_the_map(dg):
     UI.Open("dungeon", "deadmines")
     f = UI.PageFrame("dungeon")
     shown = texts(dg, f)
-    for t in ("1. Rhahk'Zor", "3. Sneed's Shredder", "2. Miner Johnson (rare)", "BOSSES, IN ORDER"):
+    for t in ("1. Rhahk'Zor", "3. Sneed's Shredder", "2. Miner Johnson (rare)", "Bosses, in order"):
         assert t in shown, (t, shown)
     # a long tip is wrapped over rows (tests/test_wrap_and_resize.py), so the last steps are
     # further down the list, which scrolls; the list holds all of it
@@ -624,8 +624,8 @@ def test_with_the_panel_off_the_run_is_still_followed(dg):
     assert dg.ns.Dungeon.Current() == "deadmines" and dg.ns.Dungeon.View().done == 1
     dg.ns.UI.Toggle()
     dg.ns.UI.Open("home")
-    shown = texts(dg, dg.ns.UI.PageFrame("home").localGuide)
-    assert shown[0] == "Deadmines" and "Full guide" in shown and "I'm lost" in shown
+    shown = texts(dg, dg.ns.UI.PageFrame("home").dungeonCard)
+    assert "Deadmines" in shown and "Full guide" in shown and "I'm lost" in shown
 
 
 def test_with_the_panel_off_the_page_and_the_lost_command_say_so(dg):

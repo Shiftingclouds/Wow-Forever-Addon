@@ -39,9 +39,9 @@ One frame with one painted icon, one item icon and one card edge, checked in the
 ### 2. Pictures and fonts
 
 - [x] `tools/fc_tools/night.py` writes `ForeverCompendium/Art/Night/`: two star-field skies (from `design/mockups/suggested/art/make-sky.mjs`), the rainbow strip, corner pieces, the glows, filled and hollow stars.
-- [ ] The title "Forever Compendium" as one picture with star-filled letters.
+- [x] The title "Forever Compendium" as one picture with star-filled letters.
   - Use the subfolder. `art.py` deletes any `.tga` directly in `Art/` that it did not make.
-- [ ] Re-export `valley` at 1024 by 512: at 192 high, the present 512 by 256 has little to spare on larger window sizes. The painted icons are 64 wide, enough for the 56 shown.
+- [ ] Re-export `valley` at 1024 by 512: at 192 high, the present 512 by 256 has little to spare on larger window sizes. The painted icons are 64 wide, enough for the 56 shown. Not done: kept at its present size, which looks sharp in the drawings; decide after seeing it in the game.
 - [x] Add Almendra Bold, Philosopher Regular and Philosopher Bold, with both licence texts, to `ForeverCompendium/Fonts/`.
 - [ ] New files need a full game restart, not `/reload`.
 
@@ -74,46 +74,46 @@ Sizes: window 960 by 680, title bar 50, menu 188, bottom strip 46, card corners 
 - [x] `Widgets.GlowIcon(parent, size, beat)`: full colour at rest, rolling rainbow and glow while its row, card or button is pointed at. Beat: 1.1 s in the menu, 1.5 s elsewhere.
 - [x] `Widgets.Trim(frame, thickness, always)`: the running edge. 2 px on the top card, always running; 2.25 px on a pointed-at tile (the owner asked for it a little thinner than the first 3 px, 2026-12-21); 2 px on cards and menu bars. `trim:Rest(on)`: 1 px and still, for a switch that is on; it runs when pointed at.
 - [x] `Widgets.Sky(frame, "lit" | "dim", x, y)`: a card with its part of the star field.
-- [x] `Widgets.MainButton`: the violet button. `RedButton` stays for pages not yet moved to this look.
+- [x] `Widgets.MainButton`: the violet button. It has a small size for a row of ordinary buttons. `RedButton` is gone (2026-12-24).
 - [x] `Widgets.NeedTag` and `Widgets.Star`: hollow stars (at most three) and "Need N more".
-- [ ] `Widgets.Tile`: picture, name (two lines at most), kind.
+- [x] `Widgets.Tile`: picture, name (two lines at most), kind.
 - [x] One shared clock (`Widgets.Clock`) drives every effect and stops when nothing visible is moving.
 
 ### 5. The window (`UI/Window.lua`, `UI/Strip.lua`)
 
-- [ ] Default and smallest size become 960 by 680 (from 880 by 580). Check that 110% and 125% still fit the owner's screen; if not, limit the size to the screen.
-- [ ] Title picture, round search box and round Close button. The thin rainbow under the title runs only while the title bar is pointed at.
-- [ ] Menu entries become star-field bars with 32 px icons. The selected bar is brighter, has a rainbow edge and a small star.
-- [ ] "Explore" and "Library" in title lettering, coloured letter by letter with colour codes, one slow pass every 5 s.
-- [ ] Bottom strip: a picture, name and number for the place, level and each profession, each in its own colour.
-- [ ] Move the data source line (`Recipes.Footer`) from under the menu to the foot of Settings.
+- [x] Default and smallest size become 960 by 680 (from 880 by 580). Check that 110% and 125% still fit the owner's screen; if not, limit the size to the screen.
+- [x] Title picture, round search box and round Close button. The thin rainbow under the title runs only while the title bar is pointed at.
+- [x] Menu entries become star-field bars with 32 px icons. The selected bar is brighter, has a rainbow edge and a small star.
+- [x] "Explore" and "Library" in title lettering, coloured letter by letter with colour codes, one slow pass every 5 s.
+- [x] Bottom strip: a picture, name and number for the place, level and each profession, each in its own colour.
+- [x] Move the data source line (`Recipes.Footer`) from under the menu to the foot of Settings.
 
 ### 6. The page (`UI/Pages/Home.lua`)
 
-- [ ] **Top card, in a zone:** zone name, how many materials are here with up to three links, "Nearby farms" and "Zone guide". The painting stands 37 px above the card and stays inside the window. Pointed at, its edge fades through the colours in 2.4 s; it never flashes.
-- [ ] **Top card, recipe pinned:** item, name, "Pinned: making 4", a star per material. Below it the next thing to get: its picture, name in title lettering, the need tag, then seller, zone and price, each with a small picture. The main button keeps its present labels (Show on map, How to make, Find farms, View recipe, View item).
-- [ ] **Profession cards:** 56 px picture, name, skill, what to make next, progress bar. Take the next step from `ProfessionView.Steps`, which the profession helper also uses, so the two agree.
-- [ ] **Favourites and Recent:** tiles, three across and two down at the smallest size, more when the window is larger. "View all" opens the rest.
-- [ ] Hint line "Choose a recipe and pin it...": only in a zone with nothing pinned.
+- [x] **Top card, in a zone:** zone name, how many materials are here with up to three links, "Nearby farms" and "Zone guide". The painting stands 37 px above the card and stays inside the window. Pointed at, its edge fades through the colours in 2.4 s; it never flashes.
+- [x] **Top card, recipe pinned:** item, name, "Pinned: making 4", a star per material. Below it the next thing to get: its picture, name in title lettering, the need tag, then seller, zone and price, each with a small picture. The main button keeps its present labels (Show on map, How to make, Find farms, View recipe, View item).
+- [x] **Profession cards:** 56 px picture, name, skill, what to make next, progress bar. Take the next step from `ProfessionView.Steps`, which the profession helper also uses, so the two agree.
+- [x] **Favourites and Recent:** tiles, three across and two down at the smallest size, more when the window is larger. "View all" opens the rest.
+- [x] Hint line "Choose a recipe and pin it...": only in a zone with nothing pinned.
 
 ### 7. The map on top, in a dungeon (`Home.lua`, `UI/DungeonMap.lua`)
 
-- [ ] Use the existing `DungeonMap`. Add **cropping**: find the box around the floor's pictures, route and stops, add a margin, and scale that to the card. The route, the stops and the game's position layer must all use the same crop.
-- [ ] Use the top-down floor pictures here when the data pack has them. `DungeonMap` prefers the game's drawn map today, and that is not what the owner chose.
-- [ ] Heading: dungeon and floor, then the next instruction in one line. Buttons: "Full guide" (main; today's "Dungeon map") and "I'm lost".
-- [ ] The next boss is gold with "Next:" before its name; others are violet with their number.
-- [ ] Professions fold to 48 px bars, Favourites and Recent to rows of small pictures that show their name when pointed at. The button on the card's lower edge reads "Show the sections below" or "Bigger map". Remember the choice; start with the big map.
-- [ ] The player's dot is drawn only by the game. Where it cannot be, keep the present sentence and never guess.
+- [x] Use the existing `DungeonMap`. Add **cropping**: find the box around the floor's pictures, route and stops, add a margin, and scale that to the card. The route, the stops and the game's position layer must all use the same crop.
+- [x] Use the top-down floor pictures here when the data pack has them. `DungeonMap` prefers the game's drawn map today, and that is not what the owner chose.
+- [x] Heading: dungeon and floor, then the next instruction in one line. Buttons: "Full guide" (main; today's "Dungeon map") and "I'm lost".
+- [x] The next boss is gold with "Next:" before its name; others are violet with their number.
+- [x] Professions fold to 48 px bars, Favourites and Recent to rows of small pictures that show their name when pointed at. The button on the card's lower edge reads "Show the sections below" or "Bigger map". Remember the choice; start with the big map.
+- [x] The player's dot is drawn only by the game. Where it cannot be, keep the present sentence and never guess.
 
 ### 8. Settings
 
 - [x] Add "Moving colours: on / off". Off stops every effect in this plan and leaves still colours.
-- [ ] Add the data source line.
+- [x] Add the data source line.
 
 ### 9. Records
 
 - [x] `README.md`: the look, the new fonts and their licences (`tests/test_credits.py` checks this).
-- [ ] `CREATIVE_DIRECTION.md`: replace the solid black ground, the red button and the ice blue with the rules in `DESIGN_MEMORY.md`.
+- [x] `CREATIVE_DIRECTION.md`: replace the solid black ground, the red button and the ice blue with the rules in `DESIGN_MEMORY.md`.
 
 ## Decided by the builder, for the owner to overrule
 
@@ -134,7 +134,7 @@ Sizes: window 960 by 680, title bar 50, menu 188, bottom strip 46, card corners 
 
 ## Accessibility checklist
 
-- [ ] No text under 13. Lowest contrast in the mock-up is 4.7:1 (white on the violet button); keep it at 4.5 or more. On the lit sky's brightest cloud only the colours listed above `Widgets.Sky` in `UI/Night.lua` reach that; `accent`, `starLack`, `bad`, `orange` and `green` do not, so words in those colours stay off the lit sky.
+- [x] No text under 13. Lowest contrast in the mock-up is 4.7:1 (white on the violet button); keep it at 4.5 or more. On the lit sky's brightest cloud only the colours listed above `Widgets.Sky` in `UI/Night.lua` reach that; `accent`, `starLack`, `bad`, `orange` and `green` do not, so words in those colours stay off the lit sky.
 - [ ] Missing and ready always carry words or numbers and a different star shape, not colour alone.
 - [ ] Nothing flashes: colours move smoothly, and the large painting only fades.
 - [ ] Every effect stops with "Moving colours: off".
@@ -142,8 +142,8 @@ Sizes: window 960 by 680, title bar 50, menu 188, bottom strip 46, card corners 
 
 ## Testing checklist
 
-- [ ] Existing tests that will need new expectations: `test_wrap_and_resize`, `test_pinned_crafting`, `test_field_guide`, `test_painted_art`, `test_dungeon_ui`, `test_look`, `test_themes`, `test_theme`, `test_ui_smoke`, `test_credits`.
-- [ ] New tests: the four situations; nothing outside its card at 960 by 680 and at a large size; cropping puts the route, stops and pictures in the same place; the fold button and its memory; effects stop when hidden or switched off.
+- [x] Existing tests that will need new expectations: `test_wrap_and_resize`, `test_pinned_crafting`, `test_field_guide`, `test_painted_art`, `test_dungeon_ui`, `test_look`, `test_themes`, `test_theme`, `test_ui_smoke`, `test_credits`.
+- [x] New tests: the four situations; nothing outside its card at 960 by 680 and at a large size; cropping puts the route, stops and pictures in the same place; the fold button and its memory; effects stop when hidden or switched off.
 - [x] `tests/lua/uistub.lua` has `SetGradient`, `CreateColor` and `UIStub.Tick`, which lets time pass.
 - [ ] In the game: both effects, the frame rate with the window open, the fonts, the painting above its card, the position dot on a cropped map, window sizes 90% to 125%.
 

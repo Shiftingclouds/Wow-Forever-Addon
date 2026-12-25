@@ -5,19 +5,21 @@ local ADDON, ns = ...
 -- grid is one row of small pictures that say their name when they are pointed at.
 local Widgets = ns.Widgets
 
-local ACROSS, DOWN = 3, 2                  -- never fewer
+local ACROSS = 3                           -- never fewer
 local WIDE, HIGH = 118, 92                 -- a tile is about this large before there are more of them
 local NAME_ROW, KIND_ROW = 16, 15
 
 -- What stands for a page: an item for an item or for what a recipe makes, else one
 -- of our painted pictures.
-local function dress(icon, page, id)
+local PAINTED = { recipe = "recipe", item = "item", zone = "zone", npc = "npc", dungeon = "dungeons",
+    crafting = "crafting", farms = "farms" }
+function Widgets.DressIcon(icon, page, id)
     local made = page == "recipe" and ns.Recipes.Get(id)
     local item = page == "item" and id or made and made.makes
     if item then
         icon:SetItem(item)
     else
-        icon:SetPainted(page == "profession" and Widgets.ProfessionArt(id) or page == "dungeon" and "dungeons" or page)
+        icon:SetPainted(page == "profession" and Widgets.ProfessionArt(id) or PAINTED[page] or "book")
     end
     return item ~= nil and item ~= false
 end
@@ -75,7 +77,7 @@ function Widgets.Tile(parent)
     function t:SetEntry(entry)
         self.entry, self.page, self.id = entry, entry.page, entry.id
         self.itemID = entry.page == "item" and entry.id or nil
-        self.framed = dress(self.icon, entry.page, entry.id)
+        self.framed = Widgets.DressIcon(self.icon, entry.page, entry.id)
         self.kind_:SetText(entry.note or "")
     end
 
@@ -135,7 +137,7 @@ local function layout(grid)
         across = math.max(1, math.floor((w + gap) / (wide + gap)))
     else
         across = math.max(ACROSS, math.floor((w + gap) / (WIDE + gap)))
-        down = math.max(DOWN, math.floor((h + gap) / (HIGH + gap)))
+        down = math.max(1, math.floor((h + gap) / (HIGH + gap)))
         wide, high = (w - (across - 1) * gap) / across, (h - (down - 1) * gap) / down
     end
     local count = math.min(#grid.items, across * down)

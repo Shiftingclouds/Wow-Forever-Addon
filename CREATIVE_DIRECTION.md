@@ -20,7 +20,7 @@ Keep three kinds of evidence distinct. The map shows possible locations. Player 
 
 ## The visual language
 
-Keep the solid black ground, quiet metal edge and condensed type. Borrow the lighter inset panels from the softer design study. The recipe name is the largest text on the card. Use the game's item icon to help the eye find it again. Reserve ice blue for navigation and progress, coral for shortages and green for readiness. Every colour has a number or a sentence alongside it. Use a single raised button for the immediate action: the game's red one in the window, one in the theme's colour on the profession helper.
+A night sky: star fields behind the cards, storybook letters for names and headings, calm round ones for the rest. Rainbow edges run around the one thing that matters now and around what is pointed at; everything else stays still. The rules are in `DESIGN_MEMORY.md`. The recipe name is the largest text on the card. Use the game's item icon to help the eye find it again. Pale violet is for links and progress, rose for shortages, gold stars and green for readiness. Every colour has a number or a sentence alongside it. Use a single raised button for the immediate action: violet, or the theme's own colour.
 
 ![Three states of one pinned recipe](design/mockups/PinnedCrafting.png)
 

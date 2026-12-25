@@ -6,7 +6,7 @@ local ADDON, ns = ...
 local ProfessionView = {}
 ns.ProfessionView = ProfessionView
 
-local ARROW = " \226\134\146 "      -- " → "
+local ARROW = " to "
 local TIMES = " \195\151 "          -- " × "
 local GAP = "   "
 local DOT = " \194\183 "            -- " · "

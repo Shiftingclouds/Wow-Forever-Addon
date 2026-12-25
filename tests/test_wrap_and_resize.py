@@ -183,7 +183,7 @@ def test_the_source_of_a_material_goes_on_in_its_own_column(win, lst):
              {"text": ", Arathi Highlands"}]
     lst.SetSize(lst, 720, 156)
     short = links(win, *parts, kind="material", item=2589, haveText="0/2 (+14 bank/alts)", enough=False, wrap=None)
-    lst.SetItems(lst, win.lua.table(win.lua.table(kind="heading", text="YOU NEED"), short,
+    lst.SetItems(lst, win.lua.table(win.lua.table(kind="heading", text="You need"), short,
                                     links(win, "Sold by Vendor One", kind="material", item=2320, haveText="3/1",
                                           enough=True, map=1429, x=.2, y=.2)))
     _, first, second, other = shown_rows(lst)

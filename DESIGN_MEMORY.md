@@ -2,10 +2,10 @@
 
 Two looks, both chosen by the owner:
 
-- **Night Sky** (2026-12-21) is the direction from now on. It is designed for the Suggested page and the window around it. Its colours are the default theme on every page, and its shared pieces are in `UI/Night.lua`. The profession helper, the hover card and the address box are built from them; no page has its layout yet. Reference page: `design/mockups/suggested/index.html`. Build plan: `DESIGN_PLAN.md`.
-- **Black Glass** (2026-11-29) still rules the layout and lettering of every page not yet moved, and is a theme of its own. Reference page: `design/mockups/chosen-look.html`. Build plan: `docs/superpowers/plans/2026-11-29-black-glass-look.md`.
+- **Night Sky** (2026-12-21) is the look of the whole addon since 2026-12-24: the window, every page and the pop-ups. Its shared pieces are in `UI/Night.lua`. Reference page: `design/mockups/suggested/index.html`. Build plan: `DESIGN_PLAN.md`.
+- **Black Glass** (2026-11-29) is a theme of its own, and its rules for rows, count tags and links still hold. Reference page: `design/mockups/chosen-look.html`. Build plan: `docs/superpowers/plans/2026-11-29-black-glass-look.md`.
 
-Where they disagree, Night Sky wins on the pages it covers.
+Where they disagree, Night Sky wins.
 
 ## Night Sky
 
@@ -25,7 +25,7 @@ Where they disagree, Night Sky wins on the pages it covers.
 
 ### Lettering
 
-- **Titles and headings:** Almendra Bold, 20 to 36.
+- **Titles and headings:** Almendra Bold, 18 (section headings) to 36. Written as words, not in capitals.
 - **Everything else:** Philosopher, 13 to 16 (21 for the numbers in the bottom strip). Never smaller than 13.
 - **The addon's name** is filled with stars and has a pale edge.
 - **Menu headings** (Explore, Library) shimmer slowly.
@@ -51,7 +51,7 @@ Where they disagree, Night Sky wins on the pages it covers.
 
 # Black Glass
 
-The rules below describe the pages not yet moved to Night Sky.
+The rules below hold where Night Sky says nothing else.
 
 ## Brand Tone
 
@@ -71,13 +71,12 @@ The rules below describe the pages not yet moved to Night Sky.
 - **Structure:** each page is a short stack of rounded cards on flat black. One summary card on top, then one card per section.
 - **Corner radius:** window 11, card 8, tag and small button 10, plain button 5, icon 3.
 - **Shadows:** none. Depth comes from edges: a brushed-metal rim on each panel, a bright hairline under the title bar, and a brighter top edge on cards and plain buttons.
-- **Fixed sizes:** window 880 by 580; helper panel 340 wide, hover card 300, address box 440.
+- **Fixed sizes:** window 960 by 680; helper panel 340 wide, hover card 300, address box 440.
 
 ## Typography
 
-- **Headings:** Encode Sans Condensed, semibold. Page title 22.
-- **Body:** Encode Sans Semi Condensed, 13. Small text 12, never smaller.
-- **Section headings:** 12, capitals, dim colour.
+- **Fonts and sizes:** those of Night Sky, in every theme. Body 14, small text 13.
+- **Characters:** neither font has an arrow; write "62 to 72". A test checks every character the addon shows.
 - **Numbers:** counts and skill ranges in semibold so they line up and stand out.
 - **Fallback:** the game's own font where the bundled fonts do not cover the client's language.
 
@@ -95,7 +94,7 @@ The values below are the Black Glass theme, the base. Night Sky is the default. 
 
 ## Interaction Patterns
 
-- **Main action:** the game's red raised button with gold text, one per screen (Pin). The owner likes this button specifically. On the profession helper the main button (Craft) has the theme's colour instead: violet in Night Sky.
+- **Main action:** `Widgets.MainButton`, one per screen (Pin, Craft): violet in Night Sky, the theme's own colour elsewhere. It replaced the game's red button on 2026-12-24.
 - **Other buttons:** plain dark glass; small rounded ones for minor actions such as "Show on map" and "Favourite".
 - **Counts:** have/need is a rounded tag at the start of the row, green or red, always with its numbers.
 - **Missing things:** red edge and faint red fill on the row; a badge in words ("2 materials short") in the summary card.

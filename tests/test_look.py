@@ -97,7 +97,7 @@ def test_a_client_without_stretchable_images_falls_back_too(ui):
 
 def test_text_uses_the_bundled_font(ui):
     fs = run(ui, """return ns.Widgets.Text(UIParent, "hello")""")
-    assert fs.font[1] == ui.ns.Theme.font.body and fs.font[2] == 13
+    assert fs.font[1] == ui.ns.Theme.font.body and fs.font[2] == 14
 
 
 def test_a_font_that_does_not_load_falls_back_to_the_games_font(ui):
@@ -141,22 +141,6 @@ def test_a_menu_button_has_no_outline_and_a_soft_highlight_when_chosen(ui):
     assert colour(b.shape.fill.color) == rgba(ui, "clear") and colour(b.label.textColor) == rgba(ui, "textDim")
     b.MarkSelected(b, True)
     assert colour(b.shape.fill.color) == rgba(ui, "selected") and colour(b.label.textColor) == rgba(ui, "white")
-
-
-def test_the_main_action_is_the_games_red_button(ui):
-    b = run(ui, """
-        Clicked = 0
-        local b = ns.Widgets.RedButton(UIParent, "Pin", function() Clicked = Clicked + 1 end)
-        b:SetLabel("Unpin")
-        return b""")
-    assert b.template == "UIPanelButtonTemplate"
-    assert b.GetText(b) == "Unpin" and b.label.GetText(b.label) == "Unpin"
-    assert b.GetWidth(b) >= 5 * 7 + 2 * ui.ns.Theme.space.m, "wide enough for its text"
-    assert b.GetHeight(b) == ui.ns.Theme.layout.button
-    b.Click(b)
-    assert ui.lua.globals().Clicked == 1
-    ui.lua.globals().RedB = b
-    assert ui.lua.eval('UIStub.FindButton(UIParent, "Unpin") == RedB') is True
 
 
 # Tags ------------------------------------------------------------------------------
@@ -233,10 +217,10 @@ ENTRIES = """
     list:SetAllPoints(f)
     list:SetItems({
         { kind = "text", text = "before any heading" },
-        { kind = "heading", text = "YOU NEED" },
+        { kind = "heading", text = "You need" },
         { kind = "material", need = 2, item = 5498, haveText = "0/2", enough = false, parts = { { text = "Dropped" } } },
         { kind = "material", need = 6, item = 2841, haveText = "14/6", enough = true, parts = { { text = "Made" } } },
-        { kind = "heading", text = "HOW YOU LEARN IT" },
+        { kind = "heading", text = "How you learn it" },
         { kind = "text", text = "Trainer" },
     })
     return list"""
@@ -263,8 +247,8 @@ def test_cards_are_separated_by_a_gap_above_each_heading(ui):
     T = ui.ns.Theme
     top = rows[1].top.fill
     assert top.GetHeight(top) == T.rowHeight - T.layout.cardGap
-    assert rows[1].heading.GetText(rows[1].heading) == "YOU NEED"
-    assert colour(rows[1].heading.textColor) == rgba(ui, "textDim")
+    assert rows[1].heading.GetText(rows[1].heading) == "You need"
+    assert colour(rows[1].heading.textColor) == rgba(ui, "text")
 
 
 def test_a_material_row_leads_with_its_count_tag(ui):
@@ -304,8 +288,8 @@ def test_an_entity_page_header_is_a_card(ui):
         f:SetSize(600, 400)
         return f""")
     T = ui.ns.Theme
-    assert f.header.shape.fill.texture == T.texture.fill8
-    assert colour(f.header.shape.line.color) == rgba(ui, "edgeTop")
+    assert f.header.shape.fill.texture == T.texture.fill10
+    assert colour(f.header.shape.line.color) == rgba(ui, "listLine")
     first = f.lines[1]
     assert f.header.GetTop(f.header) - first.GetTop(first) == T.layout.cardPad, "text sits inside the card"
 
@@ -421,7 +405,7 @@ def test_the_recipe_summary_card_says_what_is_missing_in_words(win):
     UI = win.ns.UI
     UI.Open("recipe", 2387)
     f = UI.PageFrame("recipe")
-    assert f.header.shape.fill.texture == win.ns.Theme.texture.fill8
+    assert f.header.shape.fill.texture == win.ns.Theme.texture.fill10
     assert f.badge.IsShown(f.badge) and f.badge.label.GetText(f.badge.label) == "2 materials short"
     assert colour(f.badge.label.textColor) == rgba(win, "bad")
 
@@ -445,15 +429,15 @@ def test_one_missing_material_is_singular(win):
     assert f.badge.label.GetText(f.badge.label) == "1 material short"
 
 
-def test_pin_is_the_red_button_and_toggles(win):
+def test_pin_is_the_main_button_and_toggles(win):
     UI = win.ns.UI
     UI.Open("recipe", 2387)
     f = UI.PageFrame("recipe")
-    assert f.pinButton.template == "UIPanelButtonTemplate" and f.pinButton.GetText(f.pinButton) == "Pin"
+    assert f.pinButton.label.text == "Pin"
     f.pinButton.Click(f.pinButton)
-    assert win.ns.DB().pinnedRecipe == 2387 and f.pinButton.GetText(f.pinButton) == "Unpin"
+    assert win.ns.DB().pinnedRecipe == 2387 and f.pinButton.label.text == "Unpin"
     f.pinButton.Click(f.pinButton)
-    assert win.ns.DB().pinnedRecipe is None and f.pinButton.GetText(f.pinButton) == "Pin"
+    assert win.ns.DB().pinnedRecipe is None and f.pinButton.label.text == "Pin"
 
 
 def test_the_recipe_page_shows_the_skill_ruler_at_your_skill(win):
@@ -483,7 +467,7 @@ def test_recipe_sections_are_cards_with_tags(win):
     UI = win.ns.UI
     UI.Open("recipe", 2387)
     rows = [r for r in UI.PageFrame("recipe").list.rows.values() if r.IsShown(r)]
-    assert rows[0].segment == "top" and rows[0].heading.GetText(rows[0].heading) == "YOU NEED"
+    assert rows[0].segment == "top" and rows[0].heading.GetText(rows[0].heading) == "You need"
     mats = [r for r in rows if r.tag.IsShown(r.tag)]
     assert len(mats) == 2 and all(r.miss.IsShown(r.miss) for r in mats)
     assert [r.tag.label.GetText(r.tag.label) for r in mats] == ["0/1", "0/1"]
@@ -494,7 +478,7 @@ def test_the_profession_summary_card_has_a_progress_bar(win):
     UI, T = win.ns.UI, win.ns.Theme
     UI.Open("profession", 197)
     f = UI.PageFrame("profession")
-    assert f.header.shape.fill.texture == T.texture.fill8
+    assert f.header.shape.fill.texture == T.texture.fill10
     assert f.progress.IsShown(f.progress) is True
     assert colour(f.progress.fill.color) == rgba(win, "accent")
     width = f.progress.GetWidth(f.progress)
@@ -515,8 +499,8 @@ def test_the_shopping_list_is_its_own_card_after_the_steps(win):
     UI.Open("profession", 197)
     rows = [r for r in UI.PageFrame("profession").list.rows.values() if r.IsShown(r)]
     headings = [r.heading.GetText(r.heading) for r in rows if r.segment == "top"]
-    assert headings[:2] == ["NEXT STEPS", "SHOPPING LIST"]
-    start = next(i for i, r in enumerate(rows) if r.segment == "top" and r.heading.GetText(r.heading) == "SHOPPING LIST")
+    assert headings[:2] == ["Next steps", "Shopping list"]
+    start = next(i for i, r in enumerate(rows) if r.segment == "top" and r.heading.GetText(r.heading) == "Shopping list")
     shop = rows[start + 1]
     assert shop.tag.IsShown(shop.tag) and shop.tag.label.GetText(shop.tag.label).count("/") == 1
     assert shop.miss.IsShown(shop.miss) is True, "nothing in the bags: short"
@@ -631,22 +615,6 @@ def test_item_and_zone_headers_keep_their_content_inside_the_card(win):
     assert z.header.GetTop(z.header) - z.subLine.GetTop(z.subLine) == pad
     for fs in z.lines.values():
         assert z.header.GetTop(z.header) - fs.GetTop(fs) >= pad
-
-
-def test_without_the_games_button_template_the_main_action_is_a_plain_button(ui):
-    ui.lua.globals().UIStub.missingTemplates["UIPanelButtonTemplate"] = True
-    b = run(ui, """
-        Clicked = 0
-        local b = ns.Widgets.RedButton(UIParent, "Pin", function() Clicked = Clicked + 1 end)
-        b:SetLabel("Unpin")
-        return b""")
-    assert b.template is None and b.shape.fill.texture == ui.ns.Theme.texture.fill5
-    assert b.label.GetText(b.label) == "Unpin" and colour(b.label.textColor) == rgba(ui, "warn")
-    b.Click(b)
-    assert ui.lua.globals().Clicked == 1
-    b.SetEnabled(b, False)
-    b.Click(b)
-    assert ui.lua.globals().Clicked == 1
 
 
 def test_the_summary_card_and_the_cards_below_it_share_their_edges(win):

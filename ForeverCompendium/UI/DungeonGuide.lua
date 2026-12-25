@@ -121,13 +121,13 @@ local function build()
     frame.tip = small(W.Text(frame, ""), "warn")
     frame.hints = {}
     frame.map = UI.DungeonMap.Create(frame, L.helper - 2 * S.s)
-    frame.nextButton = W.RedButton(frame, "Done, next step", function() ns.Dungeon.Next(wall()) end)
+    frame.nextButton = W.MainButton(frame, "Done, next step", function() ns.Dungeon.Next(wall()) end, true)
     frame.backButton = W.Button(frame, "Back", function() ns.Dungeon.Back(wall()) end)
     frame.again = W.Button(frame, "Start over", function() Guide.StartOver() end)
     frame.lost = W.Chip(frame, "I'm lost", function() Guide.Lost() end)
     frame.previous = W.Button(frame, "<", function() choose(frame.recovery.previous) end)
     frame.following = W.Button(frame, ">", function() choose(frame.recovery.following) end)
-    frame.here = W.RedButton(frame, "I'm here", function()
+    frame.here = W.MainButton(frame, "I'm here", function()
         local r = frame.recovery
         if r.trail and #r.trail > 1 then
             frame.legIndex = frame.legIndex % #r.trail + 1
@@ -140,7 +140,7 @@ local function build()
             frame.legIndex = 1
             ns.Dungeon.Locate(recovering, r.selected)
         end
-    end)
+    end, true)
     frame.resume = W.Button(frame, "Resume", closeRecovery)
     frame.reference = small(W.Text(frame, ""), "accent")
     frame.goal = small(W.Text(frame, ""), "text")
@@ -251,6 +251,18 @@ local function direction(view)
     if view.go then return "Go: " .. view.go end
     return "Follow the route on the map to marker " .. view.target .. "."
 end
+
+-- The same in one line for the page Suggested, whatever the state of the run.
+function Guide.Direction(view)
+    if view.step then return direction(view) end
+    return view.complete and COMPLETE or "No boss route recorded"
+end
+
+-- A boss picked on a map is the next step.
+function Guide.Pick(index)
+    ns.Dungeon.Choose(index, wall())
+end
+Guide.PICK = PICK
 
 local function draw(view)
     local S, L = ns.Theme.space, ns.Theme.layout

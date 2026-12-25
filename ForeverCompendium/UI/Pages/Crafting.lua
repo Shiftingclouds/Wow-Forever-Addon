@@ -29,7 +29,8 @@ local GATHER = "This skill rises by %s. No recipe you know gives a skill point r
 local GATHER_BY = { [182] = "gathering herbs", [186] = "mining", [356] = "fishing", [393] = "skinning" }
 local FULL = "This skill is full at %d. The profession page says how to learn the next rank."
 local TOP, AT_TOP = 300, "This skill is at its highest: nothing here gives a point any more."
-local COLS = { numbers = 102, de = 74, sell = 108, times = 97, profession = 88 }
+local SMALL_WORDS = { font = "body", size = "small", color = "text", link = "link" }
+local COLS = { numbers = 114, de = 78, sell = 109, times = 103, profession = 89 }
 
 -- The list ------------------------------------------------------------------------------
 
@@ -54,7 +55,7 @@ local function buildRow(list)
     row.de = cell(row, COLS.de, row.numbers, true)
     row.sell = cell(row, COLS.sell, row.de)
     row.times = cell(row, COLS.times, row.sell)
-    row.profession = W.LinkText(row, nil)
+    row.profession = W.LinkText(row, nil, SMALL_WORDS)
     row.profession:SetPoint("RIGHT", row.times, "LEFT", -S.s, 0)
     row.profession:SetWidth(COLS.profession)
     row.name = W.LinkText(row, nil)

@@ -82,16 +82,16 @@ ns.Theme = {
         tint = 2.4, shimmer = 5 },
     font = {
         -- bundled (SIL Open Font Licence); "fallback" is the game's own font, used when one does not load
-        body = "Interface\\AddOns\\ForeverCompendium\\Fonts\\EncodeSansSemiCondensed-Regular.ttf",
-        strong = "Interface\\AddOns\\ForeverCompendium\\Fonts\\EncodeSansSemiCondensed-SemiBold.ttf",
-        heading = "Interface\\AddOns\\ForeverCompendium\\Fonts\\EncodeSansCondensed-SemiBold.ttf",
+        body = "Interface\\AddOns\\ForeverCompendium\\Fonts\\Philosopher-Regular.ttf",
+        strong = "Interface\\AddOns\\ForeverCompendium\\Fonts\\Philosopher-Bold.ttf",
+        heading = "Interface\\AddOns\\ForeverCompendium\\Fonts\\Almendra-Bold.ttf",
         -- Night Sky: titles, plain text, and strong text (SIL Open Font Licence too)
         story = "Interface\\AddOns\\ForeverCompendium\\Fonts\\Almendra-Bold.ttf",
         calm = "Interface\\AddOns\\ForeverCompendium\\Fonts\\Philosopher-Regular.ttf",
         calmStrong = "Interface\\AddOns\\ForeverCompendium\\Fonts\\Philosopher-Bold.ttf",
         fallback = "Fonts\\FRIZQT__.TTF",
     },
-    size = { small = 12, body = 13, heading = 15, title = 22,
+    size = { small = 13, body = 14, heading = 18, title = 22,
         popSmall = 14, popBody = 15, popPair = 16, popButton = 17, popHead = 22, popItem = 21, popName = 23,
         popBox = 24, popTitle = 26,
         navHead = 20, stripName = 19, pageTitle = 29, heroTitle = 36, pinTitle = 28, mapTitle = 31, brand = 33 },
@@ -112,7 +112,7 @@ ns.Theme = {
         -- pictures on the cards; and the same sections folded to make room for a dungeon map
         scene = 192, sceneUp = 37, sceneGlow = 24, profIcon = 56, stepIcon = 50, tileIcon = 46, tileItem = 40,
         mini = 20, tileGap = 5, foldRow = 48, foldTile = 37, foldIcon = 27,
-        mainButton = 38, needTag = 25, needTagSmall = 24, star = 16, iconGlow = 1.4, cornerArt = 16, trimBand = 4,
+        mainButton = 38, mainSmall = 26, needTag = 25, needTagSmall = 24, star = 16, iconGlow = 1.4, cornerArt = 16, trimBand = 4,
         -- the profession pop-ups: pictures, the round close button, a switch, the address field
         popIcon = 48, nowIcon = 50, matIcon = 36, nextIcon = 30, cardIcon = 40, popClose = 26, popMode = 32,
         popField = 34, mainRow = 20,

@@ -8,7 +8,7 @@ from functools import lru_cache
 from pathlib import Path
 
 FONTS = Path(__file__).resolve().parent.parent / "ForeverCompendium" / "Fonts"
-PLAIN = "EncodeSansSemiCondensed-Regular.ttf"
+PLAIN = "Philosopher-Regular.ttf"
 
 
 @lru_cache(maxsize=None)
@@ -21,9 +21,9 @@ def _tables(font):
 
 
 @lru_cache(maxsize=None)
-def _letter(font, code):
-    """How far a letter moves the pen, in the font's own units."""
-    u16, table, count, _ = _tables(font)
+def _glyph(font, code):
+    """The number of a letter's picture in the font; 0: the font has none, an empty box is drawn."""
+    u16, table, _, _ = _tables(font)
     glyph, cmap = 0, table["cmap"]
     for i in range(u16(cmap + 2)):
         sub = cmap + (u16(cmap + 8 + 8 * i) << 16 | u16(cmap + 10 + 8 * i))
@@ -37,7 +37,18 @@ def _letter(font, code):
                 offset = u16(at)
                 glyph = (delta + (u16(at + offset + 2 * (code - start)) if offset else code)) & 0xFFFF
                 break
-    return u16(table["hmtx"] + 4 * min(glyph, count - 1))
+    return glyph
+
+
+def has_letter(font, ch):
+    return _glyph(font, ord(ch)) != 0
+
+
+@lru_cache(maxsize=None)
+def _letter(font, code):
+    """How far a letter moves the pen, in the font's own units."""
+    u16, table, count, _ = _tables(font)
+    return u16(table["hmtx"] + 4 * min(_glyph(font, code), count - 1))
 
 
 @lru_cache(maxsize=None)

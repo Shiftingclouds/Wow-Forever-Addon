@@ -45,7 +45,7 @@ local advances = ...
 local known = {}
 local function width(font, text)
     local file = font[1]:match("([^\\]+)$")
-    local letters = advances[file] or advances["EncodeSansSemiCondensed-Regular.ttf"]   -- a button of the game's own
+    local letters = advances[file] or advances["Philosopher-Regular.ttf"]   -- a button of the game's own
     known[file] = known[file] or {}
     local sum = known[file][text]
     if not sum then

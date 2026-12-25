@@ -122,6 +122,8 @@ def test_dungeon_book_follows_instance_changes(fc):
     g = fc.lua.globals()
     g.UIStub.instance = 36
     g.WowStub.Fire("PLAYER_ENTERING_WORLD")
+    fc.ns.UI.EnsureData()
+    fc.ns.Data.dungeons.deadmines.floors = fc.lua.table()      # one without a map has the painting
     fc.ns.UI.Toggle()
     p = fc.ns.UI.PageFrame("home").localGuide.picture
     assert p.texture.endswith(r"Painted\gate.tga")

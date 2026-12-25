@@ -108,7 +108,7 @@ def test_dungeon_opens_its_map_from_home(fc):
     g.UIStub.instance = 36
     g.WowStub.Fire("PLAYER_ENTERING_WORLD")
     fc.ns.UI.Toggle()
-    p = fc.ns.UI.PageFrame("home").localGuide
+    p = fc.ns.UI.PageFrame("home").dungeonCard
     assert p.title.text == "Deadmines" and p.more.label.text == "I'm lost"
     click(p.main)
     assert fc.ns.UI.Current() == ("dungeon", "deadmines")

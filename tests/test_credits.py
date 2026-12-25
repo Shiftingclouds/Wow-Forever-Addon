@@ -22,12 +22,9 @@ def test_addon_folder_ships_its_own_gpl_licence():
     assert norm(shipped) == norm(ROOT / "LICENSE")
 
 
-def test_bundled_fonts_are_credited_with_their_licence():
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert "Encode Sans" in readme and "SIL Open Font Licence" in readme
-    assert "ForeverCompendium/Fonts/OFL.txt" in readme
-    licence = (ROOT / "ForeverCompendium" / "Fonts" / "OFL.txt").read_text(encoding="utf-8")
-    assert "SIL Open Font License" in licence and "Encode" in licence
+def test_no_font_is_shipped_that_is_not_used():
+    theme = (ROOT / "ForeverCompendium" / "UI" / "Theme.lua").read_text(encoding="utf-8")
+    assert all(f.name in theme for f in (ROOT / "ForeverCompendium" / "Fonts").glob("*.ttf"))
 
 
 def test_the_night_sky_fonts_are_credited_with_their_licences():

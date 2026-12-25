@@ -14,7 +14,7 @@ Lines marked Optional only apply if the situation ever comes up while you play; 
 
 ## Opening and closing the window
 
-- [ ] Type `/fc` and press Enter. The window opens in the middle of the screen the first time: black, with a thin metal rim and round corners. The menu on the left has `Suggested`, `Crafting`, `Professions`, `Dungeons` and `Farms & gold` under `EXPLORE`, `Favourites` and `Recent` under `LIBRARY`, and `Settings` last. A search box is at the top right, beside `Close`. Small lines under the menu say which game build the data was made for. No error box, and nothing in chat. (If chat answers `/fc` with `Forever Compendium 0.1.0`, the window itself failed to load.)
+- [ ] Type `/fc` and press Enter. The window opens in the middle of the screen the first time: near-black, with round corners, the title filled with stars and a thin rainbow line under it. The menu on the left has `Suggested`, `Crafting`, `Professions`, `Dungeons` and `Farms & gold` under `Explore`, `Favourites` and `Recent` under `Library`, and `Settings` last. A search box is at the top right, beside `Close`. The foot of `Settings` says which game build the data was made for. No error box, and nothing in chat. (If chat answers `/fc` with `Forever Compendium 0.1.0`, the window itself failed to load.)
 - [ ] Type `/fc` again. The window closes.
 - [ ] Drag the window by its title bar to a new spot, type `/reload`, then `/fc`. The window opens where you left it.
 - [ ] With the window open, press Escape. The window closes. If the cursor is in the search box, the first Escape only leaves the box and the second closes the window.
@@ -57,7 +57,7 @@ Use a character with a crafting profession.
 ## Profession pages
 
 - [ ] Click `Professions`. Your professions are listed with your skill and the maximum, for example `75 / 150`. Click one of your crafting professions. The skill and maximum match the game.
-- [ ] The first step under `NEXT STEPS` names a recipe that is orange or yellow in the game's own profession window. You may still have to get its materials, or learn it first (the step then says so). When your skill is at its maximum, the first step is the trainer or the book for the next rank.
+- [ ] The first step under `Next steps` names a recipe that is orange or yellow in the game's own profession window. You may still have to get its materials, or learn it first (the step then says so). When your skill is at its maximum, the first step is the trainer or the book for the next rank.
 - [ ] On a profession page and on the panel beside the profession window, every recipe it tells you to make is one you know, or it says to learn it first and where (`Learn it first: Trainer, skill <n> · costs ... · nearest: <trainer>, <zone>`). It never tells you to make a recipe that only drops or is sold by a vendor unless you already know it. The panel shows no `Craft` button for a recipe you have not learned.
 - [ ] `Full path 1-300` shows every step until skill 300, or ends at a line saying `Your trainer has nothing more here.` or `Your trainer has only green recipes here.`, with the next recipe to get, how to learn it, and the green recipe you can still make. The button then says `Next steps only` and takes you back. `Trainers` lists a trainer you recognise.
 - [ ] On a character with Mining or Herbalism, the page lists what you can gather (`Copper Vein`, `Peacebloom`) with the zones it is found in. A herb whose node and item share a name (for example `Peacebloom`) opens the item page when clicked. The Skinning page has no list; it says which beasts you can skin: a new skinner (skill 1) is told `Skin beasts up to level 10`.
@@ -167,30 +167,33 @@ Use a classic dungeon such as Deadmines or Ragefire Chasm.
 
 ## The look
 
-With the theme `Black Glass`, the window's cards, colours and letters should match `design\mockups\chosen-look.html` (open it in a browser to compare). The menu and the pages have changed since that picture was made.
+With the theme `Night Sky`, `Suggested` should look like `design\mockups\suggested\index.html` (open it in a browser to compare).
 
 - [ ] The window, the panel beside the profession window, and the hover card are black and the game does not show through. In the window no part of the black is lighter than the rest. In Night Sky the cards on the panel have a star field.
 - [ ] The window has a thin metal rim and the other two a thin line in the theme's colour, all with rounded corners. The corners are smooth, not jagged, blurry, or stretched.
-- [ ] Pages are made of rounded cards with thin pale outlines. On a recipe page, `YOU NEED` and `HOW YOU LEARN IT` are separate cards with a small gap between them (some recipes have `HOW YOU MAKE IT` too), and each card's sides line up from its heading to its last row.
+- [ ] Pages are made of rounded cards with thin pale outlines. On a recipe page, `You need` and `How you learn it` are separate cards with a small gap between them (some recipes have `How you make it` too), and each card's sides line up from its heading to its last row.
 - [ ] Each material starts with a rounded tag such as `0/2` or `14/6`: red when you are short, green when you have enough. A material you are short of also has a thin red edge on the left of its row.
 - [ ] The recipe page's top card has a tag in words (`2 materials short`, or `You have every material`) and a coloured skill bar with a white mark at your skill.
-- [ ] `Pin` on a recipe page is the game's own red button with gold text. The panel has one main button: violet in Night Sky, in the theme's own colour otherwise. Every other button is dark with a pale outline, and gets brighter under the mouse.
-- [ ] The menu on the left has no boxes around its entries; the page you are on has a soft highlight and a short upright mark in the theme's colour (blue in Black Glass).
-- [ ] Text in the window is a narrow, plain font (not the game's usual serif lettering). The panel, the hover card and the address box have storybook letters for headings and calm rounded ones for the rest. All of it is easy to read at arm's length.
+- [ ] `Pin` on a recipe page and the main button of the panel are violet in Night Sky, in the theme's own colour otherwise. Every other button is dark with a pale outline, and gets brighter under the mouse.
+- [ ] In Night Sky the menu on the left has star-field bars; the page you are on has a rainbow edge and a small star.
+- [ ] Names and headings have storybook letters, the rest calm rounded ones, on every page and pop-up. All of it is easy to read at arm's length, and no letter shows as an empty box.
+- [ ] `Suggested` has a painting that rises above its card, profession cards with what to make next, and picture tiles for Favourites and Recent. Pointing at a card makes its edge run through the rainbow.
+- [ ] Inside a dungeon, `Suggested` shows the map on top. `Show the sections below` and `Bigger map` switch between the two, and the choice is kept.
+- [ ] The game stays as smooth with the window open as with it closed.
 
 ## Themes, Settings and small conveniences (added 2026-11-29)
 
 After installing this version, close the game fully and start it again once (a new file was added).
 
 - [ ] `Settings` is the last entry in the menu on the left. `/fc settings` opens it too.
-- [ ] Under `THEME`, click each of `Night Sky`, `Black Glass`, `Warcraft Dark`, `Slate`, `Arcane`, `High Contrast`. The whole window changes colour at once, with nothing left in the old colours: the menu, cards, buttons, tags, text. The button of the theme in use is outlined.
+- [ ] Under `Theme`, click each of `Night Sky`, `Black Glass`, `Warcraft Dark`, `Slate`, `Arcane`, `High Contrast`. The whole window changes colour at once, with nothing left in the old colours: the menu, cards, buttons, tags, text. The button of the theme in use is outlined.
 - [ ] Choose `Warcraft Dark`, then open the other pages, the panel beside the profession window, an item's hover card and (in a dungeon) the dungeon guide. They are all in the new theme. Tell the builder about anything that stayed violet or blue.
 - [ ] Every theme is easy to read. The red and green count tags on the pages and the orange, yellow, green and grey skill colours look the same in every theme.
 - [ ] The first login after this update shows Night Sky, whatever theme was on before. Choose `Black Glass`, log out and back in: Black Glass is still on.
-- [ ] `OPTIONS` has `Moving colours: on`. A click makes it `off`, and it is still `off` after logging out and in.
+- [ ] `Options` has `Moving colours: on`. A click makes it `off`, and it is still `off` after logging out and in.
 - [ ] Log out and back in. The theme you chose is still on.
-- [ ] Under `SIZE`, click `125%` and `90%`. The window grows and shrinks with its top left corner staying put, and the hover card, the address box and the panel beside the profession window follow. The panel stays beside the window at every size. `100%` puts it back.
-- [ ] Under `OPTIONS`, each button says `: on` or `: off` and changes with one click: painted artwork, moving colours, the profession helper, the dungeon guide, the minimap button, and copying Wowhead addresses. Nothing is printed in chat.
+- [ ] Under `Size`, click `125%` and `90%`. The window grows and shrinks with its top left corner staying put, and the hover card, the address box and the panel beside the profession window follow. The panel stays beside the window at every size. `100%` puts it back.
+- [ ] Under `Options`, each button says `: on` or `: off` and changes with one click: painted artwork, moving colours, the profession helper, the dungeon guide, the minimap button, and copying Wowhead addresses. Nothing is printed in chat.
 - [ ] `Reset window position and size` puts the window back in the middle of the screen at 100%. `Reset helper position` puts the panel back beside the profession window.
 - [ ] Open the chat box (press Enter), then hold Shift and click an item's name in the Compendium. The item's link appears in what you are typing. Without the chat box open, a short line under the menu tells you to open it first.
 - [ ] Search for `linen cloth`, click the result and press W: the character walks and the page stays.

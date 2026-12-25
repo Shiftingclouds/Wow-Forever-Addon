@@ -180,16 +180,16 @@ UI.RegisterPage("dungeon", {
             end
             local note = e and e.note or (not e and "The entrance is not recorded.")
             if note then
-                if #items == 0 then items[1] = { kind = "heading", text = "ENTRANCE" } end
+                if #items == 0 then items[1] = { kind = "heading", text = "Entrance" } end
                 items[#items + 1] = { kind = "text", text = note }
             end
         end
-        ns.List.Section(items, "BOSSES, IN ORDER", stepRows(view))
+        ns.List.Section(items, "Bosses, in order", stepRows(view))
         local hints = {}
         for _, tip in ipairs((ns.Dungeon.Tips(id))) do   -- lettered as on the map
             hints[#hints + 1] = { kind = "text", text = tip.letters .. ". " .. tip.text }
         end
-        ns.List.Section(items, "GOOD TO KNOW", hints)
+        ns.List.Section(items, "Good to know", hints)
         f:Fill(id, items)
     end,
 })

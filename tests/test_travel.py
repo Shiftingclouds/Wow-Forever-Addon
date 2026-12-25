@@ -429,7 +429,7 @@ def test_a_route_from_where_the_character_stands(t, state):
 def test_rows_for_a_page(t, state):
     s = state(zone_map=10, zone_xy=(0.12, 0.10), faction="A")
     rows = list(t.ns.Travel.Rows(t.lua.table_from({"map": 10, "x": 0.88, "y": 0.90, "name": "Bton Market"}), s).values())
-    assert rows[0].kind == "heading" and rows[0].text.startswith("HOW TO GET THERE (ABOUT ")
+    assert rows[0].kind == "heading" and rows[0].text.startswith("How to get there (ABOUT ")
     assert [r.parts[1].text for r in rows[1:4]] == [
         "1. Go to the flight master at Aville: west, about 200 yards.",
         "2. Fly from Aville to Bton.",
@@ -767,11 +767,11 @@ def test_a_zone_you_can_walk_to_gives_its_distance_once(played):
     ui, player = played.ns.UI, played.lua.globals().PLAYER
 
     def said():
-        return [x for x in played.lines() if " yards" in x or x.startswith("HOW TO GET THERE")]
+        return [x for x in played.lines() if " yards" in x or x.startswith("How to get there")]
     ui.Open("zone", 1453)
     assert said() == ["Stormwind City is north-west of you, about 1200 yards (2 minutes on foot)."]
     ui.Open("zone", 1422)                        # a flight away: the steps stay
-    assert any(x.startswith("HOW TO GET THERE") for x in said()) and any("Fly from" in x for x in played.lines())
+    assert any(x.startswith("How to get there") for x in said()) and any("Fly from" in x for x in played.lines())
 
 
 @needs_pack
@@ -781,7 +781,7 @@ def test_places_in_one_zone_can_be_told_apart(played):
     ui.Open("npc", 3)
     page = ui.PageFrame("npc")
     items = list(page.list["items"].values())
-    where = next(n for n, i in enumerate(items) if i.text == "WHERE")
+    where = next(n for n, i in enumerate(items) if i.text == "Where")
     rows = [("".join(p.text for p in i.parts.values()), i.map, round(i.x * 100), round(i.y * 100)) for i in items[where + 1:where + 4]]
     assert [r[0] for r in rows] == [f"Duskwood ({x}, {y})" for _, _, x, y in rows] and len(set(rows)) == 3
     assert items[where + 1].parts[1].page == "zone" and items[where + 1].parts[2].page is None

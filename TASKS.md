@@ -24,15 +24,16 @@ The list is `docs/checklists/project-1-acceptance.md`; nothing on it is ticked y
 - [ ] The pop-up beside the profession window, and its `Craft` button.
 - [ ] Dungeons: do the map pictures show, and does the dot for the player show?
 
-## 4. The Suggested page in the Night Sky look
+## 4. The whole app in the Night Sky look
 
-Chosen on 2026-12-21. The theme, the shared pieces and the pop-ups are built, the page is not. Steps: `DESIGN_PLAN.md`, 2 and 4 to 9.
+Built on 2026-12-24: the window, Suggested, the dungeon map card and every other page.
 
-- [ ] The window: larger, star-filled title, star-field menu bars, colourful bottom strip.
-- [ ] The page: top card with the painting, profession cards, picture tiles for Favourites and Recent.
-- [ ] In a dungeon: the map on top, the sections below fold up and open again.
-- [ ] The data source line moves to Settings; `CREATIVE_DIRECTION.md` gets the new rules.
-- [ ] Later: the other pages. They have the new colours but still the older layout.
+- [x] The window: larger, star-filled title, star-field menu bars, colourful bottom strip.
+- [x] Suggested: top card with the painting, profession cards, picture tiles for Favourites and Recent.
+- [x] In a dungeon: the map on top, the sections below fold up and open again.
+- [x] The other pages: the new letters, a sky behind each summary, icons that glow, the violet main button.
+- [x] The data source line is at the foot of Settings; the records have the new rules.
+- [ ] The owner looks at it in the game.
 
 ## 5. "Can I farm this at my level?"
 

@@ -650,7 +650,7 @@ def test_item_page_contents(wiki):
     UI = wiki.ns.UI
     UI.Open("item", 12)
     shown = texts(wiki)
-    for t in ("Bags 3 · Bank 4", "WHERE TO GET IT", "Gathered from Copper Vein in ",
+    for t in ("Bags 3 · Bank 4", "Where to get it", "Gathered from Copper Vein in ",
               "Elwynn Forest", "Duskwood", "Kobold Miner", " (45%)", "Rockjaw"):
         assert t in shown, (t, shown)
     assert UI.wowheadButton.IsShown(UI.wowheadButton) is True
@@ -658,7 +658,7 @@ def test_item_page_contents(wiki):
     assert UI.linkBox.edit.GetText(UI.linkBox.edit) == "https://www.wowhead.com/forever/item=12"
     UI.Open("item", 11)
     shown = texts(wiki)
-    assert "MADE BY" in shown and "Test Bolt" in shown and "Tailoring" in shown
+    assert "Made by" in shown and "Test Bolt" in shown and "Tailoring" in shown
 
 
 def test_source_rows_keep_their_place_on_the_map_button(wiki):
@@ -676,16 +676,16 @@ def test_npc_page_contents(wiki):
     UI.Open("npc", 7)
     shown = texts(wiki)
     assert "Level 52-54 · Elite" in shown
-    for t in ("WHERE", "Duskwood", "DROPS", "Test Felcloth", "13%"):
+    for t in ("Where", "Duskwood", "Drops", "Test Felcloth", "13%"):
         assert t in shown, (t, shown)
-    for t in ("SKINNING", "SELLS", "TEACHES"):
+    for t in ("Skinning", "Sells", "Teaches"):
         assert t not in shown
     UI.wowheadButton.Click(UI.wowheadButton)
     assert UI.linkBox.edit.GetText(UI.linkBox.edit) == "https://www.wowhead.com/forever/npc=7"
     UI.Open("npc", 2)
     shown = texts(wiki)
-    assert "SELLS" in shown and "Test Thread" in shown and "25c" in shown
-    assert "TEACHES" in shown and "Tailoring" in shown
+    assert "Sells" in shown and "Test Thread" in shown and "25c" in shown
+    assert "Teaches" in shown and "Tailoring" in shown
     button(wiki, "Tailoring").Click(button(wiki, "Tailoring"))
     assert current(wiki) == ("profession", 197)
 
@@ -716,7 +716,7 @@ def test_zone_page_contents(wiki):
     shown = texts(wiki)
     assert "Eastern Kingdoms" in shown
     assert "No directions recorded yet." in shown
-    for t in ("GATHERING HERE", "Test Ore", "12 nodes", "VENDORS (1)", "CREATURES (1)",
+    for t in ("Gathering here", "Test Ore", "12 nodes", "Vendors (1)", "Creatures (1)",
               "Vendor Three", "   Sells Test Thread", "Fel Interloper", "   Level 52-54 \u00b7 drops Test Felcloth"):
         assert t in shown, (t, shown)
     f = UI.PageFrame("zone")
@@ -963,8 +963,8 @@ def test_recipe_page_contents(craft):
     UI = craft.ns.UI
     UI.Open("recipe", 2387)
     shown = texts(craft)
-    for t in ("Tailoring", " · makes 1", "YOU NEED", "Bolt of Linen Cloth", "Coarse Thread",
-              "0/1 (+4 in bank)", "3/1", "HOW YOU LEARN IT", "Known", "your skill 40", "35", "47", "60"):
+    for t in ("Tailoring", " · makes 1", "You need", "Bolt of Linen Cloth", "Coarse Thread",
+              "0/1 (+4 in bank)", "3/1", "How you learn it", "Known", "your skill 40", "35", "47", "60"):
         assert t in shown, (t, shown)
     assert title(craft) == "Linen Cloak"
     assert any(t.startswith("Sold by ") for t in shown)
@@ -989,7 +989,7 @@ def test_crafted_material_and_used_in_links_open_recipes(craft):
     p = link_piece(craft, "Bolt of Linen Cloth", "recipe")
     p.Click(p)
     assert current(craft) == ("recipe", 2963)
-    assert "USED IN" in texts(craft)
+    assert "Used in" in texts(craft)
     p = link_piece(craft, "Linen Cloak", "recipe")
     p.Click(p)
     assert current(craft) == ("recipe", 2387)
@@ -1109,8 +1109,8 @@ def shown_items(fc, page):
 def test_profession_page_header_steps_and_shopping(prof):
     prof.ns.UI.Open("profession", 197)
     shown = texts(prof)
-    for t in ("your skill: 1 / 75", "Cheapest and easiest, by vendor prices and estimated values", "NEXT STEPS",
-              "1 → 26   Make 25 × ", "Bolt of Linen Cloth", "SHOPPING LIST", "Linen Cloth", "7/50"):
+    for t in ("your skill: 1 / 75", "Cheapest and easiest, by vendor prices and estimated values", "Next steps",
+              "1 to 26   Make 25 × ", "Bolt of Linen Cloth", "Shopping list", "Linen Cloth", "7/50"):
         assert t in shown, (t, shown)
     assert title(prof) == "Tailoring"
     for t in ("Full path 1-300", "All recipes", "Trainers"):
@@ -1135,13 +1135,13 @@ def test_full_path_button_toggles_the_list_and_its_label(prof):
     b = button(prof, "Full path 1-300")
     b.Click(b)
     assert len(shown_items(prof, "profession")) > short
-    assert "FULL PATH TO 300" in texts(prof) and "NEXT STEPS" not in texts(prof)
+    assert "Full path to 300" in texts(prof) and "Next steps" not in texts(prof)
     assert "from Classic, not rechecked" in texts(prof)
     b = button(prof, "Next steps only")
     b.Click(b)
     assert len(shown_items(prof, "profession")) == short
     button(prof, "Full path 1-300")
-    assert "NEXT STEPS" in texts(prof)
+    assert "Next steps" in texts(prof)
 
 
 def test_all_recipes_opens_the_crafting_page_with_the_profession_chosen(prof):
@@ -1161,15 +1161,16 @@ def test_all_recipes_opens_the_crafting_page_with_the_profession_chosen(prof):
 
 def test_trainers_button_lists_trainers_nearest_first(prof):
     prof.ns.UI.Open("profession", 197)
-    assert "TRAINERS" not in texts(prof)
+    heads = lambda: [i.text for i in shown_items(prof, "profession") if i.kind == "heading"]
+    assert "Trainers" not in heads()
     b = button(prof, "Trainers")
     b.Click(b)
-    assert "TRAINERS" in texts(prof)
+    assert "Trainers" in heads()
     first = prof.ns.ProfessionView.Build(197, prof.ns.State.Get()).trainers[1]
     link_piece(prof, first.name, "npc")
     b = button(prof, "Trainers")
     b.Click(b)
-    assert "TRAINERS" not in texts(prof)
+    assert "Trainers" not in heads()
 
 
 def test_what_a_trainer_asks_for_stands_behind_the_zone_link(prof):
@@ -1197,12 +1198,12 @@ def test_profession_not_learned_shows_only_header_and_buttons(prof):
     prof.ns.UI.Open("profession", 171)
     shown = texts(prof)
     assert "You have not learned this profession" in shown
-    assert "NEXT STEPS" not in shown and "SHOPPING LIST" not in shown
+    assert "Next steps" not in shown and "Shopping list" not in shown
     assert prof.lua.execute("local ns, t = ...; return ns.UI.PageFrame('profession').fullButton:IsShown()",
                             prof.ns) is False
     button(prof, "All recipes")
     button(prof, "Trainers")
-    assert "TRAINERS" in shown        # the one thing worth showing before the profession is learned
+    assert "Trainers" in shown        # the one thing worth showing before the profession is learned
 
 
 def test_gathering_page_lists_nodes_with_zone_links(prof):
@@ -1213,7 +1214,7 @@ def test_gathering_page_lists_nodes_with_zone_links(prof):
     """)
     prof.ns.UI.Open("profession", 186)
     shown = texts(prof)
-    assert "your skill: 70 / 75" in shown and "NODES" in shown
+    assert "your skill: 70 / 75" in shown and "Nodes" in shown
     assert "skill numbers checked against build 1.60.1.71542" in shown
     view = prof.ns.ProfessionView.Build(186, prof.ns.State.Get())
     copper = view.gather[1]
@@ -1768,7 +1769,7 @@ def test_gathering_page_shows_the_next_rank_once_it_can_be_learned(prof):
     prof.ns.State.Refresh()
     prof.ns.UI.Open("profession", 186)                # Mining 70 of 75
     shown = texts(prof)
-    for t in ("NEXT RANK", "Visit a trainer for Journeyman", "You need to be level 30 first.", "Costs 5s", "NODES"):
+    for t in ("Next rank", "Visit a trainer for Journeyman", "You need to be level 30 first.", "Costs 5s", "Nodes"):
         assert t in shown, (t, shown)
 
 
@@ -1856,10 +1857,10 @@ def test_recipe_and_full_path_links_open_the_main_window(helper):
     b = panel_button(helper, "Full path")
     b.Click(b)
     assert current(helper) == ("profession", 197)
-    assert "FULL PATH TO 300" in texts(helper), "the whole path, not the next steps again"
+    assert "Full path to 300" in texts(helper), "the whole path, not the next steps again"
     helper.ns.UI.Open("profession", 171)
     helper.ns.UI.Open("profession", 197)
-    assert "NEXT STEPS" in texts(helper), "opened another way: the short list"
+    assert "Next steps" in texts(helper), "opened another way: the short list"
     assert panel_shown(helper)
 
 
@@ -2328,12 +2329,12 @@ def test_recipe_page_says_what_else_a_recipe_asks_for(prof):
       d.recipes[2331].place, d.recipes[2331].cooldown = "Alchemy Lab", 3600""")
     prof.ns.UI.Open("recipe", 2331)
     shown = texts(prof)
-    at = shown.index("HOW YOU LEARN IT")
+    at = shown.index("How you learn it")
     assert "Needs Dragonscale Leatherworking" in shown[at:] and "Costs 45 Merchant's Favor" in shown[at:]
-    make = shown.index("HOW YOU MAKE IT")
+    make = shown.index("How you make it")
     assert shown[make + 1:make + 3] == ["Made at: Alchemy Lab", "Cooldown: 1 hour"] and make < at
     prof.ns.UI.Open("recipe", 2963)
-    assert "HOW YOU MAKE IT" not in texts(prof)
+    assert "How you make it" not in texts(prof)
 
 
 def test_a_recipe_without_skill_points_draws_no_skill_ruler(prof):

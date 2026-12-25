@@ -147,7 +147,7 @@ def test_an_item_page_opens_on_the_uses_at_my_skill(wui):
     wui.ns.UI.Open("item", 10)
     f = wui.ns.UI.PageFrame("item")
     shown = texts(wui, f)
-    assert "USED IN, AT YOUR SKILL (2 OF 4)" in shown
+    assert "Used in, at your skill (2 of 4)" in shown
     assert "Easy Robe" in shown and "you know it · orange" in shown
     assert "Plain Robe" in shown and "not learned (vendor)" in shown
     assert "Hard Robe" not in shown and "Thread Potion" not in shown
@@ -160,7 +160,7 @@ def test_all_uses_shows_the_rest_with_why_not(wui):
     c = chip(f, "All uses")
     c.Click(c)
     shown = texts(wui, f)
-    assert "USED IN (4)" in shown
+    assert "Used in (4)" in shown
     assert "Hard Robe" in shown and "needs Tailoring 100" in shown
     assert "Thread Potion" in shown and "not your profession" in shown
 
@@ -170,7 +170,7 @@ def test_an_item_none_of_my_recipes_use_has_no_filter(wui):
     wui.ns.State.Refresh()
     wui.ns.UI.Open("item", 10)
     f = wui.ns.UI.PageFrame("item")
-    assert "USED IN (4)" in texts(wui, f)
+    assert "Used in (4)" in texts(wui, f)
     assert all(not c.IsShown(c) for c in f.chips.values())
 
 
@@ -178,8 +178,8 @@ def test_a_zone_page_groups_people_and_says_what_each_is_for(wui):
     wui.ns.UI.Open("zone", 1429)
     f = wui.ns.UI.PageFrame("zone")
     shown = texts(wui, f)
-    assert "TRAINERS (1)" in shown and "VENDORS (1)" in shown
-    assert not any(t.startswith("CREATURES") for t in shown), "none here: no empty section"
+    assert "Trainers (1)" in shown and "Vendors (1)" in shown
+    assert not any(t.startswith("Creatures (") for t in shown), "none here: no empty section"
     assert "Vendor One" in shown and "   Sells Test Thread (for Tailoring)" in shown
     assert "   Tailoring trainer · sells Test Thread" in shown
 
@@ -191,9 +191,9 @@ def test_a_zone_page_can_be_narrowed_to_one_group(wui):
     c = chip(f, "Vendors")
     c.Click(c)
     shown = texts(wui, f)
-    assert "VENDORS (1)" in shown and "Vendor One" in shown
-    assert "TRAINERS (1)" not in shown and "Vendor Two" not in shown
-    assert "GATHERING HERE" not in shown
+    assert "Vendors (1)" in shown and "Vendor One" in shown
+    assert "Trainers (1)" not in shown and "Vendor Two" not in shown
+    assert "Gathering here" not in shown
     assert c.selected is True
 
 
@@ -205,7 +205,7 @@ def test_another_zone_starts_on_all_again(wui):
     c.Click(c)
     UI.Open("zone", 1431)
     assert chip(f, "All").selected is True
-    assert "CREATURES (1)" in texts(wui, f)
+    assert "Creatures (1)" in texts(wui, f)
     assert "   Level 52-54 · drops Test Felcloth" in texts(wui, f)
 
 

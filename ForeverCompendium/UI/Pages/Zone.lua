@@ -36,9 +36,9 @@ local function wayThere(view, state)
 end
 
 local GROUPS = {
-    { key = "trainer", chip = "Trainers", heading = "TRAINERS" },
-    { key = "vendor", chip = "Vendors", heading = "VENDORS" },
-    { key = "creature", chip = "Creatures", heading = "CREATURES" },
+    { key = "trainer", chip = "Trainers", heading = "Trainers" },
+    { key = "vendor", chip = "Vendors", heading = "Vendors" },
+    { key = "creature", chip = "Creatures", heading = "Creatures" },
 }
 
 -- The rows of one group: the name (a link), then what it is for.
@@ -112,7 +112,7 @@ UI.RegisterPage("zone", {
         local items = {}
         if f.filter == "all" then
             for i = 1, #steps do items[#items + 1] = steps[i] end
-            ns.List.Section(items, "GATHERING HERE", gatherRows(view.gather))
+            ns.List.Section(items, "Gathering here", gatherRows(view.gather))
         end
         for _, g in ipairs(GROUPS) do
             if f.filter == "all" or f.filter == g.key then

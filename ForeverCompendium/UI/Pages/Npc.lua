@@ -72,17 +72,17 @@ UI.RegisterPage("npc", {
                 items[#items + 1] = row
             end
         end
-        ns.List.Section(items, "WHERE", placeRows(view.places, view.title))
+        ns.List.Section(items, "Where", placeRows(view.places, view.title))
         local drops = itemRows(view.drops, chance)
         if #drops > 0 and view.moreDrops then
             drops[#drops + 1] = { kind = "text", text = "And " .. view.moreDrops .. " more that "
                 .. (view.moreDrops == 1 and "is" or "are") .. " not listed here." }
         end
-        ns.List.Section(items, "DROPS", drops)
-        ns.List.Section(items, "SKINNING", itemRows(view.skins, chance))
-        ns.List.Section(items, "SELLS", itemRows(view.sells, price))
+        ns.List.Section(items, "Drops", drops)
+        ns.List.Section(items, "Skinning", itemRows(view.skins, chance))
+        ns.List.Section(items, "Sells", itemRows(view.sells, price))
         if view.trains then
-            ns.List.Section(items, "TEACHES", { { kind = "links", parts = {
+            ns.List.Section(items, "Teaches", { { kind = "links", parts = {
                 { text = view.trains, page = "profession", id = view.trainsLine } } } })
         end
         f:Fill(id, items)

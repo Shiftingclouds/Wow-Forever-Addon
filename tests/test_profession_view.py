@@ -22,7 +22,7 @@ def test_next_steps_text_and_shopping(fc, state):
             KnowsSpell=lambda s: s in (2963, 2387))
     v = fc.ns.ProfessionView.Build(197, state(professions=[(197, "Tailoring", 1, 75)]))
     assert v.header == "your skill: 1 / 75"
-    assert v.steps[1].text == "1 → 26   Make 25 × Bolt of Linen Cloth"
+    assert v.steps[1].text == "1 to 26   Make 25 × Bolt of Linen Cloth"
     assert [(r.name, r.need, r.have) for r in v.shopping.values()] == [("Linen Cloth", 50, 12)]
 
 
@@ -69,7 +69,7 @@ def test_rank_step_text_and_label(fc, state):
     assert "75   Visit a trainer for Journeyman" in texts
     assert v.fullLabel == "from Classic, not rechecked"
     assert v.label == "from Classic, not rechecked"      # a rank step is among the first three
-    assert v.steps[1].text.startswith("70 → 75   Make ")
+    assert v.steps[1].text.startswith("70 to 75   Make ")
 
 
 def test_not_learned(fc, state):
@@ -230,7 +230,7 @@ def test_unknown_step_says_learn_it_first_with_links(fc_learn, state):
     v = fc.ns.ProfessionView.Build(171, st)
     step = v.steps[1]
     assert step.spell == 2331 and step.unknown is True
-    assert step.text.startswith("60 → ") and step.text.endswith(" × Minor Mana Potion")
+    assert step.text.startswith("60 to ") and step.text.endswith(" × Minor Mana Potion")
     learn = fc.ns.RecipeView.Build(2331, st)
     assert lines(step) == ["Learn it first: " + learn.learn] and step.sub is None
     assert lines(step)[0].startswith("Learn it first: Trainer, skill 25 · costs 1s · nearest: ")

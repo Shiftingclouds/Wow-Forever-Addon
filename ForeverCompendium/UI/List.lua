@@ -114,15 +114,16 @@ local function buildLinkRow(list)
     row.hover = W.Fill(row, "panelAlt", "BACKGROUND")
     row.hover:SetAllPoints(row)
     row.hover:Hide()
-    row.symbol = W.Symbol(row, "book", 21)
-    row.symbol:SetPoint("LEFT", row, "LEFT", space.s, 0)
+    row.icon = W.GlowIcon(row, 22)
+    row.icon:SetPoint("LEFT", row, "LEFT", space.s, 0)
+    row.symbol = row.icon.picture
     row.note = W.Text(row, "", true)
     W.Font(row.note, "body", "small")
     row.note:SetPoint("RIGHT", row, "RIGHT", -space.s, 0)
     row.note:SetWordWrap(false)
     row.label = W.Text(row, "")
     row.label:SetWordWrap(false)
-    row.label:SetPoint("LEFT", row.symbol, "RIGHT", space.s, 0)
+    row.label:SetPoint("LEFT", row.icon, "RIGHT", space.s, 0)
     row.label:SetPoint("RIGHT", row.note, "LEFT", -space.s, 0)
     row:SetScript("OnEnter", function(self) self.hover:Show() end)
     row:SetScript("OnLeave", function(self) self.hover:Hide() end)
@@ -135,14 +136,13 @@ local function buildLinkRow(list)
             ns.UI.Open(item.page, item.id)
         end
     end)
+    row.icon:Follow(row)
     return row
 end
 
 local function fillLinkRow(row, item)
     row.item = item
-    local page = item.page
-    row.symbol:SetSymbol(({ recipe = true, item = true, zone = true, npc = true, profession = true,
-        dungeon = true, crafting = true, farms = true })[page] and page or "book", item.id)
+    ns.Widgets.DressIcon(row.icon, item.page, item.id)
     row.label:SetText(item.text or "")
     ns.Widgets.TextColor(row.label, "link")
     row.note:SetText(item.note or "")
@@ -187,8 +187,9 @@ local function buildEntryRow(list)
     row.missEdge = W.Fill(row, "bad", "ARTWORK")
     row.missEdge:SetWidth(L.missEdge)
     row.heading = W.Text(row, "", true)
-    W.Font(row.heading, "strong", "small")
-    row.heading:SetPoint("LEFT", row, "LEFT", space.s + space.xs, -L.cardGap / 2)
+    W.Font(row.heading, "heading", "heading")
+    W.TextColor(row.heading, "text")
+    row.heading:SetPoint("LEFT", row, "LEFT", space.s, -L.cardGap / 2 - 2)
     row.heading:SetWordWrap(false)
     row.text = W.Text(row, "", true)
     row.text:SetPoint("LEFT", row, "LEFT", space.s, 0)
@@ -479,7 +480,8 @@ function List.Page(parent)
     -- as wide as the rows under it, which leave room for the scroll bar
     f.header:SetPoint("TOPRIGHT", f, "TOPRIGHT", -(L.scrollBar + S.xs), 0)
     f.header:SetHeight(L.pageHeader)
-    f.header.shape = W.Rounded(f.header, "card", "panel", "edgeTop")
+    f.header.sky = W.Sky(f.header, "dim", 260, 40)
+    f.header.shape = f.header.sky.shape
     f.lines = {}
     for i = 1, 2 do
         local fs = W.Text(f.header, "", i > 1)

@@ -70,8 +70,7 @@ local OPTIONS = {
 -- A small heading over a group of settings.
 local function section(f, text, anchor, gap)
     local W = ns.Widgets
-    local fs = W.Text(f, text, true)
-    W.Font(fs, "strong", "small")
+    local fs = W.Heading(f, text)
     if anchor then
         fs:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -gap)
     else
@@ -102,7 +101,7 @@ UI.RegisterPage("settings", {
         local f = CreateFrame("Frame", nil, parent)
 
         -- theme
-        local heading = section(f, "THEME")
+        local heading = section(f, "Theme")
         f.themes = {}
         for i, id in ipairs(ns.Themes.order) do
             local b = W.Button(f, ns.Themes[id].name, function()
@@ -117,7 +116,7 @@ UI.RegisterPage("settings", {
         f.themeNote:SetPoint("TOPLEFT", last, "BOTTOMLEFT", 0, -S.s)
 
         -- size
-        heading = section(f, "SIZE", f.themeNote, S.l)
+        heading = section(f, "Size", f.themeNote, S.l)
         f.sizes = {}
         for i, scale in ipairs(SIZES) do
             local b = W.Chip(f, percent(scale), function()
@@ -132,7 +131,7 @@ UI.RegisterPage("settings", {
         sizeNote:SetPoint("LEFT", f.sizes[#f.sizes], "RIGHT", S.m, 0)
 
         -- options: one to a line, with what each one is
-        heading = section(f, "OPTIONS", last, S.l)
+        heading = section(f, "Options", last, S.l)
         f.options = {}
         local under, gap = heading, S.s
         for i, option in ipairs(OPTIONS) do
@@ -149,7 +148,7 @@ UI.RegisterPage("settings", {
         end
 
         -- resets
-        heading = section(f, "RESET", under, S.l)
+        heading = section(f, "Reset", under, S.l)
         f.resets = {
             W.Button(f, "Reset window position and size", function() UI.ResetPosition() end),
             W.Button(f, "Reset helper position", function()

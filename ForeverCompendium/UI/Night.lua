@@ -984,10 +984,10 @@ function Widgets.MenuBar(parent, text, picture, x, y, onClick)
     b.icon:SetPainted(picture)
     b.symbol = b.icon.picture
     b.label = Widgets.Label(b, text, "calm", "popPair", "text")
-    b.label:SetPoint("LEFT", b.icon, "RIGHT", gap, 0)
+    b.label:SetPoint("LEFT", b.icon, "RIGHT", ns.Theme.space.s, 0)
     b.star = Widgets.Star(b, 12)
     b.star:Set("accent")
-    b.star:SetPoint("RIGHT", b, "RIGHT", -gap, 0)
+    b.star:SetPoint("RIGHT", b, "RIGHT", -ns.Theme.space.xs, 0)
     local over = false
     local function paint()
         b.shape:Color(b.selected and "selected" or over and "panelAlt" or "panel",
@@ -1019,14 +1019,14 @@ end
 -- The main button -------------------------------------------------------------------------------
 
 -- The one main action of a page or pop-up: violet with white letters in Night
--- Sky, the theme's own colours elsewhere. The same methods as RedButton:
+-- Sky, the theme's own colours elsewhere. Methods:
 -- SetLabel(text), SetEnabled(on), and minWidth; and Fit(width) for a button as
 -- wide as its card. Switched off it is flat and dim, darker than an ordinary
--- button that works.
-function Widgets.MainButton(parent, text, onClick)
+-- button that works. small: for a row of ordinary buttons.
+function Widgets.MainButton(parent, text, onClick, small)
     local T = ns.Theme
     local b = CreateFrame("Button", nil, parent)
-    b:SetHeight(T.layout.mainButton)
+    b:SetHeight(small and T.layout.mainSmall or T.layout.mainButton)
     b:RegisterForClicks("LeftButtonUp")
     b.shape = Widgets.Rounded(b, "card10", "mainBottom", "mainEdge")
     -- the upper colour, fading out over the lower one
@@ -1034,7 +1034,7 @@ function Widgets.MainButton(parent, text, onClick)
     b.shine:SetPoint("TOPLEFT", b, "TOPLEFT", 0, 0)
     b.shine:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", 0, 0)
     local shines = b.shape.rounded and Widgets.Sliced(b.shine, T.texture.shine, T.shape.card10.slice)
-    b.label = Widgets.Label(b, "", "calmStrong", "popButton", "mainText")
+    b.label = Widgets.Label(b, "", "calmStrong", small and "popBody" or "popButton", "mainText")
     b.label:SetPoint("CENTER", b, "CENTER", 0, 0)
     b.label:SetJustifyH("CENTER")
     local pictureRoom = 0
@@ -1060,7 +1060,7 @@ function Widgets.MainButton(parent, text, onClick)
         if newText == self.text then return end          -- said again at every refresh
         self.text = newText
         self.label:SetText(newText or "")
-        self:SetWidth(math.max(Widgets.TextWidth(self.label) + 2 * T.space.l + pictureRoom, self.minWidth or 0))
+        self:SetWidth(math.max(Widgets.TextWidth(self.label) + 2 * (small and T.space.m or T.space.l) + pictureRoom, self.minWidth or 0))
     end
     -- A small painted picture before the words (nil: none).
     function b:SetPicture(name)

@@ -158,9 +158,9 @@ The addon is two folders: `ForeverCompendium` (the code) and `ForeverCompendium_
 
 There are six themes: Night Sky (the one a player gets), Black Glass (the base the others are written against), Warcraft Dark, Slate, Arcane and High Contrast. Everyone who already had the addon is moved to Night Sky once; a theme chosen after that stays. A theme is a list of the colours it changes, in `UI/Theme.lua` and `design/tokens.json` (a test checks they match and that each theme is readable). Colours are only ever set through `Widgets.TextColor`, `Widgets.VertexColor`, `Widgets.LineColor` and `Widgets.Gradient`, by name: that is what lets a theme change repaint everything already on screen. A test fails if a colour is set any other way.
 
-The layout of the pages is still "black glass": solid black panels in a metal rim, rounded cards, red and green count tags. Its rules are in `DESIGN_MEMORY.md`, and `design/mockups/chosen-look.html` shows the target in a browser. Colours, sizes and image names live in `design/tokens.json`, mirrored by `ForeverCompendium/UI/Theme.lua`; change both together.
+The look is Night Sky, chosen on 2026-12-21: `design/mockups/suggested/index.html` shows the target in a browser, and `DESIGN_MEMORY.md` has the rules. The red and green count tags come from the older "black glass" look. Colours, sizes and image names live in `design/tokens.json`, mirrored by `ForeverCompendium/UI/Theme.lua`; change both together.
 
-**Night Sky** adds star fields behind cards, edges that run through the rainbow, and icons a rainbow rolls over when you point at them. Its pieces are in `UI/Night.lua`: `Widgets.Sky`, `Trim`, `GlowIcon`, `MainButton`, `NeedTag` and `Star`. One clock (`Widgets.Clock`) moves them all, at most 30 times a second, and stops when nothing on screen is moving. In the other themes the same pieces are plain, and **Settings → Moving colours** makes every colour stand still. The profession helper, the hover card and the address box are built from these pieces. The Suggested page is still to be rebuilt from them; `DESIGN_PLAN.md` says what is left.
+**Night Sky** adds star fields behind cards, edges that run through the rainbow, and icons a rainbow rolls over when you point at them. Its pieces are in `UI/Night.lua`: `Widgets.Sky`, `Trim`, `GlowIcon`, `MainButton`, `NeedTag` and `Star`. One clock (`Widgets.Clock`) moves them all, at most 30 times a second, and stops when nothing on screen is moving. In the other themes the same pieces are plain, and **Settings → Moving colours** makes every colour stand still. The profession helper, the hover card and the address box are built from these pieces. So are the main window, the Suggested page (`UI/Pages/Home.lua`) with its dungeon map, and the summary cards of the other pages.
 
 The small images for rounded corners and the rim are drawn by a script into `ForeverCompendium/Art`. After changing a radius or the rim colours, draw them again:
 
@@ -175,6 +175,8 @@ The Night Sky pictures (the two skies, the rainbow, stars, corners and glows) ar
 .venv\Scripts\python.exe -m fc_tools.night
 ```
 
+The title in the title bar is one picture, `ForeverCompendium/Art/Title/title.tga`. `python tools/title_picture.py` draws it again; that one needs a Python with Pillow.
+
 ## Where the data comes from
 
 Wowhead is linked to from pages, never copied.
@@ -183,7 +185,7 @@ Wowhead is linked to from pages, never copied.
 - **ForeverDB** ([forever-db](https://github.com/foreverfraddons/forever-db)), GPL-3.0: vendors, drops, skinning, gathering nodes, creature and zone places and outlines, trainers, maps, quest rewards, containers, events and disenchanting. A drop chance is followed by the loots counted in Forever; below 20 loots only the count is shown. It merges several open databases; their licences are listed in `ForeverCompendium_Data/LICENSE-DATA.txt`, with the licence texts shipped alongside it.
 - **What's Training** and its companion addon **What's Training: Recipe Sources** (MIT licence): which skill is needed to learn a recipe, how it is learned, who teaches it, and what else it asks for (specialisation, reputation, Merchant's Favor, side). The version copied is in `vendor/whats-training/VERSION`; write the new number there when newer files are copied. The licence is in `ForeverCompendium_Data/LICENSE-WhatsTraining.txt`.
 
-Every data file is stamped with the game build it was checked against (shown in the window's footer). The full record of sources is `content/sources.json`.
+Every data file is stamped with the game build it was checked against (shown at the foot of Settings). The full record of sources is `content/sources.json`.
 
 ## Credits and licence
 
@@ -191,6 +193,5 @@ Every data file is stamped with the game build it was checked against (shown in 
 - The dungeon routes, boss stops and notes, room names, floors and entrances come from Forever Dungeon Routes 1.7.3 by Checkov23 (GPL-3.0-or-later). Some entrances come from OpenMap (MIT licence). Its data files are kept unchanged in `vendor/forever-dungeon-routes`, and the data addon ships its licence as `LICENSE-ForeverDungeonRoutes.txt`. Its hand-drawn maps of the new Forever dungeons are not used; they belong to their artist.
 - Flight points and which connect come from the game's own tables (TaxiNodes, TaxiPath) by way of wago.tools. The boats and zeppelins of WoW: Forever, with their docks, come from OpenMap's places table (MIT licence), which its authors generate from the game's tables; the file is kept unchanged in `vendor/openmap`, and the data addon ships the licence as `LICENSE-OpenMap.txt`. Which faction a transport serves is our own judgement (`side_of` in `tools/fc_tools/travel.py`).
 - Showing the player's position on a dungeon map uses the game's own position layer (`UnitPositionFrame`), a technique seen in OpenMap (MIT licence). No code was copied.
-- The fonts are Encode Sans Condensed and Encode Sans Semi Condensed by The Encode Project Authors, used unchanged under the SIL Open Font Licence 1.1. The licence is in `ForeverCompendium/Fonts/OFL.txt`.
-- The Night Sky fonts are Almendra by Ana Sanfelippo (`ForeverCompendium/Fonts/Almendra-OFL.txt`) and Philosopher by The Philosopher Project Authors (`ForeverCompendium/Fonts/Philosopher-OFL.txt`), used unchanged under the SIL Open Font Licence 1.1.
+- The fonts are Almendra by Ana Sanfelippo (`ForeverCompendium/Fonts/Almendra-OFL.txt`) and Philosopher by The Philosopher Project Authors (`ForeverCompendium/Fonts/Philosopher-OFL.txt`), used unchanged under the SIL Open Font Licence 1.1.
 - Forever Compendium itself is licensed under GPL-3.0 (see `LICENSE`; the addon folder ships the same text as `ForeverCompendium/LICENSE.txt`).

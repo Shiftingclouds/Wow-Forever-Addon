@@ -61,5 +61,5 @@ def test_bundled_fonts_exist_with_their_licence(fc):
         path = tokens["font"][name]
         assert path.startswith("Interface\\AddOns\\ForeverCompendium\\Fonts\\"), path
         assert (ROOT / "ForeverCompendium" / "Fonts" / path.rsplit("\\", 1)[1]).is_file(), path
-    for licence in ("OFL.txt", "Almendra-OFL.txt", "Philosopher-OFL.txt"):
+    for licence in ("Almendra-OFL.txt", "Philosopher-OFL.txt"):
         assert (ROOT / "ForeverCompendium" / "Fonts" / licence).is_file(), licence

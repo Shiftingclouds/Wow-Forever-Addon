@@ -32,7 +32,7 @@ local function stepRows(items, view, steps)
     end
     if #steps == 0 then items[#items + 1] = { kind = "text", text = NO_STEPS } end
     if crafts and #view.shopping > 0 then
-        items[#items + 1] = { kind = "heading", text = "SHOPPING LIST" }
+        items[#items + 1] = { kind = "heading", text = "Shopping list" }
         for _, row in ipairs(view.shopping) do
             items[#items + 1] = { kind = "material", item = row.item,
                 haveText = row.have .. "/" .. row.need, enough = row.have >= row.need }
@@ -126,14 +126,14 @@ local function render(f, skillLine)
 
     local items = {}
     if canFull then
-        items[#items + 1] = { kind = "heading", text = f.full and "FULL PATH TO 300" or "NEXT STEPS" }
+        items[#items + 1] = { kind = "heading", text = f.full and "Full path to 300" or "Next steps" }
         stepRows(items, view, f.full and view.allSteps or view.steps)
     elseif view.learned then
         if view.gatherNote then items[#items + 1] = { kind = "text", text = view.gatherNote } end
-        ns.List.Section(items, "NEXT RANK", rankRows(view))
-        ns.List.Section(items, "NODES", gatherRows(view))
+        ns.List.Section(items, "Next rank", rankRows(view))
+        ns.List.Section(items, "Nodes", gatherRows(view))
     end
-    if f.trainers then ns.List.Section(items, "TRAINERS", trainerRows(view)) end
+    if f.trainers then ns.List.Section(items, "Trainers", trainerRows(view)) end
     f:Fill(skillLine, items)
 end
 
@@ -194,18 +194,18 @@ local function professionCard(list)
     local W, S = ns.Widgets, ns.Theme.space
     local c = CreateFrame("Button", nil, list)
     c.page = "profession"
-    c.shape = W.Rounded(c, "card", "panel", "edgeTop")
-    c.badge = W.Symbol(c, "professions", 52, "accent")
-    c.badge:SetPoint("LEFT", c, "LEFT", S.m, 0)
+    c.shape = W.Rounded(c, "card10", "panel", "border")
+    c.icon = W.GlowIcon(c, 52)
+    c.badge = c.icon.picture
+    c.icon:SetPoint("LEFT", c, "LEFT", S.m, 0)
     c.arrow = W.Symbol(c, "arrow", 16)
     c.arrow:SetPoint("RIGHT", c, "RIGHT", -S.m, 0)
-    c.label = W.Heading(c, "")
-    c.label:SetPoint("LEFT", c.badge, "RIGHT", S.m, 10)
+    c.label = W.Label(c, "", "story", "popItem", "text")
+    c.label:SetPoint("LEFT", c.icon, "RIGHT", S.m, 10)
     c.label:SetPoint("RIGHT", c.arrow, "LEFT", -S.s, 10)
     c.label:SetWordWrap(false)
-    W.TextColor(c.label, "accent")
     c.note = W.Text(c, "", true)
-    c.note:SetPoint("LEFT", c.badge, "RIGHT", S.m, -10)
+    c.note:SetPoint("LEFT", c.icon, "RIGHT", S.m, -11)
     c.bar = W.Progress(c)
     c.bar:SetPoint("LEFT", c.note, "RIGHT", S.m, 0)
     c.bar:SetPoint("RIGHT", c.arrow, "LEFT", -S.m, -10)
@@ -217,21 +217,21 @@ local function professionCard(list)
     end)
     c:SetScript("OnEnter", function(self)
         self.shape:Color("panelAlt", "accent")
-        W.TextColor(self.label, "text")
         self.arrow:Tint("accent")
     end)
     c:SetScript("OnLeave", function(self)
-        self.shape:Color("panel", "edgeTop")
-        W.TextColor(self.label, "accent")
+        self.shape:Color("panel", "border")
         self.arrow:Tint("textDim")
     end)
+    c.trim = W.Trim(c, 2, false, 10)
+    c.icon:Follow(c)
     return c
 end
 
 local function fillProfession(c, item)
     local link = item.parts[1]
     c.id = link.id
-    c.badge:SetSymbol(c.page, c.id)
+    c.icon:SetPainted(ns.Widgets.ProfessionArt(c.id))
     c.label:SetText(link.text)
     c.note:SetText(item.note or item.description)
     c.bar:SetShown(item.fraction ~= nil)

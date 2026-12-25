@@ -452,7 +452,7 @@ function Travel.Rows(place, state, route)
   local rows = {}
   if not route or #route.steps == 0 then return rows end
   local minutes = route.minutes > 0 and (" (ABOUT " .. route.minutes .. (route.minutes == 1 and " MINUTE)" or " MINUTES)")) or ""
-  rows[1] = { kind = "heading", text = "HOW TO GET THERE" .. minutes }
+  rows[1] = { kind = "heading", text = "How to get there" .. minutes }
   for i = 1, #route.steps do
     local s = route.steps[i]
     local text = (#route.steps > 1 and (i .. ". ") or "") .. s.text

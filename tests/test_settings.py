@@ -56,7 +56,7 @@ def test_slash_fc_settings_opens_it(ui):
 def test_the_page_offers_every_theme_and_marks_the_one_in_use(ui):
     page = settings(ui)
     shown = texts(ui, page)
-    assert "THEME" in shown
+    assert "Theme" in shown
     for name in ("Night Sky", "Black Glass", "Warcraft Dark", "Slate", "Arcane", "High Contrast"):
         assert name in shown
     assert button(ui, page, "Night Sky").selected is True
@@ -78,7 +78,7 @@ def test_clicking_a_theme_switches_at_once(ui):
 
 def test_size_buttons_scale_the_window_and_what_pops_out_of_it(ui):
     page = settings(ui)
-    assert "SIZE" in texts(ui, page)
+    assert "Size" in texts(ui, page)
     assert button(ui, page, "100%").selected is True
     b = button(ui, page, "125%")
     b.Click(b)
