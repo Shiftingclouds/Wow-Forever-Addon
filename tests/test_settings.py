@@ -57,11 +57,11 @@ def test_the_page_offers_every_theme_and_marks_the_one_in_use(ui):
     page = settings(ui)
     shown = texts(ui, page)
     assert "THEME" in shown
-    for name in ("Black Glass", "Warcraft Dark", "Slate", "Arcane", "High Contrast"):
+    for name in ("Night Sky", "Black Glass", "Warcraft Dark", "Slate", "Arcane", "High Contrast"):
         assert name in shown
-    assert button(ui, page, "Black Glass").selected is True
+    assert button(ui, page, "Night Sky").selected is True
     assert not button(ui, page, "Slate").selected
-    assert ui.ns.Themes.glass.note in shown, "one line saying what the theme in use is like"
+    assert ui.ns.Themes.night.note in shown, "one line saying what the theme in use is like"
 
 
 def test_clicking_a_theme_switches_at_once(ui):
@@ -69,7 +69,7 @@ def test_clicking_a_theme_switches_at_once(ui):
     button(ui, page, "Warcraft Dark").Click(button(ui, page, "Warcraft Dark"))
     assert ui.ns.Theme.current == "warcraft" and ui.ns.DB().theme == "warcraft"
     assert button(ui, page, "Warcraft Dark").selected is True
-    assert not button(ui, page, "Black Glass").selected
+    assert not button(ui, page, "Night Sky").selected
     assert ui.ns.Themes.warcraft.note in texts(ui, page)
     assert printed(ui) == []
 
@@ -89,6 +89,12 @@ def test_size_buttons_scale_the_window_and_what_pops_out_of_it(ui):
     assert ui.ns.UI.HoverCard.frame.scale == 1.25
     ui.ns.UI.ShowLink("https://www.wowhead.com/forever/item=2589")
     assert g(ui).ForeverCompendiumLinkBox.scale == 1.25
+
+
+def test_the_size_says_what_it_applies_to(ui):
+    ui.ns.UI.Open("settings")
+    said = list(ui.lua.globals().UIStub.Texts(ui.ns.UI.PageFrame("settings")).values())
+    assert "The Compendium, its pop-ups and the profession helper." in said
 
 
 def test_a_size_saved_by_hand_shows_no_button_as_chosen_but_is_kept(ui):
@@ -129,11 +135,24 @@ def test_the_minimap_button_option(ui):
     assert button(ui, page, "Minimap button: off").selected is False
 
 
-def test_options_follow_what_a_slash_command_changed(ui):
+@pytest.mark.parametrize("command,before,after", [
+    ("helper", "Profession helper: on", "Profession helper: off"),
+    ("dungeon", "Dungeon guide: on", "Dungeon guide: off"),
+    ("copy", "Copy Wowhead addresses straight to the clipboard: off",
+     "Copy Wowhead addresses straight to the clipboard: on"),
+    ("minimap", "Minimap button: on", "Minimap button: off"),
+])
+def test_options_follow_what_a_slash_command_changed(ui, command, before, after):
     page = settings(ui)
-    g(ui).SlashCmdList.FOREVERCOMPENDIUM("helper")
-    ui.ns.UI.Refresh()
-    assert button(ui, page, "Profession helper: off") is not None
+    assert button(ui, page, before) is not None
+    g(ui).SlashCmdList.FOREVERCOMPENDIUM(command)
+    assert after in texts(ui, page) and before not in texts(ui, page)
+
+
+def test_a_slash_command_does_not_open_the_window(ui):
+    for command in ("helper", "dungeon", "copy", "minimap"):
+        g(ui).SlashCmdList.FOREVERCOMPENDIUM(command)
+    assert ui.ns.UI.frame is None
 
 
 def test_reset_buttons(ui):
@@ -151,6 +170,32 @@ def test_reset_buttons(ui):
     assert (point[1], point[3]) == ("CENTER", "CENTER")
 
 
+def test_reset_window_position_and_size_also_goes_back_to_100_percent(ui):
+    page = settings(ui)
+    b = button(ui, page, "125%")
+    b.Click(b)
+    ui.ns.UI.HoverCard.Show(ui.ns.UI.frame, 2589)
+    b = button(ui, page, "Reset window position and size")
+    b.Click(b)
+    w = ui.ns.DB().window
+    assert ui.ns.UI.Scale() == 1 and ui.ns.UI.frame.scale == 1 and ui.ns.UI.HoverCard.frame.scale == 1
+    assert (w.x, w.y, w.w, w.h) == (None, None, None, None)
+    assert ui.ns.UI.frame.points[1][1] == "CENTER"
+    assert button(ui, page, "100%").selected is True and not button(ui, page, "125%").selected
+
+
+def test_the_corner_of_a_window_that_was_never_dragged_stays_when_it_grows(ui):
+    page = settings(ui)
+    frame = ui.ns.UI.frame
+    left, top = frame.GetLeft(frame), frame.GetTop(frame)
+    b = button(ui, page, "110%")
+    b.Click(b)
+    point, _, _, x, y = frame.GetPoint(frame, 1)
+    assert point == "TOPLEFT"
+    # the offsets count in the window's own, bigger units
+    assert (round(x * 1.1, 3), round(y * 1.1, 3)) == (round(left, 3), round(top, 3))
+
+
 # Slash commands ---------------------------------------------------------------------------------
 
 def test_slash_fc_theme_takes_a_name(ui):
@@ -163,7 +208,7 @@ def test_slash_fc_theme_takes_a_name(ui):
     assert ui.ns.Theme.current == "warcraft", "the start of a name is enough"
     slash("theme purple")
     assert ui.ns.Theme.current == "warcraft", "unknown: nothing changes"
-    assert printed(ui)[-1] == "Themes: Black Glass, Warcraft Dark, Slate, Arcane, High Contrast. Type /fc theme and a name."
+    assert printed(ui)[-1] == "Themes: Night Sky, Black Glass, Warcraft Dark, Slate, Arcane, High Contrast. Type /fc theme and a name."
 
 
 def test_slash_fc_theme_alone_opens_settings(ui):
@@ -171,8 +216,9 @@ def test_slash_fc_theme_alone_opens_settings(ui):
     assert ui.ns.UI.title.text == "Settings"
 
 
-def test_slash_fc_help_lists_the_commands(ui):
-    g(ui).SlashCmdList.FOREVERCOMPENDIUM("help")
+@pytest.mark.parametrize("typed", ["help", "?", " Help "])
+def test_slash_fc_help_lists_the_commands(ui, typed):
+    g(ui).SlashCmdList.FOREVERCOMPENDIUM(typed)
     lines = printed(ui)
     assert lines[0] == "Forever Compendium " + ui.ns.VERSION
     joined = "\n".join(lines)
@@ -233,3 +279,66 @@ def test_shift_click_works_on_item_names_inside_a_line_of_links(shift):
     assert list(g(shift).UIStub.chatLinks.values()) == ["|Hitem:2589|h[Thing]|h"]
     line.pieces[2].Click(line.pieces[2], "LeftButton")
     assert tuple(shift.ns.UI.Current()) == ("profession", 197), "only items have a chat link"
+
+
+def list_row(fc, page, id):
+    """A row of the list the search results, favourites and recents use."""
+    return fc.lua.execute("""
+        local ns, page, id = ...
+        local list = ns.List.Links(ns.UI.content)
+        list:SetSize(400, 200)
+        list:SetItems({ { text = "Thing", page = page, id = id } })
+        return list.rows[1]""", fc.ns, page, id)
+
+
+def test_shift_click_works_on_rows_of_search_results(shift):
+    g(shift).UIStub.chatOpen = True
+    before = shift.ns.UI.Current()
+    row = list_row(shift, "item", 2589)
+    row.Click(row, "LeftButton")
+    assert list(g(shift).UIStub.chatLinks.values()) == ["|Hitem:2589|h[Thing]|h"]
+    assert shift.ns.UI.Current() == before, "it links; it does not also open the item's page"
+    row = list_row(shift, "profession", 197)
+    row.Click(row, "LeftButton")
+    assert tuple(shift.ns.UI.Current()) == ("profession", 197), "only items have a chat link"
+
+
+def test_with_the_window_closed_chat_says_what_a_shift_click_needs(shift):
+    """The profession helper's items can be clicked while the window is closed or was never opened."""
+    g(shift).UIStub.chatOpen = False
+    b = item_button(shift)
+    shift.ns.UI.Toggle()
+    b.Click(b, "LeftButton")
+    assert printed(shift) == ["Open the chat box first, then Shift-click the item."]
+
+
+# /fc with a linked item or a short word -------------------------------------------------------------
+
+@pytest.mark.parametrize("typed", [
+    "|cffffffff|Hitem:2589::::::::40:::::|h[Linen Cloth]|h|r",
+    "|cnIQ1:|Hitem:2589::::::::40:::::|h[Linen Cloth]|h|r",
+    "|Hitem:2589|h[Linen Cloth]|h",
+    "  |cffffffff|Hitem:2589::::::::40:::::|h[Linen Cloth]|h|r ",
+])
+def test_slash_fc_with_a_linked_item_searches_for_its_name(ui, typed):
+    g(ui).SlashCmdList.FOREVERCOMPENDIUM(typed)
+    assert ui.ns.UI.searchBox.GetText(ui.ns.UI.searchBox) == "Linen Cloth"
+    assert tuple(ui.ns.UI.Current()) == ("search", "Linen Cloth")
+    assert "Linen Cloth" in texts(ui, ui.ns.UI.PageFrame("search"))
+
+
+@pytest.mark.parametrize("typed", ["e", "e.", "!"])
+def test_slash_fc_with_one_letter_says_that_it_needs_two(ui, typed):
+    g(ui).WowStub.HoldTimers()           # the notice is taken down again after a few seconds
+    g(ui).SlashCmdList.FOREVERCOMPENDIUM(typed)
+    assert ui.ns.UI.frame.IsShown(ui.ns.UI.frame) and ui.ns.UI.title.text == "Suggested"
+    assert ui.ns.UI.wowheadHint.text == "Type at least two letters to search."
+
+
+def test_slash_fc_with_one_letter_does_not_leave_older_results_under_it(ui):
+    g(ui).WowStub.HoldTimers()
+    slash = g(ui).SlashCmdList.FOREVERCOMPENDIUM
+    slash("linen")
+    slash("e")
+    assert ui.ns.UI.Current() == "home" or tuple(ui.ns.UI.Current()) == ("home",)
+    assert ui.ns.UI.wowheadHint.text == "Type at least two letters to search."

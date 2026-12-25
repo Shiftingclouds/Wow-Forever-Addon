@@ -96,3 +96,47 @@ def test_a_place_the_player_dragged_it_to_still_wins(hp):
     hp.ns.DB().helperPos = hp.lua.table_from({"x": 900, "y": 700})
     h = hp.show()
     assert (h.GetLeft(h), h.GetTop(h)) == (900, 700)
+
+
+# Beside the window wherever it goes, and clear of its tabs (2026-12-21) ----------------------------------
+
+def test_it_follows_when_the_window_moves(hp):
+    window = hp.G.UIStub.MakeProfessionFrame("ProfessionsFrame")
+    h = hp.show()
+    window.ClearAllPoints(window)
+    window.SetPoint(window, "TOPLEFT", hp.G.UIParent, "TOPLEFT", 420, -180)      # another game window pushed it
+    assert h.GetLeft(h) == window.GetRight(window) + gap(hp), "no redraw needed"
+    assert h.GetTop(h) == window.GetTop(window)
+
+
+def tab(hp, field, name, beyond, shown=True):
+    """One of the game's tabs, sticking out past the window's right edge."""
+    hp.lua.execute(f"""
+        local tab = CreateFrame("Button", "{name}", ProfessionsFrame)
+        tab:SetSize({beyond}, 40)
+        tab:SetPoint("TOPLEFT", ProfessionsFrame, "TOPRIGHT", 0, -40)
+        tab:SetShown({str(shown).lower()})
+        {field}""")
+
+
+def test_it_leaves_the_windows_own_tabs_free(hp):
+    window = hp.G.UIStub.MakeProfessionFrame("ProfessionsFrame")
+    tab(hp, "ProfessionsFrame.ProfessionsOverviewTab = tab", "Overview", 32)
+    h = hp.show()
+    assert h.GetLeft(h) == window.GetRight(window) + 32 + gap(hp)
+    # a profession learned later brings a tab of its own, seen at the next redraw
+    tab(hp, "ProfessionsFrame.rightProfessionTabs = { tab }", "Cooking", 40)
+    h = hp.show()
+    assert h.GetLeft(h) == window.GetRight(window) + 40 + gap(hp)
+    hp.G.Cooking.Hide(hp.G.Cooking)
+    hp.G.Overview.Hide(hp.G.Overview)
+    h = hp.show()
+    assert h.GetLeft(h) == window.GetRight(window) + gap(hp), "hidden tabs take no room"
+
+
+def test_a_window_with_tabs_that_cannot_be_measured_still_gets_the_panel(hp):
+    hp.G.UIStub.MakeProfessionFrame("ProfessionsFrame")
+    hp.lua.execute("ProfessionsFrame.rightProfessionTabs = { {} }")
+    h = hp.show()
+    assert h.IsShown(h) is True
+    assert h.GetRight(h) <= hp.G.UIParent.GetWidth(hp.G.UIParent)

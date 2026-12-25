@@ -50,12 +50,15 @@ function UI.WowheadFor(page, id)
 end
 
 -- Copy an address straight to the clipboard, when the player has turned that
--- on (/fc copy) and this client has the function. True when it was asked to.
+-- on (/fc copy) and this client has the function. True only when it was copied:
+-- a copy the game refuses raises nothing, but it does not answer with the
+-- length of the copied text either.
 local function copied(url)
     if ns.DB().copyDirect ~= true then return false end
     local fn = _G.CopyToClipboard
     if type(fn) ~= "function" then return false end
-    return (pcall(fn, url))
+    local ok, length = pcall(fn, url)
+    return ok and type(length) == "number" and length > 0
 end
 
 -- Hand an address to the player: copied at once and said so, or shown in the
@@ -96,11 +99,9 @@ local function selectAll()
 end
 
 local function build()
-    local T, W = ns.Theme, ns.Widgets
-    local L, S = T.layout, T.space
-    box = CreateFrame("Frame", "ForeverCompendiumLinkBox", UIParent)
-    box.shape = W.Rounded(box, "window", "bg")
-    box:SetSize(L.linkWidth, L.linkHeight)
+    local L, W = ns.Theme.layout, ns.Widgets
+    local side, top = 17, 15          -- from the outline to what is inside it
+    box = W.PopUp("ForeverCompendiumLinkBox")
     box:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
     box:SetFrameStrata("DIALOG")
     box:SetToplevel(true)
@@ -110,17 +111,17 @@ local function build()
     tinsert(UISpecialFrames, "ForeverCompendiumLinkBox")
     if UI.ScaleWith then UI.ScaleWith(box) end
 
-    local heading = W.Heading(box, "Web address")
-    heading:SetPoint("TOPLEFT", box, "TOPLEFT", S.m, -S.m)
+    local heading = W.Label(box, "Web address", "story", "popBox", "text")
+    heading:SetPoint("LEFT", box, "TOPLEFT", side, -top - 13)
 
     local edit = CreateFrame("EditBox", nil, box)
-    edit.shape = W.Rounded(edit, "button", "well", "border")
-    edit:SetPoint("TOPLEFT", heading, "BOTTOMLEFT", 0, -S.s)
-    edit:SetPoint("RIGHT", box, "RIGHT", -S.m, 0)
-    edit:SetHeight(L.button)
-    W.Font(edit, "body", "body")
+    edit.shape = W.Rounded(edit, "pill", "panel", "btnBorder")
+    edit:SetPoint("TOPLEFT", box, "TOPLEFT", side, -top - 36)
+    edit:SetPoint("RIGHT", box, "RIGHT", -side, 0)
+    edit:SetHeight(L.popField)
+    W.Font(edit, "calm", "popBody")
     W.TextColor(edit, "text")
-    edit:SetTextInsets(S.s, S.s, 0, 0)
+    edit:SetTextInsets(14, 14, 0, 0)
     edit:SetAutoFocus(false)
     edit:SetScript("OnEscapePressed", function() box:Hide() end)
     edit:SetScript("OnEnterPressed", function() box:Hide() end)
@@ -135,12 +136,16 @@ local function build()
     edit:SetScript("OnMouseUp", function() selectAll() end)
     box.edit = edit
 
-    -- the game cannot open a web browser; copying the address is the nearest thing
-    box.hint = W.Text(box, "Press Ctrl+C, then paste it into your web browser. Escape closes this.", true)
-    box.hint:SetPoint("TOPLEFT", edit, "BOTTOMLEFT", 0, -S.s)
+    box.close = W.PopButton(box, "", "pill", function() box:Hide() end)
+    box.close.minWidth = 70
+    box.close:SetLabel("Close")
+    box.close:SetPoint("TOPRIGHT", edit, "BOTTOMRIGHT", 0, -10)
 
-    local close = W.Button(box, "Close", function() box:Hide() end)
-    close:SetPoint("BOTTOMRIGHT", box, "BOTTOMRIGHT", -S.m, S.m)
+    -- the game cannot open a web browser; copying the address is the nearest thing
+    box.hint = W.Label(box, "Press Ctrl+C, then paste it into your web browser.", "calm", "popSmall", "textDim")
+    box.hint:SetPoint("LEFT", edit, "BOTTOMLEFT", 0, -10 - L.popField / 2)
+    box.hint:SetPoint("RIGHT", box.close, "LEFT", -12, 0)
+    box:SetSize(L.linkWidth, top + 36 + L.popField + 10 + L.popField + top - 1)
     UI.linkBox = box
 end
 

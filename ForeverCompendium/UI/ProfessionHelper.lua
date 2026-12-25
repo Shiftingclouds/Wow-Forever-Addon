@@ -1,79 +1,183 @@
 local ADDON, ns = ...
 
 -- The profession helper: a small panel beside the game's profession window
--- saying what is best to make now, how many, and what comes next, with a
--- details block (where to get each material, what it costs) and a button that
--- crafts the right number. It is shown only while a profession window is open
--- (owner's request: the one exception, with the window, to "nothing appears
--- until the player opens it"); it never plays a sound or prints, and it starts
--- a craft only from the player's click on its button.
+-- saying what is best to make now, how many, where to get what is missing, and
+-- what comes next, with one main button for the step in hand. It is shown only
+-- while a profession window is open (owner's request: the one exception, with the
+-- window, to "nothing appears until the player opens it"); it never plays a sound
+-- or prints, and it starts a craft only from the player's click on its button.
 --
--- The panel is its own frame. It is anchored to the game's profession window
--- and never changes that window. Frames are built once and reused.
+-- What it says comes from Core/HelperView; how it looks from the draft in
+-- design/mockups/profession-popup. It is its own frame, anchored to the game's
+-- profession window, and never changes that window. Frames are built once and
+-- reused, and what did not change is not drawn again.
 local UI = ns.UI or {}
 ns.UI = UI
 local Helper = {}
 UI.Helper = Helper
 
-local CRAFT_LABEL = "Craft %d"
-local MISSING = "Missing materials"
 local MORE = "+%d more: open the recipe"
+local NONE_SHOWN = { "1 material: open the recipe", "%d materials: open the recipe" }
 local STATE_DELAY = 0.2   -- the state is refreshed this long after the window opens
+local PRICE_DELAY = 0.5   -- a burst of new auction prices redraws once, this long after its first
+
+-- The measures of the draft: from an outline to what is inside it (the panel and
+-- its cards; the materials, a little closer), between two blocks, and the height
+-- of a row of each size of letters.
+local EDGE, LIST, GAP = 13, 11, 10
+local SMALL, BODY, NAME, TITLE = 18, 20, 26, 32
 
 local frame              -- built on first show
 local dismissed = false  -- the x was pressed: hidden until the next window opens
 local crafting           -- the spell the button last started, while it is still the best
+local making             -- the batch the button last started, until it is over (see resting)
 local busy = false       -- a refresh is running (loading the data refreshes the state)
 local skillMode, selectedPin = false, nil
 
 -- Position ------------------------------------------------------------------------
 
+-- Kept in the units of the screen, so that it is the same place at every size.
 local function savePosition()
-    ns.DB().helperPos = { x = frame:GetLeft(), y = frame:GetTop() }
+    local scale = frame:GetScale()
+    ns.DB().helperPos = { x = frame:GetLeft() * scale, y = frame:GetTop() * scale }
 end
 
--- Beside the profession window (never over it), unless the player has moved
--- the panel; it keeps the saved place then (kept on screen).
-local function place()
-    if frame.dragging then return end
-    frame:ClearAllPoints()
+-- How far the tabs of the game's window stick out past its right edge, in
+-- screen units. On this client the Overview tab and one tab for each other
+-- profession hang there (Blizzard_Professions: ProfessionsOverviewTab and
+-- rightProfessionTabs); the player switches profession with them. Read afresh
+-- each time: a tab appears when a profession is learned.
+local function tabsBeyond(window, right, screenScale)
+    local tabs = { window.ProfessionsOverviewTab }
+    if type(window.rightProfessionTabs) == "table" then
+        for _, tab in ipairs(window.rightProfessionTabs) do tabs[#tabs + 1] = tab end
+    end
+    local furthest = right
+    for _, tab in ipairs(tabs) do
+        local edge = tab:IsShown() and tab:GetRight()
+        if edge then furthest = math.max(furthest, edge * tab:GetEffectiveScale() / screenScale) end
+    end
+    return furthest - right
+end
+
+-- Where the panel goes: beside the profession window (never over it or its tabs),
+-- unless the player has moved the panel; it keeps the saved place then (kept on
+-- screen). Beside the window it is anchored to it, so it follows when the window
+-- moves. Everything here is in the units of the screen; the panel has a size of
+-- its own (Settings), so its lengths are turned into them. `room` is how high it
+-- can be there, in its own units, and `most` how high when it moves up for it.
+local function findSpot()
+    local S, scale = ns.Theme.space, frame:GetScale()
+    local screen, high = UIParent:GetWidth(), UIParent:GetHeight()
     local pos = ns.DB().helperPos
     local x, y = type(pos) == "table" and tonumber(pos.x), type(pos) == "table" and tonumber(pos.y)
-    if x and y then
-        x, y = UI.ClampPosition(x, y, frame:GetWidth(), frame:GetHeight(),
-            UIParent:GetWidth(), UIParent:GetHeight())
-        frame:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x, y)
-        return
-    end
-    local S = ns.Theme.space
-    local screen, width = UIParent:GetWidth(), frame:GetWidth()
+    if x and y then return { x = x, y = y, room = high / scale, most = high / scale } end    -- it moves up when it grows
+    local width = ns.Theme.layout.helper * scale
     local window = ns.Game.ProfessionFrame()
-    local ok, left, right, top
+    local ok, left, right, top, beyond
     if window then
-        ok, left, right, top = pcall(function()
+        ok, left, right, top, beyond = pcall(function()
             -- the window may be scaled: turn its edges into screen units
-            local scale = window:GetEffectiveScale() / UIParent:GetEffectiveScale()
-            return window:GetLeft() * scale, window:GetRight() * scale, window:GetTop() * scale
+            local screenScale = UIParent:GetEffectiveScale()
+            local own = window:GetEffectiveScale() / screenScale
+            local rightEdge = window:GetRight() * own
+            return window:GetLeft() * own, rightEdge, window:GetTop() * own,
+                tabsBeyond(window, rightEdge, screenScale)
         end)
     end
+    local spot
     if ok and left and right and top then
-        -- to the right of the window; to its left when the right has no room;
-        -- against the screen's right edge when neither side has
-        local x = right + S.s
-        if x + width > screen then
-            x = left - S.s - width
-            if x < 0 then x = screen - width end
+        -- to the right of the window and its tabs; to its left when the right
+        -- has no room; against the screen's right edge when neither side has
+        local gap = beyond + S.s
+        spot = { top = top }
+        if right + gap + width <= screen then
+            spot.window, spot.right = window, gap
+        elseif left - S.s - width >= 0 then
+            spot.window, spot.left = window, S.s
         end
-        frame:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x, top)
     else
         -- no window to sit beside: the right edge of the screen, out of the
         -- way of the game's windows (they open from the left); its top a
-        -- quarter of the screen above the centre, so the details grow it downward
-        frame:SetPoint("TOPRIGHT", UIParent, "BOTTOMRIGHT", -S.xl, UIParent:GetHeight() * 3 / 4)
+        -- quarter of the screen above the centre, so it grows downward
+        spot = { top = high * 3 / 4, edge = S.xl }
+    end
+    spot.room, spot.most = (spot.top - S.s) / scale, high / scale
+    return spot
+end
+
+-- Put the panel there. Lengths go into its own units again.
+local function place(spot)
+    if frame.dragging then return end
+    local scale = frame:GetScale()
+    -- higher than the room there: as far up as it has to go, and no further than the top
+    local up = 0
+    if spot.top then
+        up = math.max(0, math.min((frame:GetHeight() - spot.room) * scale, UIParent:GetHeight() - spot.top))
+    end
+    frame:ClearAllPoints()
+    if spot.x then
+        local x, y = UI.ClampPosition(spot.x, spot.y, frame:GetWidth() * scale, frame:GetHeight() * scale,
+            UIParent:GetWidth(), UIParent:GetHeight())
+        frame:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x / scale, y / scale)
+    elseif spot.right then
+        frame:SetPoint("TOPLEFT", spot.window, "TOPRIGHT", spot.right / scale, up / scale)
+    elseif spot.left then
+        frame:SetPoint("TOPRIGHT", spot.window, "TOPLEFT", -spot.left / scale, up / scale)
+    else
+        frame:SetPoint("TOPRIGHT", UIParent, "BOTTOMRIGHT", -(spot.edge or 0) / scale, (spot.top + up) / scale)
     end
 end
 
--- Building -------------------------------------------------------------------------
+-- The batch being made --------------------------------------------------------------
+
+-- Each craft takes its materials out of the bags, so while a batch runs the card
+-- soon has something else to offer: "Find Linen Cloth". Its button would become that
+-- under the mouse, and a second click would open a page or the map over the
+-- crafting. So the button is off from the first craft that changes it until the
+-- batch is over. The game does not say when that is: the crafts are counted by what
+-- is gone from the bags, and one that stopped halfway (the player walked away) is
+-- given up after twice the time a craft took.
+local MOMENT = 1.5      -- seconds the button stays off after the last craft
+local SLOWEST = 60      -- no craft takes longer than this
+
+local function startBatch(now, count)
+    if not GetTime then return end
+    making = { spell = now.spell, pinned = now.pinned, count = count, made = 0, at = GetTime(), took = 0, bags = {} }
+    local mats = ns.Recipes.Get(now.spell).mats or {}
+    for i = 1, #mats, 2 do making.bags[mats[i]] = { ns.Counts.Have(mats[i]).bags, mats[i + 1] or 1 } end
+end
+
+-- Does the batch still keep the button of this card? Asked at every refresh; the last
+-- one is a timer's.
+local function resting(now)
+    if not making then return false end
+    local time, made = GetTime(), 0
+    if time >= (making.till or making.at + SLOWEST) then      -- given up: what is gone now went another way
+        making = nil
+        return false
+    end
+    for item, was in pairs(making.bags) do
+        made = math.max(made, math.floor((was[1] - ns.Counts.Have(item).bags) / was[2]))
+    end
+    if made > making.made then
+        making.took = math.min((time - making.at) / (made - making.made), SLOWEST)
+        making.made, making.at = made, time
+    end
+    local over = making.stopped or making.made >= making.count
+    local till = making.at + (making.made == 0 and SLOWEST or MOMENT + (over and 0 or 2 * making.took))
+    if making.made == 0 or time >= till or (now.pinned or false) ~= (making.pinned or false) then return false end
+    if now.action and now.action.kind == "craft" and now.spell == making.spell then return false end
+    if making.till ~= till then
+        making.till = till
+        C_Timer.After(till - time + 0.05, function()
+            if making and frame:IsShown() then Helper.Refresh() end
+        end)
+    end
+    return true
+end
+
+-- The buttons ----------------------------------------------------------------------
 
 -- Called straight from the button's OnClick: the game starts a craft only
 -- inside the player's click, so nothing here may wait for a timer.
@@ -115,7 +219,10 @@ local function craftClicked()
         for _, mat in ipairs(ns.Counts.Missing(r, count)) do
             if mat.short > 0 then Helper.Refresh() return end
         end
-        if ns.Game.Craft(now.spell, count) then crafting = nil end
+        if ns.Game.Craft(now.spell, count) then
+            crafting = nil
+            startBatch(now, count)
+        end
         return
     end
     local skill = liveSkill(view.skillLine)
@@ -125,37 +232,145 @@ local function craftClicked()
         Helper.Refresh()
         return
     end
-    if ns.Game.Craft(now.spell, count) then crafting = now.spell end
+    if ns.Game.Craft(now.spell, count) then
+        crafting = now.spell
+        startBatch(now, count)
+    end
 end
 
-local function toggleDetails()
-    local db = ns.DB()
-    db.helperDetails = not db.helperDetails
-    Helper.Refresh()
+-- Go where one of HelperView's actions leads: a place on the map or a page.
+local function follow(action)
+    if action.place then
+        ns.Waypoint.Show(action.place.map, action.place.x, action.place.y, action.place.label)
+    elseif action.farms then
+        UI.Farms.Open("farm", nil, nil, action.farms)
+    elseif action.full then
+        UI.Profession.OpenFull(action.id)
+    else
+        UI.Open(action.page, action.id)
+    end
 end
 
-local function small(fs, colorName)
-    ns.Widgets.Font(fs, "body", "small")
-    ns.Widgets.TextColor(fs, colorName)
-    fs:SetWordWrap(false)
-    return fs
+-- The main button does what its label says.
+local function mainClicked()
+    local view = frame.view
+    local action = view and view.now.action
+    if not action then return end
+    if action.kind == "craft" then craftClicked() else follow(action) end
 end
 
-local function buildRow()
-    local W = ns.Widgets
+-- Building -------------------------------------------------------------------------
+
+-- Text of the pop-ups in rows that wrap, with links in it.
+local function words(parent, fontName, sizeName, color, height, more)
+    local style = { font = fontName, size = sizeName, color = color, link = "link", height = height }
+    for k, v in pairs(more or {}) do style[k] = v end
+    return ns.Widgets.Words(parent, style)
+end
+
+-- One of the two switches, "Pinned recipe" and "Raise my skill". The one that is
+-- on has strong letters and a thin rainbow edge that stands still, so that the card
+-- is the only thing that moves by itself; its sky is lit.
+local function modeButton(text, path)
+    local W, L = ns.Widgets, ns.Theme.layout
+    local b = CreateFrame("Button", nil, frame)
+    b:SetSize((L.helper - 2 * EDGE - ns.Theme.layout.cardGap) / 2, L.popMode)
+    b:RegisterForClicks("LeftButtonUp")
+    W.Sky(b, "dim", 300, 120, 460)
+    b.label = W.Label(b, text, "calm", "popBody", "text")
+    b.label:SetPoint("CENTER", b, "CENTER", 0, 0)
+    b.label:SetJustifyH("CENTER")
+    b:SetScript("OnClick", function()
+        W.ReleaseKeyboard()
+        skillMode = path
+        Helper.Refresh()
+    end)
+    b.trim = W.Trim(b, 2, false, 10)
+    function b:MarkSelected(on)
+        if on == self.selected then return end
+        self.selected = on
+        W.Font(self.label, on and "calmStrong" or "calm", "popBody")
+        self.sky:Set(on and "lit" or "dim", on and 118 or 300, on and 84 or 120, 460)
+        self.sky.shape:Color(on and "selected" or "panel", on and "accent" or "border")
+        self.trim:Rest(on)
+    end
+    b:MarkSelected(false)
+    return b
+end
+
+-- The one thing to do now, on the lit sky.
+local function buildCard()
+    local W, L = ns.Widgets, ns.Theme.layout
+    local card = CreateFrame("Frame", nil, frame)
+    card:SetSize(L.helper - 2 * EDGE, 2 * EDGE + L.nowIcon)
+    W.Sky(card, "lit", 210, 150)
+    card.trim = W.Trim(card, 2, true)
+    card.picture = W.GlowIcon(card, L.nowIcon)
+    card.picture:Follow(card)
+    card.lead = words(card, "calm", "popBody", "text", BODY)
+    card.title = words(card, "story", "popName", "text", NAME, { link = "missName", balance = true })
+    card.star = W.Star(card, 18)
+    card.gain = words(card, "calm", "popBody", "text", BODY)
+    card.lines = {}     -- where to learn a recipe, who sells a rank's book, ...
+    card.main = W.MainButton(card, "", mainClicked)
+    card.later = W.PopButton(card, "", "quiet", mainClicked)     -- in its place when it is no use yet
+    card.plan = W.PopButton(card, "View plan", "quiet", function() UI.Open("home") end)
+    card.why = words(card, "calm", "popSmall", "textDim", SMALL)
+    return card
+end
+
+local function buildMaterials()
+    local W, L = ns.Widgets, ns.Theme.layout
+    local mats = CreateFrame("Frame", nil, frame)
+    mats:SetSize(L.helper - 2 * EDGE, 2 * LIST + L.matIcon)
+    W.Sky(mats, "dim", 40, 60)
+    mats.heading = W.Label(mats, "Materials", "story", "popHead", "text")
+    mats.heading:SetPoint("LEFT", mats, "TOPLEFT", LIST, -22)
+    mats.ready = W.Label(mats, "", "calm", "popSmall", "textDim")
+    mats.ready:SetPoint("RIGHT", mats, "TOPRIGHT", -LIST, -23)
+    mats.rows = {}
+    mats.more = words(mats, "calm", "popBody", "text", BODY)
+    mats.rule = W.Fill(mats, "border", "ARTWORK")
+    mats.rule:SetHeight(L.border)
+    mats.coin = W.GlowIcon(mats, 20)
+    mats.coin:SetPainted("gold")
+    mats.total = words(mats, "calm", "popBody", "text", BODY)
+    return mats
+end
+
+local function buildRow(mats)
+    local W, L = ns.Widgets, ns.Theme.layout
     local row = {}
-    row.item = W.ItemButton(frame, nil)
-    row.tag = W.Tag(frame)
-    row.where = W.LinkText(frame, nil)
-    row.price = small(W.Text(frame, "", true), "textDim")
+    row.item = W.ItemLink(mats, L.matIcon)
+    row.tag = W.NeedTag(mats, true)
+    row.count = W.Label(mats, "", "calmStrong", "popBody", "starHave")
+    row.star = W.Star(mats, L.star)
+    row.star:Set("have")
+    row.star:SetPoint("RIGHT", row.count, "LEFT", -ns.Theme.space.xs, 0)
+    row.how = words(mats, "calm", "popSmall", "textDim", SMALL)
+    row.how:SetFrameLevel(row.item:GetFrameLevel() + 4)   -- its links are over the row's own button
     return row
 end
 
+local function buildAfter()
+    local W, L = ns.Widgets, ns.Theme.layout
+    local after = CreateFrame("Frame", nil, frame)
+    after:SetSize(L.helper - 2 * EDGE, L.nextIcon)
+    after.picture = W.GlowIcon(after, L.nextIcon)
+    after.picture:Follow(after.picture)
+    after.name = words(after, "calm", "popBody", "text", BODY)
+    after.sub = words(after, "calm", "popSmall", "textDim", SMALL)
+    after.full = W.PopButton(after, "Full path", "round", function()
+        follow(frame.view.path)
+    end)
+    after.full:SetPoint("RIGHT", after, "RIGHT", -4, 0)
+    return after
+end
+
 local function build()
-    local T, W = ns.Theme, ns.Widgets
-    frame = CreateFrame("Frame", "ForeverCompendiumHelper", UIParent)
-    frame.shape = W.Rounded(frame, "window", "bg")   -- solid black inside the metal rim
-    frame:SetWidth(T.layout.helper)
+    local L, W = ns.Theme.layout, ns.Widgets
+    frame = W.PopUp("ForeverCompendiumHelper")
+    frame:SetWidth(L.helper)
     -- in front of the game's own windows: the profession window must never cover it
     frame:SetFrameStrata("HIGH")
     frame:SetToplevel(true)
@@ -174,250 +389,408 @@ local function build()
         savePosition()
     end)
     frame:Hide()
+    if UI.ScaleWith then UI.ScaleWith(frame) end
 
-    frame.title = W.LinkText(frame, nil)   -- the profession name links to its page
-    frame.close = W.Chip(frame, "x", function()
+    frame.picture = W.GlowIcon(frame, L.popIcon)
+    frame.picture:Follow(frame.picture)
+    -- the profession's name opens its page
+    frame.title = words(frame, "story", "popTitle", "text", TITLE, { link = "text", over = "link" })
+    frame.progress = W.Progress(frame)
+    frame.far = W.Label(frame, "", "calm", "popSmall", "textDim")
+    frame.close = W.PopButton(frame, "", "close", function()
         dismissed = true
         Helper.Hide()
     end)
-    frame.help = W.Chip(frame, "?", toggleDetails)
-    frame.progress = W.Progress(frame)
-    frame.pinMode = W.Chip(frame, "Pinned batch", function()
-        skillMode = false
-        Helper.Refresh()
-    end)
-    frame.skillMode = W.Chip(frame, "Skill path", function()
-        skillMode = true
-        Helper.Refresh()
-    end)
-    frame.shortage = W.LinkText(frame, nil)
-    frame.plan = W.Button(frame, "View plan", function() UI.Open("home") end)
-    frame.farm = W.Chip(frame, "Farm sites", function()
-        local nextMat = frame.view.pin and frame.view.pin.next
-        if nextMat then UI.Open("farms", nextMat.item) end
-    end)
-    frame.now = W.LinkText(frame, nil)
-    frame.sub = small(W.Text(frame, "", true), "textDim")
-    frame.craft = W.RedButton(frame, "", craftClicked)   -- the one main action
-    frame.craft.minWidth = T.layout.helper / 2
-    frame.missing = small(W.Text(frame, MISSING, true), "bad")
-    frame.next = W.LinkText(frame, nil)
-    frame.full = W.LinkText(frame, nil)
-    frame.rows = {}
-    frame.more = W.LinkText(frame, nil)
-    frame.total = W.Text(frame, "")
-    frame.total:SetWordWrap(false)
+    frame.close.symbol = W.Symbol(frame.close, "close", 15, "textDim")
+    frame.close.symbol:SetPoint("CENTER", frame.close, "CENTER", 0, 0)
+    frame.close:SetWidth(L.popClose)
+    frame.close:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -EDGE, -EDGE)
+    frame.pinMode = modeButton("Pinned recipe", false)
+    frame.skillMode = modeButton("Raise my skill", true)
+    frame.card = buildCard()
+    frame.mats = buildMaterials()
+    frame.after = buildAfter()
 end
 
 -- Drawing ----------------------------------------------------------------------------
 
--- Anchor a full-width line at y (from the top); returns the y below it.
-local function line(region, y, height)
-    local pad = ns.Theme.space.s
+-- Put something at x, y (down from the top) in what it is on. Most of it stays
+-- where it was at a bag change.
+local function put(region, parent, x, y)
+    if region.putX == x and region.putY == y then return end
+    region.putX, region.putY = x, y
     region:ClearAllPoints()
-    region:SetPoint("TOPLEFT", frame, "TOPLEFT", pad, y)
-    region:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -pad, y)
-    region:Show()
-    return y - (height or ns.Theme.layout.line)
+    region:SetPoint("TOPLEFT", parent, "TOPLEFT", x, -y)
 end
 
-local function drawCraft(now, y)
-    local T = ns.Theme
-    local b, missing = frame.craft, frame.missing
-    missing:Hide()
-    if now.pinned and now.craftCount == 0 then b:Hide() return y end
-    -- no button for an enchantment, or a recipe the character has not learned yet
-    if now.kind ~= "craft" or now.enchant or now.unknown or not ns.Game.CanCraft() then
-        b:Hide()
-        return y
+-- Most of what is shown stays shown at a bag change, and most of the rest hidden.
+local function show(region, on)
+    if region:IsShown() ~= on then region:SetShown(on) end
+end
+
+-- An item's picture, or one of our painted ones: that of the profession for what
+-- makes no item (an enchantment).
+local function picture(icon, item, art)
+    art = art or ns.Widgets.ProfessionArt(frame.view.skillLine)
+    local key = item or art
+    if icon.shows == key then return end
+    icon.shows = key
+    if item then icon:SetItem(item) else icon:SetPainted(art) end
+end
+
+local function one(text)
+    return { { text = text } }
+end
+
+-- The words that go into this many rows: the full ones, or the short ones where those
+-- take more and the short ones save a row. The answer is kept, so that a bag change
+-- does not measure again.
+local function fitting(w, parts, short, room, rows, height)
+    local full = parts[1].text
+    if not short then return parts end
+    if w.full ~= full or w.short ~= short or w.room ~= room or w.most ~= rows then
+        w.full, w.short, w.room, w.most = full, short, room, rows
+        local high = w:Set(parts, room)
+        w.cut = high > rows * height and w:Set(one(short), room) < high
     end
-    local count = now.craftCount or 0
-    b:SetLabel(string.format(now.pinned and "Craft batch (%d)" or CRAFT_LABEL, count))
-    b:SetEnabled(count > 0)   -- the game button draws its own disabled look
-    b:ClearAllPoints()
-    b:SetPoint("TOPLEFT", frame, "TOPLEFT", T.space.s, y - T.space.xs)
-    b:Show()
-    y = y - T.layout.button - 2 * T.space.xs
-    if count <= 0 then y = line(missing, y) end
-    return y
+    return w.cut and one(short) or parts
 end
 
--- How many detail rows fit between y and the bottom of the screen, at most
--- the theme's cap. The panel's top is known once it is placed.
-local function rowsThatFit(y)
+-- Which profession, and how far. Returns the height so far.
+local function drawHeading(view)
+    local L, S = ns.Theme.layout, ns.Theme.space
+    local left = EDGE + L.popIcon + GAP
+    local name = frame.title:Set({ { text = view.name, page = "profession", id = view.skillLine } },
+        L.helper - left - EDGE - L.popClose - S.s)
+    local high = math.max(L.popIcon, name + 3 + SMALL)
+    picture(frame.picture, nil, ns.Widgets.ProfessionArt(view.skillLine))
+    put(frame.picture, frame, EDGE, EDGE + math.floor((high - L.popIcon) / 2))
+    put(frame.title, frame, left, EDGE - 1)
+    local middle = EDGE + name + 3 + SMALL / 2
+    if frame.far.middle ~= middle then
+        frame.far.middle = middle
+        frame.far:ClearAllPoints()
+        frame.far:SetPoint("RIGHT", frame, "TOPRIGHT", -EDGE, -middle)
+    end
+    frame.far:SetText(view.far)
+    frame.progress:SetWidth(L.helper - left - EDGE - GAP - math.ceil(ns.Widgets.TextWidth(frame.far)))
+    put(frame.progress, frame, left, middle - L.progress / 2)
+    frame.progress:Set(view.max > 0 and view.skill / view.max or 0)
+    return EDGE + high
+end
+
+local function drawModes(view, y)
     local L = ns.Theme.layout
-    local cap = L.helperRows
-    local top = frame:GetTop()
-    if not top then return cap end
-    local rowHeight = L.icon + 2 * L.line
-    local room = top + y - 3 * L.line - ns.Theme.space.s    -- leave the more and total lines
-    return math.max(1, math.min(cap, math.floor(room / rowHeight)))
+    show(frame.pinMode, view.pin ~= nil)
+    show(frame.skillMode, view.pin ~= nil)
+    if not view.pin then return y end
+    frame.pinMode:MarkSelected(view.now.pinned and true or false)
+    frame.skillMode:MarkSelected(not view.now.pinned)
+    put(frame.pinMode, frame, EDGE, y + GAP)
+    put(frame.skillMode, frame, L.helper - EDGE - frame.skillMode:GetWidth(), y + GAP)
+    return y + GAP + L.popMode
 end
 
-local function drawDetails(view, y)
-    local T, W = ns.Theme, ns.Widgets
-    local L, pad = T.layout, T.space.s
-    local details = view.details
-    local visible = math.min(#details, rowsThatFit(y))
-    local numbersWidth = L.tagWidth + T.space.s
-    for i = 1, math.max(#details, #frame.rows) do
-        local row = frame.rows[i]
-        local d = details[i]
-        if i <= visible then
-            if not row then
-                row = buildRow()
-                frame.rows[i] = row
-            end
-            row.item:SetItem(d.item)
-            row.item:SetMaxWidth(L.helper - 2 * pad - numbersWidth - T.space.xs)
-            row.item:ClearAllPoints()
-            row.item:SetPoint("TOPLEFT", frame, "TOPLEFT", pad, y)
-            row.item:Show()
-            row.tag:Set(d.have .. "/" .. d.need, d.short <= 0)
-            row.tag:ClearAllPoints()
-            row.tag:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -pad, y - (L.icon - L.tag) / 2)
-            row.tag:Show()
-            y = y - L.icon
-            row.where:SetParts(d.source and ns.Links.Parts(d.source) or { { text = d.where } })
-            y = line(row.where, y)
-            if d.price then
-                row.price:SetText(d.price)
-                y = line(row.price, y)
-            else
-                row.price:Hide()
-            end
-        elseif row then
-            row.item:Hide()
-            row.tag:Hide()
-            row.where:Hide()
-            row.price:Hide()
+-- The main button, as wide as the card; with a pin the plan beside it: half and
+-- half, or the plan as narrow as its label, or under it when the main button's
+-- label is that long. Returns the height with them. A button that is for later is a
+-- quiet one, and while a batch is being made (`rest`) the main one is off.
+local function drawButtons(card, now, y, rest)
+    local W, S = ns.Widgets, ns.Theme.space
+    local inner = card:GetWidth() - 2 * EDGE
+    local main, plan, action = card.main, card.plan, now.action
+    local later = action and action.later
+    show(main, action ~= nil and not later)
+    show(card.later, later and true or false)
+    show(plan, now.pinned and true or false)
+    if not action and not now.pinned then return y end
+    y = y + 11
+    if later then
+        card.later:SetLabel(action.label)
+        card.later:SetWidth(inner)
+        put(card.later, card, EDGE, y)
+        return y + card.later:GetHeight()
+    end
+    local pair, half = false, (inner - S.s) / 2
+    local size = now.pinned and "popPair" or "popButton"
+    if action then
+        if main.size ~= size then
+            main.size = size
+            W.Font(main.label, "calmStrong", size)
+        end
+        main:SetLabel(rest and "Making " .. making.count or action.label)
+        main:SetEnabled(not rest)
+        put(main, card, EDGE, y)
+    end
+    if action and now.pinned then
+        local want = W.TextWidth(main.label) + 2 * S.s
+        local narrow = math.ceil(W.TextWidth(plan.label)) + 2 * S.m
+        local width = want <= half and half or inner - S.s - narrow
+        pair = want <= width
+        if pair then
+            local high = main:Fit(width)
+            plan:SetWidth(inner - S.s - width)
+            put(plan, card, EDGE + width + S.s, y)
+            return y + high
         end
     end
-    if #details > visible then
-        frame.more:SetParts({ { text = string.format(MORE, #details - visible),
-            page = "recipe", id = view.now.spell } })
-        y = line(frame.more, y)
-    else
-        frame.more:Hide()
-    end
-    if view.total then
-        frame.total:SetText(view.total)
-        y = line(frame.total, y)
-    else
-        frame.total:Hide()
+    if action then y = y + main:Fit(inner) + (now.pinned and S.s or 0) end
+    if now.pinned then
+        plan:SetWidth(inner)
+        put(plan, card, EDGE, y)
+        y = y + plan:GetHeight()
     end
     return y
 end
 
-local function hideDetails()
-    for _, row in ipairs(frame.rows) do
-        row.item:Hide()
-        row.tag:Hide()
-        row.where:Hide()
-        row.price:Hide()
+-- The card for now; returns its height, and how much of that is the line under the
+-- button.
+local function drawCard(now)
+    local L, S = ns.Theme.layout, ns.Theme.space
+    local card = frame.card
+    local inner, left = card:GetWidth() - 2 * EDGE, EDGE + L.nowIcon + S.m
+    local room = card:GetWidth() - left - EDGE
+    picture(card.picture, now.item, now.art)
+    local lead = card.lead:Set(one(now.lead), room)
+    local title = card.title:Set({ { text = now.title, page = now.page, id = now.id } }, room)
+    local high = math.max(L.nowIcon, lead + title)
+    put(card.picture, card, EDGE, EDGE + math.floor((high - L.nowIcon) / 2))
+    local top = EDGE - 1 + math.floor((high - lead - title) / 2)
+    put(card.lead, card, left, top)
+    put(card.title, card, left, top + lead)
+    local y = EDGE + high
+
+    -- what a craft gives: a star in the recipe's colour, and the same in words
+    show(card.star, now.gain ~= nil)
+    show(card.gain, now.gain ~= nil)
+    if now.gain then
+        card.star:Set(now.colour)
+        put(card.star, card, EDGE, y + 10)
+        put(card.gain, card, EDGE + 24, y + 9)
+        y = y + 9 + card.gain:Set(fitting(card.gain, one(now.gain), now.gainShort, inner - 24, 1, BODY), inner - 24)
     end
-    frame.more:Hide()
-    frame.total:Hide()
+    local lines = now.lines or {}
+    for i = 1, math.max(#lines, #card.lines) do
+        local line = card.lines[i]
+        if lines[i] and not line then
+            line = words(card, "calm", "popBody", "text", BODY, { underline = "btnBorderHover" })
+            card.lines[i] = line
+        end
+        show(line, lines[i] ~= nil)
+        if lines[i] then
+            y = y + (i == 1 and 9 or S.xs)
+            put(line, card, EDGE, y)
+            y = y + line:Set(lines[i], inner)
+        end
+    end
+    y = drawButtons(card, now, y, resting(now))
+    local why = 0
+    if now.why then
+        put(card.why, card, EDGE, y + 7)
+        why = 7 + card.why:Set(one(now.why), inner)
+    end
+    return y + why + EDGE, why
+end
+
+-- One material: its words, and how high it is with them. A name that would take more
+-- than two rows beside the tag gets the whole width, and the tag a row under it.
+local function fillRow(row, d)
+    local L, S = ns.Theme.layout, ns.Theme.space
+    local have = d.short <= 0
+    row.tag:Set(d.short)
+    show(row.star, have)
+    show(row.count, have)
+    if have then row.count:SetText(d.have .. " of " .. d.need) end
+    local right = have and L.star + S.xs + math.ceil(ns.Widgets.TextWidth(row.count)) or row.tag:GetWidth()
+    local text = frame.mats:GetWidth() - 2 * LIST - L.matIcon - GAP
+    local beside, tag = text - right - GAP, have and BODY or L.needTagSmall
+    local key = ns.Recipes.ItemName(d.item) .. ":" .. beside
+    if row.key ~= key then
+        row.key, row.under = key, row.item:Set(d.item, beside) > 2 * BODY
+    end
+    row.nameHigh = row.item:Set(d.item, row.under and text or beside)
+    row.first = row.under and row.nameHigh + 2 + tag or math.max(row.nameHigh, tag)       -- the name, and what is missing
+    row.howHigh = row.how:Set(d.how, text)
+end
+
+-- How high a row is, with or without where to get it.
+local function rowHigh(row, brief)
+    return math.max(ns.Theme.layout.matIcon, row.first + (brief and 0 or row.howHigh))
+end
+
+local function showRow(row, on, brief)
+    show(row.item, on)
+    show(row.how, on and not brief)
+    if on then return end
+    show(row.tag, false)
+    show(row.star, false)
+    show(row.count, false)
+end
+
+local function putRow(row, y, brief)
+    local L, mats = ns.Theme.layout, frame.mats
+    local high, left = rowHigh(row, brief), LIST + L.matIcon + GAP
+    local top = math.floor((high - row.first - (brief and 0 or row.howHigh)) / 2)     -- less text than picture
+    put(row.item, mats, LIST, y)
+    row.item:Spread(high, top + (row.under and 0 or math.floor((row.first - row.nameHigh) / 2)))
+    put(row.how, mats, left, y + top + row.first)
+    -- the tag, or the count: at the right of the name, or under it
+    local from = row.under and row.nameHigh + 2 or 0
+    local middle = y + top + (from + row.first) / 2
+    if row.putAt == middle and row.putUnder == row.under then return end
+    row.putAt, row.putUnder = middle, row.under
+    for region, star in pairs({ [row.tag] = 0, [row.count] = L.star + ns.Theme.space.xs }) do
+        region:ClearAllPoints()
+        if row.under then
+            region:SetPoint("LEFT", mats, "TOPLEFT", left + star, -middle)
+        else
+            region:SetPoint("RIGHT", mats, "TOPRIGHT", -LIST, -middle)
+        end
+    end
+end
+
+-- Which of the materials are shown when only `count` fit: what is ready is needed
+-- least, then the last ones.
+local function chosen(details, count)
+    local picked, left = {}, #details
+    for i = 1, #details do picked[i] = true end
+    for _, ready in ipairs({ true, false }) do
+        for i = #details, 1, -1 do
+            if left > count and picked[i] and (details[i].short <= 0) == ready then
+                picked[i], left = false, left - 1
+            end
+        end
+    end
+    return picked
+end
+
+-- The height of the materials with this many shown; with `lay` they are put there
+-- too. `lean` is what they do without: 1 the total, 2 where to get them as well.
+local function materials(view, count, lean, lay)
+    local mats, details = frame.mats, view.details
+    local picked = chosen(details, count)
+    local total, brief = lean < 1 and view.total or nil, lean > 1
+    local y = LIST - 2 + 26
+    for i = 1, math.max(#details, lay and #mats.rows or 0) do
+        local row = mats.rows[i]
+        if lay then showRow(row, picked[i] or false, brief) end
+        if picked[i] then
+            if lay then putRow(row, y + 9, brief) end
+            y = y + 9 + rowHigh(row, brief)
+        end
+    end
+    local hidden = #details - count
+    if lay then show(mats.more, hidden > 0) end
+    if hidden > 0 then
+        if lay then
+            local words = count > 0 and MORE or NONE_SHOWN[hidden] or NONE_SHOWN[2]
+            mats.more:Set({ { text = string.format(words, hidden), page = "recipe", id = view.now.spell } },
+                mats:GetWidth() - 2 * LIST)
+            put(mats.more, mats, LIST, y + 9)
+        end
+        y = y + 9 + BODY
+    end
+    if lay then
+        for _, region in ipairs({ mats.rule, mats.coin, mats.total }) do show(region, total ~= nil) end
+    end
+    if total then
+        local high = mats.total:Set(one(total), mats:GetWidth() - 2 * LIST - 26)
+        if lay then
+            put(mats.rule, mats, LIST, y + 9)
+            mats.rule:SetWidth(mats:GetWidth() - 2 * LIST)
+            put(mats.coin, mats, LIST, y + 18)
+            put(mats.total, mats, LIST + 26, y + 18)
+        end
+        y = y + 18 + high
+    end
+    return y + LIST - 1
+end
+
+-- What comes after; returns its height, or nil when there is nothing to say. The
+-- whole path is one click away wherever there is a path.
+local function fillAfter(view)
+    local L, after = ns.Theme.layout, frame.after
+    local step, kind = view["next"], view.now.kind
+    if view.now.pinned or kind == "gather" or kind == "done" then return nil end
+    after.full:SetLabel(view.path.label)
+    for _, region in ipairs({ after.picture, after.name }) do show(region, step ~= nil) end
+    show(after.sub, step ~= nil and step.sub ~= nil)
+    local high = L.popClose
+    if step then
+        local left = 4 + L.nextIcon + GAP
+        local room = after:GetWidth() - left - GAP - after.full:GetWidth() - 4
+        picture(after.picture, step.item, step.art)
+        local name = after.name:Set(step.parts, room)
+        local sub = 0
+        if step.sub then      -- three rows in all
+            local rows = math.max(1, 3 - math.floor(name / BODY + 0.5))
+            sub = after.sub:Set(fitting(after.sub, one(step.sub), step.brief, room, rows, SMALL), room)
+        end
+        high = math.max(L.nextIcon, name + sub)
+        put(after.picture, after, 4, math.floor((high - L.nextIcon) / 2))
+        put(after.name, after, left, math.floor((high - name - sub) / 2))
+        put(after.sub, after, left, math.floor((high - name - sub) / 2) + name)
+    end
+    after:SetHeight(high)
+    return high
+end
+
+-- What to leave out so that the panel fits: the best plan there is room for. First
+-- fewer materials (one that is missing is still named), then what comes after, then
+-- the total. When that is not enough the panel moves up, as little as it has to; and
+-- on a screen that is too low for that too, it does without where to get the material,
+-- then without the line under the button, and last without any material. `top` is where the card ends, `why` how high
+-- that line is, `after` the height of what comes after or nil.
+local function plan(view, top, why, after)
+    local details, spot = view.details, findSpot()
+    local all, least = #details, 0
+    for i = 1, all do
+        if details[i].short > 0 then least = 1 end
+    end
+    local function try(room, count, with, lean)
+        local high = all > 0 and materials(view, count, lean) or 0
+        local card = lean > 2 and top - why or top
+        local whole = card + (high > 0 and GAP + high or 0) + (with and GAP + with or 0) + EDGE
+        if room and whole > room then return nil end
+        return { count = count, high = high, after = with, lean = lean, top = card, whole = whole, spot = spot }
+    end
+    for _, with in ipairs(after and { after, false } or { false }) do
+        for count = all, least, -1 do
+            local found = try(spot.room, count, with, 0)
+            if found then return found end
+        end
+    end
+    return try(spot.room, least, false, 1) or try(spot.most, least, false, 0) or try(spot.most, least, false, 1)
+        or try(spot.most, least, false, 2) or try(spot.most, least, false, 3) or try(nil, 0, false, 3)
 end
 
 local function draw(view)
-    local T = ns.Theme
-    local S, L = T.space, T.layout
     frame.view = view
-    local details = ns.DB().helperDetails and true or false
+    local card, mats, details = frame.card, frame.mats, view.details
+    local start = drawModes(view, drawHeading(view)) + GAP
+    local high, why = drawCard(view.now)
+    mats.ready:SetText(view.readyText)
+    for i = 1, #details do
+        mats.rows[i] = mats.rows[i] or buildRow(mats)
+        fillRow(mats.rows[i], details[i])
+    end
+    local best = plan(view, start + high, why, fillAfter(view))
 
-    -- header: title, ? and x
-    frame.close:ClearAllPoints()
-    frame.close:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -S.s, -S.s)
-    frame.help:ClearAllPoints()
-    frame.help:SetPoint("RIGHT", frame.close, "LEFT", -S.xs, 0)
-    frame.help:MarkSelected(details)
-    frame.title:SetParts(view.titleParts)
-    frame.title:ClearAllPoints()
-    frame.title:SetPoint("LEFT", frame, "TOPLEFT", S.s, -S.s - L.button / 2)
-    frame.title:SetPoint("RIGHT", frame.help, "LEFT", -S.s, 0)
-    local y = -S.s - L.button - S.xs
-
-    -- skill progress, when the view knows the skill and its cap
-    local mine = ns.State.Profession(view.skillLine)
-    if mine and (mine.max or 0) > 0 then
-        y = line(frame.progress, y, L.progress + S.s)
-        frame.progress:Set(mine.skill / mine.max)
-    else
-        frame.progress:Hide()
+    put(card, frame, EDGE, start)
+    card:SetHeight(best.top - start)
+    show(card.why, why > 0 and best.lean < 3)
+    local top = best.top
+    show(mats, #details > 0)
+    if #details > 0 then
+        mats:SetHeight(best.high)
+        materials(view, best.count, best.lean, true)
+        put(mats, frame, EDGE, top + GAP)
+        top = top + GAP + best.high
     end
-
-    frame.pinMode:SetShown(view.pin ~= nil)
-    frame.skillMode:SetShown(view.pin ~= nil)
-    if view.pin then
-        frame.pinMode:SetLabel("Pinned batch (" .. view.pin.crafts .. ")")
-        frame.pinMode:MarkSelected(view.now.pinned)
-        frame.skillMode:MarkSelected(not view.now.pinned)
-        frame.pinMode:ClearAllPoints()
-        frame.pinMode:SetPoint("TOPLEFT", frame, "TOPLEFT", S.s, y)
-        frame.skillMode:ClearAllPoints()
-        frame.skillMode:SetPoint("LEFT", frame.pinMode, "RIGHT", S.xs, 0)
-        y = y - L.button - S.s
-    end
-    frame.now:SetParts(view.now.parts)
-    y = line(frame.now, y)
-    if view.now.sub then
-        frame.sub:SetText(view.now.sub)
-        y = line(frame.sub, y)
-    else
-        frame.sub:Hide()
-    end
-    frame.shortage:Hide()
-    frame.plan:Hide()
-    frame.farm:Hide()
-    local need = view.now.pinned and view.pin.next
-    if need then
-        local from = need.bank > 0 and "Bank" or (need.alts > 0 and "Alts" or "Need")
-        local take = math.min(need.count, need.bank > 0 and need.bank or (need.alts > 0 and need.alts or need.count))
-        frame.shortage:SetParts({ { text = from .. " " .. take .. " x " },
-            { text = ns.Recipes.ItemName(need.item), page = "item", id = need.item } })
-        y = line(frame.shortage, y)
-    end
-    y = drawCraft(view.now, y)
-    if view.now.pinned then
-        frame.plan:ClearAllPoints()
-        if frame.craft:IsShown() then
-            frame.plan:SetPoint("LEFT", frame.craft, "RIGHT", S.xs, 0)
-        else
-            frame.plan:SetPoint("TOPLEFT", frame, "TOPLEFT", S.s, y - S.xs)
-            y = y - L.button - 2 * S.xs
-        end
-        frame.plan:Show()
-        if need and ns.Data.farms and ns.Data.farms[need.item] then
-            frame.farm:ClearAllPoints()
-            frame.farm:SetPoint("LEFT", frame.plan, "RIGHT", S.xs, 0)
-            frame.farm:Show()
-        end
-    end
-    if view["next"] then
-        frame.next:SetParts(view["next"].parts)
-        y = line(frame.next, y)
-    else
-        frame.next:Hide()
-    end
-    if view.now.pinned then
-        frame.full:Hide()
-    else
-        frame.full:SetParts({ { text = view.kind == "gather" and "Where to gather" or "Full path",
-            page = "profession", id = view.skillLine } })
-        y = line(frame.full, y)
-    end
-
-    -- place first, so the details know how much room the screen leaves below
-    frame:SetHeight(-y + S.s)
-    place()
-    if details then
-        y = drawDetails(view, y - S.xs)
-        frame:SetHeight(-y + S.s)
-        place()   -- the saved place is kept on screen at the new height
-    else
-        hideDetails()
-    end
+    show(frame.after, best.after and true or false)
+    if best.after then put(frame.after, frame, EDGE, top + GAP) end
+    frame:SetHeight(best.whole)
+    place(best.spot)
 end
 
 -- Stop the repeating craft once its recipe is no longer the best one; the
@@ -434,6 +807,7 @@ local function moveOn(view)
     end
     if now and now.kind == "craft" and now.spell == crafting then return end
     crafting = nil
+    if making then making.stopped, making.at = true, GetTime() end
     ns.Game.StopCraft()
 end
 
@@ -466,6 +840,9 @@ local function refresh()
     end
     if not frame then build() end
     draw(view)
+    -- in front when it appears, and left where it is after that: a bag update
+    -- must not put it back on top of the window the player is reading
+    if frame:IsShown() then return end
     frame:Show()
     frame:Raise()
 end
@@ -496,7 +873,7 @@ ns.On("TRADE_SKILL_SHOW", function()
 end)
 
 ns.On("TRADE_SKILL_CLOSE", function()
-    crafting = nil
+    crafting, making = nil, nil
     skillMode = false
     Helper.Hide()
 end)
@@ -509,3 +886,18 @@ local function redrawIfShown()
 end
 ns.On("BAG_UPDATE_DELAYED", redrawIfShown)
 ns.On("NEW_RECIPE_LEARNED", redrawIfShown)
+
+-- New auction prices (a finished scan) can make another recipe the cheapest:
+-- the paths are worked out again, and the open panel and profession page show it.
+local pricesPending = false
+local function pricesChanged()
+    ns.ProfessionView.NewPrices()
+    if pricesPending then return end
+    pricesPending = true
+    C_Timer.After(PRICE_DELAY, function()
+        pricesPending = false
+        redrawIfShown()
+        if ns.Nav.Current() == "profession" then ns.Guarded("new prices", UI.Refresh) end
+    end)
+end
+ns.On("PLAYER_LOGIN", function() ns.Prices.Watch(pricesChanged) end)

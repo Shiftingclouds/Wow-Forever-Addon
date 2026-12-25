@@ -45,8 +45,9 @@ def test_links_and_views_on_the_real_pack(fc, state):
 
 
 # Every zone map, seen from the centre of every other zone map on the same
-# continent: no error, and the sentence starts with the zone's title or is
-# "You are here.". Run in Lua: the pairs number in the tens of thousands.
+# continent: no error, and the sentence starts with the zone's title ("The
+# Eastern Kingdoms" for that continent) or is "You are here.". Run in Lua: the
+# pairs number in the tens of thousands.
 DIRECTIONS_FROM_EVERY_ZONE = """
 local ns = ...
 local byContinent = {}
@@ -65,7 +66,8 @@ for _, list in pairs(byContinent) do
       local ok, v = pcall(ns.EntityView.Zone, to, st)
       if not ok then return pairsChecked, "error " .. from .. " -> " .. to .. ": " .. tostring(v) end
       local d = v.directions
-      if d ~= "You are here." and d:sub(1, #v.title) ~= v.title then
+      local name = v.title == "Eastern Kingdoms" and "The Eastern Kingdoms" or v.title
+      if d ~= "You are here." and d:sub(1, #name) ~= name then
         return pairsChecked, from .. " -> " .. to .. ": " .. d
       end
       pairsChecked = pairsChecked + 1
@@ -113,7 +115,7 @@ def _load_pack(fc):
 # Final fix, Critical 1. For a character who has trained everything a trainer offers at their
 # skill (plus everything learned with the profession), no step names a recipe taught only by a
 # drop, vendor or quest, and every step names a recipe they know or a trainer recipe within
-# their skill, marked unknown. Run in Lua: twelve skills for each of eight professions.
+# their skill, marked unknown at the first step that uses it (once told, it is known). Run in Lua: twelve skills for each of eight professions.
 PATH_ON_THE_REAL_PACK = """
 local ns = ...
 local function has(list, kind)
@@ -130,14 +132,17 @@ for _, line in ipairs({ 129, 164, 165, 171, 185, 197, 202, 333 }) do
       if teachable(r) and r.learn and r.learn <= skill then known[r.spell] = true end
     end
     local steps = ns.Path.Build(line, skill, 300, known, one, 300)
+    local told = {}
     for _, st in ipairs(steps) do
       if st.kind == "craft" then
         local r = ns.Recipes.Get(st.spell)
         if not teachable(r) then return checked, line .. "@" .. skill .. ": " .. st.spell .. " is not trainer-taught" end
         if known[st.spell] and st.unknown then return checked, "known step marked unknown " .. st.spell end
-        if not known[st.spell] and not (st.unknown and r.learn and r.learn <= st["from"]) then
+        if told[st.spell] and st.unknown then return checked, "told twice to learn " .. st.spell end
+        if not known[st.spell] and not told[st.spell] and not (st.unknown and r.learn and r.learn <= st["from"]) then
           return checked, line .. "@" .. skill .. ": " .. st.spell .. " neither known nor learnable at " .. st["from"]
         end
+        told[st.spell] = st.unknown or told[st.spell]
         checked = checked + 1
       end
     end
@@ -215,3 +220,71 @@ def test_vendor_sources_on_the_real_pack_respect_the_faction(fc):
         return nil
     """, fc.ns)
     assert bad is None, bad
+
+
+# Repair of 2026-12: the learn line on the real pack ------------------------------------------------
+
+@pytest.fixture
+def real(fc):
+    for line in (PACK / "ForeverCompendium_Data.toc").read_text(encoding="utf-8").splitlines():
+        if line.strip().endswith(".lua"):
+            fc._run(PACK / line.strip(), ("ForeverCompendium_Data", fc.lua.table()))
+    fc.load_core()
+    fc.ns.Data = fc.lua.globals().FCData
+    fc.game(BagCount=lambda i: 0, TotalCount=lambda i: 0, KnowsSpell=lambda s: False)
+    return fc
+
+
+def _learn(fc, spell, st):
+    v = fc.ns.RecipeView.Build(spell, st)
+    return v.learn, list(v.needs.values())
+
+
+def test_every_trainer_named_teaches_the_recipe(real, state):
+    for side, zone in (("A", 1429), ("H", 1411)):
+        st = state(zone_map=zone, zone_xy=(0.42, 0.65), faction=side)
+        named = 0
+        for spell, r in real.ns.Data.recipes.items():
+            t = real.ns.RecipeView.LearnParts(spell, st)
+            t = t[1] if isinstance(t, tuple) else None
+            if t:
+                named += 1
+                assert t.npc in set(r.trainers.values()), (r.name, t.npc)
+        assert named > 440
+
+
+@pytest.mark.parametrize("side,zone", [("A", 1453), ("H", 1454)])
+def test_two_transmutes_lead_to_the_recipe_and_not_to_a_miner(real, state, side, zone):
+    st = state(zone_map=zone, zone_xy=(0.5, 0.5), faction=side)
+    assert _learn(real, 11479, st) == ("Recipe: Transmute Iron to Gold sold by a vendor, skill 225", [])
+    assert _learn(real, 11480, st) == ("Recipe: Transmute Mithril to Truesilver sold by a vendor, skill 225", [])
+
+
+def test_two_cloak_enchants_name_both_factions_that_sell_them(real, state):
+    st = state(zone_map=1453, zone_xy=(0.5, 0.5), faction="A")
+    other = "or Honored with Thorium Brotherhood"
+    assert _learn(real, 25081, st)[1] == [f"Needs Friendly with Cenarion Circle {other}"]
+    assert _learn(real, 25082, st)[1] == [f"Needs Honored with Cenarion Circle {other}"]
+
+
+def test_learn_lines_a_player_reads(real, state):
+    st = state(zone_map=1453, zone_xy=(0.5, 0.5), faction="A")
+    L = lambda spell: _learn(real, spell, st)
+    assert L(9961) == ("Trainer, skill 205 · costs 1g 50s · nearest: Brikk Keencraft, Stranglethorn Vale", [])
+    line, needs = L(10650)
+    assert "nearest: Peter Galen, Azshara" in line and needs == ["Needs Dragonscale Leatherworking"]
+    assert L(7153)[0] == "Pattern: Guardian Cloak drops from enemies, skill 160"
+    assert L(22922)[0] == "Pattern: Mongoose Boots comes from Knot Thimblejack's Cache in Dire Maul, skill 290"
+    assert L(22704)[0] == "Schematic: Field Repair Bot 74A is found lying in Blackrock Depths, skill 300"
+    assert L(17632)[0].endswith("is reported as sold by a vendor (not confirmed), skill 275")
+    assert L(9957)[1] == ["Horde only. Your character cannot learn it."]
+    assert L(14891)[0] == "Skill 230 · source not recorded yet"
+    line, needs = L(1292957)
+    assert needs == ["Needs Friendly with Guardians of Hyjal", "Needs the quest Friendly Advice"]
+
+
+def test_only_eight_vendor_recipes_are_not_confirmed(real, state):
+    st = state(faction="A")
+    unsure = [r.name for s, r in real.ns.Data.recipes.items()
+              if "(not confirmed)" in real.ns.RecipeView.Build(s, st).learn]
+    assert len(unsure) == 8 and "Flask of the Titans" in unsure

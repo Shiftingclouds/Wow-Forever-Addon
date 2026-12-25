@@ -13,14 +13,22 @@ local function known(id)
     return data and data.npcs and id ~= nil and data.npcs[id] ~= nil
 end
 
--- label: the creature's name, for the Show on map buttons
+-- label: the creature's name, for the Show on map buttons. Places in one zone
+-- are told apart by their coordinates: "Duskwood (23, 39)".
 local function placeRows(places, label)
-    local rows = {}
+    local rows, times = {}, {}
+    for i = 1, #places do
+        local map = places[i].map
+        times[map] = (times[map] or 0) + 1
+    end
     for i = 1, #places do
         local p = places[i]
         local link = ns.Links.To("zone", p.map)
-        local part = link.page and link or { text = p.name }
-        rows[i] = { kind = "links", parts = { part }, map = p.map, x = p.x, y = p.y, label = label }
+        local parts = { link.page and link or { text = p.name } }
+        if times[p.map] > 1 and p.x and p.y then
+            parts[2] = { text = string.format(" (%.0f, %.0f)", p.x * 100, p.y * 100) }
+        end
+        rows[i] = { kind = "links", parts = parts, map = p.map, x = p.x, y = p.y, label = label }
     end
     return rows
 end
@@ -53,16 +61,24 @@ UI.RegisterPage("npc", {
         f.lines[1]:SetText(view.sub)
         f.lines[2]:SetText("")
         local items = {}
-        -- real steps to the first place it is found
-        local first = view.places and view.places[1]
-        if first and first.map and first.x and first.y then
-            for _, row in ipairs(ns.Travel.Rows({ map = first.map, x = first.x, y = first.y, name = view.title },
-                ns.State.Get())) do
+        -- real steps to the nearest place it is found (else the first one)
+        local state = ns.State.Get()
+        local place = view.places and view.places[1]
+        local _, spot = ns.Sources.Nearest({ id }, state.zone)
+        if spot then place = { map = spot[1], x = spot[2], y = spot[3] } end
+        if place and place.map and place.x and place.y then
+            for _, row in ipairs(ns.Travel.Rows({ map = place.map, x = place.x, y = place.y, name = view.title },
+                state)) do
                 items[#items + 1] = row
             end
         end
         ns.List.Section(items, "WHERE", placeRows(view.places, view.title))
-        ns.List.Section(items, "DROPS", itemRows(view.drops, chance))
+        local drops = itemRows(view.drops, chance)
+        if #drops > 0 and view.moreDrops then
+            drops[#drops + 1] = { kind = "text", text = "And " .. view.moreDrops .. " more that "
+                .. (view.moreDrops == 1 and "is" or "are") .. " not listed here." }
+        end
+        ns.List.Section(items, "DROPS", drops)
         ns.List.Section(items, "SKINNING", itemRows(view.skins, chance))
         ns.List.Section(items, "SELLS", itemRows(view.sells, price))
         if view.trains then

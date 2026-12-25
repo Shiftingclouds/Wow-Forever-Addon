@@ -1,4 +1,4 @@
-"""Themes: five colour sets for the same look, switched without a reload.
+"""Themes: six colour sets for the same look, switched without a reload.
 
 Every colour the addon draws goes through one painter (Widgets.TextColor,
 VertexColor, LineColor), which remembers the colour's name; changing theme
@@ -11,8 +11,8 @@ import pytest
 
 from conftest import FC, ROOT
 
-IDS = ["glass", "warcraft", "slate", "arcane", "contrast"]
-NAMES = ["Black Glass", "Warcraft Dark", "Slate", "Arcane", "High Contrast"]
+IDS = ["night", "glass", "warcraft", "slate", "arcane", "contrast"]
+NAMES = ["Night Sky", "Black Glass", "Warcraft Dark", "Slate", "Arcane", "High Contrast"]
 
 
 @pytest.fixture
@@ -37,14 +37,15 @@ def theme_colour(fc, theme, name):
 
 # The themes themselves -----------------------------------------------------------------
 
-def test_there_are_five_themes_and_black_glass_is_first(fc):
+def test_there_are_six_themes_and_night_sky_is_first(fc):
     fc.load("ForeverCompendium/UI/Theme.lua")
     T = fc.ns.Themes
     assert list(T.order.values()) == IDS
     assert [T[i].name for i in IDS] == NAMES
     assert all(isinstance(T[i].note, str) and T[i].note for i in IDS)
     assert list(T.glass.color.keys()) == [], "black glass is the base: it changes nothing"
-    assert fc.ns.Theme.current == "glass"
+    assert T.default == "night"
+    assert [T[i].sky for i in IDS] == [True] + [None] * 5, "stars and running rainbows are for Night Sky alone"
 
 
 def test_themes_match_the_tokens_file(fc):
@@ -54,7 +55,7 @@ def test_themes_match_the_tokens_file(fc):
     assert list(tokens) == IDS
     for theme, spec in tokens.items():
         got = fc.ns.Themes[theme]
-        assert (got.name, got.note) == (spec["name"], spec["note"])
+        assert (got.name, got.note, got.sky) == (spec["name"], spec["note"], spec.get("sky"))
         assert sorted(got.color.keys()) == sorted(spec["color"]), theme
         for name, value in spec["color"].items():
             assert rgba(got.color[name]) == [round(v, 3) for v in value], (theme, name)
@@ -112,12 +113,12 @@ def test_applying_a_theme_changes_the_colours_in_place_and_glass_puts_them_back(
     assert {k: rgba(v) for k, v in fc.ns.Theme.color.items()} == before
 
 
-def test_a_theme_that_does_not_exist_is_black_glass(fc):
+def test_a_theme_that_does_not_exist_is_night_sky(fc):
     fc.load("ForeverCompendium/UI/Theme.lua")
     fc.ns.Themes.Apply("slate")
     for bad in ("nonsense", None, 7, "order", "base", "Apply"):
-        assert fc.ns.Themes.Apply(bad) == "glass", bad
-    assert fc.ns.Theme.current == "glass"
+        assert fc.ns.Themes.Apply(bad) == "night", bad
+    assert fc.ns.Theme.current == "night"
 
 
 # Switching ---------------------------------------------------------------------------
@@ -126,7 +127,7 @@ def test_switching_theme_repaints_what_is_already_on_screen_and_is_remembered(ui
     G = g(ui)
     G.SlashCmdList.FOREVERCOMPENDIUM("")
     UI = ui.ns.UI
-    assert rgba(UI.frame.shape.fill.color) == theme_colour(ui, "glass", "bg")
+    assert rgba(UI.frame.shape.fill.color) == theme_colour(ui, "night", "bg")
     assert ui.ns.Widgets.SetTheme("warcraft") == "warcraft"
     assert rgba(UI.frame.shape.fill.color) == theme_colour(ui, "warcraft", "bg")
     assert rgba(UI.frame.shape.backing.color) == theme_colour(ui, "warcraft", "bg")
@@ -149,6 +150,8 @@ def test_a_button_under_the_mouse_keeps_its_hover_look_in_the_new_theme(ui):
 def test_the_window_rim_takes_a_tint_from_the_theme(ui):
     g(ui).SlashCmdList.FOREVERCOMPENDIUM("")
     rim = ui.ns.UI.frame.shape.line
+    assert rgba(rim.color) == theme_colour(ui, "night", "rim")
+    ui.ns.Widgets.SetTheme("glass")
     assert rgba(rim.color) == [1, 1, 1, 1], "black glass: the steel as it was drawn"
     ui.ns.Widgets.SetTheme("warcraft")
     assert rgba(rim.color) == theme_colour(ui, "warcraft", "rim") != [1, 1, 1, 1]
@@ -214,7 +217,7 @@ def test_a_saved_theme_that_no_longer_exists_falls_back_quietly(ui):
     ui.ns.DB().theme = "retired"
     g(ui).WowStub.Fire("PLAYER_LOGIN")
     g(ui).SlashCmdList.FOREVERCOMPENDIUM("")
-    assert ui.ns.Theme.current == "glass"
+    assert ui.ns.Theme.current == "night"
 
 
 # Nothing is coloured behind the painter's back --------------------------------------------

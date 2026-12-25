@@ -215,3 +215,16 @@ def test_what_my_professions_use_is_named_first_in_a_vendors_line(w):
         FCData.npcSells[1] = { 14, 16, 10 }""")
     rows = people(w.ns.EntityView.Zone(1429, w.tailor()))
     assert rows["Vendor One"].what == "Sells Test Thread, Test Dye, Test Trinket (for Tailoring)"
+
+
+def test_a_recipe_nobody_can_learn_yet_is_not_counted_as_mine_to_learn(w):
+    w.lua.execute("FCData.recipes[504].unlisted = true; FCData.recipes[502].learn = 5;"
+                  "FCData.recipes[502].side = 'H'")
+    view = w.ns.EntityView.Item(10, w.tailor(20))
+    rows = {r.name: (r.atMySkill, r.note) for r in view.usedIn.values()}
+    assert rows["Plain Robe"] == (False, "not known to be available yet")
+    assert rows["Hard Robe"] == (True, "not learned (trainer)"), "side of the character not known"
+    st = w.tailor(20)
+    st.faction = "A"
+    rows = {r.name: (r.atMySkill, r.note) for r in w.ns.EntityView.Item(10, st).usedIn.values()}
+    assert rows["Hard Robe"] == (False, "Horde only")

@@ -5,9 +5,11 @@ import pytest
 from fc_tools import wago
 
 
-def test_tables_are_the_eight_named():
+def test_tables_are_the_ones_named():
     assert wago.TABLES == ["SkillLineAbility", "SkillLine", "SpellReagents", "SpellName",
-                           "SpellEffect", "ItemSparse", "ItemEffect", "ItemXItemEffect"]
+                           "SpellEffect", "ItemSparse", "ItemEffect", "ItemXItemEffect",
+                           "SpellCooldowns", "SpellCastingRequirements", "SpellFocusObject",
+                           "UiMapAssignment"]
 
 
 def test_fetch_table_uses_cache(tmp_path, monkeypatch):
@@ -15,7 +17,7 @@ def test_fetch_table_uses_cache(tmp_path, monkeypatch):
     monkeypatch.setattr(wago, "_get", lambda url: calls.append(url) or b"ID\n1\n")
     p1 = wago.fetch_table("SkillLine", "1.60.1.71139", tmp_path)
     p2 = wago.fetch_table("SkillLine", "1.60.1.71139", tmp_path)
-    assert p1 == p2 and calls == ["https://wago.tools/db2/SkillLine/csv?build=1.60.1.71139"]
+    assert p1 == p2 and calls == ["https://wago.tools/db2/SkillLine/csv?version=1.60.1.71139"]
     assert p1 == tmp_path / "1.60.1.71139" / "SkillLine.csv"
 
 

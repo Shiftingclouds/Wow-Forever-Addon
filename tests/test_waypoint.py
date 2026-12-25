@@ -123,3 +123,63 @@ def test_waypoint_touches_no_game_function_at_load_time(fc):
     # Core files load without the UI stub: no map globals exist at all
     fc.load_core()
     assert fc.ns.Waypoint is not None
+
+
+# What a click on Show on map really did ------------------------------------------------------------
+
+def test_a_pin_the_game_did_not_set_is_not_reported_as_placed(ui):
+    ui.lua.execute("C_Map.SetUserWaypoint = function() return false end")
+    assert not ui.ns.Waypoint.Show(1429, 0.2, 0.3, "Vendor Two")
+    assert printed(ui) == ["Could not place a map pin for Vendor Two."]
+
+
+def test_a_map_that_stayed_shut_is_mentioned(ui):
+    """The game can refuse to open the map without an error. It is looked at a moment later."""
+    ui.lua.execute("""
+        WorldMapFrame = CreateFrame("Frame", "WorldMapFrame", UIParent)
+        WorldMapFrame:Hide()
+        C_Map.OpenWorldMap = function() end
+        WowStub.HoldTimers()""")
+    ui.ns.Waypoint.Show(1429, 0.2, 0.3, "Vendor Two")
+    assert printed(ui) == [], "the map may still open on the next frame"
+    ui.lua.globals().WowStub.RunTimers()
+    assert printed(ui) == ["Open your map to see the pin for Vendor Two."]
+
+
+def test_a_map_that_opened_is_not_mentioned(ui):
+    ui.lua.execute("""
+        WorldMapFrame = CreateFrame("Frame", "WorldMapFrame", UIParent)
+        WorldMapFrame:Hide()
+        C_Map.OpenWorldMap = function() C_Timer.After(0, function() WorldMapFrame:Show() end) end
+        WowStub.HoldTimers()""")
+    ui.ns.Waypoint.Show(1429, 0.2, 0.3, "Vendor Two")
+    ui.lua.globals().WowStub.RunTimers()
+    assert printed(ui) == []
+
+
+REAL_TOMTOM = """
+    -- as TomTom does it: a waypoint it already has is handed back at once, before the arrow is set
+    TomTom = { waypoints = {} }
+    function TomTom:SetCrazyArrow(uid, distance, title) self.arrow, self.distance = title, distance end
+    function TomTom:AddWaypoint(m, x, y, opts)
+        local key = m .. ":" .. x .. ":" .. y .. ":" .. opts.title
+        if self.waypoints[key] then return self.waypoints[key] end
+        local uid = { m, x, y, title = opts.title, arrivaldistance = 20 }
+        self.waypoints[key] = uid
+        if opts.crazy then self:SetCrazyArrow(uid, 20, opts.title) end
+        return uid
+    end
+"""
+
+
+def test_tomtoms_arrow_follows_the_last_show_on_map(ui):
+    ui.lua.execute(REAL_TOMTOM)
+    show, G = ui.ns.Waypoint.Show, ui.lua.globals()
+    show(1429, 0.2, 0.3, "Vendor One")
+    show(1429, 0.6, 0.7, "Vendor Two")
+    assert G.TomTom.arrow == "Vendor Two"
+    show(1429, 0.2, 0.3, "Vendor One")
+    assert (G.TomTom.arrow, G.TomTom.distance) == ("Vendor One", 20)
+    ui.lua.execute("TomTom.SetCrazyArrow = function() error('changed') end")
+    assert show(1429, 0.6, 0.7, "Vendor Two"), "the pin is there even when the arrow cannot be turned"
+    assert printed(ui) == []

@@ -115,6 +115,17 @@ def test_open_profession_tracks_window_events(fc):
     assert G.OpenProfession() is None
 
 
+@pytest.mark.parametrize("asked", ["IsTradeSkillLinked", "IsTradeSkillGuild", "IsTradeSkillGuildMember", "IsNPCCrafting"])
+def test_another_persons_profession_window_is_not_the_characters_own(fc, asked):
+    fc.lua.execute("C_TradeSkillUI = { GetBaseProfessionInfo = function() return { professionID = 197 } end,"
+                   + asked + " = function() return Foreign end }")
+    fc.lua.globals().WowStub.Fire("TRADE_SKILL_SHOW")
+    G = fc.ns.Game
+    assert G.OpenProfession() == 197
+    fc.lua.globals().Foreign = True                    # a link in chat, the guild's list, someone who crafts for you
+    assert G.OpenProfession() is None
+
+
 def test_game_reads_through_real_api(fc):
     fc.lua.execute('''
         GetBuildInfo = function() return "1.60.1", "71139" end
@@ -360,3 +371,320 @@ def test_refresh_timer_error_is_reported_once_and_does_not_escape(fc):
         W.RunTimers()                                       # must not raise
     printed = [str(x) for x in W.printed.values()]
     assert printed == ["Forever Compendium: error in state refresh: boom"]
+
+
+# Who the character is ---------------------------------------------------------------------------
+
+# WoW: Forever gives the surname as UnitName's second value and has no realm name.
+FOREVER = """
+    FIRST, SURNAME, GUID = "Diva", "Divinia", "Player-6941-0A1B2C3D"
+    function UnitName(unit) if unit == "player" then return FIRST, SURNAME end end
+    function UnitGUID(unit) if unit == "player" then return GUID end end
+    function GetRealmName() return "" end
+"""
+
+
+def play(fc, surname="Divinia", first="Diva"):
+    G = fc.lua.globals()
+    G.FIRST, G.SURNAME = first, surname
+
+
+def test_a_character_is_told_apart_by_its_surname(fc):
+    fc.lua.execute(FOREVER)
+    G = fc.ns.Game
+    assert G.Character() == "Diva Divinia-6941"
+    play(fc, "Moonfall")
+    assert G.Character() == "Diva Moonfall-6941"
+    play(fc, "", first="Diva Divinia")
+    assert G.Character() == "Diva Divinia-6941", "a client that gives the whole name first means the same character"
+
+
+def test_a_named_realm_keeps_the_key_it_always_had(fc):
+    fc.lua.execute("""
+        function UnitName() return "Van", nil end
+        function GetRealmName() return "Nethergarde" end""")
+    assert fc.ns.Game.Character() == "Van-Nethergarde"
+
+
+def test_a_character_the_game_has_not_named_yet_has_no_key(fc):
+    G = fc.ns.Game
+    assert G.Character() is None, "no such function"
+    fc.lua.execute(FOREVER)
+    fc.lua.execute("FIRST, SURNAME = nil, nil")
+    assert G.Character() is None
+    fc.lua.execute("UNKNOWNOBJECT = 'Unknown'; FIRST = 'Unknown'")
+    assert G.Character() is None
+    fc.lua.execute("FIRST, SURNAME, GUID = 'Diva', 'Divinia', nil")
+    assert G.Character() is None, "half a key would file the data in the wrong place"
+
+
+def test_the_characters_class(fc):
+    G = fc.ns.Game
+    assert G.Class() is None
+    fc.lua.execute('function UnitClass() return "Druide", "DRUID", 11 end')
+    assert G.Class() == "DRUID"
+    fc.ns.State.Refresh()
+    assert fc.ns.State.Get()["class"] == "DRUID"
+
+
+# Pins, farm runs and flight points belong to one character --------------------------------------
+
+def test_a_pin_belongs_to_the_character_who_made_it(fc):
+    fc.lua.execute(FOREVER)
+    S = fc.ns.State
+    S.SetPin(2387, 3)
+    assert (S.Get().pinned, S.Get().pinnedCrafts) == (2387, 3)
+    play(fc, "Moonfall")
+    assert S.Get().pinned is None, "another character has pinned nothing"
+    S.SetPin(2963, 1)
+    play(fc)
+    assert (S.Get().pinned, S.Get().pinnedCrafts) == (2387, 3), "and pinning there leaves the first pin alone"
+    S.SetPin(None)
+    assert S.Get().pinned is None
+    play(fc, "Moonfall")
+    assert S.Get().pinned == 2963
+
+
+def test_the_pin_every_character_shared_goes_to_the_first_who_logs_in(fc):
+    fc.lua.execute(FOREVER + "ForeverCompendiumDB = { pinnedRecipe = 2387, pinnedCrafts = 4 }")
+    fc.ns.State.Refresh()
+    assert (fc.ns.State.Get().pinned, fc.ns.State.Get().pinnedCrafts) == (2387, 4)
+    play(fc, "Moonfall")
+    fc.ns.State.Refresh()
+    assert fc.ns.State.Get().pinned is None
+    play(fc)
+    assert fc.ns.State.Get().pinned == 2387, "still there when the first comes back"
+
+
+def test_a_pin_made_before_the_game_named_the_character_is_kept(fc):
+    S = fc.ns.State
+    S.SetPin(2387, 2)
+    assert (S.Get().pinned, S.Get().pinnedCrafts) == (2387, 2)
+    fc.lua.execute(FOREVER)
+    assert (S.Get().pinned, S.Get().pinnedCrafts) == (2387, 2)
+    play(fc, "Moonfall")
+    assert S.Get().pinned is None
+
+
+@pytest.mark.parametrize("db", ["{ pinnedRecipe = true }", "{ pinnedRecipe = {} }", "{ pins = 5 }",
+                                "{ pins = { ['Diva Divinia-6941'] = 7 } }", "{ farmHistory = true }",
+                                "{ pins = { ['Diva Divinia-6941'] = { recipe = {}, crafts = 'x' } } }"])
+@pytest.mark.parametrize("named", [True, False])
+def test_damaged_saved_pins_read_as_no_pin(fc, db, named):
+    fc.lua.execute((FOREVER if named else "") + "ForeverCompendiumDB = " + db)
+    fc.ns.State.Refresh()
+    assert fc.ns.State.Get().pinned is None
+    fc.ns.State.SetPin(2387, 1)
+    assert fc.ns.State.Get().pinned == 2387
+
+
+def test_farm_runs_saved_under_the_first_name_go_to_the_first_who_logs_in(fc):
+    fc.lua.execute(FOREVER + """
+        ForeverCompendiumDB = { farmHistory = {
+            ["Diva-"] = { { item = 2589, net = 12, seconds = 300, date = "", zone = "Elwynn Forest" } },
+            ["Bo-"] = { { item = 2592, net = 3, seconds = 90, date = "", zone = "Duskwood" } } } }""")
+    runs = lambda: [r.run.item for r in fc.ns.Farms.Build(fc.lua.table_from({"mode": "runs"})).values()]
+    fc.ns.State.Refresh()                       # logging in is enough, no page has to be opened
+    play(fc, "Moonfall")
+    fc.ns.State.Refresh()
+    assert runs() == [], "handed over once, not copied"
+    play(fc)
+    assert runs() == [2589]
+    play(fc, "Tan", first="Bo")
+    assert runs() == [2592], "another first name keeps its own"
+
+
+def test_farm_runs_of_two_characters_with_one_first_name_stay_apart(fc):
+    fc.lua.execute(FOREVER)
+    fc.game(BagCount=lambda i: 0, TotalCount=lambda i: 0, Zone=lambda: fc.lua.table(name="Elwynn Forest", inInstance=False))
+    fc.ns.Farms.Start(2589, 0)
+    fc.ns.Farms.Finish(120)
+    history = lambda: len(fc.ns.Farms.Build(fc.lua.table_from({"mode": "runs"})))
+    assert history() == 1
+    play(fc, "Moonfall")
+    assert history() == 0
+
+
+def test_flight_points_the_old_version_saved_are_dropped_once(fc):
+    """It took every point on the map for a learned one, so nothing it saved can be trusted."""
+    fc.lua.execute(FOREVER + """ForeverCompendiumDB = { taxiKnown = { ["Diva-"] = { [2] = true, [4] = true, [45] = true } } }""")
+    fc.ns.State.Refresh()
+    assert fc.ns.Travel.Known() is None and fc.ns.DB().taxiKnown is None
+    fc.ns.Travel.Learn(fc.lua.table_from([2, 4]))
+    fc.ns.State.Refresh()
+    assert sorted(fc.ns.Travel.Known().keys()) == [2, 4], "what is learned from now on stays"
+    play(fc, "Moonfall")
+    assert fc.ns.Travel.Known() is None, "and is this character's alone"
+
+
+# Which flight points are learned ------------------------------------------------------------------
+
+# At a flight master the game lists every point of the continent. C_TaxiMap calls them all reachable;
+# only TaxiNodeGetType, asked with the point's place in the list, tells a learned one.
+FLIGHT_MASTER = """
+    KINDS = { "CURRENT", "REACHABLE", "DISTANT", "NONE", "DISTANT" }
+    function GetTaxiMapID() return 1415 end
+    function TaxiNodeGetType(slot) return KINDS[slot] end
+    C_Map = { GetBestMapForUnit = function() return 1453 end }
+    C_TaxiMap = { GetAllTaxiNodes = function(map)
+        if map ~= 1415 then return {} end
+        local out = {}
+        for slot, id in ipairs({ 2, 4, 5, 12, 45 }) do
+            out[slot] = { nodeID = id, slotIndex = slot, name = "x", state = slot == 1 and 0 or 1 }
+        end
+        return out
+    end }
+"""
+
+
+def test_only_learned_flight_points_are_remembered_at_a_flight_master(fc):
+    fc.lua.execute(FOREVER + FLIGHT_MASTER)
+    fire = fc.lua.globals().WowStub.Fire
+    fire("TAXIMAP_OPENED")
+    assert sorted(fc.ns.Travel.Known().keys()) == [2, 4]
+    # from a flight master with no way there, a learned point is listed like an unlearned one
+    fc.lua.execute('KINDS = { "DISTANT", "DISTANT", "CURRENT", "NONE", "DISTANT" }')
+    fire("TAXIMAP_OPENED")
+    assert sorted(fc.ns.Travel.Known().keys()) == [2, 4, 5], "points are added, never taken away"
+
+
+def test_flight_points_by_their_state_when_the_client_gives_no_type(fc):
+    fc.lua.execute(FLIGHT_MASTER + """
+        TaxiNodeGetType, GetTaxiMapID = nil, nil
+        C_TaxiMap.GetAllTaxiNodes = function(map)
+            return map == 1453 and { { nodeID = 2, state = 0 }, { nodeID = 4, state = 1 }, { nodeID = 5, state = 2 } } or {}
+        end""")
+    assert sorted(fc.ns.Game.TaxiNodes().values()) == [2, 4]
+
+
+# What the player's other characters hold ------------------------------------------------------------
+
+SYNDICATOR = """
+    C_Item = { GetItemCount = function(id, bank) return bank and 12 or 8 end }
+    ME = "Diva Divinia-PvE"
+    local characters = {
+        { character = "Diva Divinia", realmNormalized = "PvE", bags = 8, bank = 4, mail = 0 },
+        { character = "Bo Tan", realmNormalized = "PvE", bags = 3, bank = 0, mail = 1 } }
+    Syndicator = { API = {
+        GetInventoryInfoByItemID = function() return { characters = characters, guilds = {}, warband = { 0 } } end,
+        GetCurrentCharacter = function() return ME end,
+        GetByCharacterFullName = function(key)
+            for _, c in ipairs(characters) do
+                if c.character .. "-" .. c.realmNormalized == key then return { details = c } end
+            end
+        end } }
+"""
+
+
+def test_your_own_bags_and_bank_are_not_other_characters(fc):
+    fc.lua.execute(FOREVER + SYNDICATOR)
+    assert dict(fc.ns.Counts.Have(2589)) == {"bags": 8, "bank": 4, "alts": 4}, "only Bo Tan's three and one are elsewhere"
+
+
+@pytest.mark.parametrize("names", ['"Diva", "Divinia"', '"Diva Divinia", ""', '"Diva Divinia"'])
+def test_your_own_bags_are_recognised_without_syndicators_help(fc, names):
+    fc.lua.execute(FOREVER + SYNDICATOR + f"""
+        Syndicator.API.GetCurrentCharacter, Syndicator.API.GetByCharacterFullName = nil, nil
+        function UnitName() return {names} end""")
+    assert fc.ns.Game.AltCount(2589) == 4
+
+
+def test_a_namesake_on_another_realm_is_another_character(fc):
+    fc.lua.execute(SYNDICATOR + """
+        function UnitName() return "Van" end
+        ME = "Van-Nethergarde"
+        Syndicator.API.GetInventoryInfoByItemID = function() return { characters = {
+            { character = "Van", realmNormalized = "Nethergarde", bags = 8 },
+            { character = "Van", realmNormalized = "Skywall", bags = 5 } } } end""")
+    assert fc.ns.Game.AltCount(2589) == 5
+
+
+# Values the game hides from addons ------------------------------------------------------------------
+
+# In some places the game hands an addon a "secret" value: any sum, comparison or joining raises.
+SECRET = """
+    local hidden = setmetatable({}, { __mode = "k" })
+    local function refuse() error("attempt to use a secret value", 0) end
+    function Secret()
+        local v = newproxy(true)
+        local m = getmetatable(v)
+        for _, k in ipairs({ "__add", "__sub", "__mul", "__div", "__concat", "__lt", "__le", "__eq", "__index", "__tostring" }) do
+            m[k] = refuse
+        end
+        hidden[v] = true
+        return v
+    end
+    function issecretvalue(v) return v ~= nil and hidden[v] == true end
+"""
+
+
+def test_a_hidden_position_or_dungeon_name_does_not_stop_updates(fc):
+    fc.lua.execute(SECRET + """
+        LEVEL = 20
+        UnitLevel = function() return LEVEL end
+        C_Map = { GetBestMapForUnit = function() return 1429 end,
+            GetPlayerMapPosition = function() return { GetXY = function() return Secret(), Secret() end } end }
+        IsInInstance = function() return true, "party" end
+        GetInstanceInfo = function() return Secret(), "party", 1, "Normal", 5, 0, false, 36 end
+        GetSubZoneText = function() return Secret() end""")
+    heard = []
+    fc.ns.State.OnChange(lambda: heard.append(1))
+    fc.ns.State.Refresh()
+    s = fc.ns.State.Get()
+    assert (s.level, s.zone.map, s.zone.x, s.zone.y, s.zone.instanceName, s.zone.subzone) == (20, 1429, None, None, None, None)
+    fc.lua.execute("LEVEL = 21")
+    fc.ns.State.Refresh()
+    assert len(heard) == 2 and fc.ns.State.Get().level == 21
+    assert fc.ns.Game.Instance() == 36 and fc.ns.Game.SubZone() == ""
+    assert list(fc.lua.globals().WowStub.printed.values()) == []
+
+
+def test_a_hidden_boss_fight_is_not_looked_at():
+    """Comparing a hidden value raises in the game. Lua here lets == pass, so watch what is handed on."""
+    import conftest
+    fc = conftest.FC()
+    fc.load_all()
+    fc.lua.execute(SECRET)
+    G = fc.lua.globals()
+    G.UIStub.instance = 36
+    fire = G.WowStub.Fire
+    fire("PLAYER_ENTERING_WORLD")
+    asked = []
+    known = fc.ns.Dungeon.BossKilled
+    def killed(encounter, now=None):
+        if encounter is not None:
+            asked.append(encounter)
+        return known(encounter, now)
+    fc.ns.Dungeon.BossKilled = killed
+    fc.lua.execute("""
+        WowStub.Fire("ENCOUNTER_END", Secret(), Secret(), 1, 5, 1)
+        WowStub.Fire("ENCOUNTER_END", 644, "Rhahk'Zor", 1, 5, Secret())
+        WowStub.Fire("BOSS_KILL", Secret(), Secret())""")
+    assert asked == [] and list(G.WowStub.printed.values()) == []
+    fire("BOSS_KILL", 644, "Rhahk'Zor")
+    assert asked == [644]
+
+
+# Pinning on the recipe page -------------------------------------------------------------------------
+
+def test_the_pin_button_pins_for_this_character_only():
+    import conftest
+    fc = conftest.FC()
+    fc.load_all()
+    fc.lua.execute(FOREVER)
+    ui = fc.ns.UI
+    ui.Open("recipe", 2387)
+    f = ui.PageFrame("recipe")
+    click = lambda b: b.scripts.OnClick(b)
+    click(f.pinButton)
+    click(f.plus)
+    assert (fc.ns.State.Get().pinned, fc.ns.State.Get().pinnedCrafts) == (2387, 2)
+    assert f.pinButton.GetText(f.pinButton) == "Unpin"
+    play(fc, "Moonfall")
+    fc.ns.State.Refresh()
+    ui.Refresh()
+    assert f.pinButton.GetText(f.pinButton) == "Pin"
+    click(f.pinButton)
+    click(f.pinButton)
+    play(fc)
+    assert (fc.ns.State.Get().pinned, fc.ns.State.Get().pinnedCrafts) == (2387, 2)

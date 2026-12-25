@@ -6,7 +6,7 @@ local ADDON, ns = ...
 -- Where the game has no map art for a floor (the dungeons new in WoW: Forever
 -- have none), the map is made of the game's minimap pictures of it instead:
 -- the data pack says which of the game's files they are and where each lies
--- (a table from Forever Dungeon Routes, MIT licence; no picture is shipped).
+-- (a table from Forever Dungeon Routes, GPL-3.0-or-later; no picture is shipped).
 --
 -- An addon cannot read the player's position inside a dungeon. The game can
 -- draw it, though: a "UnitPositionFrame" is a map layer of the game's own
@@ -23,7 +23,7 @@ UI.DungeonMap = Map
 local ASPECT = 668 / 1002                       -- height / width of every floor map
 Map.ASPECT = ASPECT
 local DOT = "Interface\\WorldMap\\WorldMapPartyIcon"   -- a round marker, not a pointing arrow
-local PLAYER_SIZE, GROUP_SIZE, MARKER = 18, 12, 16
+local PLAYER_SIZE, GROUP_SIZE, MARKER, TIP = 18, 12, 16, 14
 local NO_MAP = "The game has no map picture of this floor: only the route is drawn, and your position cannot be shown."
 local NO_LAYER = "The game will not draw your position here: follow the steps."
 local NO_POSITION = "The game cannot show where you are on this floor: follow the steps."
@@ -130,6 +130,20 @@ local function showStep(k)
         r, g, b = W.Color("textDim")
         tip:AddLine(step.note, r, g, b, true)
     end
+    local m = k:GetParent()
+    if m.markerHint and not (k.done or k.target) then
+        r, g, b = W.Color("accent")
+        tip:AddLine(m.markerHint, r, g, b, true)
+    end
+    tip:Show()
+end
+
+local function showTip(k)
+    local tip = _G.GameTooltip
+    if not tip then return end
+    local r, g, b = ns.Widgets.Color("text")
+    tip:SetOwner(k, "ANCHOR_RIGHT")
+    tip:SetText(k.letter .. ". " .. k.text, r, g, b, 1, true)
     tip:Show()
 end
 
@@ -156,9 +170,61 @@ local function buildMarker(m)
     return k
 end
 
+-- Where a marker for x, y goes: there, or beside one that it would mostly cover, on the
+-- side it leans to. taken: the places given out so far on this floor.
+local COVERS = MARKER * 2 / 3
+local function freeSpot(m, taken, x, y)
+    local step
+    for _ = 1, 10 do
+        local on
+        for _, t in ipairs(taken) do
+            if math.abs(t.x - x) < COVERS and math.abs(t.y - y) < COVERS then on = t break end
+        end
+        if not on then break end
+        step = step or ((x < on.x or on.x + 1.5 * MARKER > m:GetWidth()) and -MARKER or MARKER)
+        x = on.x + step
+    end
+    taken[#taken + 1] = { x = x, y = y }
+    return x
+end
+
+-- The places the tips of this floor speak of, lettered as in the list of tips.
+local function drawTips(m, view, floor, taken)
+    local W = ns.Widgets
+    local w, h = m:GetWidth(), m:GetHeight()
+    local used = 0
+    for _, mark in ipairs(view.marks) do
+        if mark.floor == floor then
+            used = used + 1
+            local k = m.tips[used]
+            if not k then
+                k = CreateFrame("Frame", nil, m)
+                k:SetSize(TIP, TIP)
+                k.shape = W.Rounded(k, "tag", "panel", "edgeTop")
+                k.label = W.Text(k, "", true)
+                W.Font(k.label, "strong", "small")
+                k.label:SetPoint("CENTER", k, "CENTER", 0, 0)
+                k:EnableMouse(true)
+                k:SetScript("OnEnter", showTip)
+                k:SetScript("OnLeave", hideStep)
+                k:SetScript("OnHide", hideStep)
+                m.tips[used] = k
+            end
+            k.letter, k.text = mark.letter, mark.text
+            k.label:SetText(mark.letter)
+            k:ClearAllPoints()
+            k:SetPoint("CENTER", m, "TOPLEFT", freeSpot(m, taken, mark.x * w, mark.y * h), -mark.y * h)
+            k:SetFrameLevel(m:GetFrameLevel() + 1)   -- under the bosses
+            k:Show()
+        end
+    end
+    for i = used + 1, #m.tips do m.tips[i]:Hide() end
+end
+
 -- The stops on this floor, numbered as in the step list: done ones green,
--- the next one bright, the rest plain.
-local function drawStops(m, view, floor)
+-- the next one bright, the rest plain. A boss summoned where another one
+-- stood is marked beside that one, or its marker would cover it.
+local function drawStops(m, view, floor, taken)
     local W = ns.Widgets
     local w, h = m:GetWidth(), m:GetHeight()
     local used = 0
@@ -188,7 +254,8 @@ local function drawStops(m, view, floor)
                 W.TextColor(k.label, "text")
             end
             k:ClearAllPoints()
-            k:SetPoint("CENTER", m, "TOPLEFT", step.x * w, -step.y * h)
+            k:SetPoint("CENTER", m, "TOPLEFT", freeSpot(m, taken, step.x * w, step.y * h), -step.y * h)
+            k:SetFrameLevel(m:GetFrameLevel() + 2)
             k:Show()
         end
     end
@@ -248,7 +315,9 @@ local function draw(m, view, floor)
     drawArt(m, art)
     drawMinimap(m, minimap)
     drawRoute(m, view, floor)
-    drawStops(m, view, floor)
+    local taken = {}
+    drawStops(m, view, floor, taken)
+    drawTips(m, view, floor, taken)      -- beside the bosses, whose places are more exact
     local shown = false
     if known then
         shown = drawPosition(m, floor)
@@ -260,8 +329,9 @@ local function draw(m, view, floor)
 end
 
 -- A map `width` wide (its height follows). Methods: Draw(view, floor).
--- Fields: floor, tiles, minis (minimap pictures), lines, markers, position (the game's layer, or nil),
--- where (the line shown when the position cannot be drawn).
+-- Fields: floor, tiles, minis (minimap pictures), lines, markers, tips (lettered places), position (the
+-- game's layer, or nil), where (the line shown when the position cannot be drawn); onMarker(index) is
+-- called for a click on a boss, and markerHint is what pointing at one says a click does.
 function Map.Create(parent, width)
     local W, S = ns.Widgets, ns.Theme.space
     local m = CreateFrame("Frame", nil, parent)
@@ -270,7 +340,7 @@ function Map.Create(parent, width)
     m.card = CreateFrame("Frame", nil, m)
     m.card:SetAllPoints(m)
     m.card.shape = W.Rounded(m.card, "card", "panel", "edgeTop")
-    m.tiles, m.minis, m.lines, m.markers = {}, {}, {}, {}
+    m.tiles, m.minis, m.lines, m.markers, m.tips = {}, {}, {}, {}, {}
     m.where = W.Text(m, "", true)
     W.Font(m.where, "body", "small")
     m.where:SetPoint("BOTTOMLEFT", m, "BOTTOMLEFT", S.s, S.xs)

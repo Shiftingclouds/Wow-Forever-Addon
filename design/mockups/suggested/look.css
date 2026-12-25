@@ -328,12 +328,12 @@ body > p { max-width: 75ch; margin: 4px 0 16px; color: #c9cdd4; }
 .vf .bar-t::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; --p: 480px; background: linear-gradient(90deg, var(--c)) var(--s) 50% / 480px 12px repeat-x; animation: f-run 1.6s linear infinite paused; }
 .vf .bar-t:hover::after { height: 2px; animation-play-state: running; }
 @keyframes f-run { to { --s: var(--p); } }
-/* the top card's edge always runs; a tile's outline is bolder */
+/* the top card's edge always runs; a tile's outline is a little bolder */
 .vf .hero > .led { animation-play-state: running; }
 .vf .hero > .led::after { padding: 2px; }
 .vf .hero > .led::before { opacity: .45; }
-.vf .row:hover > .led::after { padding: 3px; }
-.vf .row:hover > .led::before { padding: 6px; opacity: 1; }
+.vf .row:hover > .led::after { padding: 2.25px; }
+.vf .row:hover > .led::before { padding: 4.5px; opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .vf .led, .vf .bar-t::after, .vf .halo, .vf .wave, .vf .nav h4, .vf .ping, .vf .hero-art:hover { animation: none; } }
 
 /* bottom strip: pictures, storybook letters, a colour each */

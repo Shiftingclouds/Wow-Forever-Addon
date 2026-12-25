@@ -2,7 +2,7 @@ local ADDON, ns = ...
 
 -- The Crafting page: one list of recipes, narrowed three ways.
 --   Profession chips: the character's own professions, then "All professions".
---     It opens on the character's first profession.
+--     It opens on the character's first profession that is about crafting.
 --   View chips: "Gives skill" (every recipe you know that still gives a skill
 --     point, what you can make first; the view it opens on), "Can make now",
 --     "Recipes I know", "All recipes".
@@ -24,7 +24,12 @@ local EMPTY = {
     known = "You know no recipes here yet.",
     all = "No recipe matches.",
 }
-local COLS = { numbers = 130, de = 80, sell = 110, times = 110 }
+-- "Gives skill" with nothing in it, for a profession that rises by gathering.
+local GATHER = "This skill rises by %s. No recipe you know gives a skill point right now. The profession page has more."
+local GATHER_BY = { [182] = "gathering herbs", [186] = "mining", [356] = "fishing", [393] = "skinning" }
+local FULL = "This skill is full at %d. The profession page says how to learn the next rank."
+local TOP, AT_TOP = 300, "This skill is at its highest: nothing here gives a point any more."
+local COLS = { numbers = 102, de = 74, sell = 108, times = 97, profession = 88 }
 
 -- The list ------------------------------------------------------------------------------
 
@@ -43,7 +48,7 @@ local function cell(row, width, anchorTo, dim)
 end
 
 local function buildRow(list)
-    local W, S, L = ns.Widgets, ns.Theme.space, ns.Theme.layout
+    local W, S = ns.Widgets, ns.Theme.space
     local row = CreateFrame("Frame", nil, list)
     row.numbers = cell(row, COLS.numbers)
     row.de = cell(row, COLS.de, row.numbers, true)
@@ -51,7 +56,7 @@ local function buildRow(list)
     row.times = cell(row, COLS.times, row.sell)
     row.profession = W.LinkText(row, nil)
     row.profession:SetPoint("RIGHT", row.times, "LEFT", -S.s, 0)
-    row.profession:SetWidth(L.professionCol)
+    row.profession:SetWidth(COLS.profession)
     row.name = W.LinkText(row, nil)
     row.name:SetPoint("LEFT", row, "LEFT", S.s, 0)
     return row
@@ -62,13 +67,22 @@ local function sellText(e)
     return ns.Prices.Format(e.sell) .. (e.sellHow == "auction" and " auction" or " vendor")
 end
 
--- list.wide: every profession is listed, so each row names its profession.
+-- The "Disenchants" column, or its room for the one to its left.
+local function showDisenchant(sell, de, numbers, shown)
+    de:SetShown(shown)
+    sell:ClearAllPoints()
+    sell:SetPoint("RIGHT", shown and de or numbers, "LEFT", -ns.Theme.space.s, 0)
+end
+
+-- list.wide: every profession is listed, so each row names its profession; the name of
+-- the recipe gets the room of the "Disenchants" column, which its item's page says too.
 local function fillRow(row, e)
     local W, S = ns.Widgets, ns.Theme.space
     local wide = row:GetParent().wide
     row.name:SetParts({ { text = e.name, page = "recipe", id = e.spell } })
     row.profession:SetShown(wide)
     if wide then row.profession:SetParts(e.professionParts) end
+    showDisenchant(row.sell, row.de, row.numbers, not wide)
     row.name:ClearAllPoints()
     row.name:SetPoint("LEFT", row, "LEFT", S.s, 0)
     row.name:SetPoint("RIGHT", wide and row.profession or row.times, "LEFT", -S.s, 0)
@@ -102,10 +116,40 @@ local function hasRecipes(skillLine)
     return data and data.byProfession and data.byProfession[skillLine] ~= nil
 end
 
+-- The profession the page opens on: the character's first crafting profession.
+-- Without one, the gathering profession with the most recipes (Mining smelts;
+-- the others have three odd recipes each). nil without any.
+local function firstProfession(state)
+    local data, best, most = ns.Data, nil, 0
+    for _, p in ipairs(state.professions) do
+        if hasRecipes(p.skillLine) then
+            local rec = data.professions and data.professions[p.skillLine]
+            if not (rec and rec.kind == "gather") then return p.skillLine end
+            local count = #data.byProfession[p.skillLine]
+            if count > most then best, most = p.skillLine, count end
+        end
+    end
+    return best
+end
+
 local function professionName(skillLine)
     local data = ns.Data
     local p = data and data.professions and data.professions[skillLine]
     return p and p.name or ("Profession " .. tostring(skillLine))
+end
+
+-- What an empty list says in this view. filter: what is typed in the box, which
+-- may be all that keeps a recipe away.
+local function emptyText(mode, skillLine, filter)
+    local data = ns.Data
+    local rec = mode == "skill" and data and data.professions and data.professions[skillLine]
+    if filter ~= "" then return EMPTY.all end   -- the typed name hid them, not the skill
+    if not (rec and rec.kind == "gather") then return EMPTY[mode] end
+    local mine = ns.State.Profession(skillLine)
+    if mine and mine.skill >= TOP then return AT_TOP end
+    -- gathering gives nothing either until the next rank is learned
+    if mine and mine.max and mine.skill >= mine.max then return FULL:format(mine.max) end
+    return GATHER:format(GATHER_BY[skillLine] or "gathering")
 end
 
 -- The profession chips, left to right: the character's own professions, the
@@ -182,8 +226,9 @@ local function buildPage(parent)
     captions:SetHeight(L.line)
     local inset = L.scrollBar + S.xs
     local last
-    for _, c in ipairs({ { COLS.numbers, "Yellow" .. DOT .. "green" .. DOT .. "grey" }, { COLS.de, "" },
-        { COLS.sell, "One craft sells for" }, { COLS.times, "Can make (stored: bank, alts)" } }) do
+    local shown = {}
+    for i, c in ipairs({ { COLS.numbers, "Yellow" .. DOT .. "green" .. DOT .. "grey" }, { COLS.de, "" },
+        { COLS.sell, "One craft sells for" }, { COLS.times, "Can make (stored)" } }) do
         local fs = W.Text(captions, c[2], true)
         W.Font(fs, "body", "small")
         if last then
@@ -194,7 +239,7 @@ local function buildPage(parent)
         fs:SetWidth(c[1])
         fs:SetJustifyH("RIGHT")
         fs:SetWordWrap(false)
-        last = fs
+        shown[i], last = fs, fs
     end
 
     f.list = ns.List.Create(f, T.rowHeight, buildRow, fillRow)
@@ -224,9 +269,10 @@ local function buildPage(parent)
         for _, chip in ipairs(self.modeChips) do chip:MarkSelected(chip.mode == self.mode) end
         local items = ns.CraftList.Build(state, self.mode, self.profession, self.text)
         self.list.wide = self.profession == nil
+        showDisenchant(shown[3], shown[2], shown[1], not self.list.wide)
         self.list:SetItems(items)
         if toTop then self.list:ScrollToTop() end
-        self.empty:SetText(EMPTY[self.mode])
+        self.empty:SetText(emptyText(self.mode, self.profession, self.text))
         self.empty:SetShown(#items == 0)
     end
     function f:SetProfession(skillLine)
@@ -259,24 +305,21 @@ UI.RegisterPage("crafting", {
     build = buildPage,
     show = function(f)
         local state = ns.State.Get()
-        local own
-        for _, p in ipairs(state.professions) do
-            if hasRecipes(p.skillLine) then
-                own = own or p.skillLine
-            end
-        end
+        local own = firstProfession(state)
         f.note:SetText(own and "" or NO_PROFESSIONS)
         f:Place(own == nil)
         local toTop = false
         if not f.started then
-            -- the first time: the character's first profession and what gives skill
+            -- the first time: the character's own profession and what gives skill
             f.started = true
             f.profession, f.mode = own, own and "skill" or "all"
             toTop = true
         end
         if own == nil and f.mode ~= "all" then f.mode = "all" end
         if chosen ~= nil then
-            f.profession, f.mode = chosen, "all"
+            -- every recipe of it: a name typed here earlier no longer counts
+            f.profession, f.mode, f.text = chosen, "all", ""
+            f.filterBox:SetText("")
             chosen = nil
             toTop = true
         end

@@ -55,7 +55,9 @@ function Recipes.UsedIn(itemID)
   return recipeList(data and data.usedIn and data.usedIn[itemID])
 end
 
+-- A recipe with `noSkill` never gives a skill point, whatever its numbers say.
 function Recipes.Colour(recipe, skill)
+  if recipe.noSkill then return "grey" end
   local yellow, grey = recipe.yellow or 0, recipe.grey or 0
   local green = recipe.green or floor((yellow + grey) / 2)
   if skill < yellow then return "orange" end
@@ -65,10 +67,36 @@ function Recipes.Colour(recipe, skill)
 end
 
 function Recipes.Chance(recipe, skill)
+  if recipe.noSkill then return 0 end
   if Recipes.Colour(recipe, skill) == "orange" then return 1 end
   local yellow, grey = recipe.yellow or 0, recipe.grey or 0
   if skill >= grey or grey <= yellow then return 0 end
   return (grey - skill) / (grey - yellow)
+end
+
+-- True when the character's side cannot learn the recipe at all.
+function Recipes.OtherSide(recipe, faction)
+  return recipe.side ~= nil and faction ~= nil and recipe.side ~= faction
+end
+
+local STANDING = { [5] = "Friendly", [6] = "Honored", [7] = "Revered", [8] = "Exalted" }
+
+-- "Honored with X", or "Honored with X or Exalted with Y" when either will do; nil when no
+-- reputation is asked for. A faction that only the other side can earn is left out.
+function Recipes.Reputation(recipe, faction)
+  local data = ns.Data
+  local names = data and data.factions
+  local out = {}
+  local rep = recipe.rep
+  while rep do
+    if rep.side == nil or faction == nil or rep.side == faction then
+      out[#out + 1] = (STANDING[rep.level] or "Reputation") .. " with "
+        .. (names and names[rep.faction] or ("faction " .. tostring(rep.faction)))
+    end
+    rep = rep.alt
+  end
+  if #out == 0 then return nil end
+  return table.concat(out, " or ")
 end
 
 function Recipes.ItemName(itemID)

@@ -1,6 +1,7 @@
 local ADDON, ns = ...
 
--- Item prices: the data pack's vendor price, else Auctionator when installed.
+-- Item prices: the cheaper of the data pack's vendor price and Auctionator's,
+-- when it is installed. Only sellers who are always there and take gold count.
 -- Game-free; nothing here raises when Auctionator is absent or misbehaves.
 local Prices = {}
 ns.Prices = Prices
@@ -27,10 +28,21 @@ local function validPrice(n)
   return type(n) == "number" and n == n and n >= 0 and n < math.huge
 end
 
-local function vendorPrice(itemID)
+-- Does anybody who sells it deal with this side? Yes when no seller or no side is known.
+local function soldTo(src, faction)
+  local vendors, npcs = src.vendors, ns.Data.npcs
+  if faction == nil or not (vendors and vendors[1] and npcs) then return true end
+  for i = 1, #vendors do
+    local npc = npcs[vendors[i].npc]
+    if not (npc and npc.side) or npc.side == faction then return true end
+  end
+  return false
+end
+
+local function vendorPrice(itemID, faction)
   local data = ns.Data
   local src = data and data.sources and data.sources[itemID]
-  if not src then return nil end
+  if not src or not soldTo(src, faction) then return nil end
   if validPrice(src.vendorPrice) and src.vendorPrice > 0 then return src.vendorPrice end
   local best
   for _, v in ipairs(src.vendors or {}) do
@@ -40,28 +52,51 @@ local function vendorPrice(itemID)
   return best
 end
 
--- copper|nil, "vendor"|"auction"|nil
-function Prices.Cost(itemID)
-  local v = vendorPrice(itemID)
-  if v then return v, "vendor" end
-  local fn = auctionFn()
-  if fn then
-    local ok, p = pcall(fn, "ForeverCompendium", itemID)
-    if ok and validPrice(p) and p > 0 then return p, "auction" end   -- 0: no price
+-- What vendors ask for one of an item (a fraction for arrows), or nil: nobody
+-- sells it for gold every day. With npcID, what that seller asks: his own
+-- price when it was recorded clearly above everyone's (a recorded price a
+-- little below is a reputation discount).
+local DEARER = 1.2
+function Prices.Vendor(itemID, npcID)
+  local price = vendorPrice(itemID)
+  if not price or npcID == nil then return price end
+  for _, v in ipairs(ns.Data.sources[itemID].vendors or {}) do
+    if v.npc == npcID and validPrice(v.price) and v.price > DEARER * price and v.price - price >= 1 then
+      return v.price
+    end
   end
+  return price
+end
+
+-- "10c for 200" for what vendors sell by the stack (arrows), or nil.
+function Prices.Stack(itemID)
+  local data = ns.Data
+  local src = data and data.sources and data.sources[itemID]
+  return src and src.stack and src.stackPrice and (Prices.Format(src.stackPrice) .. " for " .. src.stack) or nil
+end
+
+local auctionPrice
+
+-- copper|nil, "vendor"|"auction"|nil: whichever is cheaper, the vendor when equal.
+-- With a faction, vendors who deal only with the other side do not count.
+function Prices.Cost(itemID, faction)
+  local v, a = vendorPrice(itemID, faction), auctionPrice(itemID)
+  if v and not (a and a < v) then return v, "vendor" end
+  if a then return a, "auction" end
   return nil, nil
 end
 
 -- What one of an item is worth as a crafting material, for comparing recipes.
--- copper|nil, "vendor"|"auction"|"crafted"|"estimate"|nil. In order:
---   a vendor sells it: the vendor price;
---   else the cheaper of its auction price (when Auctionator is there) and
---     what its own materials are worth (a bolt is worth its cloth);
---   else an estimate from what vendors pay for it, so gathered and dropped
---     materials compare sensibly even without Auctionator; and when the
+-- copper|nil, "vendor"|"auction"|"crafted"|"estimate"|nil: the cheapest of
+--   what vendors ask for it;
+--   its auction price (when Auctionator is there);
+--   what its own materials are worth (a bolt is worth its cloth);
+--   for something skinned or gathered without a known auction price, an
+--     estimate from what vendors pay for it, so it compares sensibly even
+--     without Auctionator, and a dear seller does not set its price. When the
 --     character's level is given and only creatures well above it drop the
---     item, several times that: it is not theirs to farm yet;
---   else nothing.
+--     item, that is several times more: it is not theirs to farm yet.
+-- Something that only drops gets the estimate when nothing else is known.
 local SELL_FACTOR = 4   -- gathered goods trade at a few times what a vendor pays
 local MAX_DEPTH = 4     -- materials made of materials made of materials
 local REACH = 3         -- creatures up to this many levels above the character can be farmed
@@ -85,11 +120,11 @@ local function lowestSource(itemID)
   return lowest
 end
 
-local function auctionPrice(itemID)
+auctionPrice = function(itemID)
   local fn = auctionFn()
   if not fn then return nil end
   local ok, p = pcall(fn, "ForeverCompendium", itemID)
-  if ok and validPrice(p) and p > 0 then return p end
+  if ok and validPrice(p) and p > 0 then return p end   -- 0: no price
   return nil
 end
 
@@ -160,32 +195,30 @@ end
 
 estimate = function(itemID, depth, seen, level)
   if seen[itemID] then return nil end   -- a recipe that needs its own product
-  local v = vendorPrice(itemID)
-  if v then return v, "vendor" end
-  seen[itemID] = true
+  local best, how
+  local function offer(price, kind)
+    if price and (not best or price < best) then best, how = price, kind end
+  end
+  offer(vendorPrice(itemID), "vendor")
   local auction = auctionPrice(itemID)
-  local crafted = craftedCost(itemID, depth, seen, level)
+  offer(auction, "auction")
+  seen[itemID] = true
+  offer(craftedCost(itemID, depth, seen, level), "crafted")
   seen[itemID] = nil
-  if auction and (not crafted or auction <= crafted) then return auction, "auction" end
   -- what it is worth as something found in the world
   local data = ns.Data
+  local src = data and data.sources and data.sources[itemID]
+  local gathered = src and ((src.skins and #src.skins > 0) or (src.nodes and #src.nodes > 0))
+  if best and (auction or not gathered) then return best, how end   -- a real price beats a guess
   local item = data and data.items and data.items[itemID]
-  local found
   if item and validPrice(item.sell) and item.sell > 0 then
-    found = item.sell * SELL_FACTOR
+    local found = item.sell * SELL_FACTOR
     local lowest = level and lowestSource(itemID)
     if lowest and lowest > level + REACH then found = found * OUT_OF_REACH end
+    offer(found, "estimate")
   end
-  if crafted then
-    -- something that is also skinned or gathered (leather, which a
-    -- leatherworker can make from scraps too) is worth the cheaper of the two
-    local src = data and data.sources and data.sources[itemID]
-    local gathered = src and ((src.skins and #src.skins > 0) or (src.nodes and #src.nodes > 0))
-    if gathered and found and found < crafted then return found, "estimate" end
-    return crafted, "crafted"
-  end
-  if found then return found, "estimate" end
-  return nil
+  if not best then return nil end
+  return best, how
 end
 
 -- level: the character's level, or nil to leave reach out of it.
@@ -194,13 +227,13 @@ function Prices.Estimate(itemID, level)
 end
 
 -- copper|nil, complete. Sum over materials; complete is false when any
--- material had no price; nil when none had.
-function Prices.RecipeCost(recipe)
+-- material had no price; nil when none had. faction: as in Prices.Cost.
+function Prices.RecipeCost(recipe, faction)
   local mats = recipe and recipe.mats
   if not mats then return nil end
   local total, priced, complete = 0, 0, true
   for i = 1, #mats, 2 do
-    local cost = Prices.Cost(mats[i])
+    local cost = Prices.Cost(mats[i], faction)
     if cost then
       total = total + cost * (mats[i + 1] or 1)
       priced = priced + 1
@@ -214,6 +247,7 @@ end
 
 function Prices.Format(copper)
   if type(copper) ~= "number" or copper ~= copper then return "" end
+  if copper > 0 and copper < 0.5 then return "under 1c" end   -- one arrow of a stack
   copper = floor(copper + 0.5)
   if copper <= 0 then return "0c" end
   local g, s, c = floor(copper / 10000), floor(copper / 100) % 100, copper % 100

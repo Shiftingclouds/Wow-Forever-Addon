@@ -59,6 +59,18 @@ def test_a_dungeon_whose_name_fits_two_areas_gets_none():
     assert areas.dungeon_area(rows, 2959, "City of Dalaran") is None
 
 
+def test_the_instances_own_area_settles_two_areas_with_the_dungeons_name():
+    rows = [area(16544, "City of Dalaran", 2959), area(16560, "City of Dalaran", 2959)]
+    assert areas.dungeon_area(rows, 2959, "City of Dalaran", own=16544) == 16544
+    assert areas.dungeon_area(rows, 2959, "City of Dalaran", own=5) is None
+
+
+def test_the_instances_own_area_changes_nothing_else():
+    """For Blackrock Depths it still says 1584, the Classic number; Forever's page is 17803."""
+    rows = [area(17803, "Blackrock Depths", 230)]
+    assert areas.dungeon_area(rows, 230, "Blackrock Depths", own=1584) == 17803
+
+
 def test_a_dungeon_whose_name_fits_none_of_several_areas_gets_none():
     rows = [area(1, "North Wing", 7), area(2, "South Wing", 7)]
     assert areas.dungeon_area(rows, 7, "The Keep") is None
@@ -88,6 +100,8 @@ def test_real_pack_zones_and_dungeons_carry_their_area_numbers():
     assert d["maps"][1415].area is None, "a continent is not a zone"
     assert d["dungeons"].deadmines.area == 1581
     assert d["dungeons"].alcazprison.area == 16620
-    assert d["dungeons"].dalaran.area is None, "two areas share its name: it keeps the search"
+    assert d["dungeons"].dalaran.area == 16544, "two areas share its name: the instance names this one"
+    assert d["dungeons"].blackrockdepths.area == 17803
+    assert d["dungeons"].stratholme.area == d["dungeons"].stratholme_undead.area == 2017
     zones = [m for m in d["maps"].values() if m.low]
     assert all(m.area for m in zones), "every zone with a level range has its number"

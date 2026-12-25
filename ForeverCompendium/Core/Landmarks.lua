@@ -30,16 +30,7 @@ local cues = {
 }
 
 local function floorName(rec, map)
-    local name, index, matches = nil, nil, 0
-    for i, floor in ipairs(rec.floors or {}) do
-        if floor.map == map then name, index = floor.name, i break end
-    end
-    if not index then return "Route map" end
-    for _, floor in ipairs(rec.floors) do
-        if floor.name == name then matches = matches + 1 end
-    end
-    if not name or name == "" or matches > 1 then return "Floor " .. index end
-    return name
+    return (ns.Dungeon.FloorName(rec, map)) or "Route map"
 end
 
 function Landmarks.Recognizes(key, rec, text)
@@ -53,10 +44,13 @@ function Landmarks.Recognizes(key, rec, text)
 end
 
 -- Give passage floors without bosses their own choice, including maps
--- whose data only provides floor names. Preserve the numbered boss indices.
+-- whose data only provides floor names. Preserve the numbered boss indices:
+-- the rares nobody has recorded a place for are the last stops, and have no
+-- marker to look for.
 local function options(key, rec)
     local rows, covered = {}, {}
     for i, stop in ipairs(rec.stops or {}) do
+        if not stop.floor then break end
         local cue = cues[key] and cues[key][stop.name]
         local level = floorName(rec, stop.floor)
         rows[i] = { index = i, stop = i, floor = stop.floor, level = level,
@@ -85,17 +79,20 @@ end
 
 -- A main route may visit a floor twice. Match each boss to a recorded
 -- vertex in the closest pass. Never draw a shortcut through a wall.
+local function distance(pts, j, spot)
+    local dx = pts[j] - spot.x
+    local dy = (pts[j + 1] - spot.y) * 668 / 1002
+    return dx * dx + dy * dy
+end
+
 local function onPath(paths, choice, step)
     local best, which, at = .10 ^ 2
     for i, path in ipairs(paths) do
         if path.floor == choice.floor then
             if not step then return i end
             for j = 1, #path.pts - 1, 2 do
-                local dx = path.pts[j] - step.x
-                local dy = (path.pts[j + 1] - step.y) * 668 / 1002
-                if dx * dx + dy * dy < best then
-                    best, which, at = dx * dx + dy * dy, i, j
-                end
+                local d = distance(path.pts, j, step)
+                if d < best then best, which, at = d, i, j end
             end
         end
     end
@@ -105,14 +102,35 @@ end
 -- These routes have been checked for ordered, connected passes. In other
 -- dungeons the source can group paths by map number instead of traversal.
 local ordered = { shadowfang = true, deadmines = true, ruinsoflordaeron = true }
+
+-- Where a stop belongs on the main route. A boss at the end of a side path is
+-- placed where that path leaves the route, not at the point nearest to the
+-- boss, which can lie behind a wall and past other bosses.
+local function joins(paths, sides, choice, step)
+    if not step then return step end
+    local i, at = onPath(sides, choice, step)
+    if not i then return step end
+    local m, n = onPath(paths, choice, step)
+    if m and distance(paths[m].pts, n, step) <= distance(sides[i].pts, at, step) then return step end
+    local pts, best, point = sides[i].pts, nil, step
+    for _, k in ipairs({ 1, #pts - 1 }) do
+        local spot = { x = pts[k], y = pts[k + 1] }
+        local mi, ni = onPath(paths, choice, spot)
+        local d = mi and distance(paths[mi].pts, ni, spot)
+        if d and (not best or d < best) then best, point = d, spot end
+    end
+    return point
+end
+
 local function trail(view, rec, start, finish)
     if not ordered[view.key] or not finish or start == finish then return end
-    local paths = {}
+    local paths, sides = {}, {}
     for _, path in ipairs(view.paths) do
-        if path.kind == "main" then paths[#paths + 1] = path end
+        local list = path.kind == "main" and paths or sides
+        list[#list + 1] = path
     end
-    local first, a = onPath(paths, start, view.steps[start.stop])
-    local last, b = onPath(paths, finish, view.step)
+    local first, a = onPath(paths, start, joins(paths, sides, start, view.steps[start.stop]))
+    local last, b = onPath(paths, finish, joins(paths, sides, finish, view.step))
     if not first or not last or (first == last and a == b) then return end
     local pages = {}
     local direction = first <= last and 1 or -1

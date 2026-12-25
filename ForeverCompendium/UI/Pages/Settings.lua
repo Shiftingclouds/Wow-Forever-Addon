@@ -24,6 +24,12 @@ local OPTIONS = {
         end,
     },
     {
+        label = "Moving colours",
+        note = "The running edges and rolling rainbows of Night Sky. Off leaves the colours still.",
+        on = function() return ns.Widgets.Motion() end,
+        toggle = function() ns.Widgets.SetMotion(not ns.Widgets.Motion()) end,
+    },
+    {
         label = "Profession helper",
         note = "The panel beside your profession window.",
         on = function(db) return db.helper ~= false end,
@@ -122,7 +128,7 @@ UI.RegisterPage("settings", {
             f.sizes[i] = b
         end
         last = row(f.sizes, heading, S.s)
-        local sizeNote = W.Text(f, "The Compendium window, its hover card and the address box.", true)
+        local sizeNote = W.Text(f, "The Compendium, its pop-ups and the profession helper.", true)
         sizeNote:SetPoint("LEFT", f.sizes[#f.sizes], "RIGHT", S.m, 0)
 
         -- options: one to a line, with what each one is

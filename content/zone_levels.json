@@ -1,0 +1,6 @@
+{
+ "note": "Level ranges, entered by hand, of the zones ForeverDB's zone table has no record of. \"guides\": the range players' guides give, which the levels of the creatures there bear out. \"creatures\": guides disagree, so this is the range of the ordinary creatures recorded there and the page says so.",
+ "2482": {"name": "Mount Hyjal", "low": 55, "high": 60, "from": "guides"},
+ "2521": {"name": "Zephras Isle", "low": 1, "high": 12, "from": "guides"},
+ "2652": {"name": "Shen'dralas", "low": 37, "high": 45, "from": "creatures"}
+}

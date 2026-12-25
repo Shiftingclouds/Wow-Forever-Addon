@@ -16,6 +16,12 @@
 -- same for SetFont; UIStub.missingTemplates[name] = true makes CreateFrame
 -- with that template raise. UIStub.TextureMethods is the texture method table, so a
 -- test can take a method away to stand for an older client.
+-- UIStub.Tick(seconds, times) lets time pass: it runs OnUpdate on every visible
+-- frame that has one, `times` times.
+-- UIStub.mouseOver = the frame at the mouse's place. IsMouseOver is true for it
+-- even while it is hidden or covered: the game only compares places.
+-- UIStub.mouseFocus = the frame that has the mouse, when that is another one: a
+-- button on that frame, or a window in front of it. GetMouseFoci names it.
 UIStub = { requested = {}, icons = {}, cursor = { 0, 0 }, onLoadData = nil, loadCalls = 0,
     missingTextures = {}, missingFonts = {}, missingTemplates = {} }
 
@@ -46,11 +52,18 @@ local newWidget
 
 local function sizeKey(self) return tostring(self.width) .. "x" .. tostring(self.height) end
 
-local function sizeChanged(self, old)
-    if old ~= sizeKey(self) then
-        local fn = self.scripts and self.scripts.OnSizeChanged
-        if fn then fn(self, self:GetWidth(), self:GetHeight()) end
+local function tellSize(self)
+    local fn = self.scripts and self.scripts.OnSizeChanged
+    if fn then fn(self, self:GetWidth(), self:GetHeight()) end
+    -- a child laid over the whole of this (SetAllPoints) has a new size too
+    for _, c in ipairs(self.stubChildren or {}) do
+        local p = c.points[1]
+        if p and p[1] == "ALL" and (p[2] == nil or p[2] == self) then tellSize(c) end
     end
+end
+
+local function sizeChanged(self, old)
+    if old ~= sizeKey(self) then tellSize(self) end
 end
 
 local Region = {}
@@ -138,6 +151,7 @@ end
 function Region:GetScript(kind) return self.scripts[kind] end
 function Region:HasScript(kind) return self.scriptNames[kind] or false end
 function Region:EnableMouse(on) self.mouse = on end
+function Region:EnableMouseMotion(on) self.mouseMotion = on end
 function Region:IsMouseEnabled() return self.mouse or false end
 function Region:IsMouseOver() return UIStub.mouseOver == self end
 function Region:GetEffectiveScale()
@@ -159,11 +173,12 @@ end
 
 local rectOf
 
--- The size a widget has without anchors: set, or for a font string its text.
+-- The size a widget has without anchors: set, or for a font string its text (a
+-- width of 0 gives a font string its own width back, as in the game).
 local function ownSize(w)
     local width, height = w.width, w.height
     if w.kind == "FontString" then
-        width = width or w:GetUnboundedStringWidth()
+        width = width and width > 0 and width or w:GetUnboundedStringWidth()
         height = height or (w.font and w.font[2]) or 0
     end
     return width or 0, height or 0
@@ -222,7 +237,7 @@ end
 local Layered = merge(Region)
 function Layered:SetDrawLayer(layer) self.layer = layer end
 function Layered:GetDrawLayer() return self.layer end
-function Layered:SetVertexColor(r, g, b, a) self.color = { r, g, b, a } end
+function Layered:SetVertexColor(r, g, b, a) self.color, self.gradient = { r, g, b, a }, nil end
 
 local Texture = merge(Layered)
 function Texture:SetTexture(t)
@@ -240,6 +255,14 @@ function Texture:SetTexCoord(...) self.texCoord = { ... } end
 function Texture:SetAtlas(a) self.atlas = a end
 function Texture:SetDesaturated(on) self.desaturated = on end
 function Texture:SetBlendMode(m) self.blend = m end
+-- The modern form: a direction and two colours made by CreateColor.
+function Texture:SetGradient(orientation, from, to)
+    if orientation ~= "HORIZONTAL" and orientation ~= "VERTICAL" then error("SetGradient(orientation, minColor, maxColor)", 2) end
+    if type(from) ~= "table" or type(to) ~= "table" then error("SetGradient(orientation, minColor, maxColor)", 2) end
+    self.gradient = { orientation, { from:GetRGBA() }, { to:GetRGBA() } }
+end
+function Texture:SetSnapToPixelGrid(on) self.snap = on end
+function Texture:SetTexelSnappingBias(n) self.snapBias = n end
 
 -- Font instance: font strings and edit boxes
 local FontInstance = {}
@@ -258,8 +281,8 @@ function FontInstance:SetFontObject(obj) self.font = { "object", 12, "" }; self.
 function FontInstance:SetTextColor(r, g, b, a) self.textColor = { r, g, b, a } end
 function FontInstance:SetJustifyH(j) self.justifyH = j end
 function FontInstance:SetJustifyV(j) self.justifyV = j end
-function FontInstance:SetShadowColor() end
-function FontInstance:SetShadowOffset() end
+function FontInstance:SetShadowColor(r, g, b, a) self.shadowColor = { r, g, b, a } end
+function FontInstance:SetShadowOffset(x, y) self.shadowOffset = { x, y } end
 function FontInstance:SetSpacing() end
 
 local function setText(self, text)
@@ -283,7 +306,7 @@ function FontString:GetUnboundedStringWidth() return #(self.text or "") * 7 end
 function FontString:GetStringWidth()
     local full = self:GetUnboundedStringWidth()
     local l, r, _, _, bothH = rectOf(self)
-    if bothH or self.width then return math.max(0, math.min(full, r - l)) end
+    if bothH or (self.width or 0) > 0 then return math.max(0, math.min(full, r - l)) end
     return full
 end
 function FontString:IsTruncated() return self:GetStringWidth() < self:GetUnboundedStringWidth() end
@@ -326,9 +349,9 @@ function Frame:Raise() self.raised = true end
 function Frame:SetHitRectInsets() end
 function Frame:SetID(id) self.id = id end
 function Frame:GetID() return self.id or 0 end
-function Frame:CreateTexture(name, layer)
+function Frame:CreateTexture(name, layer, template, sublevel)
     local t = newWidget("Texture", name, self)
-    t.layer = layer
+    t.layer, t.sublevel = layer, sublevel or 0
     return t
 end
 function Frame:CreateFontString(name, layer)
@@ -524,6 +547,23 @@ function CreateFrame(frameType, name, parent, template)
     return w
 end
 
+function UIStub.Tick(seconds, times)
+    for _ = 1, times or 1 do
+        for _, f in ipairs(WowStub.frames) do
+            local fn = f.scripts and f.scripts.OnUpdate
+            if fn and (f.IsVisible == nil or f:IsVisible()) then fn(f, seconds) end
+        end
+    end
+end
+
+-- A colour object, as SetGradient takes them.
+function CreateColor(r, g, b, a)
+    local c = { r = r, g = g, b = b, a = a }
+    function c:SetRGBA(r2, g2, b2, a2) self.r, self.g, self.b, self.a = r2, g2, b2, a2 end
+    function c:GetRGBA() return self.r, self.g, self.b, self.a end
+    return c
+end
+
 UIParent = newWidget("Frame", "UIParent")
 UIParent:SetSize(1920, 1080)
 Minimap = newWidget("Frame", "Minimap", UIParent)
@@ -535,6 +575,10 @@ UISpecialFrames = {}
 tinsert = table.insert
 
 function GetCursorPosition() return UIStub.cursor[1], UIStub.cursor[2] end
+function GetMouseFoci()
+    local f = UIStub.mouseFocus or UIStub.mouseOver
+    return { f and f:IsVisible() and f or nil }
+end
 
 C_AddOns = {
     LoadAddOn = function(name)
@@ -575,8 +619,9 @@ function ChatEdit_InsertLink(link)
     return true
 end
 
--- The clipboard: UIStub.clipboard is what was copied last.
-function CopyToClipboard(text) UIStub.clipboard = text end
+-- The clipboard: UIStub.clipboard is what was copied last. As in the game, the
+-- length of the copied text comes back.
+function CopyToClipboard(text) UIStub.clipboard = text; return #text end
 
 -- The game's panel manager: UIStub.panels[slot] = the window shown in that
 -- slot ("left", "center", "right", "doublewide", "fullscreen").

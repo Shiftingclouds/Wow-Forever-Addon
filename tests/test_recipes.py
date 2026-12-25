@@ -87,3 +87,11 @@ def test_every_function_is_safe_without_data(fc_nodata):
     assert len(S.Find("linen")) == 0
     assert len(S.Find("l")) == 0
     assert len(S.Find(None)) == 0
+
+
+def test_a_recipe_that_gives_no_skill_is_always_grey(fc):
+    R = fc.ns.Recipes
+    r = R.Get(2331)
+    assert R.Colour(r, 30) == "orange" and R.Chance(r, 30) == 1
+    r.noSkill = True
+    assert R.Colour(r, 30) == "grey" and R.Chance(r, 30) == 0

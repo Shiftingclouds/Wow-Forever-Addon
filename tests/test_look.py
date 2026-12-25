@@ -333,10 +333,12 @@ def test_the_title_bar_has_no_fill_and_a_bright_hairline_under_it(win):
     UI, T = win.ns.UI, win.ns.Theme
     bar = UI.titleBar
     assert bar.shape is None, "nothing drawn across the bar"
-    assert bar.hairline.texture == T.texture.hairline and colour(bar.hairline.color) == [1, 1, 1, 0.42]
+    assert bar.hairline.texture == T.texture.hairline and colour(bar.hairline.color) == rgba(win, "hairline")
     assert bar.hairline.GetHeight(bar.hairline) == T.layout.border
     assert bar.hairline.GetBottom(bar.hairline) == bar.GetBottom(bar)
     assert UI.name.GetText(UI.name) == "FOREVER COMPENDIUM"
+    win.ns.Widgets.SetTheme("glass")
+    assert colour(bar.hairline.color) == [1, 1, 1, 0.42]
 
 
 def test_a_missing_hairline_image_becomes_a_plain_divider(fc):
@@ -517,15 +519,15 @@ def test_the_shopping_list_is_its_own_card_after_the_steps(win):
     assert rows[start - 1].segment == "bottom", "the steps card closes before the shopping list opens"
 
 
-def test_the_hover_card_is_solid_black_in_a_rim(win):
+def test_the_hover_card_is_solid_black_in_a_line(win):
     UI = win.ns.UI
     UI.Open("recipe", 2387)
     row = next(r for r in UI.PageFrame("recipe").list.rows.values() if r.IsShown(r) and r.tag.IsShown(r.tag))
     row.matItem.GetScript(row.matItem, "OnEnter")(row.matItem)
     card = UI.HoverCard.frame
     assert card.IsShown(card) is True
-    assert card.shape.fill.texture == win.ns.Theme.texture.fill11 and colour(card.shape.fill.color) == rgba(win, "bg")
-    assert card.shape.line.texture == win.ns.Theme.texture.rim11
+    assert card.shape.fill.texture == win.ns.Theme.texture.fill12 and colour(card.shape.fill.color) == rgba(win, "bg")
+    assert card.shape.line.texture == win.ns.Theme.texture.line12 and colour(card.shape.line.color) == rgba(win, "listLine")
 
 
 # The profession helper panel ----------------------------------------------------------
@@ -541,25 +543,25 @@ def panel(fc):
             OpenProfession=lambda: 197, CanCraft=lambda: True,
             ProfessionFrame=lambda: None)
     fc.ns.DB().helper = True
-    fc.ns.DB().helperDetails = True
     fc.ns.State.Refresh()
     fc.ns.UI.Helper.Refresh()
     yield fc
     assert list(fc.lua.globals().WowStub.printed.values()) == []
 
 
-def test_the_helper_is_solid_black_in_a_rim(panel):
+def test_the_helper_is_solid_black_in_a_line(panel):
     h = panel.lua.globals().ForeverCompendiumHelper
     assert h.IsShown(h) is True
-    assert h.shape.fill.texture == panel.ns.Theme.texture.fill11 and colour(h.shape.fill.color) == rgba(panel, "bg")
-    assert h.shape.line.texture == panel.ns.Theme.texture.rim11
+    assert h.shape.fill.texture == panel.ns.Theme.texture.fill12 and colour(h.shape.fill.color) == rgba(panel, "bg")
+    assert h.shape.line.texture == panel.ns.Theme.texture.line12 and colour(h.shape.line.color) == rgba(panel, "listLine")
 
 
-def test_craft_is_the_red_button(panel):
+def test_craft_is_the_one_main_button(panel):
     h = panel.lua.globals().ForeverCompendiumHelper
-    assert h.craft.template == "UIPanelButtonTemplate"
-    assert h.craft.IsShown(h.craft) and h.craft.GetText(h.craft).startswith("Craft ")
-    assert h.craft.GetLeft(h.craft) >= h.GetLeft(h) and h.craft.GetRight(h.craft) <= h.GetRight(h)
+    main = h.card.main
+    assert main.label.GetFont(main.label)[0] == panel.ns.Theme.font.calmStrong and colour(main.shape.fill.color) == rgba(panel, "mainBottom")
+    assert main.IsVisible(main) and main.label.GetText(main.label).startswith("Craft ")
+    assert main.GetLeft(main) >= h.GetLeft(h) and main.GetRight(main) <= h.GetRight(h)
 
 
 def test_the_helper_shows_skill_progress(panel):
@@ -568,14 +570,16 @@ def test_the_helper_shows_skill_progress(panel):
     assert h.progress.fill.GetWidth(h.progress.fill) == pytest.approx(h.progress.GetWidth(h.progress) * 1 / 75)
 
 
-def test_helper_material_counts_are_tags(panel):
+def test_helper_materials_say_ready_or_how_many_more(panel):
     h = panel.lua.globals().ForeverCompendiumHelper
-    rows = [r for r in h.rows.values() if r.item.IsShown(r.item)]
-    assert rows, "details are open"
-    for r in rows:
-        assert r.tag.IsShown(r.tag) and "/" in r.tag.label.GetText(r.tag.label)
-        assert r.numbers is None
-        assert r.tag.GetRight(r.tag) <= h.GetRight(h)
+    rows = [r for r in h.mats.rows.values() if r.item.IsShown(r.item)]
+    assert rows, "the materials are always in view"
+    for r, d in zip(rows, h.view.details.values()):
+        shown, words = (r.count, f"{d.have} of {d.need}") if d.short <= 0 else (r.tag, f"Need {d.short} more")
+        label = shown if d.short <= 0 else r.tag.label
+        assert shown.IsShown(shown) and label.GetText(label) == words
+        assert r.star.IsShown(r.star) is (d.short <= 0) and r.tag.IsShown(r.tag) is (d.short > 0)
+        assert shown.GetRight(shown) <= h.GetRight(h)
 
 
 # Safety nets for a game this has never run in ------------------------------------------
@@ -646,3 +650,24 @@ def test_the_summary_card_and_the_cards_below_it_share_their_edges(win):
     f = UI.PageFrame("recipe")
     row = next(r for r in f.list.rows.values() if r.IsShown(r))
     assert (f.header.GetLeft(f.header), f.header.GetRight(f.header)) == (row.GetLeft(row), row.GetRight(row))
+
+
+def ruler_numbers(r):
+    shown = [n for n in r.numbers.values() if n.IsShown(n)]
+    return [(n.GetText(n), n.GetLeft(n) - r.bar.GetLeft(r.bar), n.GetStringWidth(n)) for n in shown]
+
+
+@pytest.mark.parametrize("colours, texts", [
+    ((1, 15, 25, 35), ["1", "15", "25", "35"]), ((290, 291, 292, 293), ["290", "291", "292", "293"]),
+    ((65, 65, 70, 75), ["65", "70", "75"]),             # learned when it is yellow already
+    ((65, 50, 62, 75), ["65", "75"]), ((300, 300, 300, 300), ["300"])])
+def test_the_numbers_of_the_skill_ruler_never_stand_on_each_other(ui, colours, texts):
+    """Was: Smelt Tin wrote 65, 50 and 62 on one spot."""
+    r = run(ui, """local r = ns.Widgets.SkillRuler(UIParent)
+        r:Set({ orange = %d, yellow = %d, green = %d, grey = %d }, nil)
+        return r""" % colours)
+    said = ruler_numbers(r)
+    assert [t for t, _, _ in said] == texts
+    for (_, x, width), (_, after, _) in zip(said, said[1:]):
+        assert after >= x + width
+    assert said[0][1] >= 0 and said[-1][1] + said[-1][2] <= 150

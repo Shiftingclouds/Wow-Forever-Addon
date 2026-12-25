@@ -9,10 +9,15 @@ local MAX_RECENTS = 20
 
 local history = {}
 
+-- A saved list; an entry that is no page (a damaged file) is taken out.
 local function savedList(key)
     local db = ns.DB()
     if type(db[key]) ~= "table" then db[key] = {} end
-    return db[key]
+    local list = db[key]
+    for i = #list, 1, -1 do
+        if type(list[i]) ~= "table" or type(list[i].page) ~= "string" then table.remove(list, i) end
+    end
+    return list
 end
 
 local function copy(list)
@@ -65,6 +70,18 @@ end
 -- page, id of the entry shown now, or nil.
 function Nav.Current()
     return results(history[#history])
+end
+
+-- Something the page shown now wants back when Back returns to it (how many
+-- crafts a recipe page was set to). It goes with the visit, not with the page.
+function Nav.Note(value)
+    local top = history[#history]
+    if top then top.note = value end
+end
+
+function Nav.Noted()
+    local top = history[#history]
+    return top and top.note
 end
 
 -- Leave the current entry; returns the one before it, or nil when there is none.

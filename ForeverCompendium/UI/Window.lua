@@ -114,9 +114,9 @@ end
 
 -- Size ------------------------------------------------------------------------
 
--- The size setting (1 is 100%). The window and what pops out of it (the
--- hover card, the address box) follow it; the profession helper and the
--- dungeon guide keep their own size, so they stay where they were put.
+-- The size setting (1 is 100%). The window, what pops out of it (the hover card,
+-- the address box) and the profession helper follow it; the dungeon guide keeps
+-- its own size, so it stays where it was put.
 local scaled = setmetatable({}, { __mode = "k" })
 
 function UI.Scale()
@@ -134,11 +134,15 @@ function UI.SetScale(scale)
     scale = math.min(math.max(tonumber(scale) or 1, MIN_SCALE), MAX_SCALE)
     local saved = savedWindow()
     local old = UI.Scale()
+    -- a window that was never dragged hangs from its middle: note where its
+    -- corner is before it grows
+    if frame and not (tonumber(saved.x) and tonumber(saved.y)) then savePosition() end
     local x, y = tonumber(saved.x), tonumber(saved.y)
     if x and y then saved.x, saved.y = x * old / scale, y * old / scale end
     saved.scale = scale
     if frame then restorePosition() end
     for other in pairs(scaled) do other:SetScale(scale) end
+    if UI.Helper then UI.Helper.Refresh() end    -- it finds its place beside the game's window again
 end
 
 -- Make the window w by h (kept between its first size and the screen's),
@@ -151,9 +155,10 @@ function UI.SetWindowSize(w, h)
     UI.Refresh()
 end
 
--- Forget where the window was dragged and how big it was made: back to the
--- middle of the screen at its first size.
+-- Forget where the window was dragged, how big it was made and its size
+-- setting: back to the middle of the screen at its first size and 100%.
 function UI.ResetPosition()
+    UI.SetScale(1)
     local saved = savedWindow()
     saved.x, saved.y, saved.w, saved.h = nil, nil, nil, nil
     if frame then
@@ -200,7 +205,7 @@ local function updateStar(page, id)
     UI.starButton:MarkSelected(on)
 end
 
-local function showPage(def, page, id)
+local function showPage(def, page, id, opened)
     local f = pageFrames[page]
     if not f then
         f = def.build(content)
@@ -210,7 +215,7 @@ local function showPage(def, page, id)
     end
     UI.title:SetText(def.title and def.title(id) or labelFor(page))
     f:Show()
-    def.show(f, id)
+    def.show(f, id, opened)
     if id ~= nil and def.favourite ~= false then
         updateStar(page, id)
         UI.starButton:Show()
@@ -223,7 +228,7 @@ local function showPage(def, page, id)
     end
 end
 
-local function renderPage(page, id)
+local function renderPage(page, id, opened)
     -- Keep focus, scroll position and hovered controls through a bag update.
     for name, f in pairs(pageFrames) do
         if name ~= page or dataMissing() then f:Hide() end
@@ -248,7 +253,7 @@ local function renderPage(page, id)
         showMessage(NOT_BUILT_TEXT)
         return
     end
-    local ok, err = pcall(showPage, def, page, id)
+    local ok, err = pcall(showPage, def, page, id, opened)
     UI.title:ClearAllPoints()
     if UI.backButton:IsShown() then
         UI.title:SetPoint("LEFT", UI.backButton, "RIGHT", ns.Theme.space.m, 0)
@@ -270,12 +275,12 @@ end
 
 -- The hover card goes with the page, unless the page was only refreshed and
 -- the mouse is still on the same item: then it is shown again with new counts.
-local function render(page, id)
+local function render(page, id, opened)
     local card = UI.HoverCard
     local owner = card.Owner()
     local item = owner and owner.itemID
     card.Hide()
-    renderPage(page, id)
+    renderPage(page, id, opened)
     if owner and owner:IsVisible() and owner.itemID == item and owner:IsMouseOver() then
         card.Show(owner, item)
     end
@@ -283,12 +288,13 @@ end
 
 -- Search -----------------------------------------------------------------------
 
+local TOO_SHORT = "Type at least two letters to search."
 local queuedText, searchQueued
 local searchTicket = 0   -- a queued search runs only if no newer one replaced it
 
 local function runSearch(text)
     text = (text or ""):match("^%s*(.-)%s*$")
-    if #text < 2 or dataMissing() then return end
+    if not ns.Search.Enough(text) or dataMissing() then return end
     if ns.Nav.Current() == "search" then
         ns.Nav.Replace("search", text)
     else
@@ -338,11 +344,15 @@ local function buildSearchBox(parent)
         self:ClearFocus()
         cancelQueuedSearch()
         runSearch(self:GetText())
+        if self:GetText() ~= "" and not ns.Search.Enough(self:GetText()) then UI.Notice(TOO_SHORT, "warn") end
     end)
+    -- the first search needs the list of all names: build it on the click into
+    -- the box, not on the first letters typed
+    box:HookScript("OnEditFocusGained", function() ns.Search.Prepare() end)
     box:SetScript("OnTextChanged", function(self, userInput)
         self:UpdateField()
         if not userInput then return end
-        if #self:GetText() < 2 then
+        if not ns.Search.Enough(self:GetText()) then
             cancelQueuedSearch()
             if ns.Nav.Current() == "search" then UI.Back() end
         else
@@ -562,7 +572,7 @@ local function build()
 
     frame:SetScript("OnHide", function()
         cancelQueuedSearch()
-        UI.searchBox:ClearFocus()
+        ns.Widgets.ReleaseKeyboard()
         UI.HoverCard.Hide()
     end)
     if ns.Nav.Current() == nil then ns.Nav.Push("home") end
@@ -596,9 +606,13 @@ local NOTICE_SECONDS = 4
 local noticeTicket = 0
 
 -- Say something short where the Wowhead hint is, for a few seconds, in a
--- theme colour ("good" unless another is named).
+-- theme colour ("good" unless another is named). The profession helper is used
+-- with the window closed: chat then answers the click instead.
 function UI.Notice(text, colorName)
-    if not UI.wowheadHint then return end
+    if not (UI.wowheadHint and UI.wowheadHint:IsVisible()) then
+        ns.Print(text)
+        return
+    end
     noticeTicket = noticeTicket + 1
     local mine = noticeTicket
     UI.wowheadHint:SetText(text)
@@ -612,14 +626,28 @@ end
 
 -- Public -------------------------------------------------------------------------
 
+-- Read the character again before a page is drawn: walking from one end of a
+-- zone to the other is no game event, and directions start from where they
+-- stand now. The page shown until now is about to go, so only the strip follows.
+local reading, changed = false, false
+local function readCharacter()
+    reading, changed = true, false
+    ns.Guarded("state refresh", ns.State.Refresh)
+    reading = false
+    if changed then drawAwareness() end
+end
+
 function UI.Open(page, id)
     cancelQueuedSearch()
     ensureWindow()
+    readCharacter()
+    ns.Widgets.ReleaseKeyboard()
     if not dataMissing() then
         local def = pages[page]
         ns.Nav.Push(page, id, def and def.recent == false)
     end
-    render(ns.Nav.Current())
+    local current, currentID = ns.Nav.Current()
+    render(current, currentID, true)
 end
 
 function UI.Toggle()
@@ -628,12 +656,14 @@ function UI.Toggle()
         return
     end
     ensureWindow()
+    readCharacter()
     render(ns.Nav.Current())
 end
 
 function UI.Back()
     cancelQueuedSearch()
     if not frame or dataMissing() then return end
+    readCharacter()
     local page, id = ns.Nav.Back()
     if page == "search" then UI.searchBox:SetText(id or "") end
     if page ~= nil then render(page, id) end
@@ -656,10 +686,19 @@ function UI.Search(text)
         render(ns.Nav.Current())
         return
     end
-    runSearch(text)
+    if ns.Search.Enough(text) then
+        runSearch(text)
+        return
+    end
+    -- too short to search for: show a page, but not the results of another
+    -- search, and say why
+    if ns.Nav.Current() == "search" then UI.Back() else render(ns.Nav.Current()) end
+    UI.Notice(TOO_SHORT, "warn")
 end
 
-ns.State.OnChange(function() UI.Refresh() end)
+ns.State.OnChange(function()
+    if reading then changed = true else UI.Refresh() end
+end)
 
 -- Bag counts and known recipes are not part of the state's change check: when
 -- the bags change or a recipe is learned, the open window redraws itself (strip
@@ -677,6 +716,7 @@ local function scheduleRedraw()
 end
 ns.On("BAG_UPDATE_DELAYED", scheduleRedraw)
 ns.On("NEW_RECIPE_LEARNED", scheduleRedraw)
+ns.Dungeon.OnChange(scheduleRedraw)   -- a boss died: the dungeon pages and the card on Suggested move on
 
 -- Key binding (Bindings.xml) and the AddOns compartment entry call these.
 function ForeverCompendium_Toggle()

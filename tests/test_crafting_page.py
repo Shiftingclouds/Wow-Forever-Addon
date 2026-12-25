@@ -4,7 +4,11 @@ Owner's request from the game (2026-11-29): start from the character's own
 professions; show what gives a skill-up; offer filters for everything I can
 make and everything I know, with what each sells for and whether it can be
 disenchanted."""
+from pathlib import Path
+
 import pytest
+
+PACK = Path(__file__).resolve().parent.parent / "ForeverCompendium_Data"
 
 
 @pytest.fixture
@@ -45,6 +49,16 @@ def test_it_opens_on_the_characters_own_profession(craft):
     f = page(craft)
     assert chip_texts(f.professionChips.values()) == ["Tailoring", "All professions"]
     assert [c.selected for c in f.professionChips.values() if c.IsShown(c)] == [True, False]
+    assert f.profession == 197
+
+
+def test_it_opens_on_a_crafting_profession_before_a_gathering_one(craft):
+    craft.ns.Data.professions[182].kind = "gather"
+    craft.ns.Data.byProfession[182] = craft.lua.table(2963)      # herbalism has a few odd recipes too
+    craft.profs.insert(0, dict(skillLine=182, name="Herbalism", skill=40, max=75))
+    craft.ns.State.Refresh()
+    f = page(craft)
+    assert chip_texts(f.professionChips.values()) == ["Herbalism", "Tailoring", "All professions"]
     assert f.profession == 197
 
 
@@ -140,6 +154,16 @@ def test_the_all_recipes_button_of_a_profession_page_opens_that_profession(craft
     assert len(names(f)) == 2
 
 
+def test_all_recipes_of_a_profession_forgets_an_older_name_filter(craft):
+    f = page(craft)
+    f.filterBox.SetText(f.filterBox, "cloak")
+    f.SetFilter(f, "cloak")
+    craft.ns.UI.Crafting.Choose(171)
+    f = page(craft)
+    assert f.profession == 171 and len(names(f)) == 2
+    assert f.filterBox.GetText(f.filterBox) == ""
+
+
 def test_refreshing_keeps_the_chosen_view_and_builds_no_new_frames(craft):
     f = page(craft)
     click(craft, f, "Recipes I know")
@@ -155,3 +179,89 @@ def test_a_bag_change_updates_the_counts(craft):
     craft.bags[2589] = 20
     craft.ns.UI.Refresh()
     assert f.list.rows[1].times.GetText(f.list.rows[1].times) == "10x"
+
+
+@pytest.mark.parametrize("learned,opens_on", [
+    ([182, 171], 171),            # Herbalism and Alchemy
+    ([186, 164, 185], 164),       # Mining, Blacksmithing, Cooking
+    ([182, 186], 186),            # only gathering: Mining has smelting to show
+    ([393], 393),
+])
+def test_on_the_real_pack_it_opens_on_the_profession_with_recipes_to_make(fc, learned, opens_on):
+    toc = PACK / "ForeverCompendium_Data.toc"
+    if not toc.exists():
+        pytest.skip("ForeverCompendium_Data has not been built")
+    files = [line.strip() for line in toc.read_text(encoding="utf-8").splitlines() if line.strip().endswith(".lua")]
+    fc.load_all()
+    fc.lua.globals().UIStub.onLoadData = lambda *_: [
+        fc._run(PACK / name, ("ForeverCompendium_Data", fc.lua.table())) for name in files] and None
+    fc.game(BagCount=lambda i: 0, TotalCount=lambda i: 0, KnowsSpell=lambda s: False,
+            Professions=lambda: fc.lua.table(*[fc.lua.table(skillLine=p, name=str(p), skill=1, max=75)
+                                               for p in learned]))
+    fc.ns.UI.Toggle()
+    assert page(fc).profession == opens_on
+
+
+@pytest.mark.parametrize("line,name,how", [(182, "Herbalism", "gathering herbs"), (186, "Mining", "mining"),
+                                           (393, "Skinning", "skinning"), (356, "Fishing", "fishing")])
+def test_a_gathering_profession_is_not_said_to_be_used_up(craft, line, name, how):
+    """At Herbalism 30 of 75: "Nothing you know gives a skill point here any more. The profession page says what
+    to learn next." """
+    craft.ns.Data.professions[line].kind = "gather"
+    craft.ns.Data.byProfession[line] = craft.lua.table(2963)
+    craft.profs[:] = [dict(skillLine=line, name=name, skill=30, max=75)]
+    craft.ns.State.Refresh()
+    f = page(craft)
+    assert f.profession == line and f.mode == "skill" and names(f) == []
+    assert f.empty.GetText(f.empty) == (f"This skill rises by {how}. No recipe you know gives a skill point right now. "
+                                        "The profession page has more.")
+    click(craft, f, "Can make now")
+    assert "rises by" not in f.empty.GetText(f.empty)
+    craft.profs[0].update(skill=300, max=300)
+    craft.ns.State.Refresh()
+    f = page(craft)
+    click(craft, f, "Gives skill")
+    assert f.empty.GetText(f.empty) == "This skill is at its highest: nothing here gives a point any more."
+
+
+def gatherer(craft, skill, top):
+    """The Crafting page of a character whose only profession is Mining; 2963 is the only recipe of it they know."""
+    craft.ns.Data.professions[186].kind = "gather"
+    craft.ns.Data.byProfession[186] = craft.lua.table(2963)
+    craft.profs[:] = [dict(skillLine=186, name="Mining", skill=skill, max=top)]
+    craft.ns.State.Refresh()
+    return page(craft)
+
+
+@pytest.mark.parametrize("top", [75, 150, 225])
+def test_a_full_gathering_skill_is_not_said_to_rise_by_gathering(craft, top):
+    """At Mining 75 of 75 no vein gives a point: the next rank has to be learned first."""
+    f = gatherer(craft, top, top)
+    assert names(f) == []
+    assert f.empty.GetText(f.empty) == f"This skill is full at {top}. The profession page says how to learn the next rank."
+    f = gatherer(craft, top - 1, top)
+    assert f.empty.GetText(f.empty).startswith("This skill rises by mining.")
+
+
+def test_a_typed_name_that_finds_nothing_is_not_blamed_on_the_skill(craft):
+    """"No recipe you know gives a skill point right now" stood there although one did: the filter had hidden it."""
+    craft.ns.Data.recipes[2963].skillLine = 186
+    f = gatherer(craft, 1, 75)
+    assert len(names(f)) == 1, "it gives a point"
+    f.SetFilter(f, "zzz")
+    assert names(f) == [] and f.empty.GetText(f.empty) == "No recipe matches."
+
+
+def test_a_typed_name_is_not_blamed_on_a_crafting_skill_either(craft):
+    craft.profs[0]["skill"] = 60
+    craft.ns.State.Refresh()
+    f = page(craft)
+    f.SetFilter(f, "zzz")
+    assert names(f) == [] and f.empty.GetText(f.empty) == "No recipe matches."
+
+
+def test_a_crafting_profession_keeps_its_own_sentence(craft):
+    craft.profs[0]["skill"] = 60
+    craft.ns.State.Refresh()
+    f = page(craft)
+    assert f.empty.GetText(f.empty).startswith("Nothing you know gives a skill point here any more.")

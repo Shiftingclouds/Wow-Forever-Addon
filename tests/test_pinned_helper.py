@@ -40,24 +40,30 @@ def texts(p, h):
     return list(p.g.UIStub.Texts(h).values())
 
 
+def can_craft(h):
+    """The one main button is there and starts a craft; else it is hidden or finds something."""
+    main = h.card.main
+    return main.IsVisible(main) and h.view.now.action.kind == "craft"
+
+
 def test_exact_batch_can_cross_skill_boundary_without_repeating(player):
     p = player
     h = p.open()
     assert h.pinMode.selected and h.view.now.pinned
-    assert "Craft batch (4)" in texts(p, h) and "Ready in bags · Makes 4" in texts(p, h)
-    assert h.plan.GetRight(h.plan) < h.GetRight(h)
+    assert "Craft 4" in texts(p, h) and "Ready in bags. Makes 4." in texts(p, h)
+    assert h.card.plan.GetRight(h.card.plan) < h.GetRight(h)
     click(h.skillMode)
     assert not h.view.now.pinned and h.view.now.spell == 2387
     assert h.view.now.craftCount == 0  # the skill path now suggests a cloak
     click(h.pinMode)
     assert p.calls() == []
-    click(h.craft)
+    click(h.card.main)
     assert p.calls() == ["CraftRecipe 2963 4"]
     assert list(p.g.UIStub.tradePending.values()) == [0]
     p.skills[0] = (197, "Tailoring", 29)
     p.bags.clear()
     p.fire("BAG_UPDATE_DELAYED")
-    assert not h.craft.IsShown(h.craft) and p.db.pinnedCrafts == 4
+    assert not can_craft(h) and p.db.pinnedCrafts == 4
     assert p.calls() == ["CraftRecipe 2963 4"]
 
 
@@ -69,19 +75,20 @@ def test_pinned_counts_show_storage_and_farm_link_without_crafting(player):
     h = p.open()
     p.ns.Data.farms = p.lua.table_from({2589: p.lua.table()})
     p.fire("BAG_UPDATE_DELAYED")
-    assert "Bank 2 x " in texts(p, h) and "Linen Cloth" in texts(p, h)
-    assert not h.craft.IsShown(h.craft)
+    said = " ".join(" ".join(texts(p, h)).split())
+    assert "Take 2 Linen Cloth from your bank. You'll still need 3 more." in said, "it says what lies there"
+    assert not can_craft(h)
     p.bank.clear()
     p.fire("BAG_UPDATE_DELAYED")
-    assert "Alts 5 x " in texts(p, h)
+    assert "Check your other characters for 5 Linen Cloth ." in " ".join(" ".join(texts(p, h)).split())
     p.alts.clear()
     p.fire("BAG_UPDATE_DELAYED")
-    assert "Need 5 x " in texts(p, h)
-    click(h.help)
+    assert "Need 5 more" in texts(p, h)
     assert h.view.details[1].need == 8 and h.view.details[1].have == 3
-    click(h.farm)
+    assert "Find Linen Cloth" in texts(p, h)
+    click(h.card.main)
     assert p.ns.UI.Current() == ("farms", 2589)
-    click(h.plan)
+    click(h.card.plan)
     assert p.ns.UI.Current() == "home"
     assert p.db.pinnedRecipe == 2963 and p.calls() == []
 
@@ -90,7 +97,7 @@ def test_pinned_counts_show_storage_and_farm_link_without_crafting(player):
 def test_stale_button_never_sends_an_outdated_batch(player, change):
     p = player
     h = p.open()
-    assert h.craft.IsVisible(h.craft)
+    assert can_craft(h)
     if change == "bags":
         p.bags[2589] = 7
     elif change == "known":
@@ -105,7 +112,7 @@ def test_stale_button_never_sends_an_outdated_batch(player, change):
         p.lua.execute("C_TradeSkillUI.CraftRecipe = nil")
     else:
         p.skills.clear()
-    click(h.craft)
+    click(h.card.main)
     assert p.calls() == []
 
 
@@ -113,15 +120,15 @@ def test_no_batch_action_for_unknown_recipe_or_enchant(player):
     p = player
     p.known.remove(2963)
     h = p.open()
-    assert "Learn this recipe first" in texts(p, h)
-    assert not h.craft.IsShown(h.craft)
+    assert "Learn it first: " in texts(p, h)
+    assert not can_craft(h)
     p.fire("TRADE_SKILL_CLOSE")
     p.db.pinnedRecipe = 7418
     p.game(BagCount=lambda _: 500)
     p.open(333)
     assert h.view.now.pinned and h.view.now.enchant
-    assert not h.craft.IsShown(h.craft)
-    assert "Apply from your profession window" in texts(p, h)
+    assert not can_craft(h)
+    assert "Cast it from the profession window." in texts(p, h)
     assert p.calls() == []
 
 
@@ -140,7 +147,7 @@ def test_pin_does_not_replace_a_different_profession_and_reopen_defaults_to_pin(
     assert h.view.now.pinned
     p.db.pinnedRecipe = None
     p.ns.State.Refresh()
-    assert not h.pinMode.IsShown(h.pinMode) and not h.plan.IsShown(h.plan)
+    assert not h.pinMode.IsShown(h.pinMode) and not h.card.plan.IsShown(h.card.plan)
     assert p.calls() == []
 
 
@@ -150,9 +157,9 @@ def test_live_recipe_page_updates_pin_and_counts_in_open_helper(player):
     p.ns.UI.Open("recipe", 2963)
     page = p.ns.UI.PageFrame("recipe")
     click(page.plus)
-    assert h.view.now.crafts == 5 and not h.craft.IsShown(h.craft)
+    assert h.view.now.crafts == 5 and not can_craft(h)
     click(page.minus)
-    assert h.view.now.crafts == 4 and h.craft.IsShown(h.craft)
+    assert h.view.now.crafts == 4 and can_craft(h)
     click(page.pinButton)
     assert not h.pinMode.IsShown(h.pinMode)
     assert p.calls() == []
@@ -163,6 +170,6 @@ def test_yield_does_not_inflate_the_quantity_sent_to_the_game(player):
     h = p.open()
     p.ns.Data.recipes[2963].makesCount = 3
     p.fire("BAG_UPDATE_DELAYED")
-    assert "Ready in bags · Makes 12" in texts(p, h)
-    click(h.craft)
+    assert "Ready in bags. Makes 12." in texts(p, h)
+    click(h.card.main)
     assert p.calls() == ["CraftRecipe 2963 4"]

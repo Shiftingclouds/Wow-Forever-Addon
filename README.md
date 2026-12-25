@@ -12,7 +12,7 @@ On the [Professions page](design/mockups/Professions.png), select any part of a 
 
 Open `/fc` and choose **Suggested**. When you have no pinned recipe, the top card shows up to three local materials. Click a name to see its item page, **Nearby farms** to see local sites, or **Zone guide** to explore the area. Inside a supported dungeon, this card offers **Dungeon map** and **I'm lost**. A pinned batch always takes the top spot. Each profession bar shows your current skill relative to its trained maximum.
 
-Type at least two characters in the search box. Choose **Items** or **Recipes** to tell a finished item from the instructions for making it. You can also narrow the results to professions, creatures, zones or dungeons. A new search starts on **All**. Use the **×** to clear a search and return from the results. **Back** returns from a result to your selected category.
+Type at least two letters in the search box. Apostrophes, colons and words in between do not matter: `dire maul east` finds Dire Maul: East, and `bolt linen` finds Bolt of Linen Cloth. Choose **Items** or **Recipes** to tell a finished item from the instructions for making it. You can also narrow the results to professions, creatures, zones or dungeons. A new search starts on **All**. Use the **×** to clear a search and return from the results. **Back** returns from a result to your selected category.
 
 ## Farms & gold
 
@@ -25,6 +25,8 @@ Try `/fc farm linen` for cloth or `/fc farm tirisfal` for local leads. An item p
 | Craft margins | Compare the output of one known craft with the cost of all its materials at auction. **Ready in bags** requires enough for one craft. Open **Recipe** to plan a batch. |
 | My list | **Save** follows a material across zones. The list also includes the farmable materials missing from your bags for your pinned batch. |
 | My runs | At a spot, click **Start run** for the material you want to track. **Finish** saves the starting location, duration and net change in your bags. Each character keeps the latest 20 completed runs. **Pin start** marks a saved starting point. Finish before reloading the UI or logging out. |
+
+A site row reads **25 from 170 loots (15%)** when Forever's own loots show the chance. **~8% listed** is a chance from older databases that Forever's loots have not confirmed yet. **Only during the Elemental Invasion** marks creatures that are not always there; they come last. **Back** returns to the tab and filters you left.
 
 **Reset** clears all filters in the current view. The **×** in the filter box clears just the search text and any exact item selection.
 
@@ -43,7 +45,8 @@ Choose **I'm lost** on the small dungeon guide, or type `/fc lost` to bring a di
 1. Use the arrows or click a numbered marker to find a place you recognize. The highlighted number identifies the landmark. Only the game draws a live position marker.
 2. Choose **I'm here**. This sets a route starting point. Your boss checklist and current goal stay intact.
 3. In Ruins of Lordaeron, Shadowfang Keep and Deadmines, the bright section of a recorded route leads toward the goal when the landmarks can be matched to that route. **Next map** steps through intermediate floors. A recognized floor name can advance the map automatically when it occurs only once along the route.
-4. Choose **Resume** to return to the ordinary guide. In other dungeons, compare the landmark and goal maps using the route information available. Some floors have only a name and a map.
+4. Click a boss marker to make that boss the next step. Letters on the map belong to the tips below it. **Start over** forgets the progress of the current dungeon; a new visit after a reset starts over by itself.
+5. Choose **Resume** to return to the ordinary guide. In other dungeons, compare the landmark and goal maps using the route information available. Some floors have only a name and a map.
 
 In Shadowfang Keep, try this after Odo. The route to Fenrus passes through the Vacant Den even though there is no boss to tick off there. In Ruins of Lordaeron, the fireplace in the burned-out house and the red-eyed statue are separate landmarks. Read their notes before approaching or interacting.
 
@@ -53,11 +56,11 @@ Open a recipe, use **−** and **+** to set how many times you want to craft it,
 
 The plan stays at the top of **Suggested**. Its bar counts how many material types you have enough of in your bags. It checks your bank and, when Syndicator has inventory data, other characters before suggesting a supplier. **How to make** opens a component recipe at the quantity needed. **Show on map** marks a recorded vendor. Click the pinned recipe title to return to the full list.
 
-The pin tracks supplies for a fixed batch. It stays in place until you unpin it or choose a different recipe. Spending materials changes the counts. Making items does not reduce the batch size automatically.
+The pin tracks supplies for a fixed batch. It stays in place until you unpin it or choose a different recipe. Spending materials changes the counts. Making items does not reduce the batch size automatically. Each character has its own pin, farm runs and learned flight points; a pin from an older version goes to the first character that logs in.
 
-When you open the matching profession, the helper starts on **Pinned batch**. Switch to **Skill path** to see the levelling recommendation without losing the batch. **View plan** opens Suggested. **Farm sites** takes you straight to a missing material with mapped sources. **?** shows every ingredient for the selected goal.
+When you open the matching profession, the helper starts on **Pinned recipe**. Switch to **Raise my skill** to see the levelling recommendation without losing the batch. **View plan** opens Suggested. The main button names a missing material. **Find** puts the seller on the map, or opens the material's farm sites or its page. For a material made with a recipe it says **How to make** and opens that recipe. When your bank or another character holds everything that is missing, the card says so ("Take 12 Wool Cloth from your bank.") and has no such button. Every ingredient for the selected goal is listed with where to get it.
 
-**Craft batch** appears only when you know the recipe, have the full batch in your bags and the game supports crafting it from the helper. A click rechecks the profession, recipe, count and bags. The number on the button is the number of crafts. A craft that yields three items produces twelve when you click **Craft batch (4)**. Apply enchantments from the profession window.
+**Craft** appears only when you know the recipe, have the full batch in your bags and the game supports crafting it from the helper. A click rechecks the profession, recipe, count and bags. The number on the button is the number of crafts. A craft that yields three items produces twelve when you click **Craft 4**. Apply enchantments from the profession window.
 
 ## For players
 
@@ -72,7 +75,7 @@ The `/fc` commands:
 | Command | What it does |
 | --- | --- |
 | `/fc` | Opens or closes the window. |
-| `/fc <words>` | Opens the search results for those words, for example `/fc linen`. |
+| `/fc <words>` | Opens the search results for those words, for example `/fc linen`. You can also Shift-click an item in your bags after typing `/fc `. |
 | `/fc farm [words]` | Finds recorded farming locations by material, source or zone. |
 | `/fc gold` | Opens the material market and craft margin views. |
 | `/fc minimap` | Hides or shows the minimap button. |
@@ -82,14 +85,14 @@ The `/fc` commands:
 | `/fc lost` | Opens the landmark guide inside a supported dungeon. |
 | `/fc copy` | Makes a right-click on a name copy its Wowhead address at once, instead of showing it in a box. |
 | `/fc settings` | Opens the Settings page: theme, size, and the options above as buttons. |
-| `/fc theme <name>` | Changes the theme: `glass`, `warcraft`, `slate`, `arcane` or `contrast`. |
-| `/fc help` | Lists these commands in chat. |
+| `/fc theme <name>` | Changes the theme: `night`, `glass`, `warcraft`, `slate`, `arcane` or `contrast`. |
+| `/fc help` or `/fc ?` | Lists these commands in chat. |
 
 `Settings`, at the bottom of the menu, has all of this as buttons. A theme or size takes effect the moment you click it.
 
-Shift-click an item's name to put its link in the chat box you are typing in. Right-click any name for its Wowhead address.
+Shift-click an item's name to put its link in the chat box you are typing in. This also works in search results, Recent and Favourites. Right-click any name for its Wowhead address.
 
-Nothing is on screen until you open it, and it prints in chat only in reply to something you did: a `/fc` command, or a click on `Show on map` that could not place or show a pin.
+Three things appear by themselves: the minimap button, the helper when you open a profession window, and the dungeon guide inside a dungeon. Each can be turned off. The window opens only when you ask for it. Chat lines come only in reply to something you did: a `/fc` command, a click on `Show on map` that could not place or show a pin, **Finish** on a farm run, **Check AH** when it cannot search, **I'm lost** where the guide cannot help, or a Shift-click or address copy made on the profession helper while the window is closed. The one exception is a report of an error in the addon itself.
 
 To check that everything works in the game, follow the list in [docs/checklists/project-1-acceptance.md](docs/checklists/project-1-acceptance.md).
 
@@ -114,7 +117,11 @@ Rebuild the data pack. This reads the game tables and ForeverDB (cached download
 .venv\Scripts\python.exe -m fc_tools.build
 ```
 
-To update the locations and loot samples, run the following command from the development checkout with its cached game tables. It retrieves the numbered ForeverDB chunks and licences, verifies the Git blob IDs and rebuilds the data pack. Deploy both folders after testing. The December 14 preview uses [ForeverDB 2026.12.14.246](https://github.com/foreverfraddons/forever-db/commit/8d1ab530b6197231cec106b219c85e99a9b85d10). Game tables have a separate build number.
+The game tables GroupFinderActivity and Map must be in the download cache for the dungeons' suggested levels and entrances. In a second copy of this project, set `PYTHONPATH` to that copy's `tools` folder first; the build refuses to write into another copy.
+
+Facts that no source has are entered by hand, each with its origin: `content/corrections.json` (currencies, sellers and levels from Blizzard's hotfix notes, what is fished, who belongs to a faction that starts hostile, and which raids are not open yet: delete a raid's entry and rebuild once it opens), `content/trainers.json` (trainers missing from both lists, from Warcraft Tavern's trainer pages) and `content/zone_levels.json` (the levels of the zones Forever added). `tools/fc_tools/zones.py` decides which zone a point is in; `nodes.py` works out what each herb and vein gives and where it grows.
+
+To update the locations and loot samples, run the following command from the development checkout with its cached game tables. It retrieves the numbered ForeverDB chunks and licences, verifies the Git blob IDs and rebuilds the data pack. Deploy both folders after testing. The pack now uses the [ForeverDB](https://github.com/foreverfraddons/forever-db) version of 2026-12-22; `content/sources.json` records the version of every source. Game tables have a separate build number.
 
 ```
 .venv\Scripts\python.exe -m fc_tools.build --refresh-foreverdb
@@ -135,7 +142,7 @@ Measure the built data on its own: how long it takes to load and how much memory
 .venv\Scripts\python.exe -m fc_tools.measure
 ```
 
-Copy both addon folders into the game. The default target is `C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns`; to use another AddOns folder, set `FC_ADDONS_DIR` first (PowerShell: `$env:FC_ADDONS_DIR = "D:\path\AddOns"`):
+Copy both addon folders into the game. Close the game first, or restart it fully afterwards: `/reload` does not load new pictures and fonts. The new version takes the place of the old one only after it has been copied completely, so a run that fails leaves the old one working. The default target is `C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns`; to use another AddOns folder, set `FC_ADDONS_DIR` first (PowerShell: `$env:FC_ADDONS_DIR = "D:\path\AddOns"`):
 
 ```
 .venv\Scripts\python.exe -m fc_tools.deploy
@@ -145,13 +152,15 @@ The addon is two folders: `ForeverCompendium` (the code) and `ForeverCompendium_
 
 ### How the levelling path is chosen
 
-`Core/Path.lua` plans the whole path at once: the cheapest way from the character's skill to the end, where changing recipe costs something, so it stays with one recipe over a stretch of skill and never returns to one it left. What a material is worth comes from `Prices.Estimate`: a vendor's price; else the cheaper of its auction price (with Auctionator) and what its own materials are worth; else four times what a vendor pays for it. A material the profession makes for itself (bolts) is free while each craft is certain to give a point. Each extra kind of material adds a quarter, and a recipe needing another crafting profession's product with no auction price is a last resort.
+`Core/Path.lua` plans the whole path at once: the cheapest way from the character's skill to the end, where changing recipe costs something, so it stays with one recipe over a stretch of skill. It returns to one it left only after a short run of a material the profession makes for itself (bolts). What a material is worth comes from `Prices.Estimate`: the cheapest of a vendor's price, its auction price (with Auctionator) and what its own materials are worth. Something skinned or gathered without a known auction price is also compared at four times what a vendor pays for it, and so is anything with no price at all. Vendor prices count only sellers who are always there and take gold. A material the profession makes for itself (bolts) is free while each craft is certain to give a point. Each extra kind of material adds a quarter, and a recipe needing another crafting profession's product with no auction price is a last resort. The path stays with the recipe the player is on unless another is clearly cheaper. It leaves out recipes with a cooldown of an hour or more, recipes only a specialist is taught, recipes of the other side and recipes that give no skill. Where no trainer recipe gives skill, it ends with the best recipe to get from a vendor, a quest or a drop.
 
 ### The look
 
-There are five themes: Black Glass (the base), Warcraft Dark, Slate, Arcane and High Contrast. A theme is a list of the colours it changes, in `UI/Theme.lua` and `design/tokens.json` (a test checks they match and that each theme is readable). Colours are only ever set through `Widgets.TextColor`, `Widgets.VertexColor` and `Widgets.LineColor`, by name: that is what lets a theme change repaint everything already on screen. A test fails if a colour is set any other way.
+There are six themes: Night Sky (the one a player gets), Black Glass (the base the others are written against), Warcraft Dark, Slate, Arcane and High Contrast. Everyone who already had the addon is moved to Night Sky once; a theme chosen after that stays. A theme is a list of the colours it changes, in `UI/Theme.lua` and `design/tokens.json` (a test checks they match and that each theme is readable). Colours are only ever set through `Widgets.TextColor`, `Widgets.VertexColor`, `Widgets.LineColor` and `Widgets.Gradient`, by name: that is what lets a theme change repaint everything already on screen. A test fails if a colour is set any other way.
 
-The look is "black glass": solid black panels in a metal rim, rounded cards, red and green count tags. Its rules are in `DESIGN_MEMORY.md`, and `design/mockups/chosen-look.html` shows the target in a browser. Colours, sizes and image names live in `design/tokens.json`, mirrored by `ForeverCompendium/UI/Theme.lua`; change both together.
+The layout of the pages is still "black glass": solid black panels in a metal rim, rounded cards, red and green count tags. Its rules are in `DESIGN_MEMORY.md`, and `design/mockups/chosen-look.html` shows the target in a browser. Colours, sizes and image names live in `design/tokens.json`, mirrored by `ForeverCompendium/UI/Theme.lua`; change both together.
+
+**Night Sky** adds star fields behind cards, edges that run through the rainbow, and icons a rainbow rolls over when you point at them. Its pieces are in `UI/Night.lua`: `Widgets.Sky`, `Trim`, `GlowIcon`, `MainButton`, `NeedTag` and `Star`. One clock (`Widgets.Clock`) moves them all, at most 30 times a second, and stops when nothing on screen is moving. In the other themes the same pieces are plain, and **Settings → Moving colours** makes every colour stand still. The profession helper, the hover card and the address box are built from these pieces. The Suggested page is still to be rebuilt from them; `DESIGN_PLAN.md` says what is left.
 
 The small images for rounded corners and the rim are drawn by a script into `ForeverCompendium/Art`. After changing a radius or the rim colours, draw them again:
 
@@ -160,21 +169,28 @@ The small images for rounded corners and the rim are drawn by a script into `For
 .venv\Scripts\python.exe -m fc_tools.symbols
 ```
 
+The Night Sky pictures (the two skies, the rainbow, stars, corners and glows) are drawn into `ForeverCompendium/Art/Night`. Draw them again after changing the edge's rainbow in `design/tokens.json` or a painted picture:
+
+```
+.venv\Scripts\python.exe -m fc_tools.night
+```
+
 ## Where the data comes from
 
 Wowhead is linked to from pages, never copied.
 
-- **The game's own tables**, read through [wago.tools](https://wago.tools/db2): Blizzard Entertainment game data for recipes, skill levels, materials, products and item names.
-- **ForeverDB** ([forever-db](https://github.com/foreverfraddons/forever-db)), GPL-3.0: vendors, drops, skinning, gathering nodes, creature and zone places, trainers and maps. It merges several open databases; their licences are listed in `ForeverCompendium_Data/LICENSE-DATA.txt`, with the licence texts shipped alongside it.
-- **What's Training** (MIT licence): which skill is needed to learn a recipe, and how it is learned. The licence is in `ForeverCompendium_Data/LICENSE-WhatsTraining.txt`.
+- **The game's own tables**, read through [wago.tools](https://wago.tools/db2): Blizzard Entertainment game data for recipes, skill levels, materials, products and item names, where a recipe is made and its cooldown, the levels the Group Finder suggests for dungeons, and the place of the zones Forever added.
+- **ForeverDB** ([forever-db](https://github.com/foreverfraddons/forever-db)), GPL-3.0: vendors, drops, skinning, gathering nodes, creature and zone places and outlines, trainers, maps, quest rewards, containers, events and disenchanting. A drop chance is followed by the loots counted in Forever; below 20 loots only the count is shown. It merges several open databases; their licences are listed in `ForeverCompendium_Data/LICENSE-DATA.txt`, with the licence texts shipped alongside it.
+- **What's Training** and its companion addon **What's Training: Recipe Sources** (MIT licence): which skill is needed to learn a recipe, how it is learned, who teaches it, and what else it asks for (specialisation, reputation, Merchant's Favor, side). The version copied is in `vendor/whats-training/VERSION`; write the new number there when newer files are copied. The licence is in `ForeverCompendium_Data/LICENSE-WhatsTraining.txt`.
 
 Every data file is stamped with the game build it was checked against (shown in the window's footer). The full record of sources is `content/sources.json`.
 
 ## Credits and licence
 
 - The minimap button is adapted from Forever Dungeon Routes by Checkov23 (MIT licence). Its licence is in `ForeverCompendium/LICENSES/ForeverDungeonRoutes-MIT.txt`.
-- The dungeon routes, boss stops and notes, room names, floors and entrances come from Forever Dungeon Routes by Checkov23 (MIT licence). Its data files are kept unchanged in `vendor/forever-dungeon-routes`, and the data addon ships its licence as `LICENSE-ForeverDungeonRoutes.txt`. Its hand-drawn maps of the new Forever dungeons are not used; they belong to their artist.
+- The dungeon routes, boss stops and notes, room names, floors and entrances come from Forever Dungeon Routes 1.7.3 by Checkov23 (GPL-3.0-or-later). Some entrances come from OpenMap (MIT licence). Its data files are kept unchanged in `vendor/forever-dungeon-routes`, and the data addon ships its licence as `LICENSE-ForeverDungeonRoutes.txt`. Its hand-drawn maps of the new Forever dungeons are not used; they belong to their artist.
 - Flight points and which connect come from the game's own tables (TaxiNodes, TaxiPath) by way of wago.tools. The boats and zeppelins of WoW: Forever, with their docks, come from OpenMap's places table (MIT licence), which its authors generate from the game's tables; the file is kept unchanged in `vendor/openmap`, and the data addon ships the licence as `LICENSE-OpenMap.txt`. Which faction a transport serves is our own judgement (`side_of` in `tools/fc_tools/travel.py`).
 - Showing the player's position on a dungeon map uses the game's own position layer (`UnitPositionFrame`), a technique seen in OpenMap (MIT licence). No code was copied.
 - The fonts are Encode Sans Condensed and Encode Sans Semi Condensed by The Encode Project Authors, used unchanged under the SIL Open Font Licence 1.1. The licence is in `ForeverCompendium/Fonts/OFL.txt`.
+- The Night Sky fonts are Almendra by Ana Sanfelippo (`ForeverCompendium/Fonts/Almendra-OFL.txt`) and Philosopher by The Philosopher Project Authors (`ForeverCompendium/Fonts/Philosopher-OFL.txt`), used unchanged under the SIL Open Font Licence 1.1.
 - Forever Compendium itself is licensed under GPL-3.0 (see `LICENSE`; the addon folder ships the same text as `ForeverCompendium/LICENSE.txt`).

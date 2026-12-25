@@ -1,0 +1,65 @@
+{
+  "label": "Facts entered by hand where ForeverDB and the game tables have nothing, or something out of date. Each names its source.",
+  "currencies": {
+    "Merchant's Favor": {
+      "sellers": [248196, 248197, 248198, 248199, 248200, 248201, 248202, 256729, 256730, 256731, 256732, 256733, 256734, 256735],
+      "source": "The camp vendors of Durotar Supply and Logistics and of the Azeroth Commerce Authority. wow-professions.com, forever/merchants-favor-durotar-supply-azeroth-commerce: everything they sell costs Merchant's Favor."
+    },
+    "Tarnished Undermine Reals": {
+      "sellers": [227853],
+      "source": "Pix Xizzix, Undermine Trader. Blizzard's notes speak of goods 'purchased with Undermine Reals'; Forever guides name the currency."
+    },
+    "Darkmoon tickets": {
+      "sellers": [14828],
+      "source": "Gelvas Grimegate, whose title in the game is 'Darkmoon Faire Ticket Redemption'."
+    }
+  },
+  "sellers": [
+    { "item": 268484, "npc": 3539, "source": "Moonsilver Blade from Ott in Tarren Mill: Blizzard hotfix page 24315281. His price is not recorded." }
+  ],
+  "levels": [
+    { "npc": 9162, "min": 51, "max": 52, "source": "Young Diemetradon: Blizzard hotfix page 24315281, 9 November." }
+  ],
+  "standing": [
+    { "npc": 11557, "needs": "Timbermaw Hold",
+      "source": "Meilosh. ForeverDB counts him to Timbermaw Hold (nrep, faction 576). The game's Faction table, build 1.60.1.71542: every race starts there at -3500, hostile." },
+    { "npc": 11555, "needs": "Timbermaw Hold",
+      "source": "Gorn One Eye, who stands beside Meilosh: the same two tables." },
+    { "npc": 256629, "needs": "Barkskin Burrow",
+      "source": "Dala Fairmaw, Quartermaster. ForeverDB names her as the quartermaster of Barkskin Burrow (repnpc, faction 2747). The same Faction table: every race starts there at -3400, hostile." },
+    { "npc": 219, "side": "A",
+      "source": "Groundskeeper Lomar. ForeverDB counts him to Stormwind (nrep, faction 72). The same Faction table: every race of the Horde starts there at -42000, hated." },
+    { "npc": 150, "side": "A",
+      "source": "Brother Milius: the same two tables as for Groundskeeper Lomar." }
+  ],
+  "notes": [
+    { "item": 13468,
+      "text": "Also a 1 to 3% chance of a bonus one from Gromsblood, Golden Sansam, Dreamfoil, Mountain Silversage, Plaguebloom, Icecap, Demonsage and Marefoil.",
+      "source": "Black Lotus: Blizzard hotfix page 24315281, 17 December." },
+    { "item": 15409,
+      "text": "Made by using a Salt Shaker on Deeprock Salt, once every 71 hours",
+      "source": "Refined Deeprock Salt: game tables ItemEffect, SpellEffect, SpellReagents and SpellCooldowns of spell 19566 (Salt Shaker, item 15846), build 1.60.1.71542: it makes item 15409 from one Deeprock Salt and has a cooldown of 255,600 seconds." },
+    { "item": 274030,
+      "text": "From disenchanting gear of Hyjal Summit or The Barrow Deeps (from Forever guides)",
+      "source": "Malleable Essence of Nature: gamemaps.net, wow_forever/items/274030-malleable-essence-of-nature ('Acquired from disenchanting items from Hyjal Summit or Barrow Deeps'), and wowforevertierlist.org, raids/hyjal-summit (guilds disenchant excess Tier 1 drops of both raids into it). Two fan sites, read on 21 December 2026; ForeverDB and the game tables have nothing." },
+    { "item": 12731,
+      "text": "Skinned from The Beast in Upper Blackrock Spire (from Classic, not rechecked)",
+      "source": "Pristine Hide of the Beast: Classic knowledge. ForeverDB ties the item to The Beast (10430) alone, but in its list of sellers." }
+  ],
+  "closed": [
+    { "map": 409, "raid": "Molten Core", "creatures": [11502, 11663, 11664, 12018, 228353, 229840],
+      "source": "Not open yet: Blizzard's raid overview (article 24303009, read on 21 December 2026) names only Barrow Deeps, Hyjal Summit and Onyxia's Lair, and ForeverDB has not one loot from Forever of any creature in here. 'map' is the number in the game's Map table; 'creatures' are those of the raid ForeverDB knows no place for (bosses from the DungeonEncounter table and their helpers; Lucifriend and the Hydraxian Firefighter, 228353 and 229840, because all that ForeverDB lists them for comes from Molten Core alone). Delete this entry when the raid opens." },
+    { "map": 469, "raid": "Blackwing Lair", "creatures": [11583], "source": "As for Molten Core." },
+    { "map": 309, "raid": "Zul'Gurub",
+      "creatures": [14122, 14515, 14884, 14965, 14986, 14987, 14988, 15041, 15068, 15082, 15083, 15084, 15085, 15101, 15112, 15117, 15146],
+      "source": "As for Molten Core. The four bosses of the Edge of Madness (15082 to 15085) stand in the table under that name; the helpers all share the raid's Punctured Voodoo Doll." },
+    { "map": 509, "raid": "Ruins of Ahn'Qiraj", "creatures": [15341],
+      "source": "As for Molten Core. General Rajaxx also has a place in Silithus, two yards from the Gate of Ahn'Qiraj, where he stands only while the gate is opened." },
+    { "map": 531, "raid": "Temple of Ahn'Qiraj", "creatures": [15517], "source": "As for Molten Core." },
+    { "map": 533, "raid": "Naxxramas", "creatures": [15989, 16783, 16784, 16785], "source": "As for Molten Core." }
+  ],
+  "fished": {
+    "items": [6289, 6291, 6303, 6308, 6317, 6358, 6359, 6361, 6362, 6522, 4603, 8365, 8959, 13422, 13754, 13755, 13756, 13758, 13759, 13760, 13888, 13889, 13890, 13893, 21071, 21153, 251524],
+    "source": "Fish and shellfish caught with a fishing rod (Classic knowledge). ForeverDB records the pools of a few of them; for Whimsyfin (251524) it lists the fishing bobber."
+  }
+}

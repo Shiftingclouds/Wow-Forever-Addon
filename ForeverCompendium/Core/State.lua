@@ -1,7 +1,8 @@
 local ADDON, ns = ...
 
--- A snapshot of the character, refreshed from ns.Game. Game-free: it reads
--- ns.Game and ns.Data at call time, and every game read is guarded.
+-- A snapshot of the character, refreshed from ns.Game, and what is saved for
+-- this character alone. Game-free: it reads ns.Game and ns.Data at call time,
+-- and every game read is guarded.
 local State = {}
 ns.State = State
 
@@ -18,6 +19,83 @@ local function read(name, empty, ...)
     if not ok or value == nil then return empty end
     return value
 end
+
+-- What is saved for this character alone -------------------------------------
+
+-- The saved variables are one table for the whole account. The pin
+-- (db.pins), the farm runs (db.farmHistory) and the learned flight points
+-- (db.flightPoints) belong to one character, each under its own key.
+local UNNAMED = "local"    -- the key while the game has not named the character
+
+local function tableIn(t, name)
+    if type(t[name]) ~= "table" then t[name] = {} end
+    return t[name]
+end
+
+-- Data saved before it was kept per character, or under a key two characters
+-- could share, goes to the first character that logs in: once, by moving it.
+local function takeOver(key)
+    local db = ns.DB()
+    if db.pinnedRecipe ~= nil then
+        if type(db.pinnedRecipe) == "number" then
+            tableIn(db, "pins")[key] = { recipe = db.pinnedRecipe, crafts = db.pinnedCrafts }
+        end
+        db.pinnedRecipe, db.pinnedCrafts = nil, nil
+    end
+    for _, name in ipairs({ "farmHistory", "flightPoints" }) do
+        local all = db[name]
+        for _, old in ipairs({ read("FormerCharacter", UNNAMED), UNNAMED }) do
+            if type(all) == "table" and old ~= key and all[old] ~= nil and all[key] == nil then
+                all[key], all[old] = all[old], nil
+            end
+        end
+    end
+    -- The first version took every point of a flight map for a learned one, so
+    -- what it saved cannot be told from a guess. Without it the routes assume
+    -- every point again, and say so, until the next flight master.
+    db.taxiKnown = nil
+end
+
+-- This character's key, or nil; whatever still waits for an owner is its own.
+local function owner()
+    local key = read("Character", nil)
+    if key then takeOver(key) end
+    return key
+end
+
+-- This character's part of a saved table ("farmHistory", "flightPoints"),
+-- made on first use.
+function State.Mine(name)
+    local key = owner() or UNNAMED
+    return tableIn(tableIn(ns.DB(), name), key)
+end
+
+-- This character's pin: the recipe and how many crafts; nil without one. A pin
+-- made while the game has not named the character waits in the old place.
+function State.Pin()
+    local key, db = owner(), ns.DB()
+    local recipe, crafts = db.pinnedRecipe, db.pinnedCrafts
+    if key then
+        local pin = type(db.pins) == "table" and db.pins[key]
+        if type(pin) ~= "table" then return nil end
+        recipe, crafts = pin.recipe, pin.crafts
+    end
+    if type(recipe) ~= "number" then return nil end   -- a damaged file
+    return recipe, crafts
+end
+
+-- Pin a recipe and a number of crafts for this character; nil unpins.
+function State.SetPin(recipe, crafts)
+    if recipe == nil then crafts = nil end
+    local key, db = owner(), ns.DB()
+    if key then
+        tableIn(db, "pins")[key] = recipe and { recipe = recipe, crafts = crafts } or nil
+    else
+        db.pinnedRecipe, db.pinnedCrafts = recipe, crafts
+    end
+end
+
+-- The snapshot ---------------------------------------------------------------
 
 local function copyProfessions(list)
     local out = {}
@@ -48,9 +126,13 @@ local function signature(s)
     return table.concat(parts, "|")
 end
 
+local function putPin(s)
+    local recipe, crafts = State.Pin()
+    s.pinned, s.pinnedCrafts = recipe, ns.Recipes.BatchSize(crafts)
+end
+
 function State.Get()
-    snapshot.pinned = ns.DB().pinnedRecipe
-    snapshot.pinnedCrafts = ns.Recipes.BatchSize(ns.DB().pinnedCrafts)
+    putPin(snapshot)
     return snapshot
 end
 
@@ -67,9 +149,9 @@ function State.Refresh()
         openProfession = read("OpenProfession", nil),
         quest = read("TrackedQuestTitle", nil),
         faction = read("Faction", nil),
-        pinned = ns.DB().pinnedRecipe,
-        pinnedCrafts = ns.Recipes.BatchSize(ns.DB().pinnedCrafts),
+        class = read("Class", nil),
     }
+    putPin(snapshot)
     local sig = signature(snapshot)
     if sig == lastSignature then return end
     lastSignature = sig

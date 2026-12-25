@@ -2,8 +2,8 @@
 
 Two looks, both chosen by the owner:
 
-- **Night Sky** (2026-12-21) is the direction from now on. It is designed for the Suggested page and the window around it, and not built yet. Reference page: `design/mockups/suggested/index.html`. Build plan: `DESIGN_PLAN.md`.
-- **Black Glass** (2026-11-29) is what the addon shows today, and still rules every page not yet moved. Reference page: `design/mockups/chosen-look.html`. Build plan: `docs/superpowers/plans/2026-11-29-black-glass-look.md`.
+- **Night Sky** (2026-12-21) is the direction from now on. It is designed for the Suggested page and the window around it. Its colours are the default theme on every page, and its shared pieces are in `UI/Night.lua`. The profession helper, the hover card and the address box are built from them; no page has its layout yet. Reference page: `design/mockups/suggested/index.html`. Build plan: `DESIGN_PLAN.md`.
+- **Black Glass** (2026-11-29) still rules the layout and lettering of every page not yet moved, and is a theme of its own. Reference page: `design/mockups/chosen-look.html`. Build plan: `docs/superpowers/plans/2026-11-29-black-glass-look.md`.
 
 Where they disagree, Night Sky wins on the pages it covers.
 
@@ -40,7 +40,7 @@ Where they disagree, Night Sky wins on the pages it covers.
 ### Movement
 
 - **Icons:** full colour at rest. Pointed at, a rainbow rolls across them in waves and spills out as a glow: 1.1 s in the menu ("perfect speed"), 1.5 s on larger icons.
-- **Edges:** the top card's edge always runs. Others run only when pointed at; a tile's edge is the boldest.
+- **Edges:** the top card's edge always runs. Others run only when pointed at; a tile's edge is the boldest. A switch that is on keeps a thin still edge (1 px), so one thing moves by itself, not two.
 - **Large paintings** only fade from colour to colour (2.4 s).
 - **Every movement** can be switched off in Settings.
 
@@ -71,7 +71,7 @@ The rules below describe the pages not yet moved to Night Sky.
 - **Structure:** each page is a short stack of rounded cards on flat black. One summary card on top, then one card per section.
 - **Corner radius:** window 11, card 8, tag and small button 10, plain button 5, icon 3.
 - **Shadows:** none. Depth comes from edges: a brushed-metal rim on each panel, a bright hairline under the title bar, and a brighter top edge on cards and plain buttons.
-- **Fixed sizes:** window 880 by 580; helper panel 300 wide.
+- **Fixed sizes:** window 880 by 580; helper panel 340 wide, hover card 300, address box 440.
 
 ## Typography
 
@@ -83,7 +83,7 @@ The rules below describe the pages not yet moved to Night Sky.
 
 ## Color
 
-The values below are the Black Glass theme, the base. Four more themes (Warcraft Dark, Slate, Arcane, High Contrast) change the background, text, accent and the structural tints; they never change the semantic or game colours. The owner asked for themes on 2026-11-29 without naming any, so these four are the builder's picks and may be replaced.
+The values below are the Black Glass theme, the base. Night Sky is the default. Four more themes (Warcraft Dark, Slate, Arcane, High Contrast) change the background, text, accent and the structural tints; they never change the semantic or game colours. The owner asked for themes on 2026-11-29 without naming any, so these four are the builder's picks and may be replaced.
 
 - **Background:** `#010102`, solid.
 - **Text:** `#f2f4f7`; dim `#9aa3b0`.
@@ -95,22 +95,22 @@ The values below are the Black Glass theme, the base. Four more themes (Warcraft
 
 ## Interaction Patterns
 
-- **Main action:** the game's red raised button with gold text, one per screen (Pin, Craft). The owner likes this button specifically.
+- **Main action:** the game's red raised button with gold text, one per screen (Pin). The owner likes this button specifically. On the profession helper the main button (Craft) has the theme's colour instead: violet in Night Sky.
 - **Other buttons:** plain dark glass; small rounded ones for minor actions such as "Show on map" and "Favourite".
 - **Counts:** have/need is a rounded tag at the start of the row, green or red, always with its numbers.
 - **Missing things:** red edge and faint red fill on the row; a badge in words ("2 materials short") in the summary card.
-- **Lists:** rows inside cards, one line each, source on the same line.
+- **Lists:** rows inside cards, source on the same line. A long row goes on in the next line, a row of links on at most three.
 - **Where you are:** a status bar along the bottom of the window, not a strip above the content.
 - **Suggestions:** on the Suggested page only.
 - **Everything is a link:** item, creature, zone, recipe, and profession names are always links, in the accent colour or the item's quality colour.
 
 ## Accessibility Rules
 
-- **Contrast:** body text about 19:1 on the background; nothing below 7:1. In Night Sky, nothing below 4.5:1.
+- **Contrast:** body text about 19:1 on the background; nothing below 7:1. In Night Sky, no words below 4.5:1. On the lit sky that leaves white, `text`, `textDim`, `link`, `missName`, `missText`, `starHave`, `good`, `warn` and `yellow` for words; the other colours are for stars and shapes there.
 - **Colour plus words:** red and green never carry meaning alone; the numbers or words are always there.
 - **Hover:** every clickable thing changes under the mouse.
 - **No flashing:** colours may move, but smoothly. Asked for strobing icons, the owner settled on a fast fade, then on rolling waves.
-- **Overflow:** cut with an ellipsis, never overlap.
+- **Overflow:** long rows go on in the next line; names in headings and the bottom strip are cut with an ellipsis. Never overlap.
 
 ## Repo Conventions
 
@@ -118,7 +118,7 @@ The values below are the Black Glass theme, the base. Four more themes (Warcraft
 - **Widgets:** pages build from `UI/Widgets.lua` and `UI/List.lua`; no page draws its own backgrounds or fonts.
 - **Art:** small images are generated by `tools/fc_tools/art.py`, never hand-made, and tinted in the game from tokens.
 - **What the game can draw:** flat colour, simple gradients, one-pixel lines, nine-slice rounded shapes. No blur, no soft shadows.
-- **Existing primitives:** Button, Chip, Panel, Heading, Text, Icon, LinkText, ItemButton, MapButton. Planned: Card, Tag, Badge, RedButton, Rim, SkillRuler.
+- **Existing primitives:** Button, RedButton, Chip, Tab, Panel, Heading, Text, Icon, Tag, SkillRuler, LinkText, ItemButton, MapButton; for Night Sky also Sky, Trim, GlowIcon, MainButton, NeedTag, Star.
 
 ---
 

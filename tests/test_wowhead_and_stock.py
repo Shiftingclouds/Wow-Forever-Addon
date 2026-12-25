@@ -200,4 +200,4 @@ def test_the_window_says_how_and_the_box_says_what_to_do(ui):
     UI = ui.ns.UI
     assert UI.wowheadHint.GetText(UI.wowheadHint) == "Right-click any name for its Wowhead page."
     UI.ShowLink(BASE + "item=1")
-    assert UI.linkBox.hint.GetText(UI.linkBox.hint) == "Press Ctrl+C, then paste it into your web browser. Escape closes this."
+    assert UI.linkBox.hint.GetText(UI.linkBox.hint) == "Press Ctrl+C, then paste it into your web browser."

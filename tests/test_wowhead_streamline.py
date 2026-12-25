@@ -91,6 +91,17 @@ def test_a_client_without_the_copy_function_falls_back_to_the_box(ui):
     assert ui.ns.UI.linkBox.IsShown(ui.ns.UI.linkBox)
 
 
+@pytest.mark.parametrize("answer", ["", "return 0"])
+def test_a_copy_the_game_refuses_shows_the_box(ui, answer):
+    """The game refuses quietly: no error, and not the length of the copied text."""
+    ui.G.SlashCmdList["FOREVERCOMPENDIUM"]("copy")
+    printed(ui)
+    ui.lua.execute("function CopyToClipboard() %s end" % answer)
+    right_click_profession(ui)
+    assert ui.ns.UI.linkBox.IsShown(ui.ns.UI.linkBox)
+    assert ui.ns.UI.wowheadHint.GetText(ui.ns.UI.wowheadHint) != "Copied. Paste it into your browser."
+
+
 # The game's own tooltip beside our hover card ---------------------------------------------------
 
 def material_button(ui):

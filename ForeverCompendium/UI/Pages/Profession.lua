@@ -24,13 +24,10 @@ local function stepRows(items, view, steps)
     local crafts = false
     for i = 1, #steps do
         local step = steps[i]
-        items[#items + 1] = { kind = "links", parts = step.parts }
-        if step.subParts then
-            -- "Learn it first: ..." names the trainer and zone as links
-            items[#items + 1] = { kind = "links", parts = step.subParts }
-        elseif step.sub then
-            items[#items + 1] = { kind = "text", text = step.sub }
-        end
+        items[#items + 1] = { kind = "links", wrap = true, parts = step.parts }
+        -- "Learn it first: ..." and the like name the trainer and zone as links
+        for _, parts in ipairs(step.lines) do items[#items + 1] = { kind = "links", wrap = true, parts = parts } end
+        if step.sub then items[#items + 1] = { kind = "text", text = step.sub } end
         crafts = crafts or step.kind == "craft"
     end
     if #steps == 0 then items[#items + 1] = { kind = "text", text = NO_STEPS } end
@@ -55,8 +52,17 @@ local function gatherRows(view)
         else
             for _, p in ipairs(node.zoneParts) do parts[#parts + 1] = p end
         end
-        rows[i] = { kind = "links", parts = parts }
+        rows[i] = { kind = "links", wrap = true, parts = parts, note = node.note }
     end
+    return rows
+end
+
+-- The rank a gatherer can learn now, and where; none until then.
+local function rankRows(view)
+    local rank = view.nextRank
+    if not rank then return {} end
+    local rows = { { kind = "links", wrap = true, parts = rank.parts } }
+    for _, parts in ipairs(rank.lines) do rows[#rows + 1] = { kind = "links", wrap = true, parts = parts } end
     return rows
 end
 
@@ -69,7 +75,8 @@ local function trainerRows(view)
             parts[2] = { text = ", " }
             parts[3] = { text = t.where, page = "zone", id = t.map }
         end
-        rows[i] = { kind = "links", parts = parts, map = t.map, x = t.x, y = t.y, label = t.name }
+        if t.says then parts[#parts + 1] = { text = " · " .. t.says } end   -- "needs ... reputation"
+        rows[i] = { kind = "links", wrap = true, parts = parts, map = t.map, x = t.x, y = t.y, label = t.name }
     end
     if #rows == 0 then rows[1] = { kind = "text", text = NO_TRAINERS } end
     return rows
@@ -113,20 +120,29 @@ local function render(f, skillLine)
     f.fullButton:SetLabel(f.full and SHORT_LABEL or FULL_LABEL)
     f.fullButton:SetShown(canFull)
     f.trainersButton:MarkSelected(f.trainers)
+    f.fishButton:SetShown(view.fishing or false)
     placeButtons(f, canFull and { f.fullButton, f.allButton, f.trainersButton }
-        or { f.allButton, f.trainersButton })
+        or view.fishing and { f.fishButton, f.allButton, f.trainersButton } or { f.allButton, f.trainersButton })
 
     local items = {}
     if canFull then
         items[#items + 1] = { kind = "heading", text = f.full and "FULL PATH TO 300" or "NEXT STEPS" }
         stepRows(items, view, f.full and view.allSteps or view.steps)
-    elseif view.learned and view.gatherNote then
-        items[#items + 1] = { kind = "text", text = view.gatherNote }
     elseif view.learned then
+        if view.gatherNote then items[#items + 1] = { kind = "text", text = view.gatherNote } end
+        ns.List.Section(items, "NEXT RANK", rankRows(view))
         ns.List.Section(items, "NODES", gatherRows(view))
     end
     if f.trainers then ns.List.Section(items, "TRAINERS", trainerRows(view)) end
     f:Fill(skillLine, items)
+end
+
+-- The page with the whole path already shown, not only the next steps.
+local openFull
+UI.Profession = {}
+function UI.Profession.OpenFull(skillLine)
+    openFull = skillLine
+    UI.Open("profession", skillLine)
 end
 
 UI.RegisterPage("profession", {
@@ -151,6 +167,9 @@ UI.RegisterPage("profession", {
             ns.UI.Crafting.Choose(f.skillLine)
             ns.UI.Open("crafting")
         end)
+        f.fishButton = W.Button(f.header, "Where to fish", function()
+            UI.Farms.Open("farm", nil, nil, "fish")
+        end)
         f.trainersButton = W.Button(f.header, "Trainers", function()
             f.trainers = not f.trainers
             render(f, f.skillLine)
@@ -163,6 +182,8 @@ UI.RegisterPage("profession", {
             f.full = false
             f.trainers = ns.State.Profession(id) == nil   -- nothing else to show before it is learned
         end
+        if openFull == id then f.full = true end
+        openFull = nil
         render(f, id)
     end,
 })

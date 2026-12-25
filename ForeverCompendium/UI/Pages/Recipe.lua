@@ -2,8 +2,9 @@ local ADDON, ns = ...
 
 -- The recipe page. A summary card: what it makes, a tag saying how many
 -- materials are missing, the skill ruler, and the Pin button. Then cards for
--- each material (a have/need tag, where to get it), how you learn it, and what
--- uses the product. Every item, recipe, creature and zone name is a link.
+-- each material (a have/need tag, where to get it), how you make it (a special
+-- place, a cooldown), how you learn it and what that asks for, and what uses the
+-- product. Every item, recipe, creature and zone name is a link.
 local UI = ns.UI
 
 local DOT = " \194\183 "
@@ -58,6 +59,12 @@ local function usedInRows(list)
     return rows
 end
 
+local function textRows(lines)
+    local rows = {}
+    for i = 1, #lines do rows[i] = { kind = "text", text = lines[i] } end
+    return rows
+end
+
 local function costRows(view)
     local text = "Cost of materials: " .. (view.cost or "not recorded yet")
     if view.costNote then text = text .. DOT .. view.costNote end
@@ -87,11 +94,10 @@ local function showRuler(f, view)
 end
 
 local function pin(f)
-    local db = ns.DB()
-    if db.pinnedRecipe == f.recipeID then
-        db.pinnedRecipe, db.pinnedCrafts = nil, nil
+    if ns.State.Pin() == f.recipeID then
+        ns.State.SetPin(nil)
     else
-        db.pinnedRecipe, db.pinnedCrafts = f.recipeID, f.crafts
+        ns.State.SetPin(f.recipeID, f.crafts)
     end
     ns.State.Refresh()
 end
@@ -100,8 +106,9 @@ end
 local function adjust(f, delta)
     if IsShiftKeyDown and IsShiftKeyDown() then delta = delta * 5 end
     f.crafts = ns.Recipes.BatchSize(f.crafts + delta)
-    if ns.DB().pinnedRecipe == f.recipeID then
-        ns.DB().pinnedCrafts = f.crafts
+    ns.Nav.Note(f.crafts)   -- so Back finds the page as it was left
+    if ns.State.Pin() == f.recipeID then
+        ns.State.SetPin(f.recipeID, f.crafts)
         ns.State.Refresh()
     else
         UI.Refresh()
@@ -164,8 +171,11 @@ UI.RegisterPage("recipe", {
     show = function(f, id)
         local state = ns.State.Get()
         local pinned = state.pinned == id
-        if f.recipeID ~= id then f.crafts = 1 end
-        if requestedBatch and requestedBatch.id == id then f.crafts = requestedBatch.crafts end
+        if f.recipeID ~= id then f.crafts = ns.Nav.Noted() or 1 end
+        if requestedBatch and requestedBatch.id == id then
+            f.crafts = requestedBatch.crafts
+            ns.Nav.Note(f.crafts)
+        end
         if pinned then f.crafts = state.pinnedCrafts end
         local view = ns.RecipeView.Build(id, state, f.crafts)
         if not view then
@@ -184,11 +194,14 @@ UI.RegisterPage("recipe", {
         local items = {}
         local heading = f.crafts == 1 and "YOU NEED" or ("YOU NEED FOR " .. f.crafts .. " CRAFTS")
         ns.List.Section(items, heading, materialRows(view.mats))
+        ns.List.Section(items, "HOW YOU MAKE IT", textRows(view.making))
         -- a trainer teaches it: the nearest one's place on the Show on map button
         local t = view.learnTrainer
-        ns.List.Section(items, "HOW YOU LEARN IT", { { kind = "links", parts = view.learnParts,
+        ns.List.Section(items, "HOW YOU LEARN IT", { { kind = "links", wrap = true, parts = view.learnParts,
             map = t and t.map, x = t and t.x, y = t and t.y,
-            label = t and ns.Links.To("npc", t.npc).text } })
+            label = t and (t.label or ns.Links.To("npc", t.npc).text) } })
+        -- what else it asks for: rows of the same card, which wrap when they are long
+        for _, row in ipairs(textRows(view.needs)) do items[#items + 1] = row end
         ns.List.Section(items, "USED IN", usedInRows(view.usedIn))
         items[#items + 1] = costRows(view)[1]
         f:Fill(id, items)

@@ -19,9 +19,10 @@ def test_tailoring_path_matches_hand_calculation(fc):
     ]
 
 
-def test_path_stops_at_trainer_when_nothing_is_learnable(fc):
+def test_path_stops_when_nothing_is_learnable_and_names_the_trainers_next_recipe(fc):
     steps = list(fc.ns.Path.Build(171, 1, 40, fc.lua.table(), ONE).values())
-    assert [(s.kind, s.at) for s in steps] == [("trainer", 1)]
+    assert [(s.kind, s.at, s.spell) for s in steps] == [("learn", 1, None)]
+    assert (steps[0].later.spell, steps[0].later.learn) == (2329, 15)
 
 
 def test_auto_learned_recipes_need_no_known_set(fc):
@@ -90,7 +91,7 @@ def test_shopping_sorts_largest_first_and_skips_non_craft(fc):
 def test_data_missing_is_harmless(fc):
     fc.ns.Data = None
     known = fc.lua.table()
-    assert [s.kind for s in fc.ns.Path.Build(197, 1, 40, known, ONE).values()] == ["trainer"]
+    assert [s.kind for s in fc.ns.Path.Build(197, 1, 40, known, ONE).values()] == ["learn"]
     assert len(fc.ns.Path.Shopping(fc.lua.table())) == 0
 
 
@@ -163,3 +164,169 @@ def test_recipes_are_fetched_once_per_build(learn):
         learn.ns)
     learn.ns.Path.Build(171, 1, 120, learn.lua.table_from({AUTO: True}), ONE)
     assert learn.lua.globals().RecipeFetches == 1
+
+
+# Only recipes this character can level with, and a truthful end (2026-12-21) -----------------------
+# Leatherworking, 197 to 300, by hand: every recipe needs the same leather.
+
+WORKSHOP = """
+FCData.items[1] = { name = "Leather" }
+FCData.items[2] = { name = "Pattern: Vest" }
+FCData.npcs[51] = { name = "Alliance Trainer", side = "A", spots = { { 1429, 0.5, 0.5 } } }
+FCData.npcs[52] = { name = "Horde Trainer", side = "H", spots = { { 1411, 0.5, 0.5 } } }
+FCData.npcs[53] = { name = "Leather Seller", spots = { { 1429, 0.5, 0.5 } } }
+FCData.sources[2] = { vendors = { { npc = 53, price = 100 } } }
+FCData.byProfession[165] = {}
+function Recipe(spell, name, learn, how, count, more)
+    local r = { name = name, skillLine = 165, learn = learn, yellow = learn + 20, green = learn + 30,
+        grey = learn + 40, how = how, mats = { 1, count } }
+    for k, v in pairs(more or {}) do r[k] = v end
+    FCData.recipes[spell] = r
+    table.insert(FCData.byProfession[165], spell)
+end
+Recipe(1001, "Plain Boots", 200, { "trainer" }, 9)
+"""
+
+
+@pytest.fixture
+def shop(fc):
+    fc.lua.execute(WORKSHOP)
+    fc.spells = set()
+    fc.game(KnowsSpell=lambda s: s in fc.spells)
+
+    def path(start=200, known=(), hand=None, faction=None, cost=ONE):
+        return list(fc.ns.Path.Build(165, start, 300, fc.lua.table_from({s: True for s in known}), cost, 300,
+                                     hand, faction).values())
+    fc.path = path
+    fc.recipe = lambda code: fc.lua.execute("Recipe(" + code + ")")
+    return fc
+
+
+def names(fc, steps):
+    return [fc.ns.Recipes.Get(s.spell).name for s in steps if s.kind == "craft"]
+
+
+def test_a_specialists_recipe_is_only_for_that_specialist(shop):
+    shop.recipe('1002, "Dragonscale Gloves", 200, { "trainer" }, 1, { spec = 10656 }')
+    assert names(shop, shop.path()) == ["Plain Boots"]
+    shop.spells.add(10656)
+    assert names(shop, shop.path()) == ["Dragonscale Gloves"]
+
+
+@pytest.mark.parametrize("fields", ["cooldown = 72000", "noSkill = true"])
+def test_a_recipe_that_cannot_be_made_again_and_again_is_left_out_even_when_known(shop, fields):
+    shop.recipe('1002, "Slow Gloves", 200, { "trainer" }, 1, { ' + fields + ' }')
+    assert names(shop, shop.path(known=[1002])) == ["Plain Boots"]
+
+
+def test_a_transmute_is_left_out_of_a_pack_without_cooldowns(shop):
+    shop.recipe('11479, "Transmute: Iron to Gold", 200, { "trainer" }, 1')
+    assert names(shop, shop.path(known=[11479])) == ["Plain Boots"]
+
+
+def test_a_recipe_nobody_can_learn_is_left_out_unless_known(shop):
+    shop.recipe('1002, "Lost Gloves", 200, { "trainer" }, 1, { unlisted = true }')
+    assert names(shop, shop.path()) == ["Plain Boots"]
+    assert names(shop, shop.path(known=[1002])) == ["Lost Gloves"]
+
+
+def test_a_recipe_of_the_other_side_is_left_out(shop):
+    shop.recipe('1002, "Horde Gloves", 200, { "trainer" }, 1, { side = "H" }')
+    shop.recipe('1003, "Horde Trained Gloves", 200, { "trainer" }, 2, { trainers = { 52 } }')
+    assert names(shop, shop.path(faction="A")) == ["Plain Boots"]
+    assert names(shop, shop.path(faction="H")) == ["Horde Gloves"]
+    assert names(shop, shop.path(faction=None)) == ["Horde Gloves"]        # side not known yet: nothing is hidden
+
+
+def test_an_override_never_brings_back_a_recipe_the_character_cannot_make(shop):
+    shop.recipe('1002, "Dragonscale Gloves", 200, { "trainer" }, 1, { spec = 10656 }')
+    shop.lua.execute("FCData.pathOverrides[165] = { { from = 200, to = 230, spell = 1002 } }")
+    assert names(shop, shop.path()) == ["Plain Boots"]
+
+
+def test_the_recipe_in_hand_is_kept_unless_another_is_clearly_cheaper(shop):
+    shop.lua.execute("FCData.recipes[1001].mats = { 1, 90 }")
+    shop.recipe('1002, "Other Boots", 200, { "trainer" }, 89')
+    assert names(shop, shop.path()) == ["Other Boots"]
+    assert names(shop, shop.path(hand=1001))[0] == "Plain Boots"            # 90 leather or 89: not worth changing
+    shop.recipe('1003, "Cheap Boots", 200, { "trainer" }, 1')
+    assert names(shop, shop.path(hand=1001)) == ["Cheap Boots"]
+    assert names(shop, shop.path(hand=424242)) == ["Cheap Boots"]           # a spell the pack does not know
+
+
+def test_the_path_ends_on_the_best_recipe_to_look_for_and_the_green_one_at_hand(shop):
+    vest = '"Vest", 220, { "vendor" }, 5, { recipeItems = { 2 } }'
+    shop.recipe('1002, ' + vest)
+    shop.recipe('1003, "Lucky Vest", 220, { "drop" }, 1')
+    end = shop.path()[-1]
+    assert (end.kind, end.at, end.spell) == ("learn", 230, 1002)            # on sale beats luck, though it needs more
+    assert end.green.spell == 1001 and end.green.chance == pytest.approx(0.5)   # learned on the way here
+    assert end.teach is None
+
+
+def test_a_green_recipe_from_the_trainer_is_named_as_that(shop):
+    end = shop.path(start=230)[-1]                                          # never learned Plain Boots
+    assert (end.kind, end.spell, end.chance) == ("trainer", 1001, pytest.approx(0.5))
+    shop.recipe('1003, "Lucky Vest", 220, { "drop" }, 1')
+    end = shop.path(start=230)[-1]
+    assert (end.kind, end.spell, end.teach.spell) == ("learn", 1003, 1001)
+
+
+def test_a_recipe_with_no_way_to_get_it_recorded_is_not_suggested_at_the_end(shop):
+    shop.recipe('1002, "Mystery Vest", 220, nil, 1')
+    end = shop.path(known=[1001])[-1]
+    assert (end.kind, end.at, end.spell) == ("learn", 230, None)
+
+
+def test_a_recipe_only_the_other_sides_trainers_teach_is_not_suggested_at_the_end(shop):
+    shop.recipe('1002, "Horde Vest", 220, { "trainer" }, 1, { trainers = { 52 } }')
+    assert shop.path(faction="A")[-1].spell is None
+    assert names(shop, shop.path(faction="H"))[-1] == "Horde Vest"
+
+
+def test_a_recipe_taught_inside_a_dungeon_is_an_errand_like_a_drop(shop):
+    shop.lua.execute("""FCData.npcs[54] = { name = "Henry", dungeon = "deadmines" }
+        FCData.npcs[55] = { name = "Furbolg", needs = "Timbermaw Hold", spots = { { 1429, 0.5, 0.5 } } }""")
+    shop.recipe('1002, "Deep Vest", 220, { "trainer" }, 1, { trainers = { 54 } }')
+    end = shop.path()[-1]
+    assert (end.kind, end.at, end.spell) == ("learn", 230, 1002)
+    shop.recipe('1003, "Vest", 220, { "vendor" }, 5, { recipeItems = { 2 } }')
+    assert shop.path()[-1].spell == 1003, "a shop is the shorter errand"
+    shop.lua.execute("FCData.recipes[1002].trainers = { 55 }; FCData.recipes[1003].how = nil")
+    assert shop.path()[-1].spell is None, "one who does not deal with strangers is no errand"
+
+
+def test_what_is_only_to_be_had_in_a_closed_raid_is_not_suggested(shop):
+    shop.lua.execute("""FCData.npcs[56] = { name = "Andorov", closed = "Ruins of Ahn'Qiraj" }
+        FCData.npcs[57] = { name = "Core Hound", closed = "Molten Core" }
+        FCData.items[3], FCData.items[4], FCData.items[5] = { name = "Pattern: Raid Vest" }, { name = "Pattern: Core Vest" }, { name = "Core Leather" }
+        FCData.sources[3] = { special = { { npc = 56, why = "in Ruins of Ahn'Qiraj, not open yet", occasional = true } } }
+        FCData.sources[4] = { drops = { { npc = 57, pct = 5 } } }
+        FCData.sources[5] = { skins = { { npc = 57, pct = 90 } } }""")
+    shop.recipe('1002, "Raid Vest", 220, { "vendor" }, 1, { recipeItems = { 3 } }')
+    shop.recipe('1003, "Core Vest", 220, { "drop" }, 1, { recipeItems = { 4 } }')
+    assert shop.path()[-1].spell is None
+    shop.recipe('1004, "Odd Vest", 220, { "drop", "quest" }, 1, { recipeItems = { 4 } }')
+    assert shop.path()[-1].spell == 1004, "a quest gives it as well"
+    shop.recipe('1005, "Molten Vest", 200, { "trainer" }, 1, { mats = { 5, 1 } }')
+    shop.lua.execute("FCData.sources[1] = { skins = { { npc = 53, pct = 90 } } }")
+    assert names(shop, shop.path()) == ["Plain Boots"], "nine leathers from outside before one from a closed raid"
+    shop.lua.execute("FCData.npcs[57].closed = nil")
+    assert names(shop, shop.path()) == ["Molten Vest"], "once the raid opens"
+
+
+# Ranks: what the pack records, else what Classic says ---------------------------------------------
+
+def test_the_rank_after_a_cap_comes_from_the_pack_when_it_has_ranks(fc):
+    rank = lambda line, cap: fc.ns.Path.RankAfter(line, cap)
+    entry, classic = rank(197, 150)
+    assert (entry.name, entry.how, classic) == ("Expert", "trainer", True)
+    entry, classic = rank(185, 150)
+    assert (entry.name, entry.how, classic) == ("Expert", None, True)       # no cook's trainer teaches Expert
+    assert rank(197, 300) is None and rank(197, 90) is None
+    fc.lua.execute("""FCData.ranks = { [185] = { { name = "Apprentice", from = 1, cap = 75 },
+        { name = "Journeyman", from = 50, cap = 150, how = "trainer" },
+        { name = "Expert", from = 125, cap = 225, how = "book", item = 16072 } } }""")
+    entry, classic = rank(185, 150)
+    assert (entry.name, entry.how, entry.item, classic) == ("Expert", "book", 16072, False)
+    assert rank(185, 225) is None                                           # the pack says it ends here

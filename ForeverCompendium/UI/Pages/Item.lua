@@ -46,8 +46,14 @@ local function sourceRows(sources)
     local rows = {}
     for i = 1, #sources do
         local s = sources[i]
-        rows[i] = { kind = "links", parts = s.parts, map = s.map, x = s.x, y = s.y,
-            label = s.npc and ns.Links.To("npc", s.npc).text }
+        local linked
+        for j = 1, #s.parts do linked = linked or s.parts[j].page end
+        if not linked then
+            rows[i] = { kind = "text", text = s.text }
+        else
+            rows[i] = { kind = "links", wrap = true, parts = s.parts, map = s.map, x = s.x, y = s.y,
+                label = s.npc and ns.Links.To("npc", s.npc).text }
+        end
     end
     if #rows == 0 then rows[1] = { kind = "text", text = "No source recorded yet." } end
     return rows

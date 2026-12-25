@@ -30,6 +30,21 @@ def test_bundled_fonts_are_credited_with_their_licence():
     assert "SIL Open Font License" in licence and "Encode" in licence
 
 
+def test_the_night_sky_fonts_are_credited_with_their_licences():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    fonts = ROOT / "ForeverCompendium" / "Fonts"
+    for family, author in (("Almendra", "Ana Sanfelippo"), ("Philosopher", "The Philosopher Project Authors")):
+        name = f"{family}-OFL.txt"
+        assert f"ForeverCompendium/Fonts/{name}" in readme and author in readme
+        licence = (fonts / name).read_text(encoding="utf-8")
+        assert "SIL Open Font License" in licence and author in licence
+        assert list(fonts.glob(f"{family}-*.ttf")), family
+        # shipped as they came with the design
+        for shipped in fonts.glob(f"{family}-*.ttf"):
+            assert shipped.read_bytes() == (ROOT / "design/mockups/suggested/fonts" / shipped.name).read_bytes()
+
+
 def test_readme_says_how_the_images_are_made():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert "fc_tools.art" in readme and "ForeverCompendium/Art" in readme
+    assert "fc_tools.night" in readme and "ForeverCompendium/Art/Night" in readme

@@ -64,3 +64,27 @@ def test_can_go_back_only_with_history(fc):
     assert N.CanGoBack() is True
     N.Back()
     assert N.CanGoBack() is False
+
+
+def test_back_brings_a_page_back_with_what_was_noted_on_it(fc):
+    N = fc.ns.Nav
+    N.Push("recipe", 1)
+    assert N.Noted() is None
+    N.Note(12)
+    N.Push("recipe", 2)
+    assert N.Noted() is None
+    N.Back()
+    assert N.Noted() == 12
+    N.Push("recipe", 2)
+    N.Push("recipe", 1)
+    assert N.Noted() is None, "opened again from elsewhere: a fresh page"
+
+
+def test_a_damaged_saved_list_keeps_what_is_whole(fc):
+    fc.lua.execute("""ForeverCompendiumDB = { recents = { 5, { page = "recipe", id = 1 }, "x", { id = 3 } },
+        favourites = { false, { page = "item", id = 2 } } }""")
+    N = fc.ns.Nav
+    assert [(r.page, r.id) for r in N.Recents().values()] == [("recipe", 1)]
+    assert [(r.page, r.id) for r in N.Favourites().values()] == [("item", 2)]
+    N.Push("recipe", 7)
+    assert N.IsFavourite("item", 2) is True and len(N.Recents()) == 2

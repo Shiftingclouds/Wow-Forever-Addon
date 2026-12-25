@@ -28,7 +28,7 @@ def db():
         "vendx": {100: {3371: {"p": 18, "s": 5}}},
         "drop": {2589: [201, 5000, 202, 0, 203, 2500, 204, 10000, 205, 100, 206, 700, 207, 300,
                         208, 200, 209, 400, 210, 600, 211, 800, 212, 900, NAMELESS_NPC, 9000]},
-        "skin": {2318: [201, 8000]},
+        "skin": {2318: [201, 8100]},
         "odrop": {2770: [1731, 10000, 1732, 2500]},
         "world": {2589: 7},
         "spm": {"c100": {1454: [500, 250]}, f"c{NAMELESS_NPC}": {1454: [100, 100]}},
@@ -89,8 +89,9 @@ def test_nodes_and_zones_counted_from_spawn_points(db):
     out = build_sources(db, {2770}, node_names=NODES)
     src = out["sources"][2770]
     assert src["nodes"] == [{"obj": 1731, "pct": 100}, {"obj": 1732, "pct": 25}]
-    # -9800,0 and -9700,100 lie in Duskwood (smallest); -8000,1000 twice in Elwynn
-    assert src["zones"] == [{"map": 1429, "n": 2}, {"map": 1431, "n": 2}]
+    # -9800,0 and -9700,100 lie in Duskwood (smallest), -8000,1000 in Elwynn: the zones of the
+    # Copper Vein, which is the node the item page names
+    assert src["zones"] == [{"map": 1431, "n": 2}, {"map": 1429, "n": 1}]
     assert out["objs"] == {1731: {"name": "Copper Vein"}, 1732: {"name": "Tin Vein"}}
     assert {1429, 1431, 1415, 947} <= set(out["maps"])
     duskwood = dict(out["maps"][1431])
@@ -99,7 +100,7 @@ def test_nodes_and_zones_counted_from_spawn_points(db):
 
 
 def test_skins(db):
-    assert build_sources(db, {2318})["sources"][2318]["skins"] == [{"npc": 201, "pct": 80}]
+    assert build_sources(db, {2318})["sources"][2318]["skins"] == [{"npc": 201, "pct": 81}]
 
 
 def test_npcs_only_when_referenced_and_trainers_kept(db):
@@ -118,6 +119,17 @@ def test_spots_prefer_distinct_maps_and_cap_at_three():
           "umap": {}}
     spots = build_sources(db, {1})["npcs"][7]["spots"]
     assert spots == [[10, 0.1, 0.1], [20, 0.2, 0.2], [1431, 0.296, 0.111]]
+
+
+def test_a_mark_on_the_map_of_a_whole_continent_counts_only_when_nothing_better_is_known(db):
+    """Defias Digger was marked once on the Eastern Kingdoms and forty times in Westfall."""
+    db["vend"] = {3371: [100, 101]}
+    db["spm"] = {"c100": {1414: [410, 790], 1454: [500, 250]}, "c101": {1414: [410, 790]}}
+    npcs = build_sources(db, {3371})["npcs"]
+    assert npcs[100]["spots"] == [[1454, .5, .25]]
+    assert npcs[101]["spots"] == [[1414, .41, .79]]
+    db["spm"]["c300"] = {1415: [1, 1]}
+    assert [s[0] for s in build_sources(db, {3371})["npcs"][300]["spots"]] == [1429, 1431], "spawn points count"
 
 
 def test_items_without_sources_are_left_out(db):
@@ -241,21 +253,48 @@ def test_npc_drops_are_capped_at_thirty_items_and_use_known_items_only(db):
     assert len(flat) == 60 and 99999 not in flat[0::2] and flat[0] == 5039
 
 
-def test_sells_come_from_the_complete_vendor_table(db):
-    db["vend"][2320] = list(range(500, 545)) + [101, 100]              # 47 vendors; the pack keeps 40
+def test_every_seller_is_kept(db):
+    """The addon names only the nearest seller, so a list cut short sends the player too far."""
+    db["vend"][2320] = list(range(500, 545)) + [101, 100]              # 47 vendors
     for n in range(500, 545):
         db["npc"][n] = [f"V{n}", None, 1, 1, 0]
     out = build_sources(db, {2320}, node_names=set())
-    assert len(out["sources"][2320]["vendors"]) == 40 and out["npcSells"][544] == [2320]
+    assert len(out["sources"][2320]["vendors"]) == 47 and out["npcSells"][544] == [2320]
     assert out["npcSells"][101] == [2320]
 
 
-def test_sells_capped_at_sixty(db):
-    for item in range(6000, 6070):
+def test_sellers_missing_from_the_item_list_come_from_the_creature_lists(db):
+    """ForeverDB lists at most 30 sellers under an item (`vend`); what each creature sells
+    (`vp`, `vendx`) is complete."""
+    db["vend"][2320] = [101]
+    db["vp"][100] = {2320: [9, 1], 3371: [999, 1]}
+    db["vendx"][300] = {2320: {"p": 24, "s": 2}}
+    db["vp"][NAMELESS_NPC] = {2320: [9, 1]}
+    db["vp"][999] = {2320: [None, 1]}
+    out = build_sources(db, {2320, 3371}, node_names=set())
+    assert out["sources"][2320]["vendors"] == [{"npc": 101, "price": 10}, {"npc": 100, "price": 9},
+                                               {"npc": 300, "price": 12}, {"npc": 999}]
+    assert out["npcSells"][100] == [2320, 3371] and out["npcSells"][300] == [2320]
+    assert db["vend"][2320] == [101], "the source data is left as it was"
+
+
+def test_a_robot_that_players_summon_is_not_a_seller_to_travel_to(db):
+    db["npc"][254695] = ["Repair Bot", None, 5, 5, 0]
+    db["vend"][2320] = [254695, 101]
+    db["vp"][254695] = {2320: [9, 1]}
+    db["spm"]["c254695"] = {1454: [500, 250]}
+    out = build_sources(db, {2320}, node_names=set())
+    assert [v["npc"] for v in out["sources"][2320]["vendors"]] == [101]
+    assert out["npcSells"][254695] == [2320], "its own page still says what it sells"
+
+
+def test_a_seller_lists_all_his_goods(db):
+    # the longest real list is Captain Dirgehammer's: 266 items
+    for item in range(6000, 6266):
         db["vend"][item] = [100]
-    out = build_sources(db, set(range(6000, 6070)), node_names=set(),
-                        item_names={i: f"Item {i:05d}" for i in range(6000, 6070)})
-    assert out["npcSells"][100] == list(range(6000, 6060))
+    out = build_sources(db, set(range(6000, 6266)), node_names=set(),
+                        item_names={i: f"Item {i:05d}" for i in range(6000, 6266)})
+    assert out["npcSells"][100] == list(range(6000, 6266))
 
 
 def test_creature_needs_a_reason_to_be_included(db):
@@ -281,7 +320,7 @@ def test_drops_and_skins_reverse_best_chance_first(db):
     db["drop"][2320] = [201, 2500]
     out = build_sources(db, {2589, 2320, 2318}, node_names=set())
     assert out["npcDrops"][201] == [2589, 50, 2320, 25]
-    assert out["npcSkins"][201] == [2318, 80]
+    assert out["npcSkins"][201] == [2318, 81]
 
 
 def test_sells_ordered_by_item_name_and_trains(db):
@@ -297,21 +336,28 @@ def test_map_tables(db):
 
 
 def test_map_gather_most_nodes_first_and_maps_cover_every_key(db):
+    db["spw"]["o1731"] = [[0, *(v for i in range(6) for v in (-9800.0 + 30 * i, 0.0)),
+                           *(v for i in range(5) for v in (-8000.0 + 30 * i, 1000.0))]]
     out = build_sources(db, {2770}, node_names=NODES)
-    assert out["mapGather"] == {1429: [2770, 2], 1431: [2770, 2]}
+    assert out["mapGather"] == {1429: [2770, 5], 1431: [2770, 6]}
     assert set(out["mapGather"]) | set(out["mapNpcs"]) <= set(out["maps"])
     assert "rect" in out["maps"][1431]
 
 
-def test_map_npcs_hold_only_creatures_with_a_role_and_are_capped_at_200(db):
-    for n in range(1000, 1250):
-        db["npc"][n] = [f"Z{n}", None, 1, 1, 0]
+def test_a_zone_list_that_is_cut_keeps_its_people_and_says_how_many_it_leaves_out(db):
+    """The Barrens page lost 17 trainers and vendors late in the alphabet, and never said so."""
+    for n in range(1000, 1450):
+        db["npc"][n] = [f"A{n}", None, 1, 1, 0]
         db["spm"][f"c{n}"] = {1454: [100, 100]}
         db["drop"][2589] += [n, 100]
     db["spm"]["c401"] = {1454: [300, 300]}                              # a spot but no role
     out = build_sources(db, {2589, 3371}, node_names=set())
-    assert len(out["mapNpcs"][1454]) == 200 and 401 not in out["mapNpcs"][1454]
-    assert out["mapNpcs"][1454][0] == 100                               # "Test Vendor" sorts first
+    listed = out["mapNpcs"][1454]
+    assert len(listed) == 400 and 401 not in listed
+    assert 100 in listed, "the vendor, although 450 creatures come before him by name"
+    assert out["maps"][1454]["more"] == 51 and "more" not in out["maps"][1414]
+    names = [out["npcs"][n]["name"] for n in listed]
+    assert names == sorted(names)
 
 
 def test_maps_cover_every_creature_spot(db):
@@ -348,6 +394,8 @@ def test_one_sided_creatures_carry_their_side(db):
 
 
 def test_no_side_without_the_faction_table(db):
+    # (someone who sells inside one side's capital does get a side: see test_item_sources.py)
+    db["spm"]["c100"] = {1429: [500, 250]}
     npcs = build_sources(db, {3371}, node_names=set())["npcs"]
     assert all("side" not in n for n in npcs.values())
 
@@ -398,3 +446,25 @@ def test_a_table_without_the_new_columns_still_builds():
     from fc_tools.build import assemble_items
     sparse = {1: {"Display_lang": "Silk Cloth", "OverallQualityID": "1"}}
     assert assemble_items({"item": {}}, sparse, extra=[1], all_items=False)[1] == {"name": "Silk Cloth", "quality": 1}
+
+
+def test_what_the_game_says_cannot_be_disenchanted_is_not_marked():
+    """Nine crafted wands carry the game's own "cannot be disenchanted" flag."""
+    from fc_tools.build import assemble_items
+    sparse = {1: {**_sparse_row("Lesser Magic Wand", 2, slot="26"), "Flags_0": "32768"},
+              2: {**_sparse_row("Other Wand", 2, slot="26"), "Flags_0": "64"}}
+    items = assemble_items({"item": {}}, sparse, extra=[1, 2], all_items=False)
+    assert "de" not in items[1] and items[2]["de"] is True
+
+
+def test_the_makers_own_test_and_removed_items_are_marked_hidden():
+    from fc_tools.build import assemble_items
+    unreal = ["Monster - Staff, Basic", "[PH] Cloth Boots of the Rising Dawn", "Deprecated Cloth Vest", "TEST SWORD",
+              "Test Fishing Pole", "Level 60 Test Gear", "QAEnchant Gloves", "Flayed Demon Skin (old)", "OLDRecruit's Belt",
+              "Green Whelp Bracers (Test)", "UNUSED ITEM", "Unused Scroll", "Tabard DEPRECATED", "Thing [DNT]"]
+    real = ["Old Blunderbuss", "Old Greatsword", "Gloves of Old", "Husk of the Old God", "Old Moneybag", "Monster Omelet",
+            "High Test Eternium Fishing Line", "Field Testing Kit", "Contest Winner's Tabard", "Testament of Hope",
+            "Protest Sign", "Elixir of Tongues (NYI)"]
+    sparse = {i: _sparse_row(name, 1) for i, name in enumerate(unreal + real, 1)}
+    items = assemble_items({"item": {}}, sparse, extra=list(sparse), all_items=False)
+    assert [r["name"] for r in items.values() if r.get("hidden")] == unreal

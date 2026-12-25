@@ -1,66 +1,57 @@
 local ADDON, ns = ...
 
 -- The hover card: a small panel beside an item's icon or name saying how many
--- the character has and where the item comes from. It never takes the mouse
--- (the player clicks the item, not the card), it sits to the right of the
--- item, or to its left when there is no room, and it is kept on screen.
+-- the character has and where the item comes from (HelperView.Hover). It never
+-- takes the mouse (the player clicks the item, not the card), it sits to the
+-- right of the item, or to its left when there is no room, and it is kept on
+-- screen.
 local UI = ns.UI or {}
 ns.UI = UI
 local Card = {}
 UI.HoverCard = Card
 
-local MORE = "+%d more: click to see all"
+-- From the outline to what is inside it, at the sides and at the top; the height
+-- of a row of each size of letters.
+local SIDE, TOP = 13, 11
+local SMALL, BODY, NAME = 18, 20, 22
+local MINI = 20          -- the picture beside a place
 
 local frame, owner
 
-local function line(fontName, sizeName, colorName)
-    local fs = frame:CreateFontString(nil, "OVERLAY")
-    ns.Widgets.Font(fs, fontName, sizeName)
-    ns.Widgets.TextColor(fs, colorName)
-    fs:SetJustifyH("LEFT")
-    fs:SetWordWrap(false)
-    return fs
+local function words(fontName, sizeName, color, height, balance)
+    return ns.Widgets.Words(frame, { font = fontName, size = sizeName, color = color, link = "link",
+        height = height, balance = balance })
 end
 
 local function build()
-    frame = CreateFrame("Frame", "ForeverCompendiumHoverCard", UIParent)
-    frame.shape = ns.Widgets.Rounded(frame, "window", "bg")   -- solid, so it reads over anything
+    local W = ns.Widgets
+    frame = W.PopUp("ForeverCompendiumHoverCard")
+    frame:SetWidth(ns.Theme.layout.hoverCard)
     frame:SetFrameStrata("TOOLTIP")
     frame:EnableMouse(false)
     frame:SetClampedToScreen(true)
     frame:Hide()
-    frame.texts = {}   -- reused font strings, one per line, in order
+    frame.icon = W.GlowIcon(frame, ns.Theme.layout.cardIcon)
+    frame.title = words("story", "popItem", "text", NAME, true)
+    frame.have = words("calm", "popSmall", "textDim", SMALL)
+    frame.rows = {}      -- reused, one per place, in order
+    frame.more = words("calm", "popSmall", "textDim", SMALL)
     Card.frame = frame
-    if ns.UI.ScaleWith then ns.UI.ScaleWith(frame) end
+    if UI.ScaleWith then UI.ScaleWith(frame) end
 end
 
--- The i-th line, built the first time it is needed.
-local STYLE = {
-    title = { "body", "body", "text" },
-    dim = { "body", "small", "textDim" },
-    body = { "body", "body", "text" },
-}
-
-local function setLine(i, style, text)
-    local fs = frame.texts[i]
-    if not fs then
-        fs = line("body", "body", "text")
-        frame.texts[i] = fs
-    end
-    local s = STYLE[style]
-    ns.Widgets.Font(fs, s[1], s[2])
-    ns.Widgets.TextColor(fs, s[3])
-    fs:SetText(text)
-    fs:Show()
-    return fs
+local function put(region, x, y)
+    region:ClearAllPoints()
+    region:SetPoint("TOPLEFT", frame, "TOPLEFT", x, -y)
 end
 
 local function place(anchor, width)
     local gap = ns.Theme.space.s
     frame:ClearAllPoints()
+    -- compared in the screen's own units: the item and the card each have a scale
     local right = anchor:GetRight()
     local scale = anchor:GetEffectiveScale() / UIParent:GetEffectiveScale()
-    if right and right * scale + gap + width > UIParent:GetWidth() then
+    if right and right * scale + (gap + width) * frame:GetScale() > UIParent:GetWidth() then
         frame:SetPoint("TOPRIGHT", anchor, "TOPLEFT", -gap, 0)
     else
         frame:SetPoint("TOPLEFT", anchor, "TOPRIGHT", gap, 0)
@@ -92,31 +83,45 @@ end
 
 function Card.Show(anchor, itemID)
     if not frame then build() end
-    local T = ns.Theme
-    local pad, lineHeight = T.space.s, T.layout.line
-    local view = ns.EntityView.Hover(itemID, ns.State.Get())
-    local n = 0
-    local function add(style, text)
-        n = n + 1
-        return setLine(n, style, text)
-    end
-    add("title", view.title)
-    add("dim", view.haveText)
-    for i = 1, #view.lines do add("body", view.lines[i]) end
-    if view.more > 0 then add("dim", string.format(MORE, view.more)) end
-    for i = n + 1, #frame.texts do frame.texts[i]:Hide() end
+    local W, L, gap = ns.Widgets, ns.Theme.layout, ns.Theme.space.s + 2
+    local view = ns.HelperView.Hover(itemID, ns.State.Get())
+    local inner = L.hoverCard - 2 * SIDE
 
-    local width = 0
-    for i = 1, n do width = math.max(width, ns.Widgets.TextWidth(frame.texts[i])) end
-    width = math.min(math.ceil(width) + 1 + 2 * pad, T.layout.hoverCard)
-    for i = 1, n do
-        local fs = frame.texts[i]
-        fs:ClearAllPoints()
-        fs:SetPoint("TOPLEFT", frame, "TOPLEFT", pad, -pad - (i - 1) * lineHeight)
-        fs:SetPoint("RIGHT", frame, "RIGHT", -pad, 0)
+    -- the picture, and beside it the name and how many there are
+    local left = SIDE + L.cardIcon + gap
+    if frame.icon.itemID ~= itemID then frame.icon:SetItem(itemID) end
+    local name = frame.title:Set({ { text = view.title } }, L.hoverCard - left - SIDE)
+    local have = frame.have:Set({ { text = view.have } }, L.hoverCard - left - SIDE)
+    local high = math.max(L.cardIcon, name + have)
+    put(frame.icon, SIDE, TOP + math.floor((high - L.cardIcon) / 2))
+    local top = TOP + math.floor((high - name - have) / 2)
+    put(frame.title, left, top)
+    put(frame.have, left, top + name)
+
+    local y = TOP + high + 10
+    for i = 1, math.max(#view.rows, #frame.rows) do
+        local row, source = frame.rows[i], view.rows[i]
+        if source and not row then
+            row = { art = W.Symbol(frame, "item", MINI, "textDim"), text = words("calm", "popBody", "text", BODY) }
+            frame.rows[i] = row
+        end
+        row.art:SetShown(source ~= nil)
+        row.text:SetShown(source ~= nil)
+        if source then
+            row.art:SetPainted(source.art or W.ProfessionArt(source.skillLine))
+            put(row.art, SIDE, y)
+            put(row.text, SIDE + MINI + 6, y)
+            y = y + row.text:Set({ { text = source.text } }, inner - MINI - 6) + ns.Theme.space.xs
+        end
     end
-    frame:SetSize(width, 2 * pad + n * lineHeight)
-    place(anchor, width)
+    y = y - ns.Theme.space.xs
+    frame.more:SetShown(view.more ~= nil)
+    if view.more then
+        put(frame.more, SIDE, y + 7)
+        y = y + 7 + frame.more:Set({ { text = view.more } }, inner)
+    end
+    frame:SetHeight(y + TOP)
+    place(anchor, L.hoverCard)
     owner = anchor
     frame:Show()
     showGameTooltip(itemID)

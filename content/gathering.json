@@ -9,6 +9,16 @@
    "skill": 1
   },
   {
+   "name": "Wilted Peacebloom",
+   "skill": 1,
+   "grey": 20
+  },
+  {
+   "name": "Stunted Silverleaf",
+   "skill": 1,
+   "grey": 20
+  },
+  {
    "name": "Earthroot",
    "skill": 15
   },
@@ -111,12 +121,25 @@
   {
    "name": "Black Lotus",
    "skill": 300
+  },
+  {
+   "name": "Demonsage",
+   "skill": 300
+  },
+  {
+   "name": "Marefoil",
+   "skill": 300
   }
  ],
  "186": [
   {
    "name": "Copper Vein",
    "skill": 1
+  },
+  {
+   "name": "Poor Copper Vein",
+   "skill": 1,
+   "grey": 20
   },
   {
    "name": "Tin Vein",
@@ -199,6 +222,10 @@
    "skill": 275
   },
   {
+   "name": "Heavy Thorium Vein",
+   "skill": 300
+  },
+  {
    "name": "Small Obsidian Chunk",
    "skill": 305
   },
@@ -207,5 +234,5 @@
    "skill": 305
   }
  ],
- "label": "from Classic, not rechecked"
+ "label": "skill numbers checked against build 1.60.1.71542"
 }

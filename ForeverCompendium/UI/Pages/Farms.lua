@@ -5,9 +5,15 @@ local DOT = "   ·   "
 local pending
 
 UI.Farms = {}
-function UI.Farms.Open(mode, text, here)
-    pending = { mode = mode, text = text or "", here = here }
+-- kind: only sites of this kind ("fish"), or nil for all.
+function UI.Farms.Open(mode, text, here, kind)
+    pending = { mode = mode, text = text or "", here = here, kind = kind }
     UI.Open("farms")
+end
+
+-- "1 loot", "4 loots"
+local function count(n, word)
+    return n .. " " .. word .. (n == 1 and "" or "s")
 end
 
 local function age(days)
@@ -44,6 +50,27 @@ local function displayPoint(row)
         ("%.1f, %.1f"):format(100 * x, 100 * y), e.source,
         s.npc and ("Lv " .. e.low .. ((e.high and e.high ~= e.low) and "-" .. e.high or ""))
             or Farms.names[s.kind] .. (s.skill and (" " .. s.skill) or "") }, DOT))
+end
+
+-- How often the material comes. What Forever's own loots show, when there are
+-- enough of them; a chance from older tables is only "listed", and stands
+-- beside a count that is too small or too poor to replace it.
+local ENOUGH_LOOTS = 20
+local function addChance(facts, s)
+    local came = s.got and s.sample and s.got .. " from " .. count(s.sample, "loot")
+    if s.recent then
+        facts[#facts + 1] = "4 weeks · " .. s.recent[1] .. " from " .. count(s.recent[2], "loot")
+    elseif came and s.got > 0 and s.sample >= ENOUGH_LOOTS then
+        facts[#facts + 1] = came .. " (" .. ns.Sources.Percent(100 * s.got / s.sample) .. "%)"
+    elseif not s.pct then
+        facts[#facts + 1] = came and came .. ", chance not recorded" or "Chance not recorded"
+    else
+        facts[#facts + 1] = came
+        -- a herb always gives itself: nothing to say
+        if (s.npc or s.pct < 100) and not (came and s.got == s.sample and s.pct == 100) then
+            facts[#facts + 1] = ("~%g%% listed"):format(s.pct)
+        end
+    end
 end
 
 local function buildRow(list)
@@ -149,12 +176,9 @@ local function fillRow(row, r)
     local facts = { Farms.names[s.kind] }
     if r.longShot then facts[#facts + 1] = (s.sample or 10) < 10 and "Small sample" or "Rare" end
     if r.need then table.insert(facts, 1, "Need " .. r.need .. " for pin") end
-    if s.recent then
-        facts[#facts + 1] = ("4 weeks · %d from %d loots"):format(s.recent[1], s.recent[2])
-    elseif s.pct and (s.npc or s.pct < 100) then
-        facts[#facts + 1] = ("~%g%%"):format(s.pct) .. (s.sample and (" over " .. s.sample .. " loots") or " listed")
-    end
-    facts[#facts + 1] = s.n .. (s.n == 1 and " mapped point" or " mapped points")
+    if s.event then facts[#facts + 1] = "Only during " .. s.event end
+    addChance(facts, s)
+    facts[#facts + 1] = count(s.n, "mapped point")
     if q then facts[#facts + 1] = "AH " .. age(q.age)
     elseif ns.Prices.Available() then facts[#facts + 1] = "No fresh ask" end
     row.info:SetText(table.concat(facts, DOT))
@@ -166,16 +190,16 @@ local function hint(f, rows)
     if opt.mode == "runs" then
         return "Last 20 runs" .. DOT .. "Net bag change" .. DOT .. "Rates after 1 minute at current AH asks, before fees"
     elseif opt.reports then
-        return #rows .. " sites" .. DOT .. "Loot reports by source across zones" .. DOT .. "4 weeks ending " .. date
+        return count(#rows, "site") .. DOT .. "Loot reports by source across zones" .. DOT .. "4 weeks ending " .. date
     elseif opt.mode == "craft" then
-        return #rows .. " margins before fees" .. DOT .. "All inputs at AH asks, including owned materials" .. DOT .. "Up to 2 days old"
+        return count(#rows, "margin") .. " before fees" .. DOT .. "All inputs at AH asks, including owned materials" .. DOT .. "Up to 2 days old"
     elseif opt.mode == "sell" then
-        return #rows .. " materials" .. DOT .. (opt.bags and "Bag value" or "Unit price")
+        return count(#rows, "material") .. DOT .. (opt.bags and "Bag value" or "Unit price")
             .. " at AH asks up to 2 days old" .. DOT .. "Sites " .. date
     elseif opt.mode == "saved" then
-        return #rows .. " sites" .. DOT .. "Saved materials and bag shortages for your pinned craft" .. DOT .. "Sites " .. date
+        return count(#rows, "site") .. DOT .. "Saved materials and bag shortages for your pinned craft" .. DOT .. "Sites " .. date
     end
-    return #rows .. " sites" .. DOT .. "ForeverDB " .. date .. DOT .. "Pin again to cycle through mapped spots"
+    return count(#rows, "site") .. DOT .. "ForeverDB " .. date .. DOT .. "Pin again to cycle through mapped spots"
 end
 
 local function emptyText(f)
@@ -201,6 +225,7 @@ local function buildPage(parent)
     local f = CreateFrame("Frame", nil, parent)
     f.opt = { mode = "farm" }
     f.tabs, f.filters = {}, {}
+    f.left = {}         -- material (0 for none) -> the tab and filters it was left with
     local function place(button, prev, top)
         if prev then button:SetPoint("LEFT", prev, "RIGHT", 4, 0)
         else button:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -top) end
@@ -344,15 +369,26 @@ UI.RegisterPage("farms", {
     favourite = false, recent = false,
     title = function() return "Farms & gold" end,
     build = buildPage,
-    show = function(f, id)
+    -- opened: the player asked for this page now (not Back, not a redraw), so a
+    -- link to a material shows that material again whatever was set before.
+    -- Back brings the list back with the tab and filters it was left with.
+    show = function(f, id, opened)
         if not f.watching then f.watching = ns.Prices.Watch(function() f:Schedule() end) end
-        local reset = pending or id ~= f.lastID
-        if reset then
+        local key = id or 0
+        local moved = key ~= f.shownKey
+        if moved and f.shownKey then f.left[f.shownKey] = { opt = f.opt, text = f.filterBox:GetText() } end
+        f.shownKey = key
+        local left = moved and not opened and not pending and f.left[key]
+        local reset = pending or moved or (opened and id ~= nil)
+        if left then
+            f.opt = left.opt
+            f.filterBox:SetText(left.text)
+        elseif reset then
             local text = pending and pending.text or (id and ns.Recipes.ItemName(id)) or ""
             f.opt = { mode = pending and pending.mode or "farm", exact = id, text = text:lower(),
-                here = pending and pending.here }
+                here = pending and pending.here, kind = pending and pending.kind }
             f.filterBox:SetText(text)
-            f.lastID, pending = id, nil
+            pending = nil
         end
         f:Apply(reset)
     end,

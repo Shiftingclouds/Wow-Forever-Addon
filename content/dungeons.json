@@ -1,0 +1,69 @@
+{
+ "about": [
+  "Entered by hand and merged into the dungeon data by tools/fc_tools/dungeons.py. The rest comes from vendor/forever-dungeon-routes.",
+  "entrances: a note for the way in. A place (map, x, y) only where neither Entrances.lua nor OpenMap has one: the service gate of Stratholme is ForeverDB's object 175369, Elders' Square Service Entrance.",
+  "stops: 'at' puts a boss beside the stop of that name, 'before' moves a stop of the source, and one with neither has no recorded place and comes last. The four summoned bosses are encounters 3758 to 3761 of the game's table DungeonEncounter (build 1.60.1.71542), their rooms are the ones the Dungeon Set 2 guides for Forever give. The rares are named by Method, wow.gg or Icy Veins.",
+  "Roogug: release 1.7.3 of the source says he moved in Forever. Three written guides still put him first. Nobody has confirmed it in the game, so he keeps his place and his note says where else to look.",
+  "texts: a text of the source and what to say instead, where it speaks of controls this addon does not have. The build stops when the source no longer has the text.",
+  "passages: rooms that other wings of the same instance have as well, so their name does not tell the wing."
+ ],
+ "entrances": {
+  "hallofthanes": { "note": "In Ironforge: from the High Seat, take the passage on the left. Guides differ on the exact spot, so the marker is approximate." },
+  "ruinsoflordaeron": { "note": "In the ruins above the Undercity." },
+  "dalaran": { "note": "By the sewers of Dalaran. Horde groups need the Dalaran Sewer Key. Guides differ on whether Alliance groups need it too." },
+  "drownedcity": { "note": "The entrance is underwater." },
+  "alcazprison": { "note": "In the basement of the keep." },
+  "stratholme": { "note": "This is the main gate. The Group Finder calls this side Stratholme (Main Gate)." },
+  "stratholme_undead": { "map": 1423, "x": 0.417, "y": 0.18, "note": "This is the service gate, east of the main gate. The Group Finder calls this side Stratholme (Service Gate)." }
+ },
+ "stops": {
+  "razorfenkraul": [
+   { "name": "Roogug", "before": "Death Speaker Jargba", "x": 0.6637, "y": 0.4417, "note": "Take the first passage left after the entrance, over the big root. He may have moved in Forever: if he is not there, look past Overlord Ramtusk, on the left before the long bridge" }
+  ],
+  "blackrockdepths": [
+   { "at": "Ring of Law", "kind": "optional", "name": "Theldren", "encounters": [3758], "note": "Optional: part of the Ring of Law event, only for the quest with the Banner of Provocation" }
+  ],
+  "diremaul_east": [
+   { "at": "Alzzin the Wildshaper", "kind": "optional", "name": "Isalien", "encounters": [3759], "note": "Optional: summoned with the Brazier of Beckoning (quest), where Alzzin the Wildshaper stood" }
+  ],
+  "stratholme": [
+   { "at": "Balnazzar", "kind": "optional", "name": "Jarien and Sothos", "encounters": [3760], "note": "Optional: summoned with the Brazier of Beckoning (quest), in Balnazzar's room" }
+  ],
+  "lowerblackrock": [
+   { "at": "War Master Voone", "kind": "optional", "name": "Mor Grayhoof", "encounters": [3761], "note": "Optional: summoned with the Brazier of Beckoning (quest), in War Master Voone's room" }
+  ],
+  "blackmawhold": [
+   { "kind": "rare", "name": "Tunnelweb Matriarch", "note": "Rare, not in every run: stealthed, in the Festering Grotto" },
+   { "kind": "rare", "name": "Mopes", "note": "Rare, not in every run: an imp on Defiled Peak, after Impaan the Imprisoner is dead" },
+   { "kind": "rare", "name": "Sabella No-Eyes", "note": "Rare, not in every run" }
+  ],
+  "kroldok": [
+   { "kind": "rare", "name": "Kroog", "note": "Rare, not in every run: one guide puts him near Overseer Mugg" }
+  ]
+ },
+ "paths": {
+  "razorfenkraul": [
+   { "kind": "side", "floor": 301, "title": "Roogug", "pts": [0.6192, 0.7329, 0.6005, 0.7211, 0.5589, 0.6819, 0.5547, 0.6755, 0.5519, 0.667, 0.5505, 0.6467, 0.5516, 0.6407, 0.5558, 0.6329, 0.572, 0.6119, 0.5833, 0.6047, 0.6029, 0.5988, 0.6191, 0.5865, 0.6274, 0.5756, 0.6415, 0.5633, 0.6533, 0.5508, 0.6782, 0.5293, 0.6797, 0.5188, 0.6788, 0.5026, 0.6744, 0.4758, 0.666, 0.4495] }
+  ]
+ },
+ "hints": {
+  "razorfenkraul": [
+   { "floor": 301, "x": 0.44, "y": 0.562, "text": "Roogug may stand here in Forever, and a gate may block the way to his old place. Neither is confirmed yet" }
+  ]
+ },
+ "texts": {
+  "In WoW: Forever a gate blocks the way to Roogug's old camp. He now stands past Overlord Ramtusk, at the bridges": null,
+  "Mor Grayhoof (summonable)": null,
+  "Willix the Importer: escort to the entrance (dashed path)": "Willix the Importer: escort him to the entrance, along the thin line on the map",
+  "Spawns in one of three cells, the other two are marked.": "Stands in one of three cells. Letters on the map mark the other two",
+  "Summoned at the Fathom Stone; not in the game's boss list, tick him off by hand": "Summoned at the Fathom Stone. The game does not report his death: to tick him off, click his marker in the guide, then Done, next step",
+  "In the cells next to it; a quest giver for the Horde, chained and hostile for the Alliance; not in the game's boss list, tick him off by hand": "In the cells next to it; a quest giver for the Horde, chained and hostile for the Alliance. The game does not report his death: to tick him off, click his marker in the guide, then Done, next step",
+  "North-east end of the large wooden bridge: two centurions at the bridge start his fight; kill his shamans first. The game does not report his death: he is ticked off together with Mugg, or by hand": "North-east end of the large wooden bridge: two centurions at the bridge start his fight; kill his shamans first. The game does not report his death: he is ticked off together with Mugg, or by Done, next step",
+  "Stairs down into Maximum Security: at the west junction of the cross corridor, going south; the map switches to the lower level once the game shows Maximum Security": "Stairs down into Maximum Security: at the west junction of the cross corridor, going south",
+  "Order from written guides, paths from the game's terrain, places approximate. Inside the hold the map only changes levels with the bosses; in between, use the level tabs": "Order from written guides, paths from the game's terrain, places approximate. The guide's map shows the floor of the next boss. The dungeon's page has a button for every floor",
+  "Jump down. Portal D: with the Scepter of Celebras (quest Legends of Maraudon) you get here directly from outside": "Jump down. With the Scepter of Celebras (quest Legends of Maraudon) a portal outside brings you directly here"
+ },
+ "passages": {
+  "lowerblackrock": ["Blackrock Spire", "Hordemar City"]
+ }
+}

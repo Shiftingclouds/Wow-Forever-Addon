@@ -5,10 +5,16 @@ ns.Farms = Farms
 local kinds = { herb = 182, ore = 186, skin = 393, fish = 356 }
 Farms.names = { herb = "Herbs", ore = "Mining", skin = "Skinning", fish = "Fishing", drop = "Drops" }
 
-function Farms.Toggle(item)
+-- The saved farm sites; a new list when there is none, or a damaged one.
+local function watched()
     local db = ns.DB()
-    db.farmWatch = db.farmWatch or {}
-    db.farmWatch[item] = not db.farmWatch[item] or nil
+    if type(db.farmWatch) ~= "table" then db.farmWatch = {} end
+    return db.farmWatch
+end
+
+function Farms.Toggle(item)
+    local saved = watched()
+    saved[item] = not saved[item] or nil
 end
 
 -- These entries don't change while the pack is loaded. Keep prices and character
@@ -61,7 +67,8 @@ function Farms.Nearby(map)
     local items, examples, total = {}, {}, 0
     for id, sites in pairs(data.farms) do
         for _, site in ipairs(sites) do
-            if site.map == map then
+            -- an event creature is no example of what to farm here today
+            if site.map == map and not site.event then
                 if not items[id] then items[id], total = true, total + 1 end
                 local rank = (site.n or 1) * (site.pct or 1) * math.min(1, (site.sample or 20) / 20)
                 local best = examples[site.kind]
@@ -88,9 +95,10 @@ local function matches(name, text)
 end
 
 local function better(a, b)
+    if a.event ~= b.event then return b.event end        -- only there on some occasion: last
     if a.longShot ~= b.longShot then return b.longShot end
-    if a.here ~= b.here then return a.here end
     if a.reachable ~= b.reachable then return a.reachable end
+    if a.here ~= b.here then return a.here end
     if a.e.score ~= b.e.score then return a.e.score > b.e.score end
     if a.e.site.n ~= b.e.site.n then return a.e.site.n > b.e.site.n end
     if a.e.zone ~= b.e.zone then return a.e.zone < b.e.zone end
@@ -99,7 +107,7 @@ local function better(a, b)
 end
 
 local function sites(data, state, opt, quote)
-    local saved = ns.DB().farmWatch or {}
+    local saved = watched()
     local missing, skills, pick, rows = {}, {}, {}, {}
     for _, p in ipairs(state.professions) do skills[p.skillLine] = p.skill end
     for _, m in ipairs(ns.Counts.Missing(ns.Recipes.Get(state.pinned), state.pinnedCrafts)) do
@@ -121,7 +129,7 @@ local function sites(data, state, opt, quote)
             and matches(e.search, opt.text) then
             local q = quote(id)
             if not market or q then
-                local row = { item = id, e = e, here = here, reachable = reachable,
+                local row = { item = id, e = e, here = here, reachable = reachable, event = site.event ~= nil,
                     longShot = (site.pct or 100) < 1 or (site.sample or 10) < 10,
                     saved = saved[id], need = missing[id], quote = q }
                 if not market then
@@ -143,6 +151,7 @@ local function sites(data, state, opt, quote)
     table.sort(rows, function(a, b)
         if market and a.value ~= b.value then return a.value > b.value end
         if not market and (not a.need) ~= (not b.need) then return a.need ~= nil end
+        if not market and a.event ~= b.event then return b.event end
         if not market and a.here ~= b.here then return a.here end
         if not market and a.reachable ~= b.reachable then return a.reachable end
         if a.e.name ~= b.e.name then return a.e.name < b.e.name end
@@ -192,12 +201,14 @@ local function crafts(data, state, opt, quote)
     return rows
 end
 
+-- This character's farm runs; one without an item or a zone (a damaged file) is taken out.
 local function history()
-    local db = ns.DB()
-    local who = ns.Game.Character() or "local"
-    db.farmHistory = db.farmHistory or {}
-    db.farmHistory[who] = db.farmHistory[who] or {}
-    return db.farmHistory[who]
+    local list = ns.State.Mine("farmHistory")
+    for i = #list, 1, -1 do
+        local run = list[i]
+        if type(run) ~= "table" or type(run.item) ~= "number" or type(run.zone) ~= "string" then table.remove(list, i) end
+    end
+    return list
 end
 
 local function runs(data, state, opt, quote)
@@ -225,6 +236,7 @@ local run
 function Farms.Start(id, now)
     local z = ns.Game.Zone() or {}
     run = { item = id, initial = ns.Counts.Have(id).bags, started = now,
+        date = date and date("%Y-%m-%d %H:%M") or "",
         zone = z.name or (ns.Data.maps[z.map] and ns.Data.maps[z.map].name) or "Unknown zone" }
     if not z.inInstance and z.map and z.x and z.y and z.x > 0 and z.y > 0 and z.x < 1 and z.y < 1 then
         run.map, run.x, run.y = z.map, z.x, z.y
@@ -236,7 +248,7 @@ function Farms.Finish(now)
     if not p then return end
     local list = history()
     table.insert(list, 1, { item = p.item, net = p.net, seconds = math.floor(p.seconds), rate = p.rate,
-        date = date and date("%Y-%m-%d %H:%M") or "", zone = run.zone, map = run.map, x = run.x, y = run.y })
+        date = run.date, zone = run.zone, map = run.map, x = run.x, y = run.y })
     if #list > 20 then table.remove(list) end
     run = nil
     return p

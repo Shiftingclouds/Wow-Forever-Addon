@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.test_art import read_tga
+from test_art import read_tga
 
 ADDON = Path(__file__).resolve().parents[1] / "ForeverCompendium"
 ART = ADDON / "Art" / "Painted"

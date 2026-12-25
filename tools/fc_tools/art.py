@@ -23,12 +23,12 @@ RIM = ((0.0, (0xB4, 0xBE, 0xC9)), (0.3, (0x3C, 0x42, 0x4A)), (0.5, (0x11, 0x13, 
 HAIRLINE_END = 6 / 42            # the line under the title bar: faint ends, bright middle
 
 
-def _inside(x, y, radius, inset, part):
+def _inside(x, y, radius, inset, part, size=SIZE):
     """Is the point in a rounded square inset by `inset`? part "top" has no
     bottom (it runs on downward), "bottom" has no top."""
-    x0, x1 = inset, SIZE - inset
+    x0, x1 = inset, size - inset
     y0 = -1e9 if part == "bottom" else inset
-    y1 = 1e9 if part == "top" else SIZE - inset
+    y1 = 1e9 if part == "top" else size - inset
     if not (x0 <= x <= x1 and y0 <= y <= y1):
         return False
     r = max(radius - inset, 0)
@@ -56,11 +56,11 @@ def _tga(width, height, pixel):
     return bytes(out)
 
 
-def _shape(radius, kind, part="full", top_bright=False):
+def _shape(radius, kind, part="full", top_bright=False, size=SIZE):
     def test(x, y):
-        if not _inside(x, y, radius, 0, part):
+        if not _inside(x, y, radius, 0, part, size):
             return False
-        return kind == "fill" or not _inside(x, y, radius, 1, part)
+        return kind == "fill" or not _inside(x, y, radius, 1, part, size)
 
     def pixel(x, y):
         alpha = _coverage(x, y, test)
@@ -69,7 +69,7 @@ def _shape(radius, kind, part="full", top_bright=False):
             lift = min(max(1 - (y + 0.5 - 1) / radius, 0), 1) if part != "bottom" else 0
             alpha *= SIDE + (1 - SIDE) * lift
         return 255, 255, 255, round(alpha * 255)
-    return _tga(SIZE, SIZE, pixel)
+    return _tga(size, size, pixel)
 
 
 def _gradient(t):

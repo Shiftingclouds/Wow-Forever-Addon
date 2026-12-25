@@ -131,7 +131,7 @@ local function buildLinkRow(list)
         if not (item and item.page) then return end
         if button == "RightButton" then
             ns.UI.ShowWowhead(item.page, item.id)
-        else
+        elseif not (item.page == "item" and ns.UI.ShiftLink(item.id)) then
             ns.UI.Open(item.page, item.id)
         end
     end)
@@ -144,7 +144,7 @@ local function fillLinkRow(row, item)
     row.symbol:SetSymbol(({ recipe = true, item = true, zone = true, npc = true, profession = true,
         dungeon = true, crafting = true, farms = true })[page] and page or "book", item.id)
     row.label:SetText(item.text or "")
-    ns.Widgets.TextColor(row.label, "accent")
+    ns.Widgets.TextColor(row.label, "link")
     row.note:SetText(item.note or "")
 end
 
@@ -154,11 +154,12 @@ end
 
 -- The list of an entity page (item, creature, zone). Items:
 --   { kind = "heading", text = ... }
---   { kind = "links", parts = Links parts, note = ... | nil, map, x, y, label = a place | nil }
+--   { kind = "links", parts = Links parts, note = ... | nil, map, x, y, label = a place | nil,
+--     wrap = true: a line too long for the row goes on in the rows below it, else it is cut }
 --   { kind = "item", item = itemID, note = ... | nil }
 --   { kind = "text", text = ... }
 --   { kind = "material", item = itemID, haveText = the text of the count tag, enough = bool,
---     parts = Links parts of where to get it | nil, map, x, y, label = a place | nil }
+--     parts = Links parts of where to get it (always wraps) | nil, map, x, y, label = a place | nil }
 -- A heading and the items under it are drawn as one rounded card.
 -- Every row has a Show on map button (row.mapButton), shown when the item has
 -- a place; label names what is there (a vendor, a trainer, a creature).
@@ -183,11 +184,7 @@ local function buildEntryRow(list)
     -- a material the character is short of: a red edge and a faint red wash,
     -- kept inside the rounded corners of the card
     row.miss = W.Fill(row, "missFill", "ARTWORK")
-    row.miss:SetPoint("TOPLEFT", row, "TOPLEFT", L.border + L.missEdge, -2)
-    row.miss:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -(L.border + L.missEdge), 2)
     row.missEdge = W.Fill(row, "bad", "ARTWORK")
-    row.missEdge:SetPoint("TOPLEFT", row, "TOPLEFT", L.border, -space.xs)
-    row.missEdge:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", L.border, space.xs)
     row.missEdge:SetWidth(L.missEdge)
     row.heading = W.Text(row, "", true)
     W.Font(row.heading, "strong", "small")
@@ -203,8 +200,6 @@ local function buildEntryRow(list)
     row.note:SetPoint("RIGHT", row, "RIGHT", -space.s, 0)
     row.note:SetWordWrap(false)
     row.links = W.LinkText(row, nil)
-    row.links:SetPoint("LEFT", row, "LEFT", space.s, 0)
-    row.links:SetPoint("RIGHT", row.note, "LEFT", -space.s, 0)
     row.itemButton = W.ItemButton(row, nil)
     row.itemButton:SetPoint("LEFT", row, "LEFT", space.s, 0)
     -- material row: the have/need tag, the item, where to get it (the place
@@ -213,11 +208,21 @@ local function buildEntryRow(list)
     row.tag:SetPoint("LEFT", row, "LEFT", space.s + L.missEdge, 0)
     row.matItem = W.ItemButton(row, nil)
     row.matItem:SetPoint("LEFT", row.tag, "RIGHT", space.s, 0)
-    row.matItem:SetMaxWidth(L.itemCol)
     row.where = W.LinkText(row, nil)
-    row.where:SetPoint("LEFT", row.tag, "RIGHT", space.s + L.itemCol + space.s, 0)
-    row.where:SetPoint("RIGHT", row.mapButton, "LEFT", -space.s, 0)
     return row
+end
+
+-- The red edge and wash of a missing material. The rows of one material that
+-- goes on over several lines share one wash: no gap where they meet.
+local function placeWash(row, item)
+    local L, space = ns.Theme.layout, ns.Theme.space
+    local top, bottom = item.more and 0 or 1, item.goesOn and 0 or 1
+    row.miss:ClearAllPoints()
+    row.miss:SetPoint("TOPLEFT", row, "TOPLEFT", L.border + L.missEdge, -2 * top)
+    row.miss:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -(L.border + L.missEdge), 2 * bottom)
+    row.missEdge:ClearAllPoints()
+    row.missEdge:SetPoint("TOPLEFT", row, "TOPLEFT", L.border, -space.xs * top)
+    row.missEdge:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", L.border, space.xs * bottom)
 end
 
 local function showSegment(row, segment)
@@ -230,7 +235,18 @@ local function showSegment(row, segment)
     row.midRight:SetShown(mid)
 end
 
+-- The width a material's name takes. A name longer than its column pushes the
+-- source of that one material to the right.
+local function nameColumn(list, itemID)
+    local L, measure = ns.Theme.layout, list.measure
+    measure:SetText(itemID ~= nil and ns.Recipes.ItemName(itemID) or "")
+    return math.max(L.itemCol, L.icon + ns.Theme.space.xs + math.ceil(ns.Widgets.TextWidth(measure)) + 1)
+end
+
+-- An item with `more` set is a later line of the one before it (see addLines):
+-- its text only, without the button, the note, the tag and the item's name.
 local function fillEntryRow(row, item, index)
+    local S, L = ns.Theme.space, ns.Theme.layout
     local kind = item.kind
     local segments = row:GetParent().segments
     showSegment(row, segments and segments[index])
@@ -239,19 +255,20 @@ local function fillEntryRow(row, item, index)
     row.links:SetShown(kind == "links")
     row.itemButton:SetShown(kind == "item")
     local material = kind == "material"
-    row.tag:SetShown(material)
-    row.matItem:SetShown(material)
+    row.tag:SetShown(material and not item.more)
+    row.matItem:SetShown(material and not item.more)
     row.where:SetShown(material)
     local missing = material and not item.enough
     row.miss:SetShown(missing)
     row.missEdge:SetShown(missing)
+    if missing then placeWash(row, item) end
     row.mapButton:SetPlace(item.map, item.x, item.y, item.label)
     -- the note (and the links ending at it) stop short of a shown map button
     row.note:ClearAllPoints()
     if row.mapButton:IsShown() then
-        row.note:SetPoint("RIGHT", row.mapButton, "LEFT", -ns.Theme.space.s, 0)
+        row.note:SetPoint("RIGHT", row.mapButton, "LEFT", -S.s, 0)
     else
-        row.note:SetPoint("RIGHT", row, "RIGHT", -ns.Theme.space.s, 0)
+        row.note:SetPoint("RIGHT", row, "RIGHT", -S.s, 0)
     end
     row.note:SetText(item.note or "")
     if kind == "heading" then
@@ -259,14 +276,26 @@ local function fillEntryRow(row, item, index)
     elseif kind == "text" then
         row.text:SetText(item.text or "")
     elseif kind == "links" then
+        row.links:ClearAllPoints()
+        row.links:SetPoint("LEFT", row, "LEFT", S.s + (item.more and S.m or 0), 0)
+        row.links:SetPoint("RIGHT", row.note, "LEFT", -S.s, 0)
         row.links:SetParts(item.parts)
     elseif kind == "item" then
         row.itemButton:SetItem(item.item)
-        local room = row:GetWidth() - 3 * ns.Theme.space.s - ns.Widgets.TextWidth(row.note)
+        local room = row:GetWidth() - 3 * S.s - ns.Widgets.TextWidth(row.note)
         row.itemButton:SetMaxWidth(math.max(0, room))
     elseif material then
         row.tag:Set(item.haveText or "", item.enough)
+        local column = nameColumn(row:GetParent(), item.item)
         row.matItem:SetItem(item.item)
+        row.matItem:SetMaxWidth(column)
+        row.where:ClearAllPoints()
+        row.where:SetPoint("LEFT", row.tag, "RIGHT", S.s + column + S.s, 0)
+        if row.mapButton:IsShown() then
+            row.where:SetPoint("RIGHT", row.mapButton, "LEFT", -S.s, 0)
+        else
+            row.where:SetPoint("RIGHT", row, "RIGHT", -S.s, 0)
+        end
         row.where:SetParts(item.parts)
     end
 end
@@ -293,20 +322,76 @@ function List.WrapText(text, maxWidth, widthOf)
     return lines
 end
 
--- The items as they are drawn: a text item too long for one row becomes
--- several rows, so nothing is cut off. Every other item is kept as it is.
+local MAX_LINES = 3       -- of one row of links, or of the source of one material
+local SPACER = "\1"       -- stands before the first word and takes room on the first line only
+
+-- Add an item to `out` on as many lines as its parts need, up to MAX_LINES;
+-- what is left over stays at the end of the last line and is cut there. The
+-- first line is the item with everything it has; the later ones hold only
+-- their part of the text. first, later: the room on the first line and on the
+-- others. pieceWidth(text) is the width one piece of a W.LinkText takes.
+local function addLines(out, item, first, later, pieceWidth)
+    local parts, need = item.parts or {}, 0
+    local spaced = { { text = SPACER } }
+    for i = 1, #parts do
+        need = need + pieceWidth(parts[i].text or "")
+        if parts[i].text then spaced[#spaced + 1] = parts[i] end
+    end
+    if first <= 0 or later <= 0 or need <= first then
+        out[#out + 1] = item
+        return
+    end
+    local lines = ns.HelperView.WrapParts(spaced, later, function(text)
+        return text == SPACER and later - first or pieceWidth(text)
+    end)
+    table.remove(lines[1], 1)
+    while #lines > MAX_LINES do
+        local rest = table.remove(lines)
+        local last = lines[#lines]
+        last[#last + 1] = { text = " " }
+        for i = 1, #rest do last[#last + 1] = rest[i] end
+    end
+    for i = 1, #lines do
+        local line = {}
+        if i == 1 then
+            for name, value in pairs(item) do line[name] = value end
+        else   -- a material's tag and name are not shown again, but hold its column
+            line.kind, line.more = item.kind, true
+            line.item, line.haveText, line.enough = item.item, item.haveText, item.enough
+        end
+        line.parts, line.goesOn = lines[i], i < #lines
+        out[#out + 1] = line
+    end
+end
+
+-- The items as they are drawn: a text, a row of links that wraps or the source
+-- of a material too long for one row becomes several rows, so nothing is cut
+-- off. Every other item is kept as it is.
 local function wrapped(list, items)
-    local space = ns.Theme.space
-    local room = list:GetWidth() - (ns.Theme.layout.scrollBar + space.xs) - 2 * space.s - 2
+    local space, L = ns.Theme.space, ns.Theme.layout
+    local width = list:GetWidth() - (L.scrollBar + space.xs)   -- of a row
+    local room = width - 2 * space.s - 2
     local measure = list.measure
     local function widthOf(text)
         measure:SetText(text)
         return ns.Widgets.TextWidth(measure)
     end
+    local function pieceWidth(text) return math.ceil(widthOf(text)) + 1 end
+    -- the room the Show on map button and the note take on the first line
+    local function beside(item)
+        local button = item.map ~= nil and item.x ~= nil and item.y ~= nil
+        return (button and list.button:GetWidth() + space.s or 0) + (item.note and math.ceil(widthOf(item.note)) or 0)
+    end
     local out = {}
     for i = 1, #items do
         local item = items[i]
-        if item.kind == "text" and room > 0 then
+        if item.kind == "links" and item.wrap then
+            addLines(out, item, room - space.s - beside(item), room - space.s - space.m, pieceWidth)
+        elseif item.kind == "material" then
+            list.tag:Set(item.haveText or "", item.enough)
+            local column = room - L.missEdge - list.tag:GetWidth() - 2 * space.s - nameColumn(list, item.item)
+            addLines(out, item, column - beside(item), column, pieceWidth)
+        elseif item.kind == "text" and room > 0 then
             local lines = List.WrapText(item.text, room, widthOf)
             if #lines == 1 then
                 out[#out + 1] = item
@@ -342,6 +427,9 @@ function List.Entries(parent)
     -- measures text in the rows' own font; never shown
     list.measure = ns.Widgets.Text(list, "", true)
     list.measure:Hide()
+    -- the same for the parts of a row that take room from its text
+    list.tag, list.button = ns.Widgets.Tag(list), ns.Widgets.MapButton(list)
+    list.tag:Hide()
     local setItems = list.SetItems
     function list:SetItems(items)
         self.source = items or {}

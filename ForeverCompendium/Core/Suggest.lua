@@ -27,6 +27,17 @@ local function title(p, tail)
 end
 
 -- The home page and footer agree about which material to get next.
+-- What of `count` missing pieces lies in the bank, or else with another character:
+-- "Take 2 from your bank. You'll still need 3 more."; nil when nothing does.
+function Suggest.Stock(count, bank, alts)
+  if bank <= 0 and alts <= 0 then return nil end
+  local owned = math.min(count, bank > 0 and bank or alts)
+  local text = bank > 0 and ("Take " .. owned .. " from your bank.")
+    or ("Check your other characters for " .. owned .. ".")
+  if owned < count then text = text .. " You'll still need " .. (count - owned) .. " more." end
+  return text
+end
+
 -- Prefer stock the player already owns. Only bags count as ready.
 function Suggest.Plan(state)
   local r = state.pinned and ns.Recipes.Get(state.pinned)
@@ -52,11 +63,8 @@ function Suggest.Plan(state)
   end
   local n = plan.next
   if n then
-    if n.bank > 0 or n.alts > 0 then
-      local owned = math.min(n.count, n.bank > 0 and n.bank or n.alts)
-      local text = n.bank > 0 and ("Take " .. owned .. " from your bank.")
-        or ("Check your other characters for " .. owned .. ".")
-      if owned < n.count then text = text .. " You'll still need " .. (n.count - owned) .. " more." end
+    local text = Suggest.Stock(n.count, n.bank, n.alts)
+    if text then
       n.source = { kind = "stock", text = text }
     else
       n.source = ns.Sources.For(n.item, state.zone, state.faction)[1]

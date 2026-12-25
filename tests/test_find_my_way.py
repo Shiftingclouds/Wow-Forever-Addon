@@ -188,3 +188,50 @@ def test_every_dungeon_has_a_browsable_map_and_controls_fit(guide):
                 assert not view.complete and "No boss route" in text(g.goal)
             click(g.resume)
     assert choices > 160
+
+
+def test_a_boss_at_the_end_of_a_side_path_is_placed_where_that_path_leaves_the_route(guide):
+    """Miner Johnson stands at the end of a side path. The nearest point of the main route
+    as the crow flies is its far end, past two more bosses; the side path leaves it at 57."""
+    fc = guide
+    fc.enter(36)
+
+    def trail(start, target):
+        view = fc.d.View()
+        assert view.target == target
+        assert fc.d.Locate("deadmines", start)
+        legs = fc.ns.Landmarks.Build(fc.d.View(), start).trail
+        return [(p.floor, p.first, p.last) for p in legs.values()] if legs else None
+
+    fc.fire("BOSS_KILL", 2741)                       # Rhahk'Zor, at point 51
+    assert fc.d.Locate("deadmines", 1)
+    view = fc.d.View()
+    view.target, view.step = 2, view.steps[2]        # with Miner Johnson as the goal
+    assert [(p.first, p.last) for p in fc.ns.Landmarks.Build(view, 1).trail.values()] == [(51, 57)]
+    fc.fire("BOSS_KILL", 3676)                       # Miner Johnson
+    assert trail(2, 3) == [(291, 57, 85)]            # on to Sneed's Shredder, at 85
+    fc.fire("BOSS_KILL", 2742)
+    fc.fire("BOSS_KILL", 2743)                       # Gilnid: the goal is now on the next floor
+    legs = trail(2, 5)
+    assert legs[0] == (291, 57, 141) and legs[1][0] == 292
+    assert trail(4, 5)[0] == (291, 133, 141), "a boss on the main route is placed as before"
+
+
+def test_where_the_way_on_starts_at_the_marker_the_words_say_go_through(guide):
+    """Where a landmark stands at the very end of a floor's route, its map has no line to follow."""
+    fc = guide
+    fc.lua.execute("""local ns = ...     -- let the first floor end where the way to Miner Johnson leaves the route
+        local pts = ns.Data.dungeons.deadmines.paths[1].pts
+        while #pts > 58 do table.remove(pts) end""", fc.ns)
+    g = fc.enter(36)
+    for kill in (2741, 2742, 2743):
+        fc.fire("BOSS_KILL", kill)
+    click(g.lost)
+    while g.recovery.selected != 2:
+        click(g.following)
+    click(g.here)
+    assert not [ln for ln in g.map.lines.values() if ln.IsShown(ln) and ln.thickness == 3]
+    assert text(g.tip) == "You are at the way to Ironclad Cove: go through."
+    click(g.here)                    # the next map has a line, and says so
+    assert text(g.tip) == "Follow the bright route toward marker 5."
+    assert [ln for ln in g.map.lines.values() if ln.IsShown(ln) and ln.thickness == 3]

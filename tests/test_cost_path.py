@@ -445,3 +445,88 @@ def test_free_bolts_are_not_given_up_just_to_avoid_coming_back_to_a_recipe(real)
     assert again == ["Double-stitched Woolen Shoulders"], again
     at = names.index("Bolt of Silk Cloth")
     assert names[at - 1] == names[at + 1] == "Double-stitched Woolen Shoulders"
+
+
+# Material that takes days, trainers inside dungeons, and what was said before (2026-12-21) ----------------
+
+MOONCLOTH = """
+    FCData.items[33] = { name = "Moon Cloth", quality = 1, sell = 1 }
+    FCData.recipes[299] = { name = "Moon Cloth", skillLine = 1, yellow = 1, grey = 2, learn = 1, how = { "trainer" },
+      makes = 33, cooldown = 342000, mats = { 10, 2 } }
+    FCData.recipes[300] = { name = "Moon Robe", skillLine = 1, yellow = 60, grey = 80, learn = 1, how = { "trainer" }, mats = { 33, 1 } }
+    FCData.recipes[301] = { name = "Cloth Wrap", skillLine = 1, yellow = 60, grey = 80, learn = 1, how = { "trainer" }, mats = { 10, 4 } }
+    FCData.byProfession[1] = { 299, 300, 301 }
+    FCData.byProduct[33] = { 299 }
+    FCData.usedIn[33] = { 300 }"""
+
+
+def test_a_material_that_takes_days_to_make_is_not_to_be_had_in_number(tiny):
+    """"Make 22 x Mooncloth Robe" needs 88 Mooncloth, and a tailor makes one in 95 hours."""
+    tiny.lua.execute(MOONCLOTH)
+    assert picked(tiny) == [301]
+    auctionator(tiny, {33: 3})
+    assert picked(tiny) == [300], "with an auction price it can simply be bought"
+
+
+def test_the_same_in_a_pack_that_does_not_carry_cooldowns(tiny):
+    tiny.lua.execute(MOONCLOTH.replace("299", "18560").replace(", cooldown = 342000", ""))
+    assert tiny.ns.Data.recipes[18560].cooldown is None
+    assert picked(tiny) == [301]
+
+
+def test_tailors_at_280_are_not_sent_for_the_mooncloth_robe(real, state):
+    for faction in "AH":
+        taught = {s for s, r in real.ns.Data.recipes.items() if r.skillLine == 197 and r.how and "trainer" in r.how.values()}
+        real.game(KnowsSpell=lambda s: s in taught, BagCount=lambda i: 0, TotalCount=lambda i: 0)
+        steps, _ = real.ns.ProfessionView.Steps(197, state(level=60, faction=faction, professions=[(197, "Tailoring", 280, 300)]))
+        names = [real.ns.Recipes.Get(s.spell).name for s in steps.values() if s.spell]
+        assert names and "Mooncloth Robe" not in names, names
+
+
+DUNGEON = """
+    FCData.npcs = { [1] = { name = "Henry", dungeon = "downs" }, [2] = { name = "Annora", dungeon = "uldaman" },
+      [3] = { name = "Town Trainer", spots = { { 1429, .5, .5 } } }, [4] = { name = "Core Trainer", closed = "Molten Core" },
+      [5] = { name = "Horde Trainer", side = "H", spots = { { 1429, .5, .5 } } } }
+    FCData.recipes[300] = { name = "Dungeon Tea", skillLine = 1, yellow = 60, grey = 80, learn = 1, how = { "trainer" }, trainers = { %s }, mats = { 11, 1 } }
+    FCData.recipes[301] = { name = "Cloth Wrap", skillLine = 1, yellow = 60, grey = 80, learn = 1, how = { "trainer" }, trainers = { 3 }, mats = { 10, 4 } }
+    FCData.byProfession[1] = { 300, 301 }
+    FCData.ranks = { [1] = { { name = "Apprentice", cap = 75 }, { name = "Artisan", from = 50, cap = 150, how = "trainer", trainers = { 2 } } } }"""
+
+
+@pytest.mark.parametrize("trainers, spell", [("1", 301), ("4", 301), ("3", 300), ("1, 3", 300), ("2", 300), ("1, 2", 300)])
+def test_a_recipe_taught_only_inside_a_dungeon_is_not_on_the_way(tiny, trainers, spell):
+    """Goldthorn Tea: its one teacher stands in Razorfen Downs. Annora in Uldaman teaches the rank itself,
+    so an enchanter goes there anyway."""
+    tiny.lua.execute(DUNGEON % trainers)
+    assert picked(tiny) == [spell]
+
+
+def test_a_trainer_of_the_other_side_outside_does_not_help(tiny):
+    tiny.lua.execute(DUNGEON % "1, 5")
+    build = "function(ns, f) return ns.Path.Build(1, 1, 40, {}, function(i) return ns.Prices.Estimate(i) end, 300, nil, f) end"
+    first = lambda f: tiny.lua.eval(build)(tiny.ns, f)[1].spell
+    assert (first("A"), first("H")) == (301, 300)
+
+
+def test_cooks_are_not_sent_into_razorfen_downs_but_enchanters_keep_annoras_recipes(real, state):
+    who = real.lua.eval("function(ns, line, from, f) return ns.Path.Build(line, from, 300, {}, function(i) return ns.Prices.Estimate(i, 40) end, 300, nil, f) end")
+    for faction in "AH":
+        tea = [s.spell for s in who(real.ns, 185, 150, faction).values()]
+        assert 13028 not in tea, "Goldthorn Tea"
+        only = [s for s in who(real.ns, 333, 225, faction).values() if s.kind == "craft"
+                and [real.ns.Data.npcs[t].name for t in real.ns.Data.recipes[s.spell].trainers.values()] == ["Annora"]]
+        assert only, "taught where the rank is taught"
+
+
+def test_learn_it_first_is_said_once(real):
+    build = real.lua.eval("function(ns, line, from, f) return ns.Path.Build(line, from, 300, {}, function(i) return ns.Prices.Estimate(i, 30) end, nil, nil, f) end")
+    paths = 0
+    for line in (129, 164, 165, 171, 185, 197, 202, 333):
+        for start in (1, 60, 120, 180, 240):
+            for faction in "AH":
+                paths += 1
+                steps = [s for s in build(real.ns, line, start, faction).values() if s.kind == "craft"]
+                told = [s.spell for s in steps if s.unknown]
+                assert len(told) == len(set(told)), (line, start, faction)
+                assert {s.spell for s in steps} == set(told), "and it is said at the first step that makes it"
+    assert paths == 80

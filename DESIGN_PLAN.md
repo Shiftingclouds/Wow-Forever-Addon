@@ -1,6 +1,6 @@
 # Design Implementation Plan: the Suggested page ("Night Sky")
 
-> **Status (2026-12-21): design chosen, nothing built.** The earlier plan, for the Black Glass look, is kept in `docs/superpowers/plans/2026-11-29-black-glass-look.md`.
+> **Status (2026-12-21): design chosen; the shared pieces are built (steps 2, 3, 4 and the switch of step 8). The three pop-ups use them (the panel beside the profession window, the hover card and the address box; draft: `design/mockups/profession-popup/index.html`); no page does yet.** The moving effects have only run in the tests' stand-in for the game: step 1, the owner's look at them in the game, is still to come. The earlier plan, for the Black Glass look, is kept in `docs/superpowers/plans/2026-11-29-black-glass-look.md`.
 
 ## Summary
 
@@ -18,12 +18,14 @@
 
 ## Before building
 
-1. **Join the two versions.** The installed addon is newer than this repository, and its source is uncommitted. Commit that work and bring it here first. Every file named below means the newer version.
+1. **Join the two versions.** Done on 2026-12-21: the newer source is in this repository, and every file named below means that version.
 2. **Try the two risky effects in the game** (step 1 below). Everything else is ordinary drawing.
 
 ## Implementation steps
 
 ### 1. Prove the moving colours (throwaway test, never released)
+
+**Not done.** The pieces of step 4 were built first, each with a plainer fallback; the panel beside the profession window uses them now, so look at them there.
 
 One frame with one painted icon, one item icon and one card edge, checked in the game by the owner.
 
@@ -31,22 +33,23 @@ One frame with one painted icon, one item icon and one card edge, checked in the
   - The mock-up's wave is tilted. Slices give an upright wave; that is acceptable.
   - Vertex colours can only darken. If the result is dull, add a second copy with `SetBlendMode("ADD")` at low strength.
 - **Glow.** A soft, blurred silhouette of each painted icon, made in advance, drawn behind it and coloured the same way. All item icons share one soft square.
-- **Running trim.** A rainbow strip picture whose size is a power of two, loaded with `"REPEAT"` wrapping. One texture per edge; slide its texture coordinates so the colours travel clockwise. The upright edges use the eight-value `SetTexCoord` to turn the strip. Corners are small rounded pieces tinted to match the strip where they meet it.
+- **Running trim.** A rainbow strip picture whose size is a power of two, loaded with `"REPEAT"` wrapping (as built, the strip holds the rainbow eight times over, so nothing has to wrap). One texture per edge; slide its texture coordinates so the colours travel clockwise. The upright edges use the eight-value `SetTexCoord` to turn the strip. Corners are small rounded pieces tinted to match the strip where they meet it.
 - **If either fails:** tint the whole icon through the rainbow smoothly, or give the edge a still rainbow. Show the owner before going on.
 
 ### 2. Pictures and fonts
 
-- [ ] `tools/fc_tools/night.py` (new) writes `ForeverCompendium/Art/Night/`: two star-field skies (from `design/mockups/suggested/art/make-sky.mjs`), the title "Forever Compendium" as one picture with star-filled letters, the rainbow strip, corner pieces, the glows, filled and hollow stars.
+- [x] `tools/fc_tools/night.py` writes `ForeverCompendium/Art/Night/`: two star-field skies (from `design/mockups/suggested/art/make-sky.mjs`), the rainbow strip, corner pieces, the glows, filled and hollow stars.
+- [ ] The title "Forever Compendium" as one picture with star-filled letters.
   - Use the subfolder. `art.py` deletes any `.tga` directly in `Art/` that it did not make.
 - [ ] Re-export `valley` at 1024 by 512: at 192 high, the present 512 by 256 has little to spare on larger window sizes. The painted icons are 64 wide, enough for the 56 shown.
-- [ ] Add Almendra Bold, Philosopher Regular and Philosopher Bold, with both licence texts, to `ForeverCompendium/Fonts/`.
+- [x] Add Almendra Bold, Philosopher Regular and Philosopher Bold, with both licence texts, to `ForeverCompendium/Fonts/`.
 - [ ] New files need a full game restart, not `/reload`.
 
 ### 3. Theme
 
-- [ ] Add a sixth theme, **Night Sky**, to `design/tokens.json` and `UI/Theme.lua` together, and make it the default. Switch existing players to it once; a later choice in Settings sticks.
-- [ ] Skies, trims, glows and the shimmer belong to Night Sky only. The other five themes get the new layout in their own colours. High Contrast stays free of pictures behind text.
-- [ ] Languages the new fonts do not cover fall back to the game's font through `Widgets.Font`, as now. Philosopher also covers Russian, so Russian needs the fallback for headings only.
+- [x] Add a sixth theme, **Night Sky**, to `design/tokens.json` and `UI/Theme.lua` together, and make it the default. Switch existing players to it once; a later choice in Settings sticks.
+- [x] Skies, trims, glows and the shimmer belong to Night Sky only. The other five themes get the new layout in their own colours. High Contrast stays free of pictures behind text.
+- [x] Languages the new fonts do not cover fall back to the game's font through `Widgets.Font`, as now. Philosopher also covers Russian, so Russian needs the fallback for headings only.
 
 | Token | Value | Use |
 |---|---|---|
@@ -60,18 +63,21 @@ One frame with one painted icon, one item icon and one card edge, checked in the
 | missing tag | text `#ffb3c8`, edge `#ff7fa3`, fill `#38102a` | "Need 2 more" |
 | missing name | `#ffe9b0` | "Red Dye" |
 | star: have / lack | `#ffe08a` filled / `#ff8fae` hollow, dashed | |
+| main button: pressed / shadow under its letters | `#4a22b4` / `#1d0a5e` | |
+| progress bar, the empty part | `#241f45` | |
 | rainbow | `#ff6f9c #ffab5e #ffe27a #7fe6a4 #6cc0ff #b48bff` | trims |
 
 Sizes: window 960 by 680, title bar 50, menu 188, bottom strip 46, card corners 10. Text 13 to 15. Titles 36 (zone), 31 (dungeon), 28 (recipe); headings 20 to 22.
 
-### 4. Shared pieces (`UI/Widgets.lua`)
+### 4. Shared pieces (`UI/Night.lua`)
 
-- [ ] `Widgets.GlowIcon(parent, size, beat)`: full colour at rest, rolling rainbow and glow while its row, card or button is pointed at. Beat: 1.1 s in the menu, 1.5 s elsewhere.
-- [ ] `Widgets.Trim(frame, thickness, always)`: the running edge. 2 px on the top card, always running; 3 px on a pointed-at tile; 2 px on cards and menu bars.
-- [ ] `Widgets.MainButton`: the violet button. `RedButton` stays for pages not yet moved to this look.
-- [ ] `Widgets.NeedTag`: hollow stars (at most three) and "Need N more".
+- [x] `Widgets.GlowIcon(parent, size, beat)`: full colour at rest, rolling rainbow and glow while its row, card or button is pointed at. Beat: 1.1 s in the menu, 1.5 s elsewhere.
+- [x] `Widgets.Trim(frame, thickness, always)`: the running edge. 2 px on the top card, always running; 2.25 px on a pointed-at tile (the owner asked for it a little thinner than the first 3 px, 2026-12-21); 2 px on cards and menu bars. `trim:Rest(on)`: 1 px and still, for a switch that is on; it runs when pointed at.
+- [x] `Widgets.Sky(frame, "lit" | "dim", x, y)`: a card with its part of the star field.
+- [x] `Widgets.MainButton`: the violet button. `RedButton` stays for pages not yet moved to this look.
+- [x] `Widgets.NeedTag` and `Widgets.Star`: hollow stars (at most three) and "Need N more".
 - [ ] `Widgets.Tile`: picture, name (two lines at most), kind.
-- [ ] One shared clock drives every effect and stops when nothing visible is moving.
+- [x] One shared clock (`Widgets.Clock`) drives every effect and stops when nothing visible is moving.
 
 ### 5. The window (`UI/Window.lua`, `UI/Strip.lua`)
 
@@ -101,12 +107,12 @@ Sizes: window 960 by 680, title bar 50, menu 188, bottom strip 46, card corners 
 
 ### 8. Settings
 
-- [ ] Add "Moving colours: on / off". Off stops every effect in this plan and leaves still colours.
+- [x] Add "Moving colours: on / off". Off stops every effect in this plan and leaves still colours.
 - [ ] Add the data source line.
 
 ### 9. Records
 
-- [ ] `README.md`: the look, the new fonts and their licences (`tests/test_credits.py` checks this). It also still says dungeons and travel routes are not built.
+- [x] `README.md`: the look, the new fonts and their licences (`tests/test_credits.py` checks this).
 - [ ] `CREATIVE_DIRECTION.md`: replace the solid black ground, the red button and the ice blue with the rules in `DESIGN_MEMORY.md`.
 
 ## Decided by the builder, for the owner to overrule
@@ -128,7 +134,7 @@ Sizes: window 960 by 680, title bar 50, menu 188, bottom strip 46, card corners 
 
 ## Accessibility checklist
 
-- [ ] No text under 13. Lowest contrast in the mock-up is 4.7:1 (white on the violet button); keep it at 4.5 or more.
+- [ ] No text under 13. Lowest contrast in the mock-up is 4.7:1 (white on the violet button); keep it at 4.5 or more. On the lit sky's brightest cloud only the colours listed above `Widgets.Sky` in `UI/Night.lua` reach that; `accent`, `starLack`, `bad`, `orange` and `green` do not, so words in those colours stay off the lit sky.
 - [ ] Missing and ready always carry words or numbers and a different star shape, not colour alone.
 - [ ] Nothing flashes: colours move smoothly, and the large painting only fades.
 - [ ] Every effect stops with "Moving colours: off".
@@ -138,7 +144,7 @@ Sizes: window 960 by 680, title bar 50, menu 188, bottom strip 46, card corners 
 
 - [ ] Existing tests that will need new expectations: `test_wrap_and_resize`, `test_pinned_crafting`, `test_field_guide`, `test_painted_art`, `test_dungeon_ui`, `test_look`, `test_themes`, `test_theme`, `test_ui_smoke`, `test_credits`.
 - [ ] New tests: the four situations; nothing outside its card at 960 by 680 and at a large size; cropping puts the route, stops and pictures in the same place; the fold button and its memory; effects stop when hidden or switched off.
-- [ ] `tests/lua/uistub.lua` needs `SetGradient`; it has none today.
+- [x] `tests/lua/uistub.lua` has `SetGradient`, `CreateColor` and `UIStub.Tick`, which lets time pass.
 - [ ] In the game: both effects, the frame rate with the window open, the fonts, the painting above its card, the position dot on a cropped map, window sizes 90% to 125%.
 
 ## Not to be added to the repository

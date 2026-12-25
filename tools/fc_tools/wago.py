@@ -7,7 +7,8 @@ import urllib.request
 from pathlib import Path
 
 TABLES = ["SkillLineAbility", "SkillLine", "SpellReagents", "SpellName",
-          "SpellEffect", "ItemSparse", "ItemEffect", "ItemXItemEffect"]
+          "SpellEffect", "ItemSparse", "ItemEffect", "ItemXItemEffect",
+          "SpellCooldowns", "SpellCastingRequirements", "SpellFocusObject", "UiMapAssignment"]
 
 
 def _get(url: str) -> bytes:
@@ -27,7 +28,7 @@ def latest_build(product: str = "wowf") -> str:
 def fetch_table(name: str, build: str, cache_dir) -> Path:
     path = Path(cache_dir) / build / f"{name}.csv"
     if not path.exists():
-        data = _get(f"https://wago.tools/db2/{name}/csv?build={build}")
+        data = _get(f"https://wago.tools/db2/{name}/csv?version={build}")
         path.parent.mkdir(parents=True, exist_ok=True)
         part = path.with_name(path.name + ".part")
         part.write_bytes(data)

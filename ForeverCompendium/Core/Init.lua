@@ -53,6 +53,9 @@ function ns.DB()
     -- the profession helper is on unless the player turned it off (owner's request)
     if db.helper == nil then db.helper = true end
     if db.helperDetails == nil then db.helperDetails = false end
+    -- Night Sky became the look on 2026-12-21: everyone is moved to it once.
+    -- A theme chosen after that stays, Black Glass too.
+    if not db.nightSky then db.nightSky, db.theme = true, "night" end
     return db
 end
 
@@ -112,22 +115,35 @@ local function themeNamed(typed)
     return nil
 end
 
+-- An item linked from the bags arrives inside the game's hidden codes
+-- ("|cffffffff|Hitem:2589:...|h[Linen Cloth]|h|r"): keep the name in the brackets.
+local function linkNames(text)
+    text = text:gsub("|c[^|]*(|H[^|]*|h%[.-%]|h)|r", "%1")
+    return (text:gsub("|H[^|]*|h%[(.-)%]|h", "%1"))
+end
+
+-- An open Settings page shows on its buttons what a command changed.
+local function redraw()
+    if ns.UI and ns.UI.Refresh then ns.UI.Refresh() end
+end
+
 SLASH_FOREVERCOMPENDIUM1 = "/fc"
 -- /fc opens or closes the window; /fc minimap hides or shows the minimap
 -- button; /fc helper turns the profession helper off or on; /fc helper reset
 -- forgets where the helper was dragged, so it sits beside the profession window
 -- again; /fc dungeon turns the dungeon guide off or on; /fc copy makes a
 -- right-click copy a Wowhead address at once instead of showing it; /fc settings
--- opens the Settings page; /fc theme <name> changes the theme; /fc help lists
--- all of these; /fc <text> opens the search results for text.
+-- opens the Settings page; /fc theme <name> changes the theme; /fc help (or
+-- /fc ?) lists all of these; /fc <text> opens the search results for text.
 -- Without the UI (it failed to load) /fc still answers with the version.
 SlashCmdList["FOREVERCOMPENDIUM"] = function(msg)
-    local text = (msg or ""):match("^%s*(.-)%s*$")
+    local text = linkNames(msg or ""):match("^%s*(.-)%s*$")
     if text:lower() == "helper" then
         local db = ns.DB()
         db.helper = not db.helper
         ns.Print(db.helper and "Profession helper is on." or "Profession helper is off.")
         if ns.UI and ns.UI.Helper then ns.UI.Helper.Refresh() end
+        redraw()
     elseif text:lower():match("^helper%s+reset$") then
         ns.DB().helperPos = nil
         ns.Print("Profession helper position reset.")
@@ -138,12 +154,14 @@ SlashCmdList["FOREVERCOMPENDIUM"] = function(msg)
         ns.Print(db.copyDirect
             and "Wowhead addresses now go straight to your clipboard when you right-click a name. If nothing is copied, type /fc copy again."
             or "Wowhead addresses are shown in a box again.")
+        redraw()
     elseif text:lower() == "dungeon" then
         local db = ns.DB()
         db.dungeonGuide = db.dungeonGuide == false   -- on unless turned off
         ns.Print(db.dungeonGuide and "Dungeon guide is on." or "Dungeon guide is off.")
         if ns.UI and ns.UI.DungeonGuide then ns.UI.DungeonGuide.Check() end
-    elseif text:lower() == "help" then
+        redraw()
+    elseif text:lower() == "help" or text == "?" then
         ns.Print("Forever Compendium " .. ns.VERSION)
         for _, line in ipairs(HELP) do ns.Print(line) end
     elseif not ns.UI then
@@ -172,6 +190,7 @@ SlashCmdList["FOREVERCOMPENDIUM"] = function(msg)
     elseif text:lower() == "minimap" and ns.UI.ToggleMinimapButton then
         local hidden = ns.UI.ToggleMinimapButton()
         ns.Print(hidden and "Minimap button is hidden." or "Minimap button is shown.")
+        redraw()
     else
         ns.UI.Search(text)
     end

@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-BUILD = sys.argv[1] if len(sys.argv) > 1 else "1.60.1.71139"
+BUILD = sys.argv[1] if len(sys.argv) > 1 else "1.60.1.71542"
 SRC = ROOT / ".cache" / "wago" / BUILD
 OUT = ROOT / "tests" / "fixtures" / "csv"
 
@@ -61,6 +61,15 @@ def main():
                 if r["Effect"] == "36" and int(r["EffectTriggerSpell"] or 0) in SPELLS]
     teacher_spells = ids(teachers, "SpellID")
     write("SpellEffect", h, own + [r for r in teachers if r not in own])
+
+    h, rows = load("SpellCooldowns")
+    write("SpellCooldowns", h, [r for r in rows if int(r["SpellID"]) in SPELLS])
+    h, rows = load("SpellCastingRequirements")
+    needs = [r for r in rows if int(r["SpellID"]) in SPELLS]
+    write("SpellCastingRequirements", h, needs)
+    places = ids(needs, "RequiresSpellFocus")
+    h, rows = load("SpellFocusObject")
+    write("SpellFocusObject", h, [r for r in rows if int(r["ID"]) in places])
 
     # teaching items: an item effect whose spell is the recipe, or a spell that teaches it
     h, ie = load("ItemEffect")

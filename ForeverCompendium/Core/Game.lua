@@ -5,6 +5,23 @@ local ADDON, ns = ...
 local Game = {}
 ns.Game = Game
 
+-- In some places (restricted dungeons, some fights) the game hands an addon a
+-- "secret" value: it can be passed on, but any sum, comparison or joining with
+-- it raises an error. The addon does without it: a secret value reads as nil.
+function Game.Plain(value)
+    local secret = _G.issecretvalue
+    if type(secret) == "function" and secret(value) then return nil end
+    return value
+end
+
+-- A game function's answer (ok, results...) with every secret value taken out.
+local function plain(ok, ...)
+    if type(_G.issecretvalue) ~= "function" then return ok, ... end
+    local n, results = select("#", ...), { ... }
+    for i = 1, n do results[i] = Game.Plain(results[i]) end
+    return ok, unpack(results, 1, n)
+end
+
 -- Call a global game function by its dotted name; returns ok, results...
 local function call(name, ...)
     local fn = _G
@@ -13,7 +30,7 @@ local function call(name, ...)
         fn = fn[part]
     end
     if fn == nil then return false end
-    return pcall(fn, ...)
+    return plain(pcall(fn, ...))
 end
 
 function Game.Build()
@@ -119,6 +136,28 @@ function Game.Faction()
     return nil
 end
 
+-- "DRUID", "WARRIOR", ...: the class's name in the game's own data, the same
+-- in every language, or nil.
+function Game.Class()
+    local ok, _, class = call("UnitClass", "player")
+    if ok and type(class) == "string" and class ~= "" then return class end
+    return nil
+end
+
+-- The character's first name and surname. On WoW: Forever a character has a
+-- surname, and UnitName gives it second, where other clients give the realm
+-- (and nothing for the player's own character). Nil until the game knows.
+local function playerName()
+    local ok, first, second = call("UnitName", "player")
+    if not ok or type(first) ~= "string" or first == "" or first == _G.UNKNOWNOBJECT then return nil end
+    return first, type(second) == "string" and second or ""
+end
+
+local function realmName()
+    local ok, realm = call("GetRealmName")
+    return ok and type(realm) == "string" and realm or ""
+end
+
 local function itemCount(itemID, includeBank)
     local ok, n = call("C_Item.GetItemCount", itemID, includeBank)
     if ok and type(n) == "number" then return n end
@@ -131,6 +170,35 @@ function Game.BagCount(itemID) return itemCount(itemID, false) end
 -- mail). The game does not say; Syndicator (the inventory tracker that comes
 -- with Baganator) does, through its public API. 0 without it.
 local ALT_FIELDS = { "bags", "bank", "mail" }
+
+-- A check for "this entry is the character being played". Syndicator lists it
+-- among the others, under the name it built itself, so it is asked who that
+-- is. Without an answer the name is compared, in each way it can be written.
+local function isMe(api)
+    local ok, key = false, nil
+    if type(api.GetCurrentCharacter) == "function" then ok, key = pcall(api.GetCurrentCharacter) end
+    if ok and type(key) == "string" then
+        local details
+        if type(api.GetByCharacterFullName) == "function" then
+            local ok2, rec = pcall(api.GetByCharacterFullName, key)
+            details = ok2 and type(rec) == "table" and rec.details
+        end
+        return function(c)
+            if type(details) == "table" and c.character == details.character
+                and c.realmNormalized == details.realmNormalized then
+                return true
+            end
+            return c.character == key or tostring(c.character) .. "-" .. tostring(c.realmNormalized) == key
+        end
+    end
+    local first, surname = playerName()
+    local consts = type(_G.Constants) == "table" and _G.Constants.CharacterNameSeparatorConsts
+    local between = type(consts) == "table" and consts.CHARACTERNAME_SURNAME_SEPARATOR or " "
+    return function(c)
+        return first ~= nil and (c.character == first or c.character == first .. between .. surname)
+    end
+end
+
 function Game.AltCount(itemID)
     local syndicator = _G.Syndicator
     local api = type(syndicator) == "table" and syndicator.API
@@ -138,10 +206,10 @@ function Game.AltCount(itemID)
     if type(fn) ~= "function" then return 0 end
     local ok, info = pcall(fn, itemID, true, true)   -- same realm, same faction: what can be mailed over
     if not ok or type(info) ~= "table" or type(info.characters) ~= "table" then return 0 end
-    local _, me = call("UnitName", "player")
+    local me = isMe(api)
     local total = 0
     for _, c in ipairs(info.characters) do
-        if type(c) == "table" and c.character ~= me then
+        if type(c) == "table" and not me(c) then
             for _, field in ipairs(ALT_FIELDS) do
                 if type(c[field]) == "number" then total = total + c[field] end
             end
@@ -158,7 +226,7 @@ function Game.Zone()
         zone.map = map
         local ok2, pos = call("C_Map.GetPlayerMapPosition", map, "player")
         if ok2 and type(pos) == "table" and pos.GetXY then
-            local ok3, x, y = pcall(pos.GetXY, pos)
+            local ok3, x, y = plain(pcall(pos.GetXY, pos))
             if ok3 then zone.x, zone.y = x, y end
         end
     end
@@ -243,27 +311,56 @@ function Game.MapArt(uiMap)
         tileWidth = tw, tileHeight = th, width = w, height = h }
 end
 
--- "Name-Realm" of the character, or nil.
+-- The key this character's own data is saved under: "Name Surname-Realm". A
+-- Forever realm has no name, so the server's number in the character's GUID
+-- ("Player-6941-0A1B2C3D") stands for it. Nil while the game has not named the
+-- character yet; a name it once gave is kept, should it hide it later on.
+local character
 function Game.Character()
-    local ok, name = call("UnitName", "player")
-    if not ok or type(name) ~= "string" or name == "" then return nil end
-    local ok2, realm = call("GetRealmName")
-    return name .. "-" .. ((ok2 and type(realm) == "string") and realm or "")
+    local name, surname = playerName()
+    if not name then return character end
+    local realm = realmName()
+    if surname ~= "" and surname ~= realm then name = name .. " " .. surname end
+    if realm == "" and _G.UnitGUID ~= nil then
+        local ok, guid = call("UnitGUID", "player")
+        if not ok or type(guid) ~= "string" then return character end
+        realm = guid:match("^Player%-(%d+)%-") or ""
+    end
+    character = name .. "-" .. realm
+    return character
 end
 
--- The ids of the flight points the open flight map shows as known (where the
--- character is, and everywhere reachable from there). Empty when no flight
+-- The key versions before the surname was read used: "Name-Realm", the same
+-- for two characters with one first name.
+function Game.FormerCharacter()
+    local name = playerName()
+    return name and name .. "-" .. realmName() or nil
+end
+
+-- Has the character learned this point of the open flight map? The game lists
+-- every point of the continent, and calls them all reachable; what tells them
+-- apart is TaxiNodeGetType, asked with the point's place in that list. The
+-- state is used only on a client without that function (2 is "unreachable").
+local function learned(node)
+    if type(node) ~= "table" or type(node.nodeID) ~= "number" then return false end
+    if type(_G.TaxiNodeGetType) ~= "function" then return node.state ~= 2 end
+    local ok, kind = call("TaxiNodeGetType", node.slotIndex)
+    return ok and (kind == "CURRENT" or kind == "REACHABLE")
+end
+
+-- The ids of the flight points the open flight map shows as learned (where the
+-- character is, and what can be flown to from there). Empty when no flight
 -- map is open or the client does not say.
 function Game.TaxiNodes()
     local ids = {}
-    local ok, map = call("C_Map.GetBestMapForUnit", "player")
+    -- a flight master's map has its own map: the continent, not the zone
+    local ok, map = call("GetTaxiMapID")
+    if not ok or not map or map == 0 then ok, map = call("C_Map.GetBestMapForUnit", "player") end
     if not ok or not map then return ids end
     local ok2, nodes = call("C_TaxiMap.GetAllTaxiNodes", map)
     if not ok2 or type(nodes) ~= "table" then return ids end
     for i = 1, #nodes do
-        local n = nodes[i]
-        -- state 2 is "unreachable": not learned, or no known way there
-        if type(n) == "table" and type(n.nodeID) == "number" and n.state ~= 2 then ids[#ids + 1] = n.nodeID end
+        if learned(nodes[i]) then ids[#ids + 1] = nodes[i].nodeID end
     end
     return ids
 end
@@ -273,8 +370,18 @@ local windowOpen = false
 ns.On("TRADE_SKILL_SHOW", function() windowOpen = true end)
 ns.On("TRADE_SKILL_CLOSE", function() windowOpen = false end)
 
+-- The same window shows other people's recipes too: from a link in chat, from
+-- the guild's list, or from someone who crafts for the player. Their crafts
+-- are not the character's to make.
+local NOT_MINE = { "IsTradeSkillLinked", "IsTradeSkillGuild", "IsTradeSkillGuildMember", "IsNPCCrafting" }
+
+-- The skill line of the character's own profession whose window is open, or nil.
 function Game.OpenProfession()
     if not windowOpen then return nil end
+    for i = 1, #NOT_MINE do
+        local asked, yes = call("C_TradeSkillUI." .. NOT_MINE[i])
+        if asked and yes then return nil end
+    end
     local ok, info = call("C_TradeSkillUI.GetBaseProfessionInfo")
     if ok and type(info) == "table" and info.professionID then return info.professionID end
     return nil

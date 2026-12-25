@@ -40,15 +40,22 @@ end
 -- TomTom options (core\waypoints.lua, TomTom:AddWaypoint): crazy, the arrow
 -- follows this waypoint whatever the auto-queue setting; persistent = false,
 -- not saved across sessions; silent, TomTom prints no chat line.
+-- For a place it already has a waypoint at, TomTom hands that one back and
+-- leaves the arrow where it was, so the arrow is turned to it here.
 local function pinTomTom(map, x, y, label)
-    return (try(TomTom.AddWaypoint, TomTom, map, x, y,
-        { title = label, from = FROM, crazy = true, persistent = false, silent = true }))
+    local ok, uid = try(TomTom.AddWaypoint, TomTom, map, x, y,
+        { title = label, from = FROM, crazy = true, persistent = false, silent = true })
+    if ok and type(uid) == "table" then
+        try(TomTom.SetCrazyArrow, TomTom, uid, uid.arrivaldistance or 15, label)
+    end
+    return ok
 end
 
 local function pinBlizzard(map, x, y)
     local ok, point = try(field(UiMapPoint, "CreateFromCoordinates"), map, x, y)
     if not ok or point == nil then return false end
-    if not try(field(C_Map, "SetUserWaypoint"), point) then return false end
+    local set, wasSet = try(field(C_Map, "SetUserWaypoint"), point)
+    if not set or wasSet == false then return false end   -- the game answers whether it took the pin
     return (try(field(C_SuperTrack, "SetSuperTrackedUserWaypoint"), true))
 end
 
@@ -62,6 +69,19 @@ local function openMap(map)
     local open = field(C_Map, "OpenWorldMap")
     if open ~= nil then return (try(open, map)) end
     return (try(OpenWorldMap, map))
+end
+
+local function sayMapShut(label)
+    ns.Print("Open your map to see the pin for " .. label .. ".")
+end
+
+-- The game may refuse to open the map without an error. Look on the next
+-- frame, when a map that did open is there.
+local function checkMap(label)
+    C_Timer.After(0, function()
+        local ok, shown = try(field(WorldMapFrame, "IsShown"), WorldMapFrame)
+        if ok and not shown then sayMapShut(label) end
+    end)
 end
 
 -- The game's own pin, when this map allows one; true when it was placed.
@@ -84,7 +104,9 @@ function Waypoint.Show(map, x, y, label)
     if not pinned then
         ns.Print("Could not place a map pin for " .. label .. ".")
     elseif not opened then
-        ns.Print("Open your map to see the pin for " .. label .. ".")
+        sayMapShut(label)
+    else
+        checkMap(label)
     end
     return pinned
 end

@@ -13,9 +13,26 @@ local NOT_RECORDED = "Nothing recorded for this zone yet."
 local function gatherRows(list)
     local rows = {}
     for i = 1, #list do
-        rows[i] = { kind = "item", item = list[i].item, note = tostring(list[i].n) .. " nodes" }
+        local n = list[i].n
+        rows[i] = { kind = "item", item = list[i].item, note = n .. (n == 1 and " node" or " nodes") }
     end
     return rows
+end
+
+-- The way to the zone: rows of real steps (flight paths, boats, the last
+-- walk), and the header line. A zone you simply walk to has no steps: the line
+-- says already which way and how far, and gets the minutes.
+local function wayThere(view, state)
+    local place = { map = view.id, x = view.center.x, y = view.center.y, name = view.title }
+    local route = not view.here and ns.Travel.To(place, state) or nil
+    if not route then return {}, view.directions end
+    local step = #route.steps == 1 and route.steps[1]
+    if not (step and step.kind == "walk" and view.directions:find(" yards%.$")) then
+        return ns.Travel.Rows(place, state, route), view.directions
+    end
+    if route.minutes == 0 then return {}, view.directions end
+    local minutes = route.minutes .. (route.minutes == 1 and " minute" or " minutes")
+    return {}, view.directions:gsub("%.$", "") .. " (" .. minutes .. " on foot)."
 end
 
 local GROUPS = {
@@ -80,31 +97,31 @@ UI.RegisterPage("zone", {
     end,
     show = function(f, id)
         if f.shownID ~= id then f.filter = "all" end   -- another zone starts on everything
-        local view = ns.EntityView.Zone(id, ns.State.Get())
+        local state = ns.State.Get()
+        local view = ns.EntityView.Zone(id, state)
         if not view then
             f.mapButton:SetPlace(nil, nil, nil, nil)
             f:Fill(id, nil, NOT_RECORDED)
             return
         end
         f.subLine:SetParts(view.subParts)
-        f.lines[2]:SetText(view.directions)
+        local steps, directions = wayThere(view, state)
+        f.lines[2]:SetText(directions)
         f.mapButton:SetPlace(id, view.center.x, view.center.y, view.title)
         for _, c in ipairs(f.chips) do c:MarkSelected(c.key == f.filter) end
         local items = {}
         if f.filter == "all" then
-            -- real steps from where you stand: flight paths, boats, the last walk
-            if not view.here then
-                for _, row in ipairs(ns.Travel.Rows({ map = id, x = view.center.x, y = view.center.y, name = view.title },
-                    ns.State.Get())) do
-                    items[#items + 1] = row
-                end
-            end
+            for i = 1, #steps do items[#items + 1] = steps[i] end
             ns.List.Section(items, "GATHERING HERE", gatherRows(view.gather))
         end
         for _, g in ipairs(GROUPS) do
             if f.filter == "all" or f.filter == g.key then
                 ns.List.Section(items, g.heading .. " (" .. view.groups[g.key] .. ")", npcRows(view.npcs, g.key))
             end
+        end
+        if view.more > 0 and (f.filter == "all" or f.filter == "creature") then
+            items[#items + 1] = { kind = "text", text = view.more
+                .. (view.more == 1 and " more creature is" or " more creatures are") .. " recorded here and not listed." }
         end
         if #items == 0 then items[1] = { kind = "text", text = "Nothing of that kind is recorded here." } end
         f:Fill(id, items)

@@ -3,31 +3,42 @@ local ADDON, ns = ...
 -- Small building blocks every page uses. The look is "black glass": rounded
 -- shapes on solid black, drawn from a few small images that stretch without
 -- distorting their corners. Every colour, size, font and image comes from
--- ns.Theme.
+-- ns.Theme. The pieces with stars and moving colours are in UI/Night.lua.
 local Widgets = {}
 ns.Widgets = Widgets
 
-function Widgets.Color(name)
-    local c = ns.Theme.color[name]
-    return c[1], c[2], c[3], c[4]
+-- A theme colour by its name. With `at` the name is one of Theme.rainbow and
+-- the colour is the one at that place in it: 0 to 1 is once round, and it goes
+-- on round for any other number. `strength` is then how strong it is (1).
+function Widgets.Color(name, at, strength)
+    if at == nil then
+        local c = ns.Theme.color[name]
+        return c[1], c[2], c[3], c[4]
+    end
+    local list = ns.Theme.rainbow[name]
+    local place = at % 1 * #list
+    local i = math.floor(place)
+    local a, b, f = list[i % #list + 1], list[(i + 1) % #list + 1], place - i
+    return a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f, a[3] + (b[3] - a[3]) * f, strength or 1
 end
 
 -- Painting ------------------------------------------------------------------------
 
--- Every colour is set through one of the three painters below, by the
--- colour's name. The name is remembered with the text, image or line, so a
+-- Every colour is set through one of the painters below, by the colour's
+-- name (and its place, for a colour of the rainbow). The name is remembered with the text, image or line, so a
 -- change of theme can paint everything again in the new theme's colours,
 -- whatever state it is in (a button under the mouse stays a hovered button).
 -- Never set a colour directly: it would keep the old theme's colour.
-local painted = setmetatable({}, { __mode = "k" })   -- region -> { painter, colour name }
+local painted = setmetatable({}, { __mode = "k" })   -- region -> { painter, colour name, at, ... }
+local shaded = setmetatable({}, { __mode = "k" })    -- text -> the colour name of its shadow
 
-local function remember(region, painter, name)
+local function remember(region, painter, name, at, more, strength)
     local rec = painted[region]
     if not rec then
         rec = {}
         painted[region] = rec
     end
-    rec[1], rec[2] = painter, name
+    rec[1], rec[2], rec[3], rec[4], rec[5] = painter, name, at, more, strength
 end
 
 function Widgets.TextColor(region, name)
@@ -35,14 +46,38 @@ function Widgets.TextColor(region, name)
     region:SetTextColor(Widgets.Color(name))
 end
 
-function Widgets.VertexColor(region, name)
-    remember(region, Widgets.VertexColor, name)
-    region:SetVertexColor(Widgets.Color(name))
+function Widgets.VertexColor(region, name, at, strength)
+    remember(region, Widgets.VertexColor, name, at, strength)
+    region:SetVertexColor(Widgets.Color(name, at, strength))
 end
 
 function Widgets.LineColor(region, name)
     remember(region, Widgets.LineColor, name)
     region:SetColorTexture(Widgets.Color(name))
+end
+
+-- A shadow one pixel under the letters, besides the colour of the letters.
+function Widgets.ShadowColor(fontString, name)
+    shaded[fontString] = name
+    fontString:SetShadowOffset(0, -1)
+    fontString:SetShadowColor(Widgets.Color(name))
+end
+
+-- From one place in a rainbow (left) to another (right), across a picture. False
+-- on a client that cannot do that; the picture is then left as it was.
+local ends
+local function drawGradient(region, name, from, to, strength)
+    ends = ends or { CreateColor(1, 1, 1, 1), CreateColor(1, 1, 1, 1) }
+    ends[1]:SetRGBA(Widgets.Color(name, from, strength))
+    ends[2]:SetRGBA(Widgets.Color(name, to, strength))
+    region:SetGradient("HORIZONTAL", ends[1], ends[2])
+end
+
+function Widgets.Gradient(region, name, from, to, strength)
+    if not (region.SetGradient and CreateColor) then return false end
+    if not pcall(drawGradient, region, name, from, to, strength) then return false end
+    remember(region, Widgets.Gradient, name, from, to, strength)
+    return true
 end
 
 -- Things that draw with colour numbers of their own (the dots on the dungeon
@@ -54,13 +89,17 @@ end
 
 function Widgets.Repaint()
     local list = {}
-    for region, rec in pairs(painted) do list[#list + 1] = { region, rec[1], rec[2] } end
-    for i = 1, #list do list[i][2](list[i][1], list[i][3]) end
+    for region, rec in pairs(painted) do list[#list + 1] = { region, rec } end
+    for i = 1, #list do
+        local rec = list[i][2]
+        rec[1](list[i][1], rec[2], rec[3], rec[4], rec[5])
+    end
+    for text, name in pairs(shaded) do text:SetShadowColor(Widgets.Color(name)) end
     for i = 1, #repainters do ns.Guarded("repaint", repainters[i]) end
 end
 
 -- Change theme now: the colours, everything already on screen, and the saved
--- setting. Returns the id of the theme in use (Black Glass for an unknown one).
+-- setting. Returns the id of the theme in use (Night Sky for an unknown one).
 function Widgets.SetTheme(id)
     local applied = ns.Themes.Apply(id)
     ns.DB().theme = applied
@@ -68,10 +107,11 @@ function Widgets.SetTheme(id)
     return applied
 end
 
--- Use the theme saved in the settings, if it is not the one in use.
+-- Use the theme saved in the settings, if it is not the one in use. Settings
+-- without one, or with one that does not exist, get Night Sky.
 function Widgets.UseSavedTheme()
     local want = ns.DB().theme
-    if want ~= nil and want ~= ns.Theme.current then Widgets.SetTheme(want) end
+    if want ~= ns.Theme.current then Widgets.SetTheme(want) end
 end
 -- the saved settings are there by login
 ns.On("PLAYER_LOGIN", Widgets.UseSavedTheme)
@@ -81,11 +121,10 @@ ns.On("PLAYER_LOGIN", Widgets.UseSavedTheme)
 -- Load an image as a nine-slice texture: `margin` pixels of each corner keep
 -- their size, the rest stretches. False when the client cannot do that or the
 -- image does not load; the caller then draws square corners instead.
-local function sliced(tex, path, margin)
+function Widgets.Sliced(tex, path, margin)
     if not tex.SetTextureSliceMargins then return false end
     if tex:SetTexture(path) == false then return false end
-    tex:SetTextureSliceMargins(margin, margin, margin, margin)
-    return true
+    return (pcall(tex.SetTextureSliceMargins, tex, margin, margin, margin, margin))
 end
 
 local function unslice(tex)
@@ -94,8 +133,9 @@ local function unslice(tex)
 end
 
 -- One-pixel lines along a frame's edges, for when the outline image is not
--- there; `open` names a side to leave out.
-local function flatEdges(frame, open, inset)
+-- there; `open` names a side to leave out. Not coloured yet.
+function Widgets.FlatEdges(frame, open, inset)
+    inset = inset or 0
     local flat, px = ns.Theme.texture.flat, ns.Theme.layout.border
     local edges = {}
     for _, side in ipairs({ "top", "bottom", "left", "right" }) do
@@ -179,11 +219,11 @@ function Widgets.Rounded(frame, shapeName, fillName, lineName, topInset)
     end
     s.fill = frame:CreateTexture(nil, "BACKGROUND")
     cover(s.fill)
-    local ok = sliced(s.fill, T.texture[def.fill], def.slice)
+    local ok = Widgets.Sliced(s.fill, T.texture[def.fill], def.slice)
     if lineName ~= nil or s.plain then
         s.line = frame:CreateTexture(nil, "BORDER")
         cover(s.line)
-        ok = sliced(s.line, T.texture[def.line], def.slice) and ok
+        ok = Widgets.Sliced(s.line, T.texture[def.line], def.slice) and ok
     end
     if not ok then
         s.rounded = false
@@ -191,7 +231,7 @@ function Widgets.Rounded(frame, shapeName, fillName, lineName, topInset)
         if s.line then
             s.line:Hide()
             s.line = nil
-            s.edges = flatEdges(frame, def.open, inset)
+            s.edges = Widgets.FlatEdges(frame, def.open, inset)
         end
     end
     Widgets.VertexColor(s.fill, fillName or "clear")
@@ -206,6 +246,21 @@ function Widgets.Rounded(frame, shapeName, fillName, lineName, topInset)
     return s
 end
 
+-- A pop-up over the game: a rounded frame of its own in the window's colour. It
+-- must never be see-through either, so it has the same plain rectangle under its
+-- fill as a window.
+function Widgets.PopUp(name)
+    local frame = CreateFrame("Frame", name, UIParent)
+    local back = frame:CreateTexture(nil, "BACKGROUND", nil, -1)
+    back:SetTexture(ns.Theme.texture.flat)
+    back:SetPoint("TOPLEFT", frame, "TOPLEFT", BACKING_INSET, -BACKING_INSET)
+    back:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -BACKING_INSET, BACKING_INSET)
+    Widgets.VertexColor(back, "bg")
+    frame.back = back
+    frame.shape = Widgets.Rounded(frame, "card12", "bg", "listLine")
+    return frame
+end
+
 -- A flat texture in a theme colour.
 function Widgets.Fill(frame, colorName, layer)
     local tex = frame:CreateTexture(nil, layer or "BACKGROUND")
@@ -216,19 +271,23 @@ end
 
 -- Text -------------------------------------------------------------------------------
 
--- The bundled fonts cover Latin-script languages only.
+-- Every bundled font has the letters of the languages written in Latin script.
+-- A language with letters of its own uses a bundled font only when ALSO_COVERS
+-- names it for that font, and the game's font for everything else.
 local OTHER_SCRIPTS = { ruRU = true, koKR = true, zhCN = true, zhTW = true }
+local ALSO_COVERS = { calm = { ruRU = true }, calmStrong = { ruRU = true } }
 
 local function gameFont()
     return STANDARD_TEXT_FONT or ns.Theme.font.fallback
 end
 
--- Set a theme font. The game font is used instead when the client language
--- is one the bundled fonts do not cover, or when the bundled one does not load.
+-- Set a theme font. The game font is used instead when that font does not cover
+-- the client's language, or when it does not load.
 function Widgets.Font(fontString, fontName, sizeName)
     local size = ns.Theme.size[sizeName]
     local locale = GetLocale and GetLocale()
-    if OTHER_SCRIPTS[locale] or not fontString:SetFont(ns.Theme.font[fontName], size, "") then
+    local covered = not OTHER_SCRIPTS[locale] or (ALSO_COVERS[fontName] and ALSO_COVERS[fontName][locale])
+    if not covered or not fontString:SetFont(ns.Theme.font[fontName], size, "") then
         fontString:SetFont(gameFont(), size, "")
     end
 end
@@ -248,6 +307,8 @@ local function label(parent, text, fontName, sizeName, colorName)
     fs:SetText(text or "")
     return fs
 end
+-- Text in any of the theme's fonts, sizes and colours, by their names.
+Widgets.Label = label
 
 function Widgets.Heading(parent, text)
     return label(parent, text, "heading", "heading", "text")
@@ -266,6 +327,11 @@ local professionArt = {
     [197] = "tailoring", [202] = "engineering", [333] = "enchanting",
     [356] = "fishing", [393] = "skinning",
 }
+local professionOf = {}   -- the name of a profession's picture -> its skill line
+for line, art in pairs(professionArt) do professionOf[art] = line end
+function Widgets.ProfessionArt(skillLine)
+    return professionArt[skillLine] or "professions"
+end
 local artRoot = "Interface\\AddOns\\ForeverCompendium\\Art\\"
 local symbolImages = setmetatable({}, { __mode = "k" })
 
@@ -284,8 +350,10 @@ local function paintSymbol(self)
         or artRoot .. "Painted\\" .. name .. ".tga")
     self.illustrated = file and self:SetTexture(file) ~= false
     if not self.illustrated then
-        self:SetTexture(artRoot .. "Symbols\\" .. (wide and "rose" or id) .. ".tga")
+        file = artRoot .. "Symbols\\" .. (wide and "rose" or id) .. ".tga"
+        self:SetTexture(file)
     end
+    self.file, self.art = file, name
     if wide then self:SetWidth(self:GetHeight() * (self.illustrated and 2 or 1)) end
     self:Tint(self.outlineColor)
 end
@@ -302,10 +370,15 @@ local function setSymbol(self, id, skillLine)
     paintSymbol(self)
 end
 
+-- The same by the name of the painted picture ("tailoring", "gold").
+local function setPainted(self, name)
+    setSymbol(self, professionOf[name] and "professions" or name, professionOf[name])
+end
+
 function Widgets.Symbol(parent, name, size, color)
     local image = parent:CreateTexture(nil, "ARTWORK")
     image:SetSize(size, size)
-    image.SetSymbol, image.Tint = setSymbol, tintSymbol
+    image.SetSymbol, image.SetPainted, image.Tint = setSymbol, setPainted, tintSymbol
     image.outlineColor = color or "textDim"
     symbolImages[image] = true
     image:SetSymbol(name)
@@ -316,8 +389,19 @@ function Widgets.Caption(parent, text, color)
     return label(parent, text, "strong", "small", color or "textDim")
 end
 
+local searchFields = {}
+
+-- Give the keyboard back to the game. An edit box keeps it when something else
+-- is clicked, and the next walking key would be typed into the box.
+function Widgets.ReleaseKeyboard()
+    for i = 1, #searchFields do
+        if searchFields[i]:HasFocus() then searchFields[i]:ClearFocus() end
+    end
+end
+
 -- One clear target and one focus treatment for all three search fields.
 function Widgets.SearchField(box, hintText, clear)
+    searchFields[#searchFields + 1] = box
     box:SetTextInsets(26, 25, 0, 0)
     box.icon = Widgets.Symbol(box, "search", 17)
     box.icon:SetPoint("LEFT", box, "LEFT", 5, 0)
@@ -414,6 +498,18 @@ local STYLE = {
     nav = { shape = "button", size = "body", height = "navButton", text = "textDim",
         fill = "clear", hoverFill = "panelAlt", hoverText = "text",
         selFill = "selected", selText = "white" },
+    -- in the pop-ups: beside the main button and as high as it,
+    quiet = { shape = "card10", font = "calm", size = "popBody", height = "mainButton", text = "text",
+        fill = "panel", line = "btnBorderHover", hoverFill = "btnHover", hoverLine = "accent" },
+    -- a small round one ("Full path"),
+    round = { shape = "round", font = "calm", size = "popSmall", height = "popClose", text = "textDim",
+        fill = "clear", line = "border", hoverFill = "panelAlt", hoverLine = "btnBorderHover", hoverText = "text" },
+    -- the round one that closes,
+    close = { shape = "round", font = "calm", size = "popSmall", height = "popClose", text = "textDim",
+        fill = "clear", line = "btnBorder", hoverFill = "panelAlt", hoverLine = "btnBorderHover", hoverText = "text" },
+    -- and a round one with ordinary letters ("Close")
+    pill = { shape = "pill", font = "calm", size = "popBody", height = "popField", text = "text",
+        fill = "btn", line = "btnBorder", hoverFill = "btnHover", hoverLine = "btnBorderHover" },
 }
 
 -- A button with a text label. Methods: SetLabel(text), MarkSelected(on).
@@ -426,7 +522,7 @@ local function makeButton(parent, text, onClick, styleName)
     b.shape = Widgets.Rounded(b, style.shape, style.fill, style.line)
     b:SetHeight(ns.Theme.layout[style.height])
     b:RegisterForClicks("LeftButtonUp")
-    b.label = label(b, "", "body", style.size, style.text)
+    b.label = label(b, "", style.font or "body", style.size, style.text)
     b.label:SetPoint("CENTER", b, "CENTER", 0, 0)
     b.label:SetJustifyH("CENTER")
 
@@ -454,6 +550,7 @@ local function makeButton(parent, text, onClick, styleName)
     b:SetScript("OnEnter", function(self) paint(self, true) end)
     b:SetScript("OnLeave", function(self) paint(self, false) end)
     b:SetScript("OnClick", function(self, mouse)
+        Widgets.ReleaseKeyboard()
         if onClick then onClick(self, mouse) end
     end)
     b:SetLabel(text)
@@ -470,6 +567,11 @@ end
 
 function Widgets.NavButton(parent, text, onClick)
     return makeButton(parent, text, onClick, "nav")
+end
+
+-- kind: "quiet", "round", "close" or "pill", see STYLE.
+function Widgets.PopButton(parent, text, kind, onClick)
+    return makeButton(parent, text, onClick, kind)
 end
 
 -- A flat tab has a persistent underline, even with a low-saturation theme.
@@ -511,6 +613,7 @@ function Widgets.RedButton(parent, text, onClick)
         self:SetWidth(math.max(width, self.minWidth or 0))
     end
     b:SetScript("OnClick", function(self, mouse)
+        Widgets.ReleaseKeyboard()
         if onClick then onClick(self, mouse) end
     end)
     b:SetLabel(text)
@@ -546,7 +649,7 @@ end
 function Widgets.Progress(parent)
     local bar = CreateFrame("Frame", nil, parent)
     bar:SetHeight(ns.Theme.layout.progress)
-    bar.track = Widgets.Fill(bar, "panelAlt", "BACKGROUND")
+    bar.track = Widgets.Fill(bar, "track", "BACKGROUND")
     bar.track:SetAllPoints(bar)
     bar.fill = Widgets.Fill(bar, "accent", "ARTWORK")
     bar.fill:SetPoint("TOPLEFT", bar, "TOPLEFT", 0, 0)
@@ -568,7 +671,9 @@ local function round(n)
 end
 
 -- The four skill numbers of a recipe as a coloured bar: each colour as wide
--- as its range, its starting skill above it, and a white mark at the
+-- as its range, its starting skill above it (the grey one in the colour of dim
+-- text: grey is too dark for small numbers; side by side where the ranges are too
+-- narrow for them, and none for a colour the recipe never has), and a white mark at the
 -- character skill. Method: Set(colours, skill), colours = { orange = n,
 -- yellow = n, green = n, grey = n }; skill nil shows no mark. Hidden when a
 -- number is not recorded.
@@ -586,7 +691,7 @@ function Widgets.SkillRuler(parent)
     for i, name in ipairs(RULER) do
         r.segments[i] = Widgets.Fill(r.bar, name, "ARTWORK")
         r.segments[i]:SetHeight(L.rulerBar)
-        r.numbers[i] = label(r, "", "body", "small", name)
+        r.numbers[i] = label(r, "", "body", "small", name == "grey" and "textDim" or name)
         r.numbers[i]:SetWordWrap(false)
     end
     r.marker = Widgets.Fill(r.bar, "white", "OVERLAY")
@@ -601,17 +706,29 @@ function Widgets.SkillRuler(parent)
         end
         self:Show()
         local perPoint = L.ruler / (at[4] + L.rulerTail - at[1])
-        local x = 0
+        local x, shown, left = 0, {}, {}
         for i = 1, #RULER do
             local finish = i < #RULER and round((at[i + 1] - at[1]) * perPoint) or L.ruler
             local seg, num = self.segments[i], self.numbers[i]
             seg:ClearAllPoints()
             seg:SetPoint("LEFT", self.bar, "LEFT", x, 0)
             seg:SetWidth(math.max(finish - x, 0))
-            num:SetText(tostring(at[i]))
-            num:ClearAllPoints()
-            num:SetPoint("BOTTOMLEFT", self.bar, "TOPLEFT", x, 1)
+            num:SetText(tostring(math.max(at[i], at[1])))   -- some recipes are learned past their first colours
+            num:SetShown(finish > x)
+            if finish > x then
+                shown[#shown + 1] = num
+                left[#shown] = x
+            end
             x = math.max(finish, x)
+        end
+        local function wide(num) return math.ceil(Widgets.TextWidth(num)) end
+        for i = 2, #shown do left[i] = math.max(left[i], left[i - 1] + wide(shown[i - 1]) + space.xs) end
+        local limit = L.ruler
+        for i = #shown, 1, -1 do
+            left[i] = math.max(0, math.min(left[i], limit - wide(shown[i])))
+            limit = left[i] - space.xs
+            shown[i]:ClearAllPoints()
+            shown[i]:SetPoint("BOTTOMLEFT", self.bar, "TOPLEFT", left[i], 1)
         end
         self.caption:SetText(skill and ("your skill " .. skill) or "")
         self.marker:SetShown(skill ~= nil)
@@ -637,6 +754,7 @@ end
 
 local function fill(frame)
     local icon = frame.itemID and iconOf(frame.itemID)
+    frame.iconFile = icon
     if icon then
         frame.texture:SetTexture(icon)
         frame.texture:Show()
@@ -667,7 +785,10 @@ local function itemArrived(itemID)
     if not list then return end
     waiting[itemID] = nil
     for frame in pairs(list) do
-        if frame.itemID == itemID then fill(frame) end
+        if frame.itemID == itemID then
+            fill(frame)
+            if frame.OnArrived then frame:OnArrived() end
+        end
     end
 end
 ns.On("GET_ITEM_INFO_RECEIVED", itemArrived)
@@ -693,14 +814,25 @@ local function fitWidth(fontString)
     return math.ceil(Widgets.TextWidth(fontString)) + 1
 end
 
+-- How a line of links looks unless it is told: `line` is the height of a row,
+-- `underline` the colour of a line under each link.
+local PLAIN_WORDS = { font = "body", size = "body", color = "text", link = "link" }
+
 local function buildPiece(frame)
+    local style = frame.style
     local p = CreateFrame("Button", nil, frame)
-    p:SetHeight(ns.Theme.layout.line)
+    p:SetHeight(style.height or ns.Theme.layout.line)
     p:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-    p.label = label(p, "", "body", "body", "text")
+    p.label = label(p, "", style.font, style.size, style.color)
     p.label:SetWordWrap(false)
     p.label:SetPoint("LEFT", p, "LEFT", 0, 0)
-    p.label:SetPoint("RIGHT", p, "RIGHT", 0, 0)
+    if not style.fits then p.label:SetPoint("RIGHT", p, "RIGHT", 0, 0) end
+    if style.underline then
+        p.line = Widgets.Fill(p, style.underline, "ARTWORK")
+        p.line:SetHeight(ns.Theme.layout.border)
+        p.line:SetPoint("BOTTOMLEFT", p, "BOTTOMLEFT", 0, 1)
+        p.line:SetPoint("BOTTOMRIGHT", p, "BOTTOMRIGHT", 0, 1)
+    end
     -- left: its page in the Compendium; right: its Wowhead address
     p:SetScript("OnClick", function(self, button)
         if not self.page then return end
@@ -711,23 +843,29 @@ local function buildPiece(frame)
         end
     end)
     p:SetScript("OnEnter", function(self)
-        if self.page then Widgets.TextColor(self.label, "text") end
+        if self.page then Widgets.TextColor(self.label, style.over or "text") end
     end)
     p:SetScript("OnLeave", function(self)
-        if self.page then Widgets.TextColor(self.label, "accent") end
+        if self.page then Widgets.TextColor(self.label, style.link) end
     end)
     return p
+end
+
+-- Words that are known to fit (Widgets.Words) are not cut, so each piece is as
+-- wide as its text and not a pixel more: a comma stands close to its name.
+local function pieceWidth(self, p)
+    return self.style.fits and Widgets.TextWidth(p.label) or fitWidth(p.label)
 end
 
 -- Place the pieces left to right; the piece that reaches the frame's right
 -- edge is cut there and the rest are hidden. A width of 0 means not laid out
 -- yet: nothing is cut, and OnSizeChanged lays the pieces out again.
 local function layoutPieces(self)
-    local avail = self:GetWidth()
+    local avail = not self.style.fits and self:GetWidth() or 0
     local x = 0
     for i = 1, self.count do
         local p = self.pieces[i]
-        local w = fitWidth(p.label)
+        local w = pieceWidth(self, p)
         if avail > 0 and x + w > avail then w = math.max(0, math.floor(avail - x)) end
         p:ClearAllPoints()
         p:SetPoint("LEFT", self, "LEFT", x, 0)
@@ -750,8 +888,9 @@ local function setParts(self, parts)
         end
         p.page, p.id = part.page, part.id
         p.label:SetText(part.text or "")
-        Widgets.TextColor(p.label, part.page and "accent" or "text")
+        Widgets.TextColor(p.label, part.page and self.style.link or self.color or self.style.color)
         p:EnableMouse(part.page ~= nil)
+        if p.line then p.line:SetShown(part.page ~= nil) end
     end
     layoutPieces(self)
 end
@@ -759,21 +898,185 @@ end
 -- The width all pieces need, uncut.
 local function naturalWidth(self)
     local w = 0
-    for i = 1, self.count do w = w + fitWidth(self.pieces[i].label) end
+    for i = 1, self.count do w = w + pieceWidth(self, self.pieces[i]) end
     return w
 end
 
 -- One line of text pieces (Links.Parts); a piece with a page is a link.
--- Methods: SetParts(parts), NaturalWidth(). Pieces are kept and reused.
-function Widgets.LinkText(parent, parts)
+-- Methods: SetParts(parts), NaturalWidth(). Pieces are kept and reused. style,
+-- when it is not the ordinary text: see Widgets.Words.
+function Widgets.LinkText(parent, parts, style)
     local frame = CreateFrame("Frame", nil, parent)
-    frame:SetHeight(ns.Theme.layout.line)
+    frame.style = style or PLAIN_WORDS
+    frame:SetHeight(frame.style.height or ns.Theme.layout.line)
     frame.pieces, frame.count = {}, 0
     frame.SetParts = setParts
     frame.NaturalWidth = naturalWidth
     frame:SetScript("OnSizeChanged", layoutPieces)
     frame:SetParts(parts)
     return frame
+end
+
+-- Words with links in them that wrap: as many rows as they need, so nothing is
+-- cut off. style: font and size by their names in the theme, color of the plain
+-- words, link the colour of the links, over (or nil: that of plain text) of one
+-- that is pointed at, underline (or nil) of a line under them, height of a row,
+-- and balance: rows about as long as each other, for a name. Methods: Set(parts,
+-- width) returns how high they are; Color(name) for the plain ones. Give it one
+-- point; its size is its own.
+function Widgets.Words(parent, style)
+    style.fits = true
+    local w = CreateFrame("Frame", nil, parent)
+    w:SetSize(1, style.height)
+    w.rows = {}
+    w.measure = label(w, "", style.font, style.size, style.color)     -- never shown
+    w.measure:Hide()
+    local function widthOf(text)
+        w.measure:SetText(text)
+        return Widgets.TextWidth(w.measure)
+    end
+    local function widest(rows)
+        local most = 0
+        for i = 1, #rows do
+            local width = 0
+            for p = 1, #rows[i] do width = width + widthOf(rows[i][p].text) end
+            most = math.max(most, width)
+        end
+        return most
+    end
+
+    -- The same words in the same room are left alone: a bag change says most of
+    -- them again.
+    function w:Set(parts, width)
+        local key = { width }
+        for i = 1, #parts do
+            local part = parts[i]
+            key[#key + 1] = part.text
+            if part.page then key[#key + 1] = part.page .. "\1" .. tostring(part.id) end
+        end
+        key = table.concat(key, "\2")
+        if key == self.key then return self.high end
+        self.key = key
+        local rows = ns.HelperView.WrapParts(parts, width, widthOf)
+        if style.balance and #rows > 1 then
+            -- the narrowest that takes no more rows
+            local low, high = 0, width
+            while high - low > 4 do
+                local middle = (low + high) / 2
+                local tried = ns.HelperView.WrapParts(parts, middle, widthOf)
+                if #tried > #rows or widest(tried) > width then
+                    low = middle
+                else
+                    high, rows = middle, tried
+                end
+            end
+        end
+        self.wide = 0
+        for i = 1, math.max(#rows, #self.rows) do
+            local row = self.rows[i]
+            if rows[i] then
+                if not row then
+                    row = Widgets.LinkText(self, nil, style)
+                    row:SetPoint("TOPLEFT", self, "TOPLEFT", 0, -(i - 1) * style.height)
+                    self.rows[i] = row
+                end
+                row.color = self.color
+                row:SetWidth(width)
+                row:SetParts(rows[i])
+                row:Show()
+                self.wide = math.max(self.wide, row:NaturalWidth())
+            else
+                row:Hide()
+            end
+        end
+        self.high = math.max(#rows, 1) * style.height
+        self.wide = math.ceil(self.wide)
+        self:SetSize(math.max(self.wide, 1), self.high)
+        return self.high
+    end
+
+    function w:Color(name)
+        if name == self.color then return end
+        self.color = name
+        for _, row in ipairs(self.rows) do
+            row.color = name
+            for i = 1, row.count do
+                if not row.pieces[i].page then Widgets.TextColor(row.pieces[i].label, name) end
+            end
+        end
+    end
+    return w
+end
+
+-- What pointing at an item and clicking it do, wherever it stands: the hover
+-- card, its page, its Wowhead address (right-click) and its link in the chat box
+-- (Shift-click). The button keeps its item in b.itemID; light(on) shows that it
+-- is pointed at. Returns take(id): give the button another item.
+local function itemScripts(b, light)
+    b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    b:SetScript("OnEnter", function(self)
+        light(true)
+        if self.itemID ~= nil then ns.UI.HoverCard.Show(self, self.itemID) end
+    end)
+    b:SetScript("OnLeave", function()
+        light(false)
+        ns.UI.HoverCard.Hide()
+    end)
+    -- a row scrolled away under the mouse gets no OnLeave
+    b:SetScript("OnHide", function(self)
+        if ns.UI.HoverCard.Owner() == self then ns.UI.HoverCard.Hide() end
+    end)
+    b:SetScript("OnClick", function(self, button)
+        if self.itemID == nil then return end
+        if button == "RightButton" then
+            ns.UI.ShowWowhead("item", self.itemID)
+        elseif not ns.UI.ShiftLink(self.itemID) then
+            ns.UI.Open("item", self.itemID)
+        end
+    end)
+    -- A list scrolled under the mouse refills this same button with another
+    -- item and the game sends no OnLeave/OnEnter, so a card it owns follows
+    -- the new item (or goes when there is none).
+    return function(id)
+        local changed = id ~= b.itemID
+        b.itemID = id
+        if changed and ns.UI.HoverCard.Owner() == b then
+            if id ~= nil then ns.UI.HoverCard.Show(b, id) else ns.UI.HoverCard.Hide() end
+        end
+    end
+end
+
+-- An item's picture (of this size) and its name, which wraps to a second row when
+-- it is long. Methods: Set(itemID, room) returns the height of the name, room
+-- being what the name may take; Spread(height, y) makes the button this high, with
+-- the picture in the middle and the name y under its top.
+function Widgets.ItemLink(parent, size)
+    local gap = ns.Theme.space.s + 2
+    local b = CreateFrame("Button", nil, parent)
+    b:SetSize(size, size)
+    b.icon = Widgets.GlowIcon(b, size)
+    b.icon:SetPoint("TOPLEFT", b, "TOPLEFT", 0, 0)
+    b.name = Widgets.Words(b, { font = "calmStrong", size = "popBody", color = "link", link = "link", height = 20 })
+    b.name:SetPoint("TOPLEFT", b, "TOPLEFT", size + gap, 0)
+    local take = itemScripts(b, function(on) b.name:Color(on and "text" or "link") end)
+    b.icon:Follow(b)
+    function b:Set(itemID, room)
+        if itemID ~= self.itemID then self.icon:SetItem(itemID) end
+        local high = self.name:Set({ { text = ns.Recipes.ItemName(itemID) } }, room)
+        self:SetWidth(size + gap + self.name.wide)
+        take(itemID)
+        return high
+    end
+    function b:Spread(height, y)
+        if height == self.high and y == self.nameAt then return end
+        self.high, self.nameAt = height, y
+        self:SetHeight(height)
+        self.icon:ClearAllPoints()
+        self.icon:SetPoint("TOPLEFT", self, "TOPLEFT", 0, -(height - size) / 2)
+        self.name:ClearAllPoints()
+        self.name:SetPoint("TOPLEFT", self, "TOPLEFT", size + gap, -y)
+    end
+    return b
 end
 
 -- An item's icon and name. Hovering shows the hover card, clicking opens the
@@ -790,52 +1093,24 @@ function Widgets.ItemButton(parent, itemID)
     local L, S = ns.Theme.layout, ns.Theme.space
     local b = CreateFrame("Button", nil, parent)
     b:SetHeight(L.icon)
-    b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     b.icon = Widgets.Icon(b, nil)
     b.icon:SetPoint("LEFT", b, "LEFT", 0, 0)
-    b.name = label(b, "", "body", "body", "accent")
+    b.name = label(b, "", "body", "body", "link")
     b.name:SetWordWrap(false)
     b.name:SetPoint("LEFT", b.icon, "RIGHT", S.xs, 0)
     b.name:SetPoint("RIGHT", b, "RIGHT", 0, 0)
 
-    -- A list scrolled under the mouse refills this same button with another
-    -- item and the game sends no OnLeave/OnEnter, so a card it owns follows
-    -- the new item (or goes when there is none).
+    local take = itemScripts(b, function(on) Widgets.TextColor(b.name, on and "text" or "link") end)
     function b:SetItem(id)
-        local changed = id ~= self.itemID
-        self.itemID = id
         self.icon:SetItem(id)
         self.name:SetText(id ~= nil and ns.Recipes.ItemName(id) or "")
         sizeItemButton(self)
-        if changed and ns.UI.HoverCard.Owner() == self then
-            if id ~= nil then ns.UI.HoverCard.Show(self, id) else ns.UI.HoverCard.Hide() end
-        end
+        take(id)
     end
     function b:SetMaxWidth(width)
         self.maxWidth = width
         sizeItemButton(self)
     end
-
-    b:SetScript("OnEnter", function(self)
-        Widgets.TextColor(self.name, "text")
-        if self.itemID ~= nil then ns.UI.HoverCard.Show(self, self.itemID) end
-    end)
-    b:SetScript("OnLeave", function(self)
-        Widgets.TextColor(self.name, "accent")
-        ns.UI.HoverCard.Hide()
-    end)
-    -- a row scrolled away under the mouse gets no OnLeave
-    b:SetScript("OnHide", function(self)
-        if ns.UI.HoverCard.Owner() == self then ns.UI.HoverCard.Hide() end
-    end)
-    b:SetScript("OnClick", function(self, button)
-        if self.itemID == nil then return end
-        if button == "RightButton" then
-            ns.UI.ShowWowhead("item", self.itemID)
-        elseif not ns.UI.ShiftLink(self.itemID) then
-            ns.UI.Open("item", self.itemID)
-        end
-    end)
     b:SetItem(itemID)
     return b
 end

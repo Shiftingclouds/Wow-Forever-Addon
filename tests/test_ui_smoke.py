@@ -181,6 +181,69 @@ def test_search_result_row_opens_its_page(ui):
     assert current(ui) == ("profession", 197)
 
 
+# The keyboard goes back to the game ------------------------------------------------------------
+
+def test_opening_a_page_gives_the_keyboard_back(ui):
+    """Otherwise the next walking key is typed into the box and the page opened is replaced."""
+    UI = ui.ns.UI
+    UI.Search("tailoring")
+    box = UI.searchBox
+    box.SetFocus(box)
+    row = UI.PageFrame("search").list.rows[1]
+    row.Click(row)
+    assert current(ui) == ("profession", 197)
+    assert not box.HasFocus(box)
+
+
+def test_typing_keeps_the_keyboard(ui):
+    UI = ui.ns.UI
+    UI.Toggle()
+    box = UI.searchBox
+    box.SetFocus(box)
+    for text in ("li", "linen", "l", ""):        # results open, then close again
+        box.SetText(box, text)
+        box.GetScript(box, "OnTextChanged")(box, True)
+        assert box.HasFocus(box), text
+    UI.Refresh()                                  # a bag change redraws the page
+    assert box.HasFocus(box)
+
+
+def test_buttons_give_the_keyboard_back_and_the_clear_button_keeps_it(ui):
+    UI = ui.ns.UI
+    UI.Open("crafting")
+    f = UI.PageFrame("crafting")
+    for box in (UI.searchBox, f.filterBox):
+        box.SetFocus(box)
+        chip = f.modeChips[4]
+        chip.Click(chip)
+        assert not box.HasFocus(box)
+    box = UI.searchBox
+    box.SetText(box, "linen")
+    box.SetFocus(box)
+    box.clear.Click(box.clear)
+    assert box.GetText(box) == "" and box.HasFocus(box)
+
+
+def test_closing_the_window_gives_the_keyboard_back(ui):
+    UI = ui.ns.UI
+    UI.Open("crafting")
+    box = UI.PageFrame("crafting").filterBox
+    box.SetFocus(box)
+    UI.Toggle()
+    assert not box.HasFocus(box)
+
+
+def test_one_letter_and_enter_says_that_it_needs_two(ui):
+    UI = ui.ns.UI
+    UI.Toggle()
+    g(ui).WowStub.HoldTimers()
+    box = UI.searchBox
+    box.SetText(box, "e")
+    box.GetScript(box, "OnEnterPressed")(box)
+    assert UI.wowheadHint.text == "Type at least two letters to search."
+    assert current(ui) == ("home",)
+
+
 def test_show_link_selects_the_address(ui):
     url = "https://www.wowhead.com/forever/item=2589"
     ui.ns.UI.ShowLink(url)
@@ -188,7 +251,7 @@ def test_show_link_selects_the_address(ui):
     assert box.IsShown(box) is True
     assert box.edit.GetText(box.edit) == url
     assert box.edit.highlighted is True and box.edit.focused is True
-    assert box.hint.GetText(box.hint) == "Press Ctrl+C, then paste it into your web browser. Escape closes this."
+    assert box.hint.GetText(box.hint) == "Press Ctrl+C, then paste it into your web browser."
     box.edit.SetText(box.edit, "typed over")
     box.edit.GetScript(box.edit, "OnTextChanged")(box.edit, True)
     assert box.edit.GetText(box.edit) == url
@@ -628,6 +691,26 @@ def test_npc_page_contents(wiki):
     assert current(wiki) == ("profession", 197)
 
 
+def test_a_long_note_on_the_item_page_is_not_cut(wiki):
+    wiki.lua.execute("FCData.sources[12].note = 'Also a 1 to 3% chance of a bonus one from Test Bloom.'")
+    UI = wiki.ns.UI
+    UI.Open("item", 12)
+    lines = [r.text.GetText(r.text) for r in UI.PageFrame("item").list.rows.values()
+             if r.IsShown(r) and r.text.IsShown(r.text)]
+    assert "Also a 1 to 3% chance of a bonus one from Test Bloom" in " ".join(lines), "sentences wrap, link rows are cut"
+
+
+def test_a_cut_list_of_drops_says_how_many_are_missing(wiki):
+    UI = wiki.ns.UI
+    wiki.lua.execute("FCData.npcs[7].moreDrops = 12")
+    UI.Open("npc", 7)
+    assert "And 12 more that are not listed here." in texts(wiki)
+    wiki.lua.execute("FCData.npcs[7].moreDrops = 1")
+    UI.Open("item", 12)
+    UI.Open("npc", 7)
+    assert "And 1 more that is not listed here." in texts(wiki)
+
+
 def test_zone_page_contents(wiki):
     UI = wiki.ns.UI
     UI.Open("zone", 1431)
@@ -654,8 +737,8 @@ def test_link_text_of_a_vendor_source(wiki):
     assert "".join(p.label.GetText(p.label) for p in pieces) == "Sold by Vendor Two, Elwynn Forest"
     clickable = [p for p in pieces if p.IsMouseEnabled(p)]
     assert [p.label.GetText(p.label) for p in clickable] == ["Vendor Two", "Elwynn Forest"]
-    accent = list(wiki.ns.Theme.color.accent.values())
-    assert all(list(p.label.textColor.values()) == accent for p in clickable)
+    link = list(wiki.ns.Theme.color.link.values())
+    assert all(list(p.label.textColor.values()) == link for p in clickable)
     clickable[0].GetScript(clickable[0], "OnClick")(clickable[0], "LeftButton")
     assert current(wiki) == ("npc", 2)
     clickable[1].GetScript(clickable[1], "OnClick")(clickable[1], "LeftButton")
@@ -689,9 +772,9 @@ def test_item_button_hover_card(wiki):
     card = wiki.ns.UI.HoverCard.frame
     assert card.IsShown(card) is True
     shown = list(G.UIStub.Texts(card).values())
-    assert shown[:2] == ["Test Ore", "Bags 3 · Bank 4"]
-    assert shown[2].startswith("Gathered from Copper Vein")
-    assert shown[-1] == "+2 more: click to see all"
+    assert shown[:2] == ["Test Ore", "3 in bags, 4 in the bank"]
+    assert any(t.startswith("Gathered from Copper Vein") for t in shown), shown
+    assert "2 more places: click to see all" in shown
     assert card.IsMouseEnabled(card) is False and card.clamped is True
     assert card.GetLeft(card) >= ib.GetRight(ib) or card.GetRight(card) <= ib.GetLeft(ib)
     ib.GetScript(ib, "OnLeave")(ib)
@@ -710,7 +793,29 @@ def test_hover_card_flips_at_the_screen_edge(wiki):
     ib.GetScript(ib, "OnEnter")(ib)
     card = wiki.ns.UI.HoverCard.frame
     assert card.GetRight(card) <= ib.GetLeft(ib)
-    assert "more: click" not in "".join(g(wiki).UIStub.Texts(card).values())
+    assert ": click to see all" not in "".join(g(wiki).UIStub.Texts(card).values())
+
+
+def test_a_bigger_hover_card_flips_before_it_covers_the_item(wiki):
+    """At 125% the card is wider on the screen than its own width says."""
+    wiki.ns.DB().window.scale = 1.25
+    ib = wiki.lua.execute("""
+        local ns = ...
+        local b = ns.Widgets.ItemButton(UIParent, 11)
+        b:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 100, -100)
+        return b
+    """, wiki.ns)
+    side = lambda: wiki.ns.UI.HoverCard.frame.GetPoint(wiki.ns.UI.HoverCard.frame, 1)[0]
+    ib.GetScript(ib, "OnEnter")(ib)
+    assert side() == "TOPLEFT"
+    card = wiki.ns.UI.HoverCard.frame
+    # room for the card at 100% beside the item, but not at 125%
+    room = card.GetWidth(card) * 1.1 + 20
+    ib.ClearAllPoints(ib)
+    ib.SetPoint(ib, "TOPRIGHT", g(wiki).UIParent, "TOPRIGHT", -room, -100)
+    ib.GetScript(ib, "OnLeave")(ib)
+    ib.GetScript(ib, "OnEnter")(ib)
+    assert side() == "TOPRIGHT"
 
 
 def test_hover_card_hides_when_the_page_changes(wiki):
@@ -760,7 +865,7 @@ def test_hover_card_stays_up_through_a_refresh(wiki):
     UI.Refresh()
     card = UI.HoverCard.frame
     assert card.IsShown(card) is True
-    assert "Bags 5 · Bank 4" in list(g(wiki).UIStub.Texts(card).values())
+    assert "5 in bags, 4 in the bank" in list(g(wiki).UIStub.Texts(card).values())
 
 
 ITEM_LIST = """
@@ -1065,6 +1170,19 @@ def test_trainers_button_lists_trainers_nearest_first(prof):
     assert "TRAINERS" not in texts(prof)
 
 
+def test_what_a_trainer_asks_for_stands_behind_the_zone_link(prof):
+    prof.lua.execute("""
+        FCData.npcs[990] = { name = "Meilosh", needs = "Timbermaw Hold", spots = { { 1429, 0.6, 0.6 } } }
+        FCData.trainers[197] = { 990 }""")
+    prof.ns.UI.Open("profession", 197)
+    b = button(prof, "Trainers")
+    b.Click(b)
+    link_piece(prof, "Elwynn Forest", "zone")
+    shown = texts(prof)
+    at = shown.index("Elwynn Forest")
+    assert shown[at - 2] == "Meilosh" and shown[at + 1] == " · needs Timbermaw Hold reputation"
+
+
 def test_trainers_not_recorded_sentence(prof):
     prof.lua.execute("FCData.trainers[197] = nil")
     prof.ns.UI.Open("profession", 197)
@@ -1094,7 +1212,7 @@ def test_gathering_page_lists_nodes_with_zone_links(prof):
     prof.ns.UI.Open("profession", 186)
     shown = texts(prof)
     assert "your skill: 70 / 75" in shown and "NODES" in shown
-    assert "from Classic, not rechecked" in shown
+    assert "skill numbers checked against build 1.60.1.71542" in shown
     view = prof.ns.ProfessionView.Build(186, prof.ns.State.Get())
     copper = view.gather[1]
     assert copper.name == "Copper Vein" and len(copper.zones) > 0
@@ -1115,7 +1233,12 @@ def test_skinning_and_fishing_lines(prof):
     prof.ns.UI.Open("profession", 393)
     assert "Skin beasts up to level 20" in texts(prof)
     prof.ns.UI.Open("profession", 356)
-    assert "Fishing areas are not covered yet." in texts(prof)
+    assert "Farms & gold lists the waters and what is caught there." in texts(prof)
+    b = button(prof, "Where to fish")
+    b.Click(b)
+    assert current(prof) == ("farms",)
+    farms = prof.ns.UI.PageFrame("farms")
+    assert (farms.opt.kind, farms.opt.mode, farms.opt.text) == ("fish", "farm", "")
 
 
 def test_professions_index_lists_all_twelve_own_first(prof):
@@ -1455,7 +1578,7 @@ def test_fishing_page_has_no_classic_label(prof):
     prof.ns.State.Refresh()
     prof.ns.UI.Open("profession", 356)
     shown_ = texts(prof)
-    assert "Fishing areas are not covered yet." in shown_
+    assert "Farms & gold lists the waters and what is caught there." in shown_
     assert "from Classic, not rechecked" not in shown_
 
 
@@ -1520,6 +1643,11 @@ def panel_button(fc, text):
     return b
 
 
+def words(fc):
+    """What the panel says as one text: lines are broken where the stub's wide letters need it."""
+    return " ".join(" ".join(panel_texts(fc)).split()).replace(" ,", ",")
+
+
 PANEL_PIECE = """
 local root, text, page = ...
 local function walk(w)
@@ -1557,11 +1685,11 @@ def test_helper_shows_with_the_profession_window_and_hides_when_it_closes(helper
     assert helper.ns.Data is not None                     # loaded the data addon itself
     assert panel_shown(helper)
     shown_ = panel_texts(helper)
-    for t in ("Tailoring", " 1 / 75", "Make 25 × ", "Bolt of Linen Cloth",
-              "1 → 26 · orange · you can make 6 now", "Craft 6", "Full path", "?", "x"):
+    for t in ("Tailoring", "1 of 75", "Make 25", "Bolt of Linen Cloth", "Craft 6", "You have enough for 6.",
+              "Materials", "0 of 1 ready", "Linen Cloth", "Need 38 more", "Full path"):
         assert t in shown_, (t, shown_)
-    assert any(t.startswith("Next: ") for t in shown_), shown_
-    assert "Missing materials" not in shown_
+    assert "Skill 1 to 26, orange: a point every time" in words(helper), shown_
+    assert "Then Linen Cloak" in words(helper), shown_
     assert helper.ns.UI.frame is None or helper.ns.UI.frame.IsShown(helper.ns.UI.frame) is False
     close_window(helper)
     assert not panel_shown(helper)
@@ -1575,9 +1703,9 @@ def test_helper_turned_off_never_shows(helper):
     assert not panel_shown(helper)
 
 
-def test_helper_is_on_by_default_with_details_closed(helper):
+def test_helper_is_on_by_default(helper):
     db = helper.ns.DB()
-    assert db.helper is True and db.helperDetails is False and db.helperPos is None
+    assert db.helper is True and db.helperPos is None
 
 
 def test_craft_button_crafts_inside_the_click(helper):
@@ -1623,15 +1751,26 @@ def test_without_a_stop_function_the_panel_still_moves_on(helper):
     assert "Linen Cloak" in panel_texts(helper)
 
 
-def test_craft_with_nothing_to_make_does_nothing(helper):
+def test_with_nothing_to_make_the_button_finds_what_is_missing(helper):
     helper.bags = {}
     open_window(helper)
     shown_ = panel_texts(helper)
-    assert "Craft 0" in shown_ and "Missing materials" in shown_
-    b = panel_button(helper, "Craft 0")
-    assert b.IsEnabled(b) is False
-    b.GetScript(b, "OnClick")(b, "LeftButton")                # even if the game passed a click on
+    assert "Find Linen Cloth" in shown_ and "Not enough for one yet." in shown_
+    assert not any(t.startswith("Craft ") for t in shown_)
+    b = panel_button(helper, "Find Linen Cloth")
+    b.Click(b)
     assert trade_calls(helper) == []
+
+
+def test_gathering_page_shows_the_next_rank_once_it_can_be_learned(prof):
+    prof.lua.execute("""FCData.ranks = { [186] = { { name = "Apprentice", from = 1, cap = 75 },
+        { name = "Journeyman", from = 50, cap = 150, how = "trainer", level = 30, cost = 500 } } }""")
+    prof.game(Level=lambda: 12)
+    prof.ns.State.Refresh()
+    prof.ns.UI.Open("profession", 186)                # Mining 70 of 75
+    shown = texts(prof)
+    for t in ("NEXT RANK", "Visit a trainer for Journeyman", "You need to be level 30 first.", "Costs 5s", "NODES"):
+        assert t in shown, (t, shown)
 
 
 def test_craft_button_hidden_without_the_craft_function(helper):
@@ -1641,57 +1780,51 @@ def test_craft_button_hidden_without_the_craft_function(helper):
     assert not any(t.startswith("Craft ") for t in panel_texts(helper))
 
 
-def test_craft_button_hidden_for_a_trainer_step(helper):
+def test_craft_button_hidden_where_the_path_ends(helper):
     helper.game(Professions=lambda: helper.lua.table(
         helper.lua.table(skillLine=171, name="Alchemy", skill=10, max=75)), KnowsSpell=lambda s: False)
     open_window(helper, 171)
     shown_ = panel_texts(helper)
-    assert "Visit a trainer: nothing you know gives skill here" in shown_
+    assert "Your trainer has nothing more here." in words(helper)
     assert not any(t.startswith("Craft ") for t in shown_)
 
 
-def test_question_button_shows_details_and_is_remembered(helper):
+def test_the_materials_are_always_in_view(helper):
     open_window(helper)
-    assert "Linen Cloth" not in panel_texts(helper)
-    q = panel_button(helper, "?")
-    q.Click(q)
-    assert helper.ns.DB().helperDetails is True
+    assert g(helper).UIStub.FindButton(panel(helper), "?") is None
     shown_ = panel_texts(helper)
-    for t in ("Linen Cloth", "12/50", "Dropped by ", "Materials still to buy: some have no price"):
+    for t in ("Linen Cloth", "Need 38 more", "Dropped by "):
         assert t in shown_, (t, shown_)
-    item = g(helper).UIStub.FindButton(panel(helper), "Linen Cloth")
+    item = panel(helper).mats.rows[1].item
     assert item.itemID == 2589
     item.GetScript(item, "OnEnter")(item)
     card = helper.ns.UI.HoverCard.frame
     assert card.IsShown(card) is True
     item.GetScript(item, "OnLeave")(item)
-    q.Click(q)
-    assert helper.ns.DB().helperDetails is False
-    assert "Linen Cloth" not in panel_texts(helper)
+    assert card.IsShown(card) is False
 
 
-def test_details_show_vendor_and_price(helper):
+def test_materials_show_the_seller_and_the_price(helper):
     helper.bags = {}
     helper.skill = 30
-    helper.ns.DB().helperDetails = True
     open_window(helper)
     shown_ = panel_texts(helper)
-    assert "Coarse Thread" in shown_ and "Vendor: 10c each" in shown_
+    assert "Coarse Thread" in shown_ and "10c each" in shown_
     assert any(t.startswith("Sold by ") for t in shown_), shown_
 
 
-def test_details_grow_the_panel_downward(helper):
+def test_the_panel_grows_downward(helper):
+    helper.bags = {2589: 999}
     open_window(helper)
     p = panel(helper)
     top, short = p.GetTop(p), p.GetHeight(p)
-    q = panel_button(helper, "?")
-    q.Click(q)
+    helper.skill = 30                       # the next recipe has two materials
+    helper.ns.State.Refresh()
     assert p.GetTop(p) == top and p.GetHeight(p) > short
 
 
 def test_many_materials_are_capped_with_a_link_to_the_recipe(helper):
     helper.game(KnowsSpell=lambda s: s == 2963)
-    helper.ns.DB().helperDetails = True
     helper.ns.UI.EnsureData()
     helper.lua.execute("""
         local ns = ...
@@ -1700,10 +1833,13 @@ def test_many_materials_are_capped_with_a_link_to_the_recipe(helper):
         ns.Data.recipes[2963].mats = mats
         ns.Data.recipes[2387].learn = 50
     """, helper.ns)
+    G = g(helper)
+    G.UIParent.SetSize(G.UIParent, 1366, 768)
+    G.UIStub.MakeProfessionFrame()
     open_window(helper)
-    rows = helper.ns.Theme.layout.helperRows
     shown_ = panel_texts(helper)
-    assert sum(1 for t in shown_ if t.startswith("Item 9000")) == rows, shown_
+    rows = sum(1 for t in shown_ if t.startswith("Item 900"))
+    assert 1 < rows < 10, shown_
     more = f"+{10 - rows} more: open the recipe"
     link = panel_link(helper, more, "recipe")
     p = panel(helper)
@@ -1718,9 +1854,13 @@ def test_recipe_and_full_path_links_open_the_main_window(helper):
     link.Click(link)
     assert helper.ns.UI.frame.IsShown(helper.ns.UI.frame) is True
     assert current(helper) == ("recipe", 2963)
-    link = panel_link(helper, "Full path", "profession")
-    link.Click(link)
+    b = panel_button(helper, "Full path")
+    b.Click(b)
     assert current(helper) == ("profession", 197)
+    assert "FULL PATH TO 300" in texts(helper), "the whole path, not the next steps again"
+    helper.ns.UI.Open("profession", 171)
+    helper.ns.UI.Open("profession", 197)
+    assert "NEXT STEPS" in texts(helper), "opened another way: the short list"
     assert panel_shown(helper)
 
 
@@ -1735,7 +1875,7 @@ def test_panel_sits_beside_the_profession_window(helper):
     pf = g(helper).UIStub.MakeProfessionFrame()
     open_window(helper)
     p = panel(helper)
-    # placed on the screen beside the window (not anchored to it: see tests/test_helper_place.py)
+    # anchored to it, so it follows when the window moves: see tests/test_helper_place.py
     assert p.GetLeft(p) == pf.GetRight(pf) + 8 and p.GetTop(p) == pf.GetTop(pf)
 
 
@@ -1768,7 +1908,7 @@ def test_dragged_panel_keeps_its_place(helper):
 
 def test_close_button_hides_until_the_window_opens_again(helper):
     open_window(helper)
-    x = panel_button(helper, "x")
+    x = panel(helper).close
     x.Click(x)
     assert not panel_shown(helper)
     set_skill(helper, 5)
@@ -1793,7 +1933,6 @@ def test_slash_helper_turns_it_off_and_on(helper):
 
 
 def test_refreshes_reuse_frames_and_the_path(helper):
-    helper.ns.DB().helperDetails = True
     open_window(helper)
     G = g(helper)
     helper.lua.execute(PATH_SPY, helper.ns)
@@ -1803,7 +1942,7 @@ def test_refreshes_reuse_frames_and_the_path(helper):
     for n in (14, 16, 20):
         helper.bags = {2589: n}
         G.WowStub.Fire("BAG_UPDATE_DELAYED")            # bags alone: the state sees no change
-        assert f"{n}/50" in panel_texts(helper), panel_texts(helper)
+        assert f"Need {50 - n} more" in panel_texts(helper), panel_texts(helper)
         helper.ns.State.Refresh()
     assert helper.ns.ProfessionView._builds == builds and G.PathBuilds == 0
     assert len(G.WowStub.frames) == frames
@@ -1814,8 +1953,8 @@ def test_refreshes_reuse_frames_and_the_path(helper):
     builds += 1
     helper.ns.State.Refresh()
     assert helper.ns.ProfessionView._builds == builds
-    assert "1 → 26 · orange · you can make 10 now" in panel_texts(helper)
-    assert "20/50" in panel_texts(helper)
+    assert "Craft 10" in panel_texts(helper) and "You have enough for 10." in panel_texts(helper)
+    assert "Need 30 more" in panel_texts(helper)
 
 
 def test_nothing_is_built_while_the_window_is_closed(helper):
@@ -1877,7 +2016,7 @@ def test_click_when_the_live_skill_reached_the_step_end_does_not_craft(helper):
     b.Click(b)
     assert trade_calls(helper) == []
     shown_ = panel_texts(helper)
-    assert " 26 / 75" in shown_ and any(t.startswith("26 → ") for t in shown_), shown_   # refreshed
+    assert "26 of 75" in shown_ and "Skill 26 to " in words(helper), shown_   # refreshed
 
 
 def test_click_uses_the_live_skill_for_the_batch(helper):
@@ -1893,7 +2032,7 @@ def test_click_uses_the_live_skill_for_the_batch(helper):
 def test_title_profession_opens_its_page(helper):
     open_window(helper)
     shown_ = panel_texts(helper)
-    assert "Tailoring" in shown_ and " 1 / 75" in shown_
+    assert "Tailoring" in shown_ and "1 of 75" in shown_
     link = panel_link(helper, "Tailoring", "profession")
     link.Click(link)
     assert current(helper) == ("profession", 197)
@@ -1909,13 +2048,13 @@ def test_panel_is_in_front_of_the_games_windows(helper):
 
 def test_trade_skill_list_update_refreshes_the_panel(helper):
     open_window(helper)
-    assert "Tailoring 1 / 75" not in panel_texts(helper) and " 1 / 75" in panel_texts(helper)
+    assert "1 of 75" in panel_texts(helper)
     helper.skill = 26
     G = g(helper)
     G.WowStub.HoldTimers()
     G.WowStub.Fire("TRADE_SKILL_LIST_UPDATE")
     G.WowStub.RunTimers()
-    assert " 26 / 75" in panel_texts(helper)
+    assert "26 of 75" in panel_texts(helper)
 
 
 @pytest.fixture
@@ -1932,11 +2071,11 @@ def miner(fc):
 def test_miner_with_nothing_to_smelt_is_told_to_gather(miner):
     open_window(miner, 186)
     shown_ = panel_texts(miner)
-    assert "Nothing to craft for skill here: gather instead." in shown_, shown_
+    assert "Nothing to make here" in shown_ and "Go and gather" in shown_, shown_
     assert not any(t.startswith("Craft ") for t in shown_)
     assert not any("trainer" in t for t in shown_), shown_
-    link = panel_link(miner, "Where to gather", "profession")
-    link.Click(link)
+    b = panel_button(miner, "Where to gather")
+    b.Click(b)
     assert current(miner) == ("profession", 186)
 
 
@@ -1944,8 +2083,10 @@ def test_miner_smelting_shows_a_craft_button(miner):
     miner.skill = 1
     open_window(miner, 186)
     shown_ = panel_texts(miner)
-    assert "Craft 5" in shown_ and "Smelt Copper" in shown_ and "Next: gather to raise your skill" in shown_
-    panel_link(miner, "Where to gather", "profession")
+    assert "Craft 5" in shown_ and "Smelt Copper" in shown_ and "Then gather to raise your skill" in words(miner)
+    b = panel_button(miner, "Where to gather")
+    b.Click(b)
+    assert current(miner) == ("profession", 186)
 
 
 # Final fix, Critical 1: steps for recipes the character does not know ----------------------
@@ -1965,10 +2106,11 @@ def test_helper_for_an_unknown_recipe_has_no_craft_button(alchemist):
     open_window(alchemist, 171)
     shown_ = panel_texts(alchemist)
     assert "Minor Mana Potion" in shown_, shown_
-    sub = [t for t in shown_ if t.startswith("60 → 75 · orange · ")]
-    assert len(sub) == 1 and sub[0].startswith("60 → 75 · orange · learn it first: Trainer, skill 25"), shown_
+    assert "Skill 60 to 75, orange: a point every time" in words(alchemist), shown_
+    # on rows of its own, broken between words, with the trainer and the zone as links
+    assert "Learn it first: Trainer, skill 25" in words(alchemist), shown_
     assert not any(t.startswith("Craft ") for t in shown_), shown_
-    assert not any("you can make" in t for t in shown_)
+    assert "You have enough" not in words(alchemist)
     assert trade_calls(alchemist) == []
 
 
@@ -1992,6 +2134,24 @@ def test_profession_page_unknown_step_links_the_trainer(alchemist):
     p = link_piece(alchemist, name, "npc")
     p.Click(p)
     assert current(alchemist) == ("npc", trainer.npc)
+
+
+def test_one_node_is_not_one_nodes(wiki):
+    wiki.lua.execute("FCData.mapGather[1429] = { 12, 41, 14, 1 }")
+    wiki.ns.UI.Open("zone", 1429)
+    shown = texts(wiki)
+    assert "41 nodes" in shown and "1 node" in shown and "1 nodes" not in shown
+
+
+def test_a_zone_page_says_when_its_list_is_shortened(wiki):
+    wiki.ns.UI.Open("zone", 1429)
+    assert not any("not listed" in t for t in texts(wiki))
+    wiki.ns.Data.maps[1429].more = 51
+    wiki.ns.UI.Refresh()
+    assert "51 more creatures are recorded here and not listed." in texts(wiki)
+    wiki.ns.Data.maps[1429].more = 1
+    wiki.ns.UI.Refresh()
+    assert "1 more creature is recorded here and not listed." in texts(wiki)
 
 
 def test_zone_page_continent_is_a_link(wiki):
@@ -2158,3 +2318,51 @@ def test_mismatched_click_redraws_the_panel_itself(helper):
     helper.skill = 26
     b.Click(b)
     assert trade_calls(helper) == [] and g(helper).HelperDraws == 1
+
+
+# Repair of 2026-12: what a recipe asks for, and Back to a batch --------------------------------
+
+def test_recipe_page_says_what_else_a_recipe_asks_for(prof):
+    prof.lua.execute("""local d = FCData
+      d.specs = { [10656] = "Dragonscale Leatherworking" }
+      d.recipes[2331].spec, d.recipes[2331].favor = 10656, 45
+      d.recipes[2331].place, d.recipes[2331].cooldown = "Alchemy Lab", 3600""")
+    prof.ns.UI.Open("recipe", 2331)
+    shown = texts(prof)
+    at = shown.index("HOW YOU LEARN IT")
+    assert "Needs Dragonscale Leatherworking" in shown[at:] and "Costs 45 Merchant's Favor" in shown[at:]
+    make = shown.index("HOW YOU MAKE IT")
+    assert shown[make + 1:make + 3] == ["Made at: Alchemy Lab", "Cooldown: 1 hour"] and make < at
+    prof.ns.UI.Open("recipe", 2963)
+    assert "HOW YOU MAKE IT" not in texts(prof)
+
+
+def test_a_recipe_without_skill_points_draws_no_skill_ruler(prof):
+    UI = prof.ns.UI
+    UI.Open("recipe", 2331)
+    ruler = UI.PageFrame("recipe").ruler
+    assert ruler.IsShown(ruler)
+    prof.lua.execute("FCData.recipes[2331].noSkill = true")
+    UI.Refresh()
+    assert not ruler.IsShown(ruler)
+    assert "Making it gives no skill points" in texts(prof)
+
+
+def test_back_to_a_component_keeps_its_number_of_crafts(craft):
+    UI = craft.ns.UI
+    UI.Open("recipe", 2387)
+    UI.OpenComponent(2963, 12)
+    f = UI.PageFrame("recipe")
+    assert (f.recipeID, f.crafts) == (2963, 12)
+    UI.Open("recipe", 2387)
+    assert f.crafts == 1
+    UI.Back()
+    assert (f.recipeID, f.crafts) == (2963, 12)
+    f.plus.Click(f.plus)
+    UI.Open("recipe", 2387)
+    UI.Back()
+    assert f.crafts == 13, "a number set by hand comes back too"
+    UI.Open("recipe", 2387)
+    UI.Open("recipe", 2963)
+    assert f.crafts == 1, "opened again from elsewhere it starts at one"
+

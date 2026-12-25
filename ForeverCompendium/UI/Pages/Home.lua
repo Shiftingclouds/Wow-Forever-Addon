@@ -185,8 +185,7 @@ local function showPlan(p, plan)
     if step then
         local source = step.source
         p.waypoint = source and source.map and source.x and source.y and source.npc
-        p.farmable = not p.waypoint and not (source and (source.kind == "stock" or source.recipe))
-            and ns.Data.farms and ns.Data.farms[step.item]
+        p.farmable = not p.waypoint and ns.Sources.Farmed(step.item, source)
         p.action:SetLabel(p.waypoint and "Show on map" or
             (source and source.recipe and "How to make") or
             (p.farmable and "Find farms") or

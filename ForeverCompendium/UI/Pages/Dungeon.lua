@@ -11,9 +11,11 @@ local DOT = " \194\183 "
 local NOT_RECORDED = "Nothing recorded for this dungeon yet."
 local KIND = { rare = " (rare)", optional = " (optional)" }
 
-local function levels(low, high)
-    if low == high then return "Level " .. low end
-    return "Levels " .. low .. "-" .. high
+-- The levels are the ones the game's Group Finder suggests; without them
+-- (suggested = false) the ones of the route data.
+local function levels(low, high, suggested)
+    if low == high then return (suggested and "Suggested level " or "Level ") .. low end
+    return (suggested and "Suggested levels " or "Levels ") .. low .. "-" .. high
 end
 
 -- The list of dungeons ---------------------------------------------------------------------
@@ -31,6 +33,9 @@ UI.RegisterPage("dungeons", {
     show = function(f)
         local items = {}
         for _, row in ipairs(ns.Dungeon.List()) do
+            if row.suggested and #items == 0 then
+                items[1] = { kind = "text", text = "The levels are the ones the game's Group Finder suggests." }
+            end
             items[#items + 1] = { kind = "links",
                 parts = { { text = row.name, page = "dungeon", id = row.key } },
                 note = levels(row.low, row.high) }
@@ -49,6 +54,9 @@ local function stepRows(view)
         if step.done then text = text .. DOT .. "done" end
         rows[#rows + 1] = { kind = "text", text = text }
         if step.go then rows[#rows + 1] = { kind = "text", text = "   Go: " .. step.go } end
+        if not step.floor then
+            rows[#rows + 1] = { kind = "text", text = "   The exact place is not recorded." }
+        end
         if step.note then rows[#rows + 1] = { kind = "text", text = "   " .. step.note } end
     end
     return rows
@@ -103,6 +111,9 @@ UI.RegisterPage("dungeon", {
         local f = ns.List.Page(parent)
         f.mapButton = W.MapButton(f.header)   -- the entrance, on the world map
         f.mapButton:SetPoint("TOPRIGHT", f.header, "TOPRIGHT", -S.s, -L.cardPad)
+        -- forget the run of the dungeon you are in
+        f.again = W.Chip(f.header, "Start over", function() UI.DungeonGuide.StartOver() end)
+        f.again:SetPoint("BOTTOMRIGHT", f.header, "BOTTOMRIGHT", -S.s, L.cardPad)
         -- the steps on the left, the map on the right
         f.map = UI.DungeonMap.Create(f, MAP_WIDTH)
         f.floorChips = {}
@@ -113,32 +124,33 @@ UI.RegisterPage("dungeon", {
         local view = ns.Dungeon.Preview(id)
         if not view then
             f.map:Hide()
+            f.again:Hide()
             f.mapButton:SetPlace(nil, nil, nil, nil)
             for _, chip in ipairs(f.floorChips) do chip:Hide() end
             f:Fill(id, nil, NOT_RECORDED)
             return
         end
         local rec = ns.Dungeon.Get(id)
+        local inside = ns.Dungeon.Current() == id
         f.view = view
-        if f.shownID ~= id then
-            -- another dungeon starts on the floor of its next stop
-            f.floorIndex = 1
+        if f.shownID ~= id or f.floorFor ~= view.target then
+            -- another dungeon, or another next stop: show the floor it is on. Until
+            -- then the floor the player has picked stays.
+            f.floorIndex, f.floorFor = 1, view.target
             for i, floor in ipairs(view.floors) do
                 if floor.map == view.floor then f.floorIndex = i end
             end
         end
-        local lv = rec.levels or {}
-        f.lines[1]:SetText(levels(lv[1] or 0, lv[2] or lv[1] or 0) .. DOT .. view.total .. " bosses")
-        f.lines[2]:SetText(ns.Dungeon.Current() == id and (view.done .. " of " .. view.total .. " done this run")
-            or "The guide opens by itself when you walk in.")
+        local lv = rec.suggested or rec.levels or {}
+        f.lines[1]:SetText(levels(lv[1] or 0, lv[2] or lv[1] or 0, rec.suggested ~= nil) .. DOT
+            .. ns.Dungeon.Bosses(view.total))
+        f.lines[2]:SetText(inside and (view.done .. " of " .. view.total .. " done this run")
+            or (UI.DungeonGuide.Enabled() and "The guide opens by itself when you walk in."
+                or "The dungeon guide is off in Settings."))
+        f.again:SetShown(inside and view.started)
         local e = rec.entrance
         f.mapButton:SetPlace(e and e.map, e and e.x, e and e.y, rec.name .. " entrance")
 
-        -- Some dungeons give every floor the dungeon's own name.
-        local counts = {}
-        for _, floor in ipairs(view.floors) do
-            if floor.name then counts[floor.name] = (counts[floor.name] or 0) + 1 end
-        end
         for i, floor in ipairs(view.floors) do
             local chip = f.floorChips[i]
             if not chip then
@@ -149,9 +161,7 @@ UI.RegisterPage("dungeon", {
                 chip.index = i
                 f.floorChips[i] = chip
             end
-            local name = floor.name
-            if not name or name == "" or counts[name] > 1 then name = "Floor " .. i end
-            chip:SetLabel(name)
+            chip:SetLabel((ns.Dungeon.FloorName(rec, floor.map)))
             chip:Show()
         end
         for i = #view.floors + 1, #f.floorChips do f.floorChips[i]:Hide() end
@@ -161,15 +171,24 @@ UI.RegisterPage("dungeon", {
 
         local items = {}
         -- real steps to the entrance, unless you are inside already
-        if e and ns.Dungeon.Current() ~= id then
-            for _, row in ipairs(ns.Travel.Rows({ map = e.map, x = e.x, y = e.y, name = "the entrance of " .. rec.name },
-                ns.State.Get())) do
-                items[#items + 1] = row
+        if not inside then
+            if e and e.map then
+                for _, row in ipairs(ns.Travel.Rows({ map = e.map, x = e.x, y = e.y, name = "the entrance of " .. rec.name },
+                    ns.State.Get())) do
+                    items[#items + 1] = row
+                end
+            end
+            local note = e and e.note or (not e and "The entrance is not recorded.")
+            if note then
+                if #items == 0 then items[1] = { kind = "heading", text = "ENTRANCE" } end
+                items[#items + 1] = { kind = "text", text = note }
             end
         end
         ns.List.Section(items, "BOSSES, IN ORDER", stepRows(view))
         local hints = {}
-        for _, hint in ipairs(rec.hints or {}) do hints[#hints + 1] = { kind = "text", text = hint.text } end
+        for _, tip in ipairs((ns.Dungeon.Tips(id))) do   -- lettered as on the map
+            hints[#hints + 1] = { kind = "text", text = tip.letters .. ". " .. tip.text }
+        end
         ns.List.Section(items, "GOOD TO KNOW", hints)
         f:Fill(id, items)
     end,

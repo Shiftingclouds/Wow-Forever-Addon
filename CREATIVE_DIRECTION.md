@@ -20,7 +20,7 @@ Keep three kinds of evidence distinct. The map shows possible locations. Player 
 
 ## The visual language
 
-Keep the solid black ground, quiet metal edge and condensed type. Borrow the lighter inset panels from the softer design study. The recipe name is the largest text on the card. Use the game's item icon to help the eye find it again. Reserve ice blue for navigation and progress, coral for shortages and green for readiness. Every colour has a number or a sentence alongside it. Use a single raised red button for the immediate action.
+Keep the solid black ground, quiet metal edge and condensed type. Borrow the lighter inset panels from the softer design study. The recipe name is the largest text on the card. Use the game's item icon to help the eye find it again. Reserve ice blue for navigation and progress, coral for shortages and green for readiness. Every colour has a number or a sentence alongside it. Use a single raised button for the immediate action: the game's red one in the window, one in the theme's colour on the profession helper.
 
 ![Three states of one pinned recipe](design/mockups/PinnedCrafting.png)
 
@@ -46,7 +46,7 @@ The first three checked routes are Ruins of Lordaeron, Shadowfang Keep and Deadm
 
 ## Keep the promise of a pin
 
-**Pinned batch** is the default beside the matching profession. The player can compare the **Skill path** in the same space. Give the single red action to whichever goal is visible. A planned batch counts crafts, even when the output is larger or the recipe stops giving skill partway through. Recheck supplies before sending the exact quantity. Keep auction checks player-initiated.
+**Pinned recipe** is the default beside the matching profession. The player can compare **Raise my skill** in the same space. Give the panel's one main button to whichever goal is visible. A planned batch counts crafts, even when the output is larger or the recipe stops giving skill partway through. Recheck supplies before sending the exact quantity. Keep auction checks player-initiated.
 
 ## What to check in the client
 

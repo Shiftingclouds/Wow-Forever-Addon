@@ -16,8 +16,16 @@ FILES = ["ForeverDB.lua", "ForeverDB_2.lua", "ForeverDB_3.lua", "ForeverDB_4.lua
 # table name -> how many levels are keyed maps (deeper levels become lists when positional)
 TABLES = {"meta": 0, "item": 1, "npc": 1, "obj": 1, "vend": 1, "vp": 2, "vendx": 2,
           "drop": 1, "skin": 1, "odrop": 1, "world": 1, "spm": 2, "spw": 1, "umap": 1,
-          "nfac": 1, "gnode": 1, "seenr": 2, "seen": 2, "ind": 1}
-ROW_TABLES = ("item", "npc", "obj", "umap")  # positional records, sometimes with gaps
+          "nfac": 1, "gnode": 1, "seenr": 2, "seen": 2, "ind": 1,
+          # factions, the side each serves
+          "rfac": 1, "rfaci": 1,
+          # zone borders, spawn points with their height, events (which creature, their names)
+          "zbord": 1, "spwz": 1, "nevent": 1, "gevent": 1,
+          # quests (rewards, names, flags, gone ones), what containers hold, and disenchanting
+          # (item -> table, table -> results, brackets)
+          "rew": 1, "quest": 1, "qflag": 1, "qgone": 1, "qnoclient": 1,
+          "idrop": 1, "idis": 1, "dloot": 1, "drule": 1}
+ROW_TABLES = ("item", "npc", "obj", "umap", "quest")  # positional records, sometimes with gaps
 SPF_TABLES = {"Zones": 1, "ProfessionTrainers": 1, "ZoneCells": 3}
 
 
