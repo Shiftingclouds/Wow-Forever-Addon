@@ -106,7 +106,7 @@ local HELP = {
     "/fc theme <name>  changes the theme",
     "/fc helper  turns the profession helper off or on (/fc helper reset puts it back beside the profession window)",
     "/fc dungeon  toggles the guide. Use /fc lost to find a landmark. /fc town: what to do in this town",
-    "/fc minimap  hides or shows the minimap button; /fc nodes: the herbs and veins on your maps; /fc fish: the fishing bar",
+    "/fc minimap  hides or shows the minimap button; /fc nodes: the herbs and veins on your maps; /fc fish: the fishing bar; /fc cast: moves the cast bar",
     "/fc copy  makes a right-click copy a Wowhead address at once",
     "/fc help  shows this list",
 }
@@ -212,6 +212,8 @@ SlashCmdList["FOREVERCOMPENDIUM"] = function(msg)
         ns.Selling.SetMark(item, not off and verb or nil)
         ns.Print(ns.Recipes.ItemName(item) .. (off and " is off your list." or verb == "sell" and " is sold at every vendor from now on." or " is never sold from now on."))
         redraw()
+    elseif text:lower() == "cast" then
+        ns.UI.CastBar.Test()
     elseif text:lower() == "fish" then
         ns.UI.FishBar.Toggle()
     elseif text:lower() == "nodes" then

@@ -148,6 +148,13 @@ Asked for on 2026-12-28: "could you take over the spell bar asthetic and auto se
 - [ ] The owner restarts the game and looks. Most uncertain without the game: whether every part of a button takes the shape (the glow of a proc and of Glowing Bars stays square), and keys and counts outside the corners of a diamond.
 - Left out: Exquisite's Smart Bar itself (food, conjuring, mana gem), cast bar, pets, outfits, drop toasts; NightVend's destroying of items and its vendor window.
 
+## 18. Nebula cast bar
+
+Asked for on 2026-12-28: "i want a shooting star nebula purple rainbow vibe for my spell casting timer bar".
+
+- [x] Own bar in place of the game's (`UI/CastBar.lua`, pictures from `tools/fc_tools/castbar.py`), a tab in Settings, `/fc cast` to move it.
+- [ ] The owner sees it in the game. Most uncertain without the game: that the pictures are cut off exactly at the end of the fill, and how it does in a dungeon fight, where the game keeps the times secret.
+
 ## Not doing
 
 - Craft requests from chat: the owner has another addon for that (2026-12-24).

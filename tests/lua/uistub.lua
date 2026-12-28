@@ -384,6 +384,25 @@ function Frame:CreateLine(name, layer)
 end
 function Frame:SetClipsChildren(on) self.clips = on end
 
+function Frame:RegisterUnitEvent(event, ...) self:RegisterEvent(event) end
+function Frame:IsProtected() return self.protected or false end
+
+-- A status bar. With SetTimerDuration the game moves it by itself: the length is an object of its own,
+-- and a value set later takes its place.
+local StatusBar = merge(Frame)
+function StatusBar:SetStatusBarTexture(t)
+    self.fill = self.fill or newWidget("Texture", nil, self)
+    self.fill:SetTexture(t)
+end
+function StatusBar:GetStatusBarTexture() return self.fill end
+function StatusBar:SetStatusBarColor(...) self.fillColor = { ... } end
+function StatusBar:SetMinMaxValues(a, b) if type(a) ~= "number" or type(b) ~= "number" then error("SetMinMaxValues(min, max)", 2) end; self.min, self.max = a, b end
+function StatusBar:SetValue(v) if type(v) ~= "number" then error("SetValue(value)", 2) end; self.value, self.duration = v, nil end
+function StatusBar:SetTimerDuration(d, interpolation, direction)
+    if type(d) ~= "table" then error("SetTimerDuration(duration)", 2) end
+    self.duration, self.direction = d, direction
+end
+
 -- A line region: two end points given as offsets from an anchor.
 local Line = merge(Layered)
 function Line:SetStartPoint(point, rel, x, y) checkPoint(point); self.from = { point, rel, x or 0, y or 0 } end
@@ -481,6 +500,7 @@ local TYPES = {
     EditBox = { methods = EditBox, scripts = merge(FRAME_SCRIPTS, set("OnTextChanged", "OnEnterPressed",
         "OnEscapePressed", "OnEditFocusGained", "OnEditFocusLost", "OnTabPressed", "OnChar",
         "OnSpacePressed", "OnCursorChanged", "OnTextSet")) },
+    StatusBar = { methods = StatusBar, scripts = FRAME_SCRIPTS },
     ScrollFrame = { methods = ScrollFrame, scripts = merge(FRAME_SCRIPTS, set("OnVerticalScroll",
         "OnHorizontalScroll", "OnScrollRangeChanged")) },
     GameTooltip = { methods = GameTooltipType, scripts = merge(FRAME_SCRIPTS, set("OnTooltipCleared")) },

@@ -849,6 +849,7 @@ function UI.ApplyOptions()
     if UI.NodePins then UI.NodePins.Refresh() end
     if UI.FishBar then UI.FishBar.Refresh() end
     if UI.BarSkin then UI.BarSkin.Refresh() end
+    if UI.CastBar then UI.CastBar.Refresh() end
     UI.Rescale()
 end
 

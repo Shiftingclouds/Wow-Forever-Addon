@@ -13,7 +13,11 @@ local function redraw() UI.Refresh() end
 local function looks() ns.Widgets.Restyle() end
 local function town() UI.TownCard.Refresh() end
 local function pins() UI.NodePins.Refresh() end
-local function bars() UI.BarSkin.Refresh() end
+local function castBar() UI.CastBar.Refresh() end
+local function bars()
+    UI.BarSkin.Refresh()
+    castBar()                       -- its icon has the same shape
+end
 local function cards() UI.SideCards.Refresh() end
 
 -- One line of a tab: a switch, with what it does beside it ...
@@ -162,6 +166,20 @@ local TABS = {
         option("autoRepair", "Repair", "Everything, with your own money."),
         option("sellLog", "Say what was sold", "One line in chat."),
     } },
+    { "cast", "Cast bar", {
+        option("castBar", "Nebula cast bar", "In place of the game's own, which comes back when this is off.", castBar),
+        { buttons = { { "Show it, to move it", function() UI.CastBar.Test() end } } },
+        { heading = "Looks" },
+        choice("castColour", "Colours", castBar),
+        choice("castWidth", "Width", castBar),
+        choice("castHeight", "Height", castBar),
+        option("castStars", "Shooting stars", "Small ones that cross the bar, and stardust behind the large one.", castBar),
+        { heading = "On it" },
+        option("castIcon", "Icon of the spell", "In the shape and edge of your action buttons.", castBar),
+        option("castName", "Name of the spell", "On the left.", castBar),
+        option("castTime", "Seconds left", "On the right.", castBar),
+        { text = function() return "How fast it all moves, or that it stands still: the Look tab. /fc cast shows it as well." end },
+    } },
     { "helpers", "Helpers", {
         { heading = "Fishing" },
         option("fishBar", "Fishing bar", "Comes when you take a fishing pole in hand.", function() UI.FishBar.Refresh() end),
@@ -212,9 +230,10 @@ local TABS = {
                 if UI.Helper then UI.Helper.Refresh() end
             end },
             { "Reset the other panels", function()
-                for _, key in ipairs({ "guidePos", "townPos", "mailPos", "bankPos", "trainerPos", "goalPos", "toastPos", "fishPos", "sellPos" }) do ns.DB()[key] = nil end
+                for _, key in ipairs({ "guidePos", "townPos", "mailPos", "bankPos", "trainerPos", "goalPos", "toastPos", "fishPos", "sellPos", "castPos" }) do ns.DB()[key] = nil end
                 cards()
                 UI.FishBar.Refresh()
+                castBar()
                 UI.DungeonGuide.Refresh()
                 town()
             end },
@@ -241,7 +260,7 @@ local ASKED = {
     { "from_tomtom", "TomTom", "TomTom", "the arrow to a pinned place" },
 }
 local SAME_JOB = {
-    { "Exquisite", "Exquisite: also restyles action bars. Use one of them: Bars & selling, or its own settings." },
+    { "Exquisite", "Exquisite: also restyles action bars and the cast bar. Use one of them: here, or in its own settings." },
     { "NightVend", "NightVend: also sells and keeps items. Use one of them: Bars & selling, or its own settings." },
     { "Mastercraft", "Mastercraft: the Compendium now does its job too. You can turn it off in the game's AddOns list." },
     { "ProfessionShoppingList", "Profession Shopping List: also tracks materials for recipes, as a pinned batch does." },

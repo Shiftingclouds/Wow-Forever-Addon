@@ -895,3 +895,24 @@ function Game.Repair()
 end
 
 function Game.ShiftDown() return yes("IsShiftKeyDown") end
+
+-- What the player is casting: { channel, name, icon, length, from, to }, or nil. Unlike all else here
+-- the name, the icon and the length (an object of the game's) are handed on as they are, secret or not:
+-- they are only ever shown. from and to are seconds, there only when the game gives them openly.
+function Game.Casting()
+    for _, way in ipairs({ { "UnitCastingInfo", "UnitCastingDuration" }, { "UnitChannelInfo", "UnitChannelDuration" } }) do
+        local info, length = _G[way[1]], _G[way[2]]
+        if type(info) == "function" then
+            local ok, name, _, icon, from, to = pcall(info, "player")
+            local secret = ok and type(_G.issecretvalue) == "function" and _G.issecretvalue(name)
+            if ok and (secret or name ~= nil) then
+                from, to = tonumber(Game.Plain(from)), tonumber(Game.Plain(to))
+                local ok2, object = false, nil
+                if type(length) == "function" then ok2, object = pcall(length, "player") end
+                return { channel = way[1] == "UnitChannelInfo", name = name, icon = icon, length = ok2 and object or nil,
+                    from = from and to and from / 1000, to = from and to and to / 1000 }
+            end
+        end
+    end
+    return nil
+end

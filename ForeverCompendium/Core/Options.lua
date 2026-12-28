@@ -40,6 +40,11 @@ local KNOWN = {
     barShape = { "diamond", { { "diamond", "Diamond" }, { "round", "Round" }, { "hexagon", "Hexagon" }, { "octagon", "Octagon" }, { "soft", "Soft square" } } },
     barEdge = { "thin", { { "thin", "Thin" }, { "bold", "Bold" } } },
     barColour = { "rainbow", { { "rainbow", "Rainbow" }, { "class", "My class" }, { "silver", "Silver" } } },
+    -- the cast bar
+    castBar = { true }, castIcon = { true }, castName = { true }, castTime = { true }, castStars = { true },
+    castWidth = { 300, { { 200, "Narrow" }, { 250, "Slim" }, { 300, "Normal" }, { 360, "Wide" }, { 440, "Widest" } } },
+    castHeight = { 24, { { 16, "Low" }, { 20, "Less" }, { 24, "Normal" }, { 30, "High" }, { 38, "Highest" } } },
+    castColour = { "nebula", { { "nebula", "Purple nebula" }, { "rainbow", "Full rainbow" } } },
     sellGrey = { true }, sellList = { true }, sellCard = { true }, sellLog = { true }, autoRepair = { false },
     -- the other addons that are asked
     from_tsm = { true }, from_auctionator = { true }, from_bis = { true }, from_pawn = { true }, from_syndicator = { true },
