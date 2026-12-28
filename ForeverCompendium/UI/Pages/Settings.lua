@@ -95,17 +95,21 @@ local TABS = {
             end),
         switch("Farms of the day", "The best farms for you, in chat, once a day. Needs TradeSkillMaster with its app.",
             function(db) return not db.tipOff end, function(db) db.tipOff = not db.tipOff end),
-        option("itemCard", "Item cards", "What an item is for and where it comes from, when you point at it."),
-        option("gameTip", "The game's tooltip", "The item's own stats, under the card."),
         option("strip", "Bottom line", "Your place, level and professions along the bottom of the window."),
-        option("wowhead", "Wowhead links", "The button at the top of a page, and a right-click on any name.", function() UI.ShowHint() end),
-        switch("Copy Wowhead addresses straight to the clipboard", "Turn it off again if nothing gets copied.",
-            function(db) return db.copyDirect == true end, function(db) db.copyDirect = not db.copyDirect end),
         option("newsLine", "Update message", "One line in chat when a new version runs for the first time."),
         switch("Minimap button", "The book on the edge of the minimap. Without it, type /fc.",
             function(db) return not db.minimapHidden end, function(db)
                 if UI.ToggleMinimapButton then UI.ToggleMinimapButton() else db.minimapHidden = not db.minimapHidden end
             end),
+    } },
+    { "items", "Items", {
+        option("itemCard", "Item cards", "What an item is for and where it comes from, when you point at it."),
+        option("cardAdvice", "Advice on the card", "What to do with an item you have: wear, keep, send or sell it."),
+        option("tipAdvice", "Advice on every tooltip", "The same line wherever you point at an item: bags, loot, vendors, chat."),
+        option("gameTip", "The game's tooltip", "The item's own stats, under the card."),
+        option("wowhead", "Wowhead links", "The button at the top of a page, and a right-click on any name.", function() UI.ShowHint() end),
+        switch("Copy Wowhead addresses straight to the clipboard", "Turn it off again if nothing gets copied.",
+            function(db) return db.copyDirect == true end, function(db) db.copyDirect = not db.copyDirect end),
     } },
     { "town", "Town", {
         { heading = "On the town checklist" },
@@ -169,6 +173,40 @@ local TABS = {
         { text = function() return "Type /fc help in chat for the slash commands. Shift-click an item to link it in chat." end },
     } },
 }
+
+-- The other addons: which of them the Compendium asks, and which do the same job as a part of it.
+local ASKED = {
+    { "from_tsm", "TradeSkillMaster", "TradeSkillMaster", "fresh auction prices and how well things sell" },
+    { "from_auctionator", "Auctionator", "Auctionator", "prices from your own auction scans" },
+    { "from_bis", "Leveling BiS", "ForeverLevelingBiS", "how much better a piece of gear is for you" },
+    { "from_pawn", "Pawn", "Pawn", "a second opinion on gear" },
+    { "from_syndicator", "Syndicator", "Syndicator", "what your other characters have" },
+    { "from_tomtom", "TomTom", "TomTom", "the arrow to a pinned place" },
+}
+local SAME_JOB = {
+    { "Mastercraft", "Mastercraft: also helps at the profession window. Keep one: Features > Profession helper, or its own settings." },
+    { "ProfessionShoppingList", "Profession Shopping List: also tracks materials for recipes, as a pinned batch does." },
+    { "ForeverDungeonRoutes", "Forever Dungeon Routes: also shows a dungeon map. Keep one: Features > Dungeon guide, or its own settings." },
+}
+local function addonLines()
+    local lines = { { heading = "Asked by the Compendium" } }
+    for _, a in ipairs(ASKED) do
+        local there = ns.Game.AddonLoaded(a[3])
+        lines[#lines + 1] = option(a[1], a[2], there and "Running. Gives " .. a[4] .. "." or "Not running. Would give " .. a[4] .. ".",
+            function() ns.ProfessionView.NewPrices() end)
+    end
+    lines[#lines + 1] = { text = function() return "They are only asked, never changed. Off means the Compendium does without that answer." end }
+    local found
+    for _, a in ipairs(SAME_JOB) do
+        if ns.Game.AddonLoaded(a[1]) then
+            if not found then lines[#lines + 1] = { heading = "Two addons for one job" } end
+            found = true
+            lines[#lines + 1] = { text = function() return a[2] end }
+        end
+    end
+    return lines
+end
+table.insert(TABS, 5, { "addons", "Addons", addonLines })
 
 -- A button that has to be clicked twice.
 local function sureButton(f, label, act)
@@ -318,7 +356,7 @@ UI.RegisterPage("settings", {
         for i, def in ipairs(TABS) do
             local open = f.open == def[1]
             f.tabs[i]:MarkSelected(open)
-            if open and not f.pages[i] then f.pages[i] = buildTab(f, def[3]) end
+            if open and not f.pages[i] then f.pages[i] = buildTab(f, type(def[3]) == "function" and def[3]() or def[3]) end
             if f.pages[i] then
                 f.pages[i]:SetShown(open)
                 if open then fill(f.pages[i]) end

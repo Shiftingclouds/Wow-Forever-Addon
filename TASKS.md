@@ -115,6 +115,16 @@ Asked for on 2026-12-28: "an option to turn off and on anything and any function
 - [x] Six tabs: Look, Text, Features, Town, Menu, Behaviour (`Core/Options.lua`, `UI/Pages/Settings.lua`).
 - [ ] The owner sees that in the game.
 
+## 15. Every addon's answer in one spot
+
+Asked for on 2026-12-28: "i have so many addons like mastercraft or BiS that already do some of this stuff and may conflict or override, but if you could compile all that data into one spot that would be great".
+
+- [x] Advice for every item: wear, keep, send, auction or vendor (`Core/Verdict.lua`), on the card, the item page and the game's tooltips.
+- [x] Asked live, through their public functions: TradeSkillMaster, Auctionator, Leveling BiS, Pawn, Syndicator, TomTom. Each can be left out (Settings > Addons).
+- [x] Mastercraft is not read (all rights reserved); the Addons tab only says where it does the same job.
+- [ ] The owner sees it in the game. Other characters have to log in once before things are sent to them.
+- Could follow: Shortest Path Forever (it offers functions for the fastest way).
+
 ## Not doing
 
 - Craft requests from chat: the owner has another addon for that (2026-12-24).

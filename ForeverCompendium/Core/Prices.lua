@@ -9,6 +9,7 @@ ns.Prices = Prices
 local floor = math.floor
 
 local function auctionFn()
+  if not ns.Option("from_auctionator") then return nil end
   local a = _G.Auctionator
   if type(a) ~= "table" then return nil end
   local api = a.API
@@ -136,6 +137,7 @@ end
 -- TradeSkillMaster, through the functions it offers other addons (TSM_API). Its desktop app
 -- fetches the realm's prices about once an hour; the game reads them at login and at /reload.
 local function tsmFn()
+  if not ns.Option("from_tsm") then return nil end
   local api = _G.TSM_API
   local fn = type(api) == "table" and api.GetCustomPriceValue
   return type(fn) == "function" and fn or nil

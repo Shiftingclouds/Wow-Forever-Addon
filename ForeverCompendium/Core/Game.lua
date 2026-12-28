@@ -199,22 +199,34 @@ local function isMe(api)
     end
 end
 
-function Game.AltCount(itemID)
-    local syndicator = _G.Syndicator
-    local api = type(syndicator) == "table" and syndicator.API
+-- { { name, count } }, the one with the most first.
+function Game.AltCounts(itemID)
+    local out, syndicator = {}, _G.Syndicator
+    local api = ns.Option("from_syndicator") and type(syndicator) == "table" and syndicator.API
     local fn = type(api) == "table" and api.GetInventoryInfoByItemID
-    if type(fn) ~= "function" then return 0 end
+    if type(fn) ~= "function" then return out end
     local ok, info = pcall(fn, itemID, true, true)   -- same realm, same faction: what can be mailed over
-    if not ok or type(info) ~= "table" or type(info.characters) ~= "table" then return 0 end
+    if not ok or type(info) ~= "table" or type(info.characters) ~= "table" then return out end
     local me = isMe(api)
-    local total = 0
     for _, c in ipairs(info.characters) do
         if type(c) == "table" and not me(c) then
+            local total = 0
             for _, field in ipairs(ALT_FIELDS) do
                 if type(c[field]) == "number" then total = total + c[field] end
             end
+            if total > 0 then out[#out + 1] = { name = tostring(c.character), count = total } end
         end
     end
+    table.sort(out, function(a, b)
+        if a.count ~= b.count then return a.count > b.count end
+        return a.name < b.name
+    end)
+    return out
+end
+
+function Game.AltCount(itemID)
+    local total = 0
+    for _, c in ipairs(Game.AltCounts(itemID)) do total = total + c.count end
     return total
 end
 function Game.TotalCount(itemID) return itemCount(itemID, true) end
@@ -518,14 +530,46 @@ end
 
 -- How much better an item is for this character by Forever Leveling BiS, through the table that
 -- addon offers to others (its API.md): .12 is 12% better. Nil without it, or while the item loads.
-function Game.UpgradeGain(itemID)
+function Game.UpgradeGain(itemID, link)
     local api = _G.ForeverLevelingBiS_API
-    if type(api) ~= "table" or type(api.GetGain) ~= "function" then return nil end
-    local link = Game.ItemLink(itemID)
+    if not ns.Option("from_bis") or type(api) ~= "table" or type(api.GetGain) ~= "function" then return nil end
+    link = link or Game.ItemLink(itemID)
     if not link then return nil end
     local ok, gain, loading = plain(pcall(api.GetGain, link))
     if ok and not loading and type(gain) == "number" then return gain end
     return nil
+end
+
+-- From how much better on that addon calls it an upgrade.
+function Game.UpgradeLeast()
+    local api = _G.ForeverLevelingBiS_API
+    return type(api) == "table" and tonumber(api.UPGRADE_GAIN) or .05
+end
+
+-- Pawn's answer: true, false, or nil when it is no gear or Pawn is not there.
+function Game.PawnUpgrade(itemID, link)
+    if not ns.Option("from_pawn") or type(_G.PawnIsItemDefinitivelyAnUpgrade) ~= "function" then return nil end
+    if type(_G.PawnIsReady) == "function" then
+        local ok, ready = pcall(_G.PawnIsReady)
+        if not ok or not ready then return nil end
+    end
+    link = link or Game.ItemLink(itemID)
+    if not link then return nil end
+    local ok, better = plain(pcall(_G.PawnIsItemDefinitivelyAnUpgrade, link, true))
+    if ok and type(better) == "boolean" then return better end
+    return nil
+end
+
+-- What the game says about an item: { quality, class, bind }, each nil while it is not loaded.
+function Game.ItemFacts(item)
+    local res = { pcall(function() return _G.C_Item.GetItemInfo(item) end) }
+    if not res[1] then return {} end
+    return { quality = tonumber(Game.Plain(res[4])), class = tonumber(Game.Plain(res[13])), bind = tonumber(Game.Plain(res[15])) }
+end
+
+function Game.AddonLoaded(name)
+    local ok, loaded = call("C_AddOns.IsAddOnLoaded", name)
+    return ok and loaded and true or false
 end
 
 -- For the town checklist and what is learned from play -------------------------------------------

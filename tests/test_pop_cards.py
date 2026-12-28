@@ -42,7 +42,8 @@ def ui(fc):
 def test_the_card_has_a_picture_a_name_and_the_places(ui):
     c = ui.card(2320)
     said = [b.text for b in written(ui.lua, c)]
-    assert said[:2] == ["Coarse Thread", "6 in bags, 12 in the bank"] and said[2].startswith("Sold by ")
+    assert said[:2] == ["Coarse Thread", "6 in bags, 12 in the bank"] and said[3].startswith("Sold by ")
+    assert said[2] == "Vendor it: 2c each", "what to do with it"
     assert c.GetWidth(c) == 300 and c.icon.itemID == 2320 and c.icon.GetWidth(c.icon) == 40
     title = c.title.rows[1].pieces[1].label
     assert "Almendra-Bold" in title.font[1] and title.font[2] == 21

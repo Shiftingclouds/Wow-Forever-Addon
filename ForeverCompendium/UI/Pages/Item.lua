@@ -110,6 +110,13 @@ UI.RegisterPage("item", {
         if view.req then facts[2] = view.req end
         f.lines[2]:SetText(table.concat(facts, DOT))
         local items = {}
+        -- what every addon says about it, in one place
+        local advice = ns.Verdict.For(id)
+        if advice then
+            local rows = { { kind = "text", text = advice.text } }
+            for _, line in ipairs(advice.lines) do rows[#rows + 1] = { kind = "text", text = line.from .. ": " .. line.text } end
+            ns.List.Section(items, "What to do with it", rows)
+        end
         local sources = sourceRows(view.sources)
         if ns.Data.farms and ns.Data.farms[id] then
             table.insert(sources, 1, { kind = "links", parts = {

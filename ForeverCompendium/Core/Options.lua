@@ -26,6 +26,10 @@ local KNOWN = {
     font = { "story", { { "story", "Storybook" }, { "bold", "Storybook bold" }, { "game", "The game's own" }, { "narrow", "Narrow" } } },
     brightText = { false },
     -- features
+    tipAdvice = { true }, cardAdvice = { true },
+    -- the other addons that are asked
+    from_tsm = { true }, from_auctionator = { true }, from_bis = { true }, from_pawn = { true }, from_syndicator = { true },
+    from_tomtom = { true },
     itemCard = { true }, gameTip = { true }, strip = { true }, wowhead = { true }, newsLine = { true },
     -- the menu
     startPage = { "last", { { "last", "Where you left" }, { "home", "Suggested" }, { "leveling", "Leveling" }, { "crafting", "Crafting" },

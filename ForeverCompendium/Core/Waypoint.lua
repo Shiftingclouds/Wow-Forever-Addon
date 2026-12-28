@@ -28,7 +28,7 @@ local function field(t, name)
 end
 
 local function hasTomTom()
-    return type(TomTom) == "table" and TomTom.AddWaypoint ~= nil
+    return ns.Option("from_tomtom") and type(TomTom) == "table" and TomTom.AddWaypoint ~= nil
 end
 
 -- false when the game says no or the question itself fails

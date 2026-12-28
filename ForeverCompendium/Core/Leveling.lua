@@ -583,13 +583,15 @@ function Leveling.Remember(now, nextStop)
     local s = ns.State.Get()
     if s.level <= 0 then return end
     local xp, most, rested = ns.Game.Experience()
-    local mine, skills = ns.State.Mine("characters"), {}
+    local mine, skills, profs = ns.State.Mine("characters"), {}, {}
     for _, p in ipairs(s.professions) do
         if p.name then skills[#skills + 1] = p.name .. " " .. p.skill end
+        profs[p.skillLine] = p.skill
     end
     mine.level, mine.xp, mine.most, mine.rested = s.level, xp, most, rested
     mine.class, mine.side, mine.resting, mine.seen = s.class, s.faction, ns.Game.Resting(), now
     mine.zone, mine.skills = s.zone and s.zone.name, table.concat(skills, ", ")
+    mine.profs = profs
     if nextStop ~= nil then mine.next = nextStop or nil end
 end
 

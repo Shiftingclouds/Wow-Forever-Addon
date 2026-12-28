@@ -37,6 +37,7 @@ local function build()
     frame.level = W.Label(frame, "At your level", "calm", "popSmall", "textDim")
     frame.grade = W.Grade(frame, true)
     frame.grade:SetPoint("LEFT", frame.level, "RIGHT", ns.Theme.space.s, 0)
+    frame.advice = words("calmStrong", "popBody", "accent", BODY)
     frame.rows = {}      -- reused, one per place, in order
     frame.more = words("calm", "popSmall", "textDim", SMALL)
     Card.frame = frame
@@ -118,6 +119,14 @@ function Card.Show(anchor, itemID)
         put(frame.level, SIDE, y)
         y = y + BODY + ns.Theme.space.xs + 2
     end
+    -- for what the player has, or should wear: "vendor it" is no help beside something still to be found
+    local advice, has = ns.Option("cardAdvice") and ns.Verdict.For(itemID), ns.Counts.Have(itemID)
+    if advice and advice.kind ~= "wear" and has.bags + has.bank == 0 then advice = nil end
+    frame.advice:SetShown(advice and true or false)
+    if advice then
+        put(frame.advice, SIDE, y)
+        y = y + frame.advice:Set({ { text = advice.text } }, inner) + ns.Theme.space.xs + 2
+    end
     for i = 1, math.max(#view.rows, #frame.rows) do
         local row, source = frame.rows[i], view.rows[i]
         if source and not row then
@@ -151,6 +160,8 @@ function Card.Hide()
     hideGameTooltip()
     if frame then frame:Hide() end
 end
+
+function Card.Shown() return frame ~= nil and frame:IsShown() end
 
 -- The frame the card is shown beside, or nil.
 function Card.Owner()

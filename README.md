@@ -56,6 +56,8 @@ A site row reads **25 from 170 loots (15%)** when Forever's own loots show the c
 
 **The town checklist** is a small card that comes when you walk into a town where there is something to do: quests to take, recipes and ranks at the trainers, recipes a vendor sells that you do not know, what the bank or a vendor has for your pinned batch, repairs, full bags. Quests to hand in are on the map already; **Settings → Town** adds them to the card. Click a line to pin the place. The x puts it away until your next visit. Spells of your class are left to What's Training.
 
+**What to do with an item**, in one line on its card and on the game's own tooltips: wear it, keep it, send it to one of your characters, auction it or vendor it. The answer is put together from your profession skills, your pinned batch, your other characters, and the addons you have: TradeSkillMaster and Auctionator (prices), Leveling BiS and Pawn (gear), Syndicator (what your characters hold). The item's page lists what each of them says. They are asked while the game runs, through the functions they offer to other addons; nothing of theirs is copied, changed or switched off. **Settings → Addons** shows which are running, leaves any of them out, and names addons that do the same job as a part of the Compendium.
+
 **It learns from your own play**: how long each quest took you, what creatures really dropped, and what an hour in a zone brought. The Leveling route uses your own times in place of the estimates, for all your characters; after five quests the other estimates follow your pace. Farm rows say `You: 6 of 40`, and `My runs` lists your zones once you have farmed one for ten minutes. Loot counts only while you play alone. All of it stays on your PC, in the addon's saved settings.
 
 **Farms of the day** are three or four lines in chat, once a day for each character, a moment after you log in: the best farms you can do now, and what has risen most. Turn them off in **Settings**.
@@ -117,11 +119,13 @@ The `/fc` commands:
 | `/fc theme <name>` | Changes the theme: `night`, `glass`, `warcraft`, `slate`, `arcane` or `contrast`. |
 | `/fc help` or `/fc ?` | Lists these commands in chat. |
 
-`Settings`, at the bottom of the menu, has all of this as buttons, on six tabs. Everything takes effect the moment you click it.
+`Settings`, at the bottom of the menu, has all of this as buttons, on eight tabs. Everything takes effect the moment you click it.
 
 - **Look**: theme; a size each for the window, the pop-ups and helper, the dungeon guide and the town checklist; how see-through the background is; how bright and fast the rainbow edges are.
 - **Text**: size, four kinds of letters, brighter small text, with a sample.
 - **Features**: every feature on or off.
+- **Items**: item cards, the advice, the game's tooltip, Wowhead links.
+- **Addons**: which of your other addons the Compendium asks.
 - **Town**: what the town checklist names, and from when.
 - **Menu**: which pages are in the menu, and the page the window opens on.
 - **Behaviour**: Escape, locking everything in place, out of the way in a fight, the map in front, and the resets.
