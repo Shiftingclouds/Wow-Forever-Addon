@@ -24,7 +24,7 @@ local UNDER = { .4, .34, .58 }         -- the metal under the rainbow ring: the 
 
 -- group -> its pictures: t, twin (the light on it), at (its place in the rainbow), wide (how much of the
 -- rainbow it shows; nil: one colour), button (whose resting picture it is)
-local groups = { hudMenu = {}, hudBags = {}, hudTrim = {}, hudMap = {}, mapTrim = {}, mapIcons = {}, chatColour = {}, trackColour = {} }
+local groups = { hudMenu = {}, hudBags = {}, hudTrim = {}, hudMap = {}, mapTrim = {}, mapIcons = {}, chatColour = {}, trackColour = {}, unitColour = {} }
 local known = {}                        -- picture -> its entry
 local ring, sides, square               -- the light round the minimap; its four sides; is it a square now
 
@@ -62,6 +62,7 @@ local function add(group, t, at, wide, button, mask, dull)
         e.twin:AddMaskTexture(mask)
         e.mask = mask
     end
+    return e
 end
 
 -- The light shows what the picture under it shows now.
@@ -119,6 +120,7 @@ end
 -- As the game, or its addon, made it.
 local function plain(e)
     e.t:SetDesaturated(false)
+    if e.t.SetDesaturation then e.t:SetDesaturation(0) end
     W.VertexColor(e.t, e.was or WHITE)
     follow(e, false)
 end
@@ -134,7 +136,10 @@ local function paint(group, moving)
     end
     local one = flat(how)
     for _, e in ipairs(list) do
-        if not moving then
+        local skip = e.skip and e.skip()                -- one frame of the group keeps the game's look
+        if skip and e.dyed then plain(e) end
+        e.dyed = not skip
+        if not moving and not skip then
             if e.was == nil and e.t.GetVertexColor then
                 local r, g, b = e.t:GetVertexColor()
                 e.was = r and { r, g, b } or false
@@ -142,8 +147,10 @@ local function paint(group, moving)
             drain(e.t)
             if e.twin then drain(e.twin) end
         end
-        if not moving or not one then colour(e, one) end
-        follow(e, true)
+        if not skip then
+            if not moving or not one then colour(e, one) end
+            follow(e, true)
+        end
     end
     list.on = true
 end
@@ -425,6 +432,7 @@ function Hud.Refresh()
     if ns.Option("mapIcons") ~= "game" then mapIcons() end
     if ns.Option("chatColour") ~= "game" then chat() end
     if ns.Option("trackColour") ~= "game" then UI.FrameLook.Headings(add) end
+    if ns.Option("unitColour") ~= "game" then UI.UnitLook.Metal(add) end
     UI.ChatLook.Refresh()
     UI.FrameLook.Refresh()
     UI.ButtonLook.Refresh()

@@ -76,6 +76,8 @@ A site row reads **25 from 170 loots (15%)** when Forever's own loots show the c
 
 **Buff icons, tooltips, the quest list and the bag window** get the thin edge and a dark ground too, each with its own colour, strength and off switch. Buffs take the shape of your action buttons; debuffs keep the game's edge, whose colour says what can take them off. The quest list is Questie's if you have it, and the bag window Baganator's, with stars on its ground. **Settings → Buffs**, **Tooltips**, **Quest list** and **Bag window**.
 
+**Your own frame, your target's**, the target of the target, pet, focus and bosses take the same colours, and their health and mana bars have ten looks each, with shooting stars, star dust or a shimmer on them. **Settings → Health & target**. The gold dragon of an elite and the colour behind a name stay, because they tell you something.
+
 **The chat box** gets a dark ground and the thin edge in place of the game's grey frame, and so do the line you type in and the tabs, which no longer fade to almost nothing. The letters are the storybook ones; the game's own are one click away. What is said, its colours and its size stay as you set them in the game. **Settings → Chat**.
 
 **The cast bar** is a rectangle of violet nebula that a burning comet flies through, with shooting stars that chase it and burst into it, stardust and a rainbow running round it. A channel runs back, and the comet with it. It takes the place of the game's own bar. `/fc cast` shows it over and over, so you can drag it where you want it; right-click it when it is there. **Settings → Cast bar** has its size, colours, what is on it and the switch.
@@ -154,7 +156,7 @@ The `/fc` commands:
 
 **The window takes any shape** you drag its corner to, from 480 by 360 up to the whole screen. Rows of buttons go on in the next row, texts wrap, cards and columns stack, and what is too long scrolls with the wheel. Narrower than 800, the menu folds to its pictures; point at one for its name. **Settings → Menu → Only pictures** keeps it folded always or never. In a low window the farm filters are behind **Filters**.
 
-`Settings`, at the bottom of the menu, has all of this as buttons, on twenty-three tabs. Sizes, brightness and the like have a slider beside the buttons; the mouse wheel moves it one step. Everything takes effect the moment you click it.
+`Settings`, at the bottom of the menu, has all of this as buttons, on twenty-four tabs. Sizes, brightness and the like have a slider beside the buttons; the mouse wheel moves it one step. Everything takes effect the moment you click it.
 
 - **Look**: theme; a size each for the window, the pop-ups and helper, the dungeon guide and the town checklist; how see-through the background is; how bright and fast the rainbow edges are.
 - **Text**: size, four kinds of letters, brighter small text, with a sample.

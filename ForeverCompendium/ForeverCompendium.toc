@@ -75,6 +75,7 @@ UI\Hud.lua
 UI\ChatLook.lua
 UI\FrameLook.lua
 UI\ButtonLook.lua
+UI\UnitLook.lua
 UI\Pages\Home.lua
 UI\Pages\Item.lua
 UI\Pages\Npc.lua

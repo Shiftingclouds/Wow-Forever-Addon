@@ -194,7 +194,7 @@ Asked for on 2026-12-28.
 - [x] Chat: tabs in our look that stay visible, storybook letters. The tabs of the bank (Baganator) go with the bag window.
 - [x] Freeze watch (`/fc lag`): which addon is busy when the game stops. Changing the bar page freezes it for 3 to 5 seconds; the cause is not known yet.
 - [ ] Read `lag` in the saved variables after the owner has changed the bar page, and act on it.
-- [ ] Target frames in the rainbow look, colours and effects for health and mana bars.
+- [x] Own frame, target and the others in the rainbow look; ten looks and three effects for health and mana bars.
 - [ ] The owner looks at all of it in the game. Most uncertain: whether every red button is found, and whether any window of another addon looks odd with them.
 
 ## Not doing

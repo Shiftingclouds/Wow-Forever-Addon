@@ -77,6 +77,16 @@ local KNOWN = {
     xpDust = { true }, xpStar = { true }, xpStarSize = { 1, { { .6, "Small" }, { 1, "Normal" }, { 1.6, "Large" } } }, xpRest = { false },
     xpTextSize = { 1, { { .8, "Small" }, { 1, "Fits the bar" }, { 1.3, "Large" } } }, xpShade = { .6, { { 0, "None" }, { .35, "Light" }, { .6, "Normal" }, { .85, "Dark" } } },
     xpText = { "off", { { "off", "None" }, { "percent", "Percent" }, { "left", "Still to go" }, { "all", "All of it" } } },
+    -- your own frame, your target's and the others, with their bars
+    unitColour = hud("rainbow"), unitPlayer = { true }, unitTarget = { true }, unitOthers = { true },
+    healthLook = { "aurora", { { "rainbow", "Rainbow" }, { "nebula", "Nebula" }, { "aurora", "Aurora" }, { "fire", "Fire" }, { "frost", "Frost" }, { "gold", "Gold" },
+        { "purple", "Purple" }, { "pink", "Pink" }, { "forest", "Forest" }, { "class", "Who it is" }, { "game", "The game's own" } } },
+    manaLook = { "nebula", { { "rainbow", "Rainbow" }, { "nebula", "Nebula" }, { "aurora", "Aurora" }, { "fire", "Fire" }, { "frost", "Frost" }, { "gold", "Gold" },
+        { "purple", "Purple" }, { "pink", "Pink" }, { "forest", "Forest" }, { "kind", "Mana, rage, energy" }, { "game", "The game's own" } } },
+    healthFx = { "meteor", { { "none", "None" }, { "meteor", "Shooting stars" }, { "dust", "Star dust" }, { "shimmer", "Shimmer" } } },
+    manaFx = { "dust", { { "none", "None" }, { "meteor", "Shooting stars" }, { "dust", "Star dust" }, { "shimmer", "Shimmer" } } },
+    unitStar = { true }, unitGlow = { .85, { { .5, "Soft" }, { .85, "Normal" }, { 1, "Bright" } } },
+    unitSpeed = { 1, { { 0, "Still" }, { .5, "Slow" }, { 1, "Normal" }, { 2, "Fast" } } },
     -- the effect behind the mouse
     cursorFx = { "rainbow", { { "off", "Off" }, { "lot", "Surprise me" }, { "rainbow", "Rainbow" }, { "aurora", "Aurora" }, { "galaxy", "Galaxy" }, { "comet", "Comet" },
         { "stars", "Stars" }, { "sparkles", "Sparkles" }, { "gold", "Gold dust" }, { "purple", "Purple" }, { "mist", "Mist" },
@@ -136,7 +146,7 @@ local SLIDE = {
     cursorSize = { .3, 4, .1 }, cursorLong = { .3, 3, .1 }, cursorSoft = { .1, 1, .05 }, cursorMuch = { 0, 4, .1 },
     cursorSignSize = { .3, 4, .1 }, cursorSignSoft = { .05, 1, .05 }, cursorLightSize = { .3, 4, .1 }, cursorLightSoft = { .05, 1, .05 }, castWidth = { 160, 900, 10 }, castHeight = { 12, 80, 1 },
     buffGlow = PART, tipGround = PART, tipEdge = PART, btnGround = PART, btnEdge = PART, trackGround = PART, trackEdge = PART, bagGround = PART, bagEdge = PART, bagSky = PART,
-    chatTabSeen = PART, chatGround = PART, chatEdge = PART, hudDeep = PART, hudLift = PART, hudRing = PART, barGlow = PART, xpGlow = PART, xpSpeed = { 0, 4, .1 }, xpTextSize = { .6, 2, .05 }, xpShade = PART, xpStarSize = { .3, 3, .1 }, townWorn = { .05, 1, .05 },
+    unitGlow = PART, unitSpeed = { 0, 4, .1 }, chatTabSeen = PART, chatGround = PART, chatEdge = PART, hudDeep = PART, hudLift = PART, hudRing = PART, barGlow = PART, xpGlow = PART, xpSpeed = { 0, 4, .1 }, xpTextSize = { .6, 2, .05 }, xpShade = PART, xpStarSize = { .3, 3, .1 }, townWorn = { .05, 1, .05 },
 }
 
 local function saved()

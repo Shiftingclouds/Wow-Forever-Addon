@@ -24,6 +24,7 @@ local function bars()
     hud()                           -- and so may the bags and the buffs
 end
 local function xpBar() UI.XpBar.Refresh() end
+local function units() UI.UnitLook.Refresh() UI.Hud.Refresh() end
 local function cards() UI.SideCards.Refresh() end
 
 -- One line of a tab: a switch, with what it does beside it ...
@@ -192,6 +193,26 @@ local TABS = {
         choice("xpText", "Words", xpBar, "The game's own numbers still show under the mouse."),
         choice("xpTextSize", "Their size", xpBar),
         choice("xpShade", "Dark behind them", xpBar),
+    } },
+    { "units", "Health & target", {
+        { heading = "The frames" },
+        some("unitColour", "Metal", 1, 5, nil, hud),
+        some("unitColour", "", 6, 10, nil, hud),
+        option("unitPlayer", "Your own", "Your frame at the top left, with its bars.", units),
+        option("unitTarget", "Your target", "And the small one of whom it looks at.", units),
+        option("unitOthers", "Pet, focus and bosses", "The other frames of the same kind.", units),
+        { heading = "Health" },
+        some("healthLook", "Colours", 1, 6, nil, units),
+        some("healthLook", "", 7, 11, "Who it is: the class of a player, red to green for a creature.", units),
+        choice("healthFx", "Effect", units),
+        { heading = "Mana, rage and energy" },
+        some("manaLook", "Colours", 1, 6, nil, units),
+        some("manaLook", "", 7, 11, nil, units),
+        choice("manaFx", "Effect", units),
+        { heading = "Both bars" },
+        choice("unitGlow", "Brightness", units),
+        choice("unitSpeed", "How fast they run", units),
+        option("unitStar", "Light at the end", "A small star where the bar ends now.", units),
     } },
     { "sell", "Selling", {
         { heading = "At a vendor" },
