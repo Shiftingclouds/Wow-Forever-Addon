@@ -33,7 +33,8 @@ local KNOWN = {
     menu_home = { true }, menu_leveling = { true }, menu_crafting = { true }, menu_professions = { true },
     menu_dungeons = { true }, menu_farms = { true }, menu_favourites = { true }, menu_recent = { true },
     -- the town checklist
-    town_handin = { true }, town_take = { true }, town_train = { true }, town_recipe = { true }, town_batch = { true },
+    town_handin = { false },     -- the map shows those well enough (owner, 2026-12-28)
+    town_take = { true }, town_train = { true }, town_recipe = { true }, town_batch = { true },
     town_repair = { true }, town_sell = { true },
     townRows = { 7, { { 3, "3" }, { 5, "5" }, { 7, "7" }, { 10, "10" } } },
     townWorn = { .5, { { .25, "25%" }, { .5, "50%" }, { .75, "75%" }, { .9, "90%" } } },

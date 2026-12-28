@@ -109,7 +109,7 @@ local TABS = {
     } },
     { "town", "Town", {
         { heading = "On the town checklist" },
-        option("town_handin", "Quests to hand in", "Everything finished that somebody here waits for.", town),
+        option("town_handin", "Quests to hand in", "Everything finished that somebody here waits for. The map shows these too.", town),
         option("town_take", "Quests to take", "New ones that are worth your time.", town),
         option("town_train", "Trainers", "New recipes and the next rank of your professions.", town),
         option("town_recipe", "Recipes for sale", "Patterns and plans a vendor here has that you do not know yet.", town),

@@ -68,6 +68,8 @@ def test_where_a_town_begins_and_ends(town):
 
 def test_what_to_do_in_town(town):
     town.log, town.done = {1: "ready"}, {2, 4}
+    assert not [k for k in listed(town) if k[0] == "handin"], "the map shows those: only when asked for"
+    town.ns.Options.Set("town_handin", True)
     found = listed(town)
     assert found[("handin", "Hand in to Deathguard")] == "Bats (800 XP)"
     assert ("train", "Tailoring: become Journeyman") in found
@@ -154,6 +156,7 @@ def test_the_x_lasts_until_the_next_visit(card):
 
 def test_a_click_pins_the_place(card):
     card.lua.execute("local ns = ... ns.Waypoint.Place = function(m, x, y, l) placed = l return true end", card.ns)
+    card.ns.Options.Set("town_handin", True)
     card.C.Show()
     row = card.frame().rows[1]
     row.Click(row)

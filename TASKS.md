@@ -105,6 +105,7 @@ Chosen by the owner on 2026-12-28 from the ideas offered ("yeah i like both idea
 
 - [x] Town checklist: a card on entering a town, `/fc town` (`Core/Town.lua`, `UI/TownCard.lua`).
 - [x] Learning: quest times, drops, gold an hour by zone (`Core/Learn.lua`), used by Leveling and Farms & gold.
+- [x] Quests to hand in are off the card unless switched on: the map shows them (owner, 2026-12-28).
 - [ ] The owner restarts the game and sees both: does the card come at the right moment, is it too much?
 
 ## 14. Settings for everything
