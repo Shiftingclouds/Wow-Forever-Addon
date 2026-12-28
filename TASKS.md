@@ -155,6 +155,10 @@ Asked for on 2026-12-28: "i want a shooting star nebula purple rainbow vibe for 
 - [x] Own bar in place of the game's (`UI/CastBar.lua`, pictures from `tools/fc_tools/castbar.py`), a tab in Settings, `/fc cast` to move it.
 - [ ] The owner sees it in the game. Most uncertain without the game: that the pictures are cut off exactly at the end of the fill, and how it does in a dungeon fight, where the game keeps the times secret.
 
+- [x] 2026-12-28, after "there should be an animation of like a comet or several shooting stars that actually move and have shape", "a little bigger, wider", "a rectangle shape": a burning comet, stars that chase it, 400 by 32, a rectangle.
+- [x] The experience bar as a rainbow (`UI/XpBar.lua`), and a button for the town checklist at the top of Suggested.
+- Not in the game yet when the owner wrote that: the last start was before the cast bar was installed.
+
 ## Not doing
 
 - Craft requests from chat: the owner has another addon for that (2026-12-24).

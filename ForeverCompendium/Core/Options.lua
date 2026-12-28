@@ -40,10 +40,12 @@ local KNOWN = {
     barShape = { "diamond", { { "diamond", "Diamond" }, { "round", "Round" }, { "hexagon", "Hexagon" }, { "octagon", "Octagon" }, { "soft", "Soft square" } } },
     barEdge = { "thin", { { "thin", "Thin" }, { "bold", "Bold" } } },
     barColour = { "rainbow", { { "rainbow", "Rainbow" }, { "class", "My class" }, { "silver", "Silver" } } },
+    xpLook = { "rainbow", { { "rainbow", "Rainbow" }, { "nebula", "Nebula" }, { "game", "The game's own" } } },
     -- the cast bar
     castBar = { true }, castIcon = { true }, castName = { true }, castTime = { true }, castStars = { true },
-    castWidth = { 300, { { 200, "Narrow" }, { 250, "Slim" }, { 300, "Normal" }, { 360, "Wide" }, { 440, "Widest" } } },
-    castHeight = { 24, { { 16, "Low" }, { 20, "Less" }, { 24, "Normal" }, { 30, "High" }, { 38, "Highest" } } },
+    castWidth = { 400, { { 240, "Narrow" }, { 320, "Slim" }, { 400, "Normal" }, { 480, "Wide" }, { 600, "Widest" } } },
+    castHeight = { 32, { { 18, "Low" }, { 24, "Less" }, { 32, "Normal" }, { 40, "High" }, { 50, "Highest" } } },
+    castShape = { "box", { { "box", "Rectangle" }, { "round", "Round ends" } } },
     castColour = { "nebula", { { "nebula", "Purple nebula" }, { "rainbow", "Full rainbow" } } },
     sellGrey = { true }, sellList = { true }, sellCard = { true }, sellLog = { true }, autoRepair = { false },
     -- the other addons that are asked

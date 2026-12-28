@@ -66,7 +66,7 @@ def test_it_ends_well(bar, order):
     for event in order:
         bar.tell(event)
     assert bar.cast.State() == "done"
-    bar.wait(.6)
+    bar.wait(.8)
     assert not bar.up() and bar.frame.GetScript(bar.frame, "OnUpdate") is None
 
 
@@ -194,9 +194,9 @@ def test_where_it_was_dragged_is_kept(bar):
 def test_what_is_on_it(bar):
     for key in ("castIcon", "castName", "castTime", "castStars"):
         bar.set(key, False)
-    bar.set("castWidth", 440)
-    bar.set("castHeight", 16)
-    assert (bar.frame.GetWidth(bar.frame), bar.frame.GetHeight(bar.frame)) == (440, 16)
+    bar.set("castWidth", 480)
+    bar.set("castHeight", 18)
+    assert (bar.frame.GetWidth(bar.frame), bar.frame.GetHeight(bar.frame)) == (480, 18)
     bar.start()
     bar.wait(.5)
     seen = bar.lua.eval("""function(root)
@@ -213,6 +213,46 @@ def test_what_is_on_it(bar):
     assert seen(bar.frame) == 0
     bar.set("castName", True)
     assert seen(bar.frame) == 1
+
+
+def flying(bar):
+    """The stars there are now: where each hangs from the end of the fill."""
+    out = []
+    for f in (c for layer in bar.frame.stubChildren.values() if layer.stubChildren for c in layer.stubChildren.values() if c.stubChildren):
+        out += [t.points[1][4] for t in f.stubChildren.values() if t.kind == "Texture" and "meteor" in str(t.texture) and t.shown and t.points[1][3] == "RIGHT"]
+    return out
+
+
+def test_shooting_stars_chase_the_comet(bar):
+    bar.start(secs=5)
+    bar.wait(.1)
+    first = flying(bar)
+    assert first and all(x < 0 for x in first), "from behind"
+    bar.wait(.1)
+    assert max(flying(bar)) > max(first), "and they come nearer"
+    bar.wait(1)
+    assert len(flying(bar)) >= 2, "several at a time"
+
+
+def test_none_with_the_switch_off_but_the_comet_stays(bar):
+    bar.set("castStars", False)
+    bar.start(secs=5)
+    bar.wait(1)
+    assert not flying(bar)
+    comet = [t for layer in bar.frame.stubChildren.values() if layer.stubChildren for c in layer.stubChildren.values() if c.stubChildren
+             for t in c.stubChildren.values() if "comet" in str(t.texture)]
+    assert len(comet) == 1 and comet[0].shown
+    look = lambda: list(comet[0].texCoord.values())
+    was = look()
+    bar.wait(.1)
+    assert look() != was, "it burns"
+
+
+def test_a_rectangle_or_round_ends(bar):
+    masks = lambda: {m.texture.rsplit("\\", 1)[1] for m in bar.frame.cuts.values()}
+    assert masks() == {"WHITE8x8"}
+    bar.set("castShape", "round")
+    assert masks() == {"shape.tga"}
 
 
 def test_still_when_moving_colours_are_off(bar):

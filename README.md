@@ -66,7 +66,9 @@ A site row reads **25 from 170 loots (15%)** when Forever's own loots show the c
 
 **Action bars** wear the look of the addon: diamond buttons (or round, hexagon, octagon, soft square) with a thin moving edge, and a cooldown shade that fits the shape. They are the game's own buttons, only their pictures change, so they work as before, in a fight too. **Settings → Bars & selling** has the shape, the edge, its colour and the switch.
 
-**The cast bar** is a violet nebula that fills up behind a shooting star, with a rainbow running round it, small shooting stars and stardust. A channel runs back, and the star with it. It takes the place of the game's own bar. `/fc cast` shows it over and over, so you can drag it where you want it; right-click it when it is there. **Settings → Cast bar** has its size, colours, what is on it and the switch.
+**The experience bar** runs in a rainbow, or in the nebula of the cast bar: **Settings → Bars & selling**. The bar itself is the game's own.
+
+**The cast bar** is a rectangle of violet nebula that a burning comet flies through, with shooting stars that chase it and burst into it, stardust and a rainbow running round it. A channel runs back, and the comet with it. It takes the place of the game's own bar. `/fc cast` shows it over and over, so you can drag it where you want it; right-click it when it is there. **Settings → Cast bar** has its size, colours, what is on it and the switch.
 
 **At a vendor** grey junk is sold by itself, with one line in chat about what it brought. Hold Shift while you open the vendor to skip it. **Vendor: as usual** on the page of an item, or `/fc sell` and `/fc keep`, make it always or never go; a tool, a quest item, what is in an equipment set and epics never go by themselves. A small card offers what else is worth more to a vendor than to anyone: click to sell, right-click to never see it again. The last twelve things sold can be bought back at any vendor. **Repair** by itself is there too, off until you switch it on.
 

@@ -63,6 +63,7 @@ UI\NodePins.lua
 UI\FishBar.lua
 UI\BarSkin.lua
 UI\CastBar.lua
+UI\XpBar.lua
 UI\Pages\Home.lua
 UI\Pages\Item.lua
 UI\Pages\Npc.lua

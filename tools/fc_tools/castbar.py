@@ -2,8 +2,9 @@
 
     python -m fc_tools.castbar        writes into ForeverCompendium/Art/Cast
 
-A violet nebula and a dust of stars that drift (both repeat from left to right), the shooting star that
-flies at the end of the fill, the small ones that cross the bar, and the shape of the bar itself.
+A violet nebula and a dust of stars that drift (both repeat from left to right), the comet that flies at the
+end of the fill and the meteors that chase it (eight pictures each, so they burn), and the bar's shape
+with round ends (a rectangle needs no picture).
 Nothing here is hand-made; change a number and run it again.
 """
 import math
@@ -15,8 +16,8 @@ from fc_tools.night import Clouds, _ease, _random
 
 OUT = art.ART_DIR / "Cast"
 WIDE, HIGH = 512, 64
-BAR = (300, 24)                 # the size the shape is drawn for; others stretch it a little
-CORNER, INSET = 10, 1
+BAR = (400, 32)                 # the size the shape is drawn for; others stretch it a little
+CORNER, INSET = 13, 1
 EDGE = 1.5
 
 # the dark between the clouds, then violet, magenta and blue, and the light in the thickest of them
@@ -68,7 +69,8 @@ def dust():
 
 
 # white hot at the head, and through the rainbow to violet as it cools
-TAIL = ((0, (255, 255, 255)), (.12, (255, 244, 190)), (.28, (255, 170, 190)), (.5, (240, 100, 240)), (.75, (130, 110, 255)), (1, (90, 60, 220)))
+TAIL = ((0, (255, 255, 255)), (.08, (255, 240, 170)), (.22, (255, 150, 150)), (.42, (255, 90, 220)), (.7, (150, 90, 255)), (1, (70, 90, 255)))
+FRAMES = 8                       # of the comet and the meteor: two beside each other, four below
 
 
 def _tail_colour(t):
@@ -78,17 +80,76 @@ def _tail_colour(t):
     return TAIL[-1][1]
 
 
-def tail(width=256, height=64):
-    """The head is at the right end, in the middle; the tail thins out to the left."""
-    def pixel(x, y):
-        t = 1 - (x + .5) / width                      # 0 at the head
-        off = abs(y + .5 - height / 2) / (height / 2)
-        core = math.exp(-(off / (.05 + .12 * (1 - t))) ** 2)
-        glow = .45 * math.exp(-(off / (.16 + .3 * (1 - t))) ** 2)
-        strength = (core + glow) * (1 - t) ** 1.7 * min(1, t * 40 + .4)
-        strength *= max(0, 1 - off ** 4)
-        return (*(round(c) for c in _tail_colour(t)), round(255 * min(1, strength)))
-    return art._tga(width, height, pixel)
+def _sheet(width, height, frame):
+    """frame(k) gives pixel(x, y) of the k-th picture; they lie two by two, the first at the top left."""
+    drawn = []
+    for k in range(FRAMES):
+        pixel = frame(k)
+        drawn.append([[pixel(x, y) for x in range(width)] for y in range(height)])
+    return art._tga(width * 2, height * FRAMES // 2, lambda x, y: drawn[y // height * 2 + x // width][y % height][x % width])
+
+
+COMET_HEAD = .84                 # where its head is, from the left of the picture
+
+
+def comet():
+    """A round head with a bow of light before it, and a burning tail of three strands that flows back."""
+    width, height, hx = 256, 64, 256 * COMET_HEAD
+    fire = Clouds(911, 1)
+
+    def frame(k):
+        flow = k / FRAMES
+
+        def pixel(x, y):
+            dx, dy = x + .5 - hx, y + .5 - height / 2
+            r, s, v = math.hypot(dx, dy), max(0, -dx / hx), dy / (height / 2)
+            colour, strength = (255, 255, 255), 0
+            if dx < 4:
+                flame = fire.at((s * 1.5 - flow) % 1, v * .22 + .5)
+                wide = .24 + .52 * s + .5 * (flame - .5) * min(1, s * 3)
+                body = math.exp(-(v / wide) ** 4) * (1 - s) ** .9 * (.4 + .9 * _span(flame, .3, .65))
+                strands = 0
+                for n in range(3):
+                    way = (n - 1) * (.08 + .5 * s) + .12 * s * math.sin(math.tau * (s * 2 - flow) + n * 2.1)
+                    strands = max(strands, math.exp(-((v - way) / (.05 + .04 * s)) ** 2) * (1 - s) ** 1.6)
+                strength = min(1, body * .85 + strands * .8) * min(1, (4 - dx) / 8)
+                colour = _mix(_tail_colour(min(1, s * 1.1 + .25 * abs(v))), (255, 255, 255), min(1, strands * .75))
+            light = .8 * math.exp(-(r / 15) ** 2)                       # round the head
+            bow = .75 * math.exp(-((math.hypot(dx * 1.1, dy) - 19) / 2.8) ** 2) * max(0, dx / (r + .01)) ** .8
+            for add, tint in ((light, (255, 196, 240)), (bow, (190, 150, 255))):
+                total = strength + add * (1 - strength)
+                colour = _mix(colour, tint, add * (1 - strength) / total) if total > .001 else colour
+                strength = total
+            solid = min(1, max(0, 10 - r))                             # the head itself, lit from the front
+            if solid:
+                shade = min(1, max(0, .55 + (dx - dy * .4) / 14))
+                colour = _mix(colour, _mix((255, 176, 120), (255, 255, 255), shade), solid)
+                strength = max(strength, solid)
+            rim = max(0, 1 - max(abs(v), 1 - (x + .5) / 8) ** 8) if x < 8 else max(0, 1 - v ** 8)
+            return (*(round(c) for c in colour), round(255 * min(1, strength * rim)))
+        return pixel
+    return _sheet(width, height, frame)
+
+
+def meteor():
+    """A small one: a drop with a tail that flickers. Pale, so that it takes a colour in the game."""
+    width, height, hx = 128, 32, 110
+    fire = Clouds(515, 1)
+
+    def frame(k):
+        def pixel(x, y):
+            dx, dy = x + .5 - hx, y + .5 - height / 2
+            r, s, v = math.hypot(dx, dy), max(0, -dx / hx), dy / (height / 2)
+            strength = 0
+            if dx < 2:
+                flame = fire.at((s * 1.5 - k / FRAMES) % 1, v * .2 + .5)
+                wide = .3 * (1 - s) ** .7 + .04 + .16 * (flame - .5) * min(1, s * 4)
+                strength = math.exp(-(v / max(.04, wide)) ** 2) * (1 - s) ** 1.3 * (.55 + .8 * flame) * min(1, (2 - dx) / 4)
+            strength = max(strength, min(1, max(0, 5.2 - r)), .55 * math.exp(-(r / 9) ** 2))
+            white = min(1, max(0, 1 - r / 26) + .25)
+            return (*(round(c) for c in _mix((196, 186, 214), (255, 255, 255), white)), round(255 * min(1, strength) * max(0, 1 - v ** 8)))
+        return pixel
+    return _sheet(width, height, frame)
 
 
 def head(size=64):
@@ -100,15 +161,6 @@ def head(size=64):
         light = min(1, math.exp(-(r / .13) ** 2) * 1.2 + .5 * math.exp(-(r / .33) ** 2) + .8 * rays) * max(0, 1 - r ** 3)
         return (*(round(c) for c in _mix((255, 150, 245), (255, 255, 255), min(1, light * 1.3))), round(255 * light))
     return art._tga(size, size, pixel)
-
-
-def streak(width=128, height=16):
-    def pixel(x, y):
-        t = 1 - (x + .5) / width
-        off = abs(y + .5 - height / 2) / (height / 2)
-        strength = math.exp(-(off / (.1 + .25 * (1 - t))) ** 2) * (1 - t) ** 2 * (1 - off ** 4) * min(1, t * 14)
-        return (*(round(c) for c in _mix((255, 255, 255), (190, 130, 255), min(1, t * 1.5))), round(255 * strength))
-    return art._tga(width, height, pixel)
 
 
 def distance(x, y):
@@ -128,7 +180,7 @@ def _shape(edge):
 
 
 def images():
-    return {"nebula": nebula(), "dust": dust(), "tail": tail(), "head": head(), "streak": streak(),
+    return {"nebula": nebula(), "dust": dust(), "comet": comet(), "meteor": meteor(), "head": head(),
             "shape": _shape(None), "edge": _shape(EDGE)}
 
 
@@ -136,6 +188,9 @@ def build(folder=OUT):
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     drawn = images()
+    for old in folder.glob("*.tga"):
+        if old.stem not in drawn:
+            old.unlink()
     for name, data in drawn.items():
         (folder / f"{name}.tga").write_bytes(data)
     return sorted(drawn)

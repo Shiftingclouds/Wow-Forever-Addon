@@ -1,7 +1,7 @@
 local ADDON, ns = ...
 
--- The player's own cast bar: a violet nebula that fills up behind a shooting star (owner's request,
--- 2026-12-28). In a fight the game may keep the times of a cast to itself, so the game moves the fill
+-- The player's own cast bar: a comet flies through a violet nebula, and shooting stars chase it and
+-- burst into it (owner's request, 2026-12-28). In a fight the game may keep the times of a cast to itself, so the game moves the fill
 -- (SetTimerDuration) and all that follows the star hangs on the end of the fill; no time is ever
 -- reckoned with here unless the game gives it openly. The pictures are drawn by tools/fc_tools/castbar.py.
 local UI, W = ns.UI, ns.Widgets
@@ -14,16 +14,22 @@ local RAINBOW = "Interface\\AddOns\\ForeverCompendium\\Art\\Night\\rainbow.tga"
 local CLAMP = "CLAMPTOBLACKADDITIVE"
 local LAP = 1 / 8                       -- one rainbow of the eight on the strip
 local SPAN = .6                         -- how much of the nebula's picture the bar shows
+local HEAD = .84                        -- where the comet's head is in its picture, and
+local SMALL_HEAD = .86                  -- a meteor's
+local FRAMES, PER_SECOND = 8, 18        -- pictures of each, two beside each other, and how fast they change
+local EDGE = 2                          -- pixels of the rectangle's edge
 local WHITE, GROUND, RED = { 1, 1, 1 }, { .04, .02, .1, .9 }, { 1, .16, .3 }
-local LEAVE = { done = .45, broken = .9, gone = .25 }       -- seconds to fade away
-local SPARKS = 7
+local LEAVE = { done = .6, broken = .9, gone = .25 }       -- seconds to fade away
+local SPARKS, METEORS, FLYERS = 16, 6, 3   -- dust off the comet, stars that chase it, stars far ahead of it
+-- the colours of the small ones, pale enough to stay light
+local TINTS = { { 1, .72, .9 }, { 1, .88, .6 }, { .7, .9, 1 }, { .82, .7, 1 }, { .75, 1, .85 }, { 1, .78, .7 } }
 local PLACE = { 0, -170 }               -- from the middle of the screen
 
-local frame, status, lit, rest, sky, top, words, icon
+local frame, status, lit, wake, rest, sky, top, words, icon
 local cast                              -- what is being cast: what Game.Casting said, and its id
 local state, left                       -- "cast", or one of LEAVE and the seconds until it is gone
 local testing, broken
-local drift, turn = 0, 0                -- how far the nebula and the rainbow have come
+local drift, turn, age, beat = 0, 0, 0, 0     -- how far nebula and rainbow have come; seconds; the comet swells when it is hit
 
 -- Building it -----------------------------------------------------------------------------------------------
 
@@ -38,8 +44,8 @@ end
 local function over(parent, file, blend, alpha, sub)
     if not parent.cut then
         parent.cut = parent:CreateMaskTexture()
-        parent.cut:SetTexture(ART .. "shape.tga", CLAMP, CLAMP)
         parent.cut:SetAllPoints(frame)
+        frame.cuts[#frame.cuts + 1] = parent.cut
     end
     local t = parent:CreateTexture(nil, "ARTWORK", nil, sub or 0)
     t:SetTexture(file, "REPEAT", "CLAMP")
@@ -52,6 +58,7 @@ end
 
 local function build()
     frame = CreateFrame("Frame", "ForeverCompendiumCastBar", UIParent)
+    frame.cuts = {}
     frame:SetFrameStrata("MEDIUM")
     frame:SetClampedToScreen(true)
     frame:SetMovable(true)
@@ -65,7 +72,7 @@ local function build()
         ns.DB().castPos = { x = x - mx, y = y - my }
     end)
     frame:SetScript("OnMouseUp", function(_, button) if button == "RightButton" then Cast.Test(false) end end)
-    frame.ground = over(frame, ART .. "shape.tga", "BLEND", 1, -2)
+    frame.ground = over(frame, ns.Theme.texture.flat, "BLEND", 1, -2)
     W.VertexColor(frame.ground, GROUND)
     frame.far = over(frame, ART .. "nebula.tga", "BLEND", .32, -1)
 
@@ -77,28 +84,27 @@ local function build()
     local fill = status:GetStatusBarTexture()
 
     -- a window on what is filled, and one on what is not; the pictures behind them stay where they are
-    lit, rest = layer(frame, 2, true), layer(frame, 2, true)
+    lit = layer(frame, 2, true)
     lit:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, 0)
     lit:SetPoint("BOTTOMRIGHT", fill, "BOTTOMRIGHT", 0, 0)
-    rest:SetPoint("TOPLEFT", fill, "TOPRIGHT", 0, 0)
-    rest:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, 0)
-    local inside, behind = layer(lit, 3), layer(rest, 3)
-    lit.nebula = over(inside, ART .. "nebula.tga", "BLEND", 1, 0)
-    lit.rainbow = over(inside, RAINBOW, "ADD", .16, 1)
-    lit.dust = over(inside, ART .. "dust.tga", "ADD", .6, 2)
-    for part, f in pairs({ [lit] = inside, [rest] = behind }) do
-        part.tail = over(f, ART .. "tail.tga", "ADD", 1, 3)
-        part.tail:ClearAllPoints()
-    end
-    lit.tail:SetPoint("RIGHT", fill, "RIGHT", 0, 0)
-    rest.tail:SetPoint("LEFT", fill, "RIGHT", 0, 0)
-    rest.tail:SetTexCoord(1, 0, 0, 1)                    -- a channel runs back: the star flies the other way
+    local inside = layer(lit, 3)
+    lit.nebula = over(inside, ART .. "nebula.tga", "BLEND", .62, 0)
+    lit.cloud = over(inside, ART .. "nebula.tga", "ADD", .2, 1)     -- runs the other way through the first: it churns
+    lit.rainbow = over(inside, RAINBOW, "ADD", .16, 2)
+    lit.dust = over(inside, ART .. "dust.tga", "ADD", .6, 3)
 
     sky = layer(frame, 4, true)
     sky:SetAllPoints(frame)
     local air = layer(sky, 5)
     sky.dust = over(air, ART .. "dust.tga", "ADD", .45, 0)
-    sky.streak = over(air, ART .. "streak.tga", "ADD", 1, 1)
+    sky.flyers = {}
+    for i = 1, FLYERS do
+        local t = air:CreateTexture(nil, "ARTWORK", nil, 1)
+        t:SetTexture(ART .. "meteor.tga")
+        t:SetBlendMode("ADD")
+        W.VertexColor(t, TINTS[i])
+        sky.flyers[i] = { t = t, wait = .15 + .3 * i }
+    end
 
     top = layer(frame, 6)
     top:SetAllPoints(frame)
@@ -109,18 +115,37 @@ local function build()
     top.edge:SetTexture(RAINBOW)
     top.edge:SetAllPoints(frame)
     top.edge:AddMaskTexture(top.edgeCut)
-    top.flash = over(top, ART .. "shape.tga", "ADD", 0, 2)
-    top.head = top:CreateTexture(nil, "OVERLAY", nil, 2)
+    top.sides = {}                                       -- the rectangle's edge: above, below, left, right
+    for i, at in ipairs({ { "TOPLEFT", "TOPRIGHT" }, { "BOTTOMLEFT", "BOTTOMRIGHT" }, { "TOPLEFT", "BOTTOMLEFT" }, { "TOPRIGHT", "BOTTOMRIGHT" } }) do
+        local t = top:CreateTexture(nil, "ARTWORK")
+        t:SetTexture(RAINBOW)
+        for _, point in ipairs(at) do t:SetPoint(point, frame, point, 0, 0) end
+        if i < 3 then t:SetHeight(EDGE) else t:SetWidth(EDGE) end
+        top.sides[i] = t
+    end
+    top.flash = over(top, ns.Theme.texture.flat, "ADD", 0, 2)
+
+    -- What flies: over the bar's edge above and below, but never past its ends. For a cast it is behind
+    -- the end of the fill, for a channel, which runs back, before it.
+    wake, rest = layer(frame, 7, true), layer(frame, 7, true)
+    wake.air, rest.air = layer(wake, 7), layer(rest, 7)
+    top.comet = wake.air:CreateTexture(nil, "ARTWORK", nil, 2)
+    top.comet:SetTexture(ART .. "comet.tga")
+    top.head = wake.air:CreateTexture(nil, "OVERLAY", nil, 2)
     top.head:SetTexture(ART .. "head.tga")
     top.head:SetBlendMode("ADD")
-    top.head:SetPoint("CENTER", fill, "RIGHT", 0, 0)
-    top.sparks = {}
+    top.meteors, top.sparks = {}, {}
+    for i = 1, METEORS do
+        local t = wake.air:CreateTexture(nil, "ARTWORK", nil, 1)
+        t:SetTexture(ART .. "meteor.tga")
+        W.VertexColor(t, TINTS[i])
+        top.meteors[i] = { t = t }
+    end
     for i = 1, SPARKS do
-        local t = top:CreateTexture(nil, "OVERLAY", nil, 1)
+        local t = wake.air:CreateTexture(nil, "OVERLAY", nil, 1)
         t:SetTexture(ART .. "head.tga")
         t:SetBlendMode("ADD")
-        t:SetAlpha(0)
-        top.sparks[i] = { t = t, age = 0, life = i / SPARKS, x = 0, y = 0, dy = 0, size = 1 }
+        top.sparks[i] = { t = t }
     end
 
     words = layer(frame, 8)
@@ -152,11 +177,17 @@ local function dress()
     local pos = ns.DB().castPos
     local mine = type(pos) == "table" and tonumber(pos.x) and tonumber(pos.y)
     frame:SetPoint("CENTER", UIParent, "CENTER", mine and pos.x or PLACE[1], mine and pos.y or PLACE[2])
-    lit.tail:SetSize(h * 5, h)
-    rest.tail:SetSize(h * 5, h)
-    top.head:SetSize(h * 2.1, h * 2.1)
-    sky.streak:ClearAllPoints()
-    sky.streak:SetSize(h * 2.6, h * .3)
+    local box, fill = ns.Option("castShape") == "box", status:GetStatusBarTexture()
+    for _, cut in ipairs(frame.cuts) do cut:SetTexture(box and ns.Theme.texture.flat or ART .. "shape.tga", CLAMP, CLAMP) end
+    top.edge:SetShown(not box)
+    for _, t in ipairs(top.sides) do t:SetShown(box) end
+    wake:ClearAllPoints()
+    wake:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, h)
+    wake:SetPoint("BOTTOMRIGHT", fill, "BOTTOMRIGHT", h * 2, -h)
+    rest:ClearAllPoints()
+    rest:SetPoint("TOPLEFT", fill, "TOPRIGHT", -h * 2, h)
+    rest:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, -h)
+    top.comet:SetSize(h * 6.4, h * 1.6)
     lit.rainbow:SetAlpha(ns.Option("castColour") == "rainbow" and .5 or .16)
     for _, t in pairs({ words.name, words.time }) do W.Font(t, "strong", h < 22 and "small" or "body") end
     words.name:SetShown(ns.Option("castName"))
@@ -174,48 +205,132 @@ end
 
 -- Moving it ------------------------------------------------------------------------------------------------
 
+-- Which of the eight pictures of a comet or a meteor, a little ahead of its fellows; back: it flies left.
+local function burn(t, ahead, back)
+    local k = math.floor(age * PER_SECOND + ahead) % FRAMES
+    local x, y = k % 2 / 2, math.floor(k / 2) / (FRAMES / 2)
+    if back then t:SetTexCoord(x + .5, x, y, y + 2 / FRAMES) else t:SetTexCoord(x, x + .5, y, y + 2 / FRAMES) end
+end
+
 local function scroll()
-    lit.nebula:SetTexCoord(drift, drift + SPAN, 0, 1)
-    frame.far:SetTexCoord(drift, drift + SPAN, 0, 1)
-    local near = drift * 2 % 1                             -- the stars are nearer, so they pass faster
-    lit.dust:SetTexCoord(near, near + SPAN, 0, 1)
-    sky.dust:SetTexCoord(near, near + SPAN, 0, 1)
+    local function run(t, at) t:SetTexCoord(at % 1, at % 1 + SPAN, 0, 1) end
+    local way = cast and cast.channel and -1 or 1          -- space rushes past the comet, the other way
+    run(frame.far, way * drift)
+    run(lit.nebula, way * drift * 2)
+    lit.cloud:SetTexCoord((.4 - way * drift) % 1, (.4 - way * drift) % 1 + SPAN, 1, 0)
+    run(lit.dust, way * drift * 6)
+    run(sky.dust, way * drift * 4)
     local at = (1 - turn) * LAP                            -- the colours run to the right
-    for _, t in ipairs({ lit.rainbow, top.edge }) do t:SetTexCoord(at, at + LAP, 0, 1) end
+    for _, t in ipairs({ lit.rainbow, top.edge, top.sides[1], top.sides[2] }) do t:SetTexCoord(at, at + LAP, 0, 1) end
+    top.sides[3]:SetTexCoord(at, at + .004, 0, 1)
+    top.sides[4]:SetTexCoord(at + LAP - .004, at + LAP, 0, 1)
     icon.edge:SetTexCoord(at, at + LAP / 2, 0, 1)
 end
 
-local streak = { wait = .3 }
-local function shoot(seconds, w, h)
-    if streak.wait then
-        streak.wait = streak.wait - seconds
-        if streak.wait <= 0 then
-            streak.wait, streak.x, streak.y, streak.speed = nil, 0, h * (.38 - .5 * math.random()), w * (1.1 + .7 * math.random())
-        end
-    else
-        streak.x = streak.x + streak.speed * seconds
-        if streak.x > w * 1.3 then streak.wait = .4 + 1.2 * math.random() end
-    end
-    sky.streak:SetShown(not streak.wait)
-    if streak.wait then return end
-    sky.streak:SetPoint("RIGHT", frame, "LEFT", streak.x, streak.y - h * .25 * streak.x / w)
+-- The comet hangs on the end of the fill. It swings, burns, and swells when a star has reached it.
+local function comet(h, back)
+    local fill, y = status:GetStatusBarTexture(), h * .13 * math.sin(age * 5.3)
+    local size = 1 + .28 * beat
+    top.comet:SetSize(h * 6.4 * size, h * 1.6 * size)
+    local off = h * 6.4 * size * (HEAD - .5)
+    top.comet:SetPoint("CENTER", fill, "RIGHT", back and off or -off, y)
+    burn(top.comet, 0, back)
+    local glint = h * (1.1 + .25 * math.sin(age * 11) + 1.3 * beat)
+    top.head:SetSize(glint, glint)
+    top.head:SetPoint("CENTER", fill, "RIGHT", 0, y)
 end
 
--- Stardust that comes off the star and stays behind it, a little outside of the bar too.
-local function trail(seconds, h, back)
+-- The stars that chase it: each comes from behind, faster than the comet, and bursts into it.
+local function chase(seconds, h, back)
+    local fill = status:GetStatusBarTexture()
+    for i, m in ipairs(top.meteors) do
+        m.wait = m.wait - seconds
+        if m.wait <= 0 then
+            if not m.far then
+                m.far = h * (5 + 3 * math.random())
+                m.all, m.speed = m.far, h * (7 + 7 * math.random())
+                m.y, m.size = h * (math.random() - .5) * 1.3, .85 + .6 * math.random()
+                m.t:SetSize(h * 3 * m.size, h * .75 * m.size)
+            end
+            m.far = m.far - m.speed * seconds
+            if m.far <= 0 then
+                m.far, m.wait, beat = nil, .1 + .5 * math.random(), 1
+            else
+                local at = m.far + h * 3 * m.size * (SMALL_HEAD - .5)
+                m.t:SetPoint("CENTER", fill, "RIGHT", back and at or -at, m.y * m.far / m.all)
+                m.t:SetAlpha(math.min(1, (m.all - m.far) / h * 1.2))
+                burn(m.t, i * 3, back)
+            end
+        end
+        m.t:SetShown(m.far ~= nil)
+    end
+end
+
+-- Those far ahead cross the whole bar.
+local function fly(seconds, w, h)
+    for i, f in ipairs(sky.flyers) do
+        f.wait = f.wait - seconds
+        if f.wait <= 0 then
+            if not f.x then
+                f.x, f.y, f.speed, f.size = 0, h * (math.random() - .5) * .8, w * (.9 + .8 * math.random()), .45 + .35 * math.random()
+                f.t:SetSize(h * 3 * f.size, h * .75 * f.size)
+            end
+            f.x = f.x + f.speed * seconds
+            if f.x > w + h * 3 then f.x, f.wait = nil, .2 + .9 * math.random() else
+                f.t:SetPoint("RIGHT", frame, "LEFT", f.x, f.y - h * .2 * f.x / w)
+                burn(f.t, i * 2)
+            end
+        end
+        f.t:SetShown(f.x ~= nil)
+    end
+end
+
+-- Stardust: it comes off the comet and stays behind; when the cast is done all of it bursts outward.
+local function dust(seconds, h, back)
     local fill = status:GetStatusBarTexture()
     for _, s in ipairs(top.sparks) do
         s.age = s.age + seconds
-        if s.age >= s.life then
-            s.age, s.life = 0, .45 + .6 * math.random()
-            s.y, s.dy, s.size = h * (math.random() - .5) * .5, h * (math.random() - .5) * 1.1, h * (.3 + .4 * math.random())
-            s.speed = h * (.8 + 1.6 * math.random())
+        if s.age >= s.life and state == "cast" then
+            s.age, s.life = 0, .35 + .5 * math.random()
+            s.x, s.y = 0, h * (math.random() - .5) * .5
+            s.dx, s.dy, s.size = h * (1 + 3 * math.random()) * (back and 1 or -1), h * (math.random() - .5) * 1.8, h * (.25 + .45 * math.random())
         end
-        local t = s.age / s.life
-        s.t:SetSize(s.size, s.size)
-        s.t:SetPoint("CENTER", fill, "RIGHT", back * (s.speed or 0) * s.age, s.y + s.dy * t)
-        s.t:SetAlpha(state == "cast" and (1 - t) * .9 or 0)
+        local t = math.min(1, s.age / s.life)
+        s.t:SetShown(t < 1)
+        if t < 1 then
+            s.t:SetSize(s.size * (1 - .5 * t), s.size * (1 - .5 * t))
+            s.t:SetPoint("CENTER", fill, "RIGHT", s.x + s.dx * s.age, s.y + s.dy * s.age)
+            s.t:SetAlpha(1 - t)
+        end
     end
+end
+
+local function burst(h)
+    for i, s in ipairs(top.sparks) do
+        local way = math.pi * 2 * i / SPARKS
+        local fast = h * (2 + 2.5 * math.random())
+        s.age, s.life, s.x, s.y, s.size = 0, .35 + .25 * math.random(), 0, 0, h * (.4 + .4 * math.random())
+        s.dx, s.dy = fast * math.cos(way), fast * math.sin(way) * .6
+    end
+end
+
+-- All that flies to its start, on the side where this cast wants it.
+local function ready(channel)
+    local air = channel and rest.air or wake.air
+    top.comet:SetParent(air)
+    top.head:SetParent(air)
+    for i, m in ipairs(top.meteors) do
+        m.t:SetParent(air)
+        m.t:Hide()
+        m.far, m.wait = nil, (i - 1) * .16                 -- the first is there at once: many casts are short
+    end
+    for i, s in ipairs(top.sparks) do
+        s.t:SetParent(air)
+        s.t:Hide()
+        s.age, s.life = 0, i / SPARKS * .4
+        s.dx, s.dy, s.x, s.y, s.size = 0, 0, 0, 0, .01
+    end
+    beat = 0
 end
 
 local function clock() return GetTime and GetTime() or 0 end
@@ -232,10 +347,13 @@ local function count()
 end
 
 local function show(on)
-    for _, t in ipairs({ top.head, lit.tail, rest.tail }) do t:SetShown(on) end
-    if on then
-        lit.tail:SetShown(not cast.channel)
-        rest.tail:SetShown(cast.channel)
+    top.comet:SetShown(on)
+    top.head:SetShown(on)
+end
+
+local function calm()                                      -- none of the small ones
+    for _, list in ipairs({ top.meteors, top.sparks, sky.flyers }) do
+        for _, one in ipairs(list) do one.t:Hide() end
     end
 end
 
@@ -254,19 +372,23 @@ local function step(_, seconds)
         local t = left / LEAVE[state]                      -- 1 to 0
         frame:SetAlpha(math.min(1, t * 1.6))
         top.flash:SetAlpha(state == "done" and t * t * .85 or state == "broken" and .35 + .3 * t or 0)
-        if state == "done" then
-            top.head:SetSize(h * (2.1 + 3 * (1 - t)), h * (2.1 + 3 * (1 - t)))
-            top.head:SetAlpha(t)
-        end
+        top.comet:SetAlpha(t)
+        top.head:SetAlpha(t)
     end
     if testing and state == "cast" and cast.example and clock() >= cast.to then Cast.End("done") end
     if not W.Motion() then return end
     local speed = seconds * ns.Option("speed")
-    drift, turn = (drift + speed * .035) % 1, (turn + speed * .22) % 1
+    drift, turn, age = (drift + speed * .045) % 1, (turn + speed * .3) % 1, age + speed
+    beat = math.max(0, beat - speed * 5)
     scroll()
+    local back = cast and cast.channel or false
+    comet(h, back)
     if ns.Option("castStars") then
-        shoot(speed, w, h)
-        trail(speed, h, cast and cast.channel and 1 or -1)
+        if state == "cast" then
+            chase(speed, h, back)
+            fly(speed, w, h)
+        end
+        if state ~= "broken" then dust(speed, h, back) end
     end
 end
 
@@ -274,12 +396,13 @@ end
 
 function begin(what)
     if not what then return end
+    local again = state == "cast" and cast and cast.channel == what.channel and cast.id ~= nil and cast.id == what.id    -- pushed back
     cast, state = what, "cast"
     frame:SetAlpha(1)
     top.flash:SetAlpha(0)
     top.head:SetAlpha(1)
-    local h = ns.Option("castHeight")
-    top.head:SetSize(h * 2.1, h * 2.1)
+    top.comet:SetAlpha(1)
+    if not again then ready(what.channel) end
     pcall(words.name.SetText, words.name, what.name)       -- the game may let us show a name but not read it
     pcall(icon.t.SetTexture, icon.t, what.icon)
     words.time:SetText("")
@@ -293,12 +416,9 @@ function begin(what)
         status:SetMinMaxValues(0, what.to - what.from)
     end
     show(true)
-    local stars = ns.Option("castStars") and W.Motion()
-    if not stars then
-        sky.streak:Hide()
-        for _, s in ipairs(top.sparks) do s.t:SetAlpha(0) end
-    end
+    if not (ns.Option("castStars") and W.Motion()) then calm() end
     scroll()
+    comet(ns.Option("castHeight"), what.channel)
     count()
     frame:Show()
     frame:SetScript("OnUpdate", function(f, seconds)
@@ -314,8 +434,11 @@ function Cast.End(how)
         status:SetValue(1)
         W.VertexColor(top.flash, how == "broken" and RED or WHITE)
     end
-    for _, s in ipairs(top.sparks) do s.t:SetAlpha(0) end
-    if how ~= "done" then show(false) end
+    calm()
+    if how == "done" then
+        beat = 1
+        burst(ns.Option("castHeight"))
+    else show(false) end
     if how == "broken" then words.name:SetText(_G.INTERRUPTED or "Interrupted") end
     words.time:SetText("")
     state, left = how, LEAVE[how]

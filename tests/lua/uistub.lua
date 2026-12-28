@@ -239,7 +239,7 @@ end
 
 local Layered = merge(Region)
 function Layered:SetDrawLayer(layer) self.layer = layer end
-function Layered:GetDrawLayer() return self.layer end
+function Layered:GetDrawLayer() return self.layer, self.sublevel or 0 end
 function Layered:SetVertexColor(r, g, b, a) self.color, self.gradient = { r, g, b, a }, nil end
 
 local Texture = merge(Layered)

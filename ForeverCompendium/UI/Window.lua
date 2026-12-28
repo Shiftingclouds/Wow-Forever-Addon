@@ -269,6 +269,12 @@ local function updateStar(page, id)
     UI.starButton:MarkSelected(on)
 end
 
+function UI.LabelTown()
+    local on = UI.TownCard.On()
+    UI.townButton:SetLabel("Before you leave: " .. (on and "on" or "off"))
+    UI.townButton:MarkSelected(on)
+end
+
 local function showPage(def, page, id, opened)
     local f = pageFrames[page]
     if not f then
@@ -280,6 +286,10 @@ local function showPage(def, page, id, opened)
     UI.title:SetText(def.title and def.title(id) or labelFor(page))
     f:Show()
     def.show(f, id, opened)
+    if page == "home" then
+        UI.LabelTown()
+        UI.townButton:Show()
+    end
     if id ~= nil and def.favourite ~= false then
         updateStar(page, id)
         UI.starButton:Show()
@@ -299,6 +309,7 @@ local function renderPage(page, id, opened)
     end
     UI.message:Hide()
     UI.starButton:Hide()
+    UI.townButton:Hide()
     UI.wowheadButton:Hide()
     currentURL = nil
     if dataMissing() then
@@ -325,7 +336,7 @@ local function renderPage(page, id, opened)
     end
     -- Wowhead and Favourite at the right, whichever of them the page has
     local right
-    for _, b in ipairs({ UI.starButton, UI.wowheadButton }) do
+    for _, b in ipairs({ UI.starButton, UI.wowheadButton, UI.townButton }) do
         if b:IsShown() then
             b:ClearAllPoints()
             if right then b:SetPoint("RIGHT", right, "LEFT", -ns.Theme.space.s, 0)
@@ -588,6 +599,11 @@ local function build()
         if currentURL then UI.GiveAddress(currentURL) end
     end)
     UI.wowheadButton:SetPoint("RIGHT", UI.starButton, "LEFT", -S.s, 0)
+    -- on Suggested: the town checklist on or off (owner's request, 2026-12-28)
+    UI.townButton = W.Chip(header, "", function()
+        UI.TownCard.Toggle()
+        UI.LabelTown()
+    end)
     UI.title = W.Label(header, "", "story", "pageTitle", "text")
     UI.title:SetWordWrap(false)
     UI.title:SetPoint("LEFT", UI.backButton, "RIGHT", S.m, 0)
@@ -850,6 +866,7 @@ function UI.ApplyOptions()
     if UI.FishBar then UI.FishBar.Refresh() end
     if UI.BarSkin then UI.BarSkin.Refresh() end
     if UI.CastBar then UI.CastBar.Refresh() end
+    if UI.XpBar then UI.XpBar.Refresh() end
     UI.Rescale()
 end
 
