@@ -40,10 +40,10 @@ local function choice(key, name, after, note)
 end
 
 -- Some of the many kinds of glow, in a row with a name.
-local function kinds(name, first, last)
+local function kinds(name, first, last, note)
     local line, some = choice("cursorFx", name, mouse), {}
     for i = first, last do some[#some + 1] = line.values[i] end
-    line.values = some
+    line.values, line.note = some, note
     return line
 end
 local themes = {}
@@ -191,20 +191,21 @@ local TABS = {
         { text = function() return "How fast it all moves, or that it stands still: the Look tab. /fc cast shows it as well." end },
     } },
     { "mouse", "Mouse", {
-        { heading = "A glow round the mouse" },
-        kinds("On or off", 1, 2),
+        { heading = "A ribbon behind the mouse" },
+        kinds("On or off", 1, 2, "Surprise me: another one each time you log in."),
         kinds("Sky", 3, 6),
         kinds("Glitter", 7, 9),
         kinds("Soft", 10, 11),
         kinds("Magic", 12, 16),
         kinds("Cute", 17, 20),
         { heading = "How much of it" },
-        choice("cursorSize", "Size", mouse),
-        choice("cursorMuch", "Amount", mouse),
+        choice("cursorSize", "Width", mouse),
+        choice("cursorLong", "Length", mouse),
+        choice("cursorSoft", "Colours", mouse),
+        choice("cursorMuch", "Stars and such", mouse),
         choice("cursorWhen", "When", mouse),
-        option("cursorGlow", "Light under the mouse", "Off: only the trail.", mouse),
-        option("cursorClick", "Burst on a click", "A handful of them fly out.", mouse),
-        { text = function() return "Click one and move the mouse: it changes at once. Surprise me picks another each time you log in." end },
+        option("cursorGlow", "Light under the mouse", "A small, steady one.", mouse),
+        option("cursorClick", "Burst on a click", "A few fly out.", mouse),
     } },
     { "helpers", "Helpers", {
         { heading = "Fishing" },

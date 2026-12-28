@@ -1,110 +1,223 @@
 local ADDON, ns = ...
 
--- A glow round the mouse with a trail behind it, in many kinds (owner's wish, 2026-12-28). The mouse
--- itself is the game's and stays as it is; the pictures lie under it and never catch a click. They are
+-- A thin ribbon that follows the mouse, in many kinds. First built 2026-12-28 as glowing puffs; the owner
+-- found those too bright and thick, flickering, and full of gaps when the mouse went fast. So now it is
+-- one unbroken line through every place the mouse was, its colours run into each other, and nothing
+-- blinks. The mouse itself is the game's; the pictures lie under it and never catch a click. They are
 -- drawn by tools/fc_tools/cursor.py.
 local UI, W = ns.UI, ns.Widgets
 local Fx = {}
 UI.CursorFx = Fx
 
 local ART = "Interface\\AddOns\\ForeverCompendium\\Art\\Cursor\\"
-local MOST = 130                        -- pictures at a time
-local PER_FRAME = 10                    -- new ones in one frame, however far the mouse went
-local REST = .6                         -- seconds without a move until it counts as resting
+local PIECES = 40                       -- a ribbon of full length is made of so many straight pieces
+local REACH, LAST = 460, .42            -- its greatest length, and the seconds until a place is forgotten
+local PERIOD = 300                      -- the way in which the colours come round once
+local MOST, PER_FRAME = 60, 6           -- small things in the air, and new ones in one frame
 
 local function c(r, g, b) return { r, g, b } end
-local RAINBOW = {}
-for i = 0, 23 do
-    local h = i / 4                     -- once round the colours, a little pale
-    local function part(n) local k = (n + h) % 6; return .3 + .7 * math.max(0, math.min(1, k, 4 - k)) end
-    RAINBOW[i + 1] = c(part(4), part(2), part(0))
-end
-local WHITE, PINK, ROSE, VIOLET, LILAC, BLUE, SKY, ICE = c(1, 1, 1), c(1, .55, .85), c(1, .35, .55), c(.6, .3, 1), c(.82, .65, 1), c(.35, .5, 1), c(.5, .8, 1), c(.8, .95, 1)
+local RAINBOW = { c(1, .42, .5), c(1, .68, .38), c(.98, .9, .48), c(.48, .9, .58), c(.42, .76, 1), c(.6, .5, 1), c(.94, .5, .92) }
+local WHITE, PINK, ROSE, VIOLET, LILAC, BLUE, SKY, ICE = c(1, 1, 1), c(1, .55, .85), c(1, .35, .55), c(.6, .35, 1), c(.82, .65, 1), c(.35, .5, 1), c(.5, .8, 1), c(.8, .95, 1)
 local GOLD, CREAM, AMBER, RED, TEAL, MINT, LIME = c(1, .8, .3), c(1, .95, .75), c(1, .55, .15), c(1, .22, .08), c(.2, .95, .8), c(.45, 1, .65), c(.75, 1, .35)
-local SMOKE, INK, GREY = c(.35, .2, .5), c(.12, .05, .2), c(.75, .8, .9)
+local GREY, PLUM, BLUSH, FERN = c(.75, .8, .9), c(.3, .12, .5), c(1, .75, .86), c(.35, .8, .35)
 
--- A kind: halo { colours, size, strength }; ring { picture, size, turns a second, colour, strength };
--- and what comes off the mouse, each
---   pic, tints (one by chance; walk: one after the other), fade (colours it goes through as it ages),
---   every (pixels moved for one), rate (a second, also at rest), life and size (from, to), grow (its
---   size at the end), out (speed in any direction), up (speed upward), fall (pull downward), sway,
---   spin (turns a second), round (how far from the mouse it begins), flat (drawn over, not lit), alpha
+-- A kind: strands, each { colours, width, strength, wave (how far it swings out), turn (where in the swing
+-- it begins), long (the way of one swing) }; fade: the colours go from the mouse to the end, instead of
+-- staying where they were laid; jag: it jumps from side to side. light: the colour of the light under the
+-- mouse. small: what drifts off it now and then, each pic, tints, every (pixels of way for one), life and
+-- size (from, to), out, up, fall, sway, spin, flat (drawn over, not lit).
 local KINDS = {
-    rainbow = { halo = { RAINBOW, 70, .4 }, { pic = "soft", tints = RAINBOW, walk = true, every = 6, life = { .85, .95 }, size = { 36, 38 }, grow = .3, alpha = .8 },
-        { pic = "sparkle", tints = { WHITE }, every = 40, rate = 2, life = { .4, .8 }, size = { 12, 24 }, out = 25, fall = 30 } },
-    aurora = { halo = { { TEAL, MINT, LILAC }, 90, .3 }, { pic = "curtain", tints = { TEAL, MINT, MINT, SKY, VIOLET, PINK }, every = 13, rate = 5, life = { .9, 1.5 }, size = { 46, 84 }, grow = 1.25, up = 14, sway = 9, round = 12, alpha = .55 } },
-    stars = { halo = { { CREAM }, 60, .3 }, { pic = "star", tints = { GOLD, CREAM, PINK, SKY, LILAC }, every = 20, rate = 2.5, life = { .7, 1.2 }, size = { 14, 28 }, grow = .3, out = 45, fall = 70, spin = .5 } },
-    sparkles = { halo = { { WHITE }, 56, .3 }, { pic = "sparkle", tints = { WHITE, CREAM, PINK, SKY }, every = 7, rate = 12, life = { .45, 1.1 }, size = { 12, 34 }, grow = .1, out = 28, fall = 25, round = 16 } },
-    purple = { halo = { { VIOLET, LILAC }, 84, .5 }, { pic = "soft", tints = { VIOLET, VIOLET, LILAC, PINK }, every = 7, rate = 4, life = { .7, 1.1 }, size = { 26, 44 }, grow = .2, out = 8, alpha = .6 },
-        { pic = "sparkle", tints = { LILAC, PINK }, every = 30, rate = 3, life = { .5, .9 }, size = { 12, 24 }, out = 30, round = 14 } },
-    mist = { halo = { { GREY }, 90, .18 }, { pic = "puff", tints = { GREY, SKY, LILAC }, every = 12, rate = 5, life = { 1.1, 1.9 }, size = { 44, 80 }, grow = 1.7, out = 10, up = 8, sway = 6, spin = .06, round = 10, alpha = .26 } },
-    fire = { halo = { { AMBER, GOLD }, 80, .45 }, { pic = "flame", fade = { CREAM, GOLD, AMBER, RED }, every = 8, rate = 24, life = { .35, .65 }, size = { 24, 42 }, grow = .3, up = 75, out = 10, round = 6, alpha = .8 },
-        { pic = "soft", tints = { GOLD, AMBER }, every = 24, rate = 5, life = { .6, 1.2 }, size = { 5, 9 }, up = 80, out = 35, sway = 14 } },
-    frost = { halo = { { SKY, ICE }, 80, .4 }, { pic = "flake", tints = { WHITE, ICE, SKY }, every = 18, rate = 4, life = { .9, 1.7 }, size = { 13, 28 }, grow = .6, out = 18, up = -28, sway = 12, spin = .25, round = 12 },
-        { pic = "puff", tints = { ICE, SKY }, every = 22, rate = 2.5, life = { .8, 1.3 }, size = { 34, 56 }, grow = 1.4, out = 6, alpha = .35 } },
-    arcane = { halo = { { VIOLET, PINK }, 74, .4 }, ring = { "rune", 74, .12, LILAC, .7 }, { pic = "sparkle", tints = { PINK, LILAC, BLUE }, every = 14, rate = 7, life = { .5, 1 }, size = { 10, 24 }, grow = .2, out = 22, round = 34 },
-        { pic = "soft", tints = { VIOLET, BLUE, PINK }, every = 10, life = { .4, .6 }, size = { 18, 28 }, grow = .2, alpha = .55 } },
-    comet = { halo = { { CREAM }, 58, .7 }, { pic = "soft", fade = { WHITE, CREAM, AMBER, ROSE, VIOLET, BLUE }, every = 5, life = { .8, .9 }, size = { 28, 32 }, grow = .08, alpha = .8 },
-        { pic = "sparkle", fade = { WHITE, GOLD, ROSE, VIOLET }, every = 16, life = { .4, .9 }, size = { 10, 20 }, out = 40 } },
-    galaxy = { halo = { { VIOLET, BLUE, PINK }, 96, .35 }, { pic = "puff", tints = { VIOLET, BLUE, PINK }, every = 14, rate = 4, life = { .9, 1.4 }, size = { 44, 70 }, grow = 1.3, out = 5, spin = .1, alpha = .6 },
-        { pic = "sparkle", tints = { WHITE, CREAM, SKY }, every = 10, rate = 8, life = { .4, 1.1 }, size = { 7, 18 }, out = 10, round = 26 } },
-    hearts = { halo = { { PINK }, 64, .35 }, { pic = "heart", tints = { ROSE, PINK, c(1, .7, .8), LILAC }, every = 22, rate = 2.5, life = { .8, 1.4 }, size = { 14, 28 }, grow = .7, out = 16, up = 42, sway = 10, flat = true } },
-    bubbles = { halo = { { SKY }, 60, .2 }, { pic = "bubble", tints = { ICE, SKY, PINK, MINT, WHITE }, every = 22, rate = 3, life = { 1, 1.9 }, size = { 12, 34 }, grow = 1.15, out = 14, up = 38, sway = 14, round = 8 } },
-    blossom = { halo = { { PINK }, 60, .22 }, { pic = "petal", tints = { c(1, .72, .84), c(1, .85, .92), PINK }, every = 18, rate = 3, life = { 1.1, 2 }, size = { 13, 24 }, out = 20, up = -34, sway = 26, spin = .5, flat = true } },
-    nature = { halo = { { MINT, LIME }, 66, .28 }, { pic = "leaf", tints = { MINT, LIME, c(.35, .8, .35) }, every = 24, rate = 2, life = { 1, 1.8 }, size = { 14, 26 }, out = 20, up = -26, sway = 24, spin = .4, flat = true },
-        { pic = "soft", tints = { LIME, CREAM }, every = 26, rate = 4, life = { .8, 1.6 }, size = { 6, 11 }, out = 14, up = 12, sway = 18, round = 26 } },
-    gold = { halo = { { GOLD, CREAM }, 80, .45 }, { pic = "sparkle", tints = { GOLD, CREAM, AMBER }, every = 7, rate = 7, life = { .5, 1.1 }, size = { 9, 24 }, grow = .3, out = 22, fall = 85, round = 6 },
-        { pic = "soft", tints = { GOLD }, every = 9, life = { .35, .5 }, size = { 16, 24 }, grow = .2, alpha = .45 } },
-    storm = { halo = { { SKY, WHITE }, 78, .4 }, { pic = "bolt", tints = { WHITE, SKY, LILAC }, every = 26, rate = 9, life = { .14, .3 }, size = { 30, 58 }, round = 20, turned = true },
-        { pic = "soft", tints = { BLUE, SKY }, every = 9, life = { .3, .5 }, size = { 18, 28 }, grow = .2, alpha = .5 } },
-    shadow = { halo = { { VIOLET }, 84, .3 }, { pic = "puff", tints = { INK, SMOKE, INK }, every = 9, rate = 8, life = { .7, 1.2 }, size = { 38, 62 }, grow = 1.4, up = 16, out = 8, spin = .1, flat = true, alpha = .8 },
-        { pic = "soft", tints = { VIOLET, PINK }, every = 26, rate = 4, life = { .5, 1 }, size = { 5, 10 }, up = 30, out = 24 } },
+    rainbow = { light = LILAC, { RAINBOW, 3.6, 1 }, small = { { pic = "sparkle", tints = { WHITE }, every = 90, life = { .4, .8 }, size = { 7, 12 }, out = 14 } } },
+    aurora = { light = MINT, { { TEAL, MINT, VIOLET }, 20, .17 }, { { TEAL, MINT, SKY }, 2.4, .9, 6, 0, 190 }, { { MINT, TEAL, LILAC }, 2, .75, 8, 2.1, 240 }, { { VIOLET, PINK, TEAL }, 2, .7, 7, 4.2, 210 } },
+    galaxy = { light = VIOLET, { { VIOLET, BLUE, PINK }, 18, .2 }, { { VIOLET, BLUE, PINK }, 3, 1 }, { { PINK, LILAC, BLUE }, 1.6, .7, 6, 0, 170 },
+        small = { { pic = "sparkle", tints = { WHITE, CREAM, SKY }, every = 24, life = { .7, 1.3 }, size = { 5, 11 }, out = 8 } } },
+    comet = { light = PINK, { { VIOLET, PINK }, 12, .16 }, { { BLUSH, PINK, c(.95, .42, .95), VIOLET, VIOLET }, 4.4, 1, fade = true }, small = { { pic = "sparkle", tints = { BLUSH, PINK, LILAC }, every = 60, life = { .4, .8 }, size = { 6, 11 }, out = 22 } } },
+    stars = { light = CREAM, { { CREAM, GOLD }, 1.8, .7 }, small = { { pic = "star", tints = { GOLD, CREAM, PINK, SKY, LILAC }, every = 44, life = { .7, 1.1 }, size = { 8, 14 }, out = 20, fall = 40, spin = .3 } } },
+    sparkles = { light = WHITE, { { WHITE, PINK, SKY }, 1.5, .6 }, small = { { pic = "sparkle", tints = { WHITE, CREAM, PINK, SKY }, every = 18, life = { .5, 1 }, size = { 6, 15 }, out = 16, fall = 14 } } },
+    gold = { light = GOLD, { { GOLD, CREAM, AMBER }, 2, .85, 3, 0, 130 }, { { CREAM, GOLD }, 1.5, .7, 3, 3.14, 130 }, small = { { pic = "sparkle", tints = { GOLD, CREAM }, every = 30, life = { .5, 1 }, size = { 5, 11 }, out = 10, fall = 55 } } },
+    purple = { light = VIOLET, { { VIOLET, LILAC }, 2.6, .95, 3, 0, 180 }, { { LILAC, PINK, VIOLET }, 1.8, .75, 4, 3.14, 180 } },
+    mist = { light = GREY, { { GREY, SKY, LILAC }, 13, .16 }, { { ICE, GREY }, 6, .16, 3, 1, 260 } },
+    fire = { light = AMBER, { { CREAM, GOLD, AMBER, RED, RED }, 3.4, 1, fade = true }, { { GOLD, AMBER, RED }, 1.8, .7, 4, 1, 90, fade = true },
+        small = { { pic = "soft", tints = { GOLD, AMBER }, every = 32, life = { .5, .9 }, size = { 3, 5 }, up = 45, out = 14, sway = 6 } } },
+    frost = { light = SKY, { { ICE, SKY, WHITE }, 2.2, .9 }, { { SKY, BLUE, ICE }, 1.5, .6, 4, 0, 150 }, small = { { pic = "flake", tints = { WHITE, ICE, SKY }, every = 48, life = { .8, 1.4 }, size = { 8, 14 }, out = 8, up = -20, sway = 8, spin = .12 } } },
+    arcane = { light = VIOLET, rune = LILAC, { { VIOLET, BLUE }, 2, .9, 5, 0, 110 }, { { PINK, LILAC }, 2, .8, 5, 2.09, 110 }, { { BLUE, SKY }, 1.6, .75, 5, 4.19, 110 } },
+    storm = { light = SKY, { { WHITE, SKY, LILAC }, 1.8, 1, 5, jag = true }, { { SKY, BLUE }, 1.4, .6, 8, jag = true } },
+    shadow = { light = PLUM, { { PLUM }, 9, .4 }, { { VIOLET, PLUM, PINK }, 1.8, .85, 3, 0, 170 } },
+    hearts = { light = PINK, { { PINK, ROSE, LILAC }, 1.8, .75 }, small = { { pic = "heart", tints = { ROSE, PINK, LILAC }, every = 48, life = { .8, 1.3 }, size = { 8, 14 }, out = 8, up = 28, sway = 6, flat = true } } },
+    bubbles = { light = SKY, { { SKY, ICE, MINT }, 1.6, .55 }, small = { { pic = "bubble", tints = { ICE, SKY, PINK, MINT }, every = 40, life = { .9, 1.6 }, size = { 7, 17 }, out = 8, up = 26, sway = 8 } } },
+    blossom = { light = PINK, { { PINK, BLUSH }, 1.7, .65, 3, 0, 220 }, small = { { pic = "petal", tints = { BLUSH, PINK, WHITE }, every = 42, life = { 1, 1.7 }, size = { 8, 13 }, out = 12, up = -24, sway = 14, spin = .3, flat = true } } },
+    nature = { light = MINT, { { MINT, LIME, FERN }, 1.8, .8, 3, 0, 160 }, { { FERN, MINT }, 1.4, .7, 3, 3.14, 160 }, small = { { pic = "leaf", tints = { MINT, LIME, FERN }, every = 52, life = { .9, 1.5 }, size = { 8, 14 }, out = 12, up = -18, sway = 13, spin = .25, flat = true } } },
 }
 Fx.KINDS = KINDS
 
-local frame, halo, ring
-local pool, live = {}, {}               -- pictures at rest; those in the air
+local frame, light, rune
+local lines = {}                        -- strand -> its pieces
+local pool, live = {}, {}               -- small things at rest; those in the air
 local kind, chance                      -- the kind now; the one drawn by lot for this login
-local lastX, lastY, still, down = nil, nil, 0, false
-local age, shown = 0, 0                 -- seconds; how much of the halo there is, 0 to 1
+local down, clock = false, 0
+local glow = 0                          -- how strong the ribbon is now: it comes and goes slowly
 
-local function build()
-    frame = CreateFrame("Frame", "ForeverCompendiumCursor", UIParent)
-    frame:SetAllPoints(UIParent)
-    frame:SetFrameStrata("TOOLTIP")
-    halo = frame:CreateTexture(nil, "BACKGROUND")
-    halo:SetTexture(ART .. "soft.tga")
-    halo:SetBlendMode("ADD")
-    ring = frame:CreateTexture(nil, "BORDER")
-    ring:SetBlendMode("ADD")
+-- Where the mouse was, the newest last: place, time, and the way until there.
+local X, Y, T, D, count = {}, {}, {}, {}, 0
+
+local function forget() count = 0 end
+
+local function record(x, y)
+    if count > 0 then
+        local dx, dy = x - X[count], y - Y[count]
+        local way = math.sqrt(dx * dx + dy * dy)
+        if way < .5 then return 0 end
+        if clock - T[count] > .03 then          -- it rested here: the place is as new as the way that starts now
+            count = count + 1
+            X[count], Y[count], T[count], D[count] = X[count - 1], Y[count - 1], clock - .016, D[count - 1]
+        end
+        count = count + 1
+        X[count], Y[count], T[count], D[count] = x, y, clock, D[count - 1] + way
+        return way
+    end
+    count = 1
+    X[1], Y[1], T[1], D[1] = x, y, clock, D[1] or 0
+    return 0
 end
+
+-- Drops what is too old or too far back; one place beyond the end stays, so the end moves smoothly.
+local function trim(long)
+    local first = 1
+    while first < count and (clock - T[first + 1] > LAST * long or D[count] - D[first + 1] > REACH * long) do first = first + 1 end
+    if first == 1 then return end
+    for i = first, count do
+        local to = i - first + 1
+        X[to], Y[to], T[to], D[to] = X[i], Y[i], T[i], D[i]
+    end
+    count = count - first + 1
+end
+
+-- The place at a way `d`, on a smooth curve through the recorded ones, and which way it runs there.
+local function direction(i)
+    local a, b = math.max(1, i - 1), math.min(count, i + 1)
+    local way = D[b] - D[a]
+    if way <= 0 then return 0, 0 end
+    return (X[b] - X[a]) / way, (Y[b] - Y[a]) / way
+end
+
+local function place(d, from)
+    local i = from
+    while i > 1 and D[i] > d do i = i - 1 end
+    if i >= count then i = count - 1 end
+    local way = D[i + 1] - D[i]
+    local u = way > 0 and math.max(0, math.min(1, (d - D[i]) / way)) or 0
+    local ax, ay = direction(i)
+    local bx, by = direction(i + 1)
+    local u2, u3 = u * u, u * u * u
+    local p, q, r, s = 2 * u3 - 3 * u2 + 1, (u3 - 2 * u2 + u) * way, 3 * u2 - 2 * u3, (u3 - u2) * way
+    return p * X[i] + q * ax + r * X[i + 1] + s * bx, p * Y[i] + q * ay + r * Y[i + 1] + s * by,
+        ax + (bx - ax) * u, ay + (by - ay) * u, i + 1
+end
+
+-- The colour at `at` (0 to 1) of a row of them, blended; round: the last runs into the first again.
+local function blend(into, row, at, round)
+    local n = #row
+    local k = round and at % 1 * n or math.min(at, .9999) * (n - 1)
+    local i = math.floor(k)
+    local a, b, f = row[i + 1], row[(i + 1) % n + 1], k - i
+    for j = 1, 3 do into[j] = a[j] + (b[j] - a[j]) * f end
+end
+
+local function piece(s, i)
+    lines[s] = lines[s] or {}
+    local l = lines[s][i]
+    if not l then
+        l = { t = frame:CreateLine(nil, "ARTWORK", nil, math.min(s, 6)), colour = { 1, 1, 1, 1 } }
+        l.t:SetTexture(ART .. "ribbon.tga")
+        l.t:SetBlendMode("BLEND")
+        lines[s][i] = l
+    end
+    return l
+end
+
+local function rest(s, from)
+    for i = from, #(lines[s] or {}) do lines[s][i].t:Hide() end
+end
+
+local NX, NY, ND, NQX, NQY = {}, {}, {}, {}, {}
+local function draw(seconds)
+    local long, wide, strong = ns.Option("cursorLong"), ns.Option("cursorSize"), ns.Option("cursorSoft")
+    trim(long)
+    local n, length, step = 0, 0, REACH * long / PIECES
+    if count > 1 then
+        -- the end: where the mouse was LAST seconds ago, or as far back as the ribbon reaches
+        local old = clock - LAST * long
+        local tail = D[1]
+        if T[1] < old then
+            local span = T[2] - T[1]
+            tail = D[1] + (D[2] - D[1]) * (span > 0 and math.min(1, (old - T[1]) / span) or 1)
+        end
+        tail = math.max(tail, D[count] - REACH * long)
+        length = D[count] - tail
+        -- the joints stay where they were laid, so nothing crawls along the ribbon
+        local i, d = count, D[count]
+        while length > 1 do
+            n = n + 1
+            NX[n], NY[n], NQX[n], NQY[n], i = place(d, i)
+            ND[n] = d
+            if d <= tail then break end
+            d = math.max(tail, (math.ceil(d / step - .001) - 1) * step)
+        end
+    end
+    glow = glow + (math.min(1, length / 50) - glow) * math.min(1, seconds * 12)
+    local whole = glow * strong
+    for s, strand in ipairs(kind) do
+        local colours, thick, alpha, wave, turn, swing = unpack(strand)
+        local px, py
+        for i = 1, n do
+            local t = (D[count] - ND[i]) / length
+            local x, y = NX[i], NY[i]
+            if wave then
+                local by
+                if strand.jag then by = i == 1 and 0 or ((math.floor(ND[i] / step + .5) * 7919 + s * 31) % 13 / 6 - 1)
+                else by = math.sin(ND[i] / swing * 6.2832 + turn) end
+                by = by * wave * wide * math.min(1, t * 4)
+                x, y = x - NQY[i] * by, y + NQX[i] * by
+            end
+            if i > 1 then
+                local l, mid = piece(s, i - 1), t - (ND[i - 1] - ND[i]) / length / 2
+                blend(l.colour, colours, strand.fade and mid or ND[i] / PERIOD, not strand.fade)
+                l.colour[4] = alpha * whole * (1 - mid) ^ 1.3
+                W.VertexColor(l.t, l.colour)
+                l.t:SetThickness(math.max(1.2, thick * wide * (1 - mid) ^ .7))
+                l.t:SetStartPoint("BOTTOMLEFT", frame, px, py)
+                l.t:SetEndPoint("BOTTOMLEFT", frame, x, y)
+                l.t:Show()
+            end
+            px, py = x, y
+        end
+        rest(s, math.max(1, n))
+    end
+    for s = #kind + 1, #lines do rest(s, 1) end
+end
+
+-- The small things ----------------------------------------------------------------------------------------
 
 local function between(range) return range[1] + (range[2] - range[1]) * math.random() end
 
--- One new picture at x, y; hard: thrown out by a click.
 local function throw(e, x, y, hard)
     if #live >= MOST then return end
-    local p = table.remove(pool)
-    if not p then p = { t = frame:CreateTexture(nil, "ARTWORK") } end
-    local size, way = ns.Option("cursorSize"), math.random() * math.pi * 2
-    local round = (e.round or 0) * size * math.sqrt(math.random())
-    p.e, p.age, p.life = e, 0, between(e.life)
-    p.x, p.y = x + round * math.cos(way), y + round * math.sin(way)
-    way = math.random() * math.pi * 2
-    local fast = ((e.out or 0) * math.random() + (hard and 70 + 90 * math.random() or 0)) * size
-    p.vx, p.vy = fast * math.cos(way), fast * math.sin(way) + (e.up or 0) * size * (.6 + .8 * math.random())
+    local p = table.remove(pool) or { t = frame:CreateTexture(nil, "ARTWORK", nil, 7) }
+    local size, way = math.sqrt(ns.Option("cursorSize")), math.random() * 6.2832
+    p.e, p.age, p.life, p.x, p.y = e, 0, between(e.life), x, y
+    local fast = (e.out or 0) * math.random() + (hard and 30 + 40 * math.random() or 0)
+    p.vx, p.vy = fast * math.cos(way), fast * math.sin(way) + (e.up or 0) * (.6 + .8 * math.random())
     p.size, p.sway = between(e.size) * size, math.random() * 6.3
-    p.turn, p.spin = (e.spin or e.turned) and math.random() * 6.3 or 0, (e.spin or 0) * 6.3 * (math.random() < .5 and -1 or 1)
-    e.next = (e.next or 0) + 1
-    p.step = nil
+    p.turn, p.spin = e.spin and math.random() * 6.3 or 0, (e.spin or 0) * 6.3 * (math.random() < .5 and -1 or 1)
     p.t:SetTexture(ART .. e.pic .. ".tga")
     p.t:SetBlendMode(e.flat and "BLEND" or "ADD")
     p.t:SetRotation(p.turn)
-    if e.tints then W.VertexColor(p.t, e.tints[e.walk and e.next % #e.tints + 1 or math.random(#e.tints)]) end
+    W.VertexColor(p.t, e.tints[math.random(#e.tints)])
     live[#live + 1] = p
 end
 
 local function move(seconds)
+    local strong = ns.Option("cursorSoft")
     for i = #live, 1, -1 do
         local p = live[i]
         local e = p.e
@@ -118,89 +231,75 @@ local function move(seconds)
         else
             p.vy = p.vy - (e.fall or 0) * seconds
             p.x, p.y = p.x + p.vx * seconds, p.y + p.vy * seconds
-            if e.fade then                                 -- through its colours as it cools
-                local step = math.floor(t * #e.fade) + 1
-                if step ~= p.step then
-                    p.step = step
-                    W.VertexColor(p.t, e.fade[step])
-                end
-            end
-            local size = p.size * (1 + ((e.grow or 1) - 1) * t)
+            local size = p.size * (1 - .4 * t)
             p.t:SetSize(size, size)
             p.t:SetPoint("CENTER", frame, "BOTTOMLEFT", p.x + (e.sway or 0) * math.sin(p.sway + p.age * 3), p.y)
             if p.spin ~= 0 then p.t:SetRotation(p.turn + p.spin * p.age) end
-            p.t:SetAlpha((e.alpha or 1) * math.min(1, t * 8) * math.min(1, (1 - t) * 1.8))
+            p.t:SetAlpha(strong * math.min(1, t * 5) * math.min(1, (1 - t) * 1.6))
             p.t:Show()
         end
     end
 end
 
--- New ones: along the way the mouse went, and by the clock.
-local function feed(seconds, x, y)
-    local dx, dy = x - (lastX or x), y - (lastY or y)
-    local way, much = math.sqrt(dx * dx + dy * dy), ns.Option("cursorMuch")
-    local resting = still > REST and ns.Option("cursorWhen") == "move"
-    for _, e in ipairs(kind) do
-        e.due = (e.due or 0) + way / (e.every / much)
-        local n = math.min(math.floor(e.due), PER_FRAME)
+-- Now and then one, spread evenly over the way of this frame.
+local function feed(way)
+    local much = ns.Option("cursorMuch")
+    if way <= 0 or much <= 0 or not kind.small then return end
+    local ax, ay, bx, by = X[count - 1], Y[count - 1], X[count], Y[count]
+    for _, e in ipairs(kind.small) do
+        e.due = (e.due or 0) + way * much / e.every
+        local n = math.floor(e.due)
+        e.due = e.due - n
+        n = math.min(n, PER_FRAME)
         for i = 1, n do
-            local at = i / n
-            throw(e, lastX + dx * at, lastY + dy * at)
-        end
-        e.due = e.due >= PER_FRAME and 0 or e.due - n
-        if e.rate and not resting then
-            e.tick = (e.tick or 0) + seconds * e.rate * much
-            if e.tick >= 1 then
-                e.tick = e.tick % 1
-                throw(e, x, y)
-            end
+            local at = (i - math.random()) / n
+            throw(e, ax + (bx - ax) * at, ay + (by - ay) * at)
         end
     end
-    if ns.Option("cursorClick") then
-        local now = IsMouseButtonDown and (IsMouseButtonDown("LeftButton") or IsMouseButtonDown("RightButton")) and true or false
-        if now and not down then
-            for i = 1, math.floor(14 * much) do throw(kind[i % #kind + 1], x, y, true) end
-        end
-        down = now
+end
+
+local SPARK = { pic = "sparkle", tints = { WHITE }, life = { .4, .7 }, size = { 6, 11 } }
+local function click(x, y)
+    local now = IsMouseButtonDown and (IsMouseButtonDown("LeftButton") or IsMouseButtonDown("RightButton")) and true or false
+    if now and not down then
+        for _ = 1, 7 do throw(kind.small and kind.small[1] or SPARK, x, y, true) end
     end
-    return way
+    down = now
+end
+
+local function build()
+    frame = CreateFrame("Frame", "ForeverCompendiumCursor", UIParent)
+    frame:SetAllPoints(UIParent)
+    frame:SetFrameStrata("TOOLTIP")
+    light = frame:CreateTexture(nil, "BACKGROUND")
+    light:SetTexture(ART .. "soft.tga")
+    light:SetBlendMode("ADD")
+    rune = frame:CreateTexture(nil, "BORDER")
+    rune:SetTexture(ART .. "rune.tga")
+    rune:SetBlendMode("ADD")
 end
 
 local function step(_, seconds)
     seconds = math.min(seconds, .1)
-    age = age + seconds
+    clock = clock + seconds
     local x, y = GetCursorPosition()
     local scale = frame:GetEffectiveScale()
     x, y = x / scale, y / scale
-    -- turning the camera hides the mouse, and there is nothing to glow then
+    -- turning the camera hides the mouse, and there is nothing to follow then
     local away = IsMouselooking and IsMouselooking() or ns.Option("cursorWhen") == "calm" and ns.Game.InCombat()
-    if away then lastX, lastY = nil, nil else
-        local way = feed(seconds, x, y)
-        still = way > .5 and 0 or still + seconds
-        lastX, lastY = x, y
+    if away then forget() else
+        feed(record(x, y))
+        if ns.Option("cursorClick") then click(x, y) end
     end
-    local want = not away and ns.Option("cursorGlow") and not (still > REST and ns.Option("cursorWhen") == "move")
-    shown = math.max(0, math.min(1, shown + (want and seconds or -seconds) * 5))
-    halo:SetShown(shown > 0)
-    ring:SetShown(shown > 0 and kind.ring ~= nil)
-    if shown > 0 then
-        local size, h = ns.Option("cursorSize"), kind.halo
-        local wide = h[2] * size * (1 + .08 * math.sin(age * 3))
-        halo:SetSize(wide, wide)
-        halo:SetPoint("CENTER", frame, "BOTTOMLEFT", x, y)
-        halo:SetAlpha(h[3] * shown)
-        local tint = h[1][math.floor(age * (#h[1] > 6 and 8 or .8)) % #h[1] + 1]
-        if halo.tint ~= tint then
-            halo.tint = tint
-            W.VertexColor(halo, tint)
-        end
-        if kind.ring then
-            ring:SetSize(kind.ring[2] * size, kind.ring[2] * size)
-            ring:SetPoint("CENTER", frame, "BOTTOMLEFT", x, y)
-            ring:SetRotation(age * kind.ring[3] * 6.3)
-            ring:SetAlpha(kind.ring[5] * shown)
-        end
+    local lit = not away and ns.Option("cursorGlow")
+    light:SetShown(lit)
+    rune:SetShown(lit and kind.rune ~= nil)
+    if lit then
+        light:SetPoint("CENTER", frame, "BOTTOMLEFT", x, y)
+        rune:SetPoint("CENTER", frame, "BOTTOMLEFT", x, y)
+        rune:SetRotation(clock * .4)
     end
+    draw(seconds)
     move(seconds)
 end
 
@@ -208,6 +307,8 @@ local function stop()
     if not frame then return end
     frame:SetScript("OnUpdate", nil)
     frame:Hide()
+    forget()
+    for s = 1, #lines do rest(s, 1) end
     for i = #live, 1, -1 do
         live[i].t:Hide()
         pool[#pool + 1] = live[i]
@@ -230,21 +331,22 @@ function Fx.Refresh()
     end
     if not frame then build() end
     kind = KINDS[name]
-    for _, e in ipairs(kind) do e.due, e.tick = 0, 0 end
-    halo.tint = nil
-    if kind.ring then
-        ring:SetTexture(ART .. kind.ring[1] .. ".tga")
-        W.VertexColor(ring, kind.ring[4])
-    end
+    local size, strong = math.sqrt(ns.Option("cursorSize")), ns.Option("cursorSoft")
+    light:SetSize(46 * size, 46 * size)
+    W.VertexColor(light, kind.light)
+    light:SetAlpha(.3 * strong)
+    rune:SetSize(48 * size, 48 * size)
+    W.VertexColor(rune, kind.rune or kind.light)
+    rune:SetAlpha(.6 * strong)
     frame:Show()
     frame:SetScript("OnUpdate", function(f, seconds)
         local ok, err = pcall(step, f, seconds)
         if ok then return end
         stop()
-        ns.ReportOnce("mouse glow|" .. tostring(err), "Forever Compendium: error in the glow round the mouse, so it is off: " .. tostring(err))
+        ns.ReportOnce("mouse ribbon|" .. tostring(err), "Forever Compendium: error in the ribbon behind the mouse, so it is off: " .. tostring(err))
     end)
 end
 
 function Fx.Live() return #live end
 
-ns.On("PLAYER_LOGIN", function() ns.Guarded("mouse glow", Fx.Refresh) end)
+ns.On("PLAYER_LOGIN", function() ns.Guarded("mouse ribbon", Fx.Refresh) end)

@@ -408,6 +408,8 @@ end
 local Line = merge(Layered)
 function Line:SetStartPoint(point, rel, x, y) checkPoint(point); self.from = { point, rel, x or 0, y or 0 } end
 function Line:SetEndPoint(point, rel, x, y) checkPoint(point); self.to = { point, rel, x or 0, y or 0 } end
+for _, name in ipairs({ "SetTexture", "SetBlendMode", "SetTexCoord", "SetDesaturated" }) do Line[name] = Texture[name] end
+UIStub.LineMethods = Line
 function Line:SetThickness(n) self.thickness = n end
 function Line:SetColorTexture(r, g, b, a) self.color = { r, g, b, a } end
 

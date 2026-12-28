@@ -1,6 +1,7 @@
 """The experience bar in a rainbow (owner's wish, 2026-12-28): our pictures lie on the game's own bar."""
 import pytest
 
+from letters import use_real_widths
 from test_settings import printed
 
 BARS = """
@@ -71,3 +72,19 @@ def test_the_town_checklist_from_the_main_page(fc):
     assert not fc.ns.DB().townOff
     UI.Open("farms")
     assert not b.IsVisible(b)
+
+
+def test_the_painting_does_not_cover_that_button(fc):
+    """The owner could not click it (2026-12-28): it stood behind the mountains."""
+    fc.load_all()
+    use_real_widths(fc.lua)
+    fc.lua.globals().WowStub.Fire("PLAYER_LOGIN")
+    UI = fc.ns.UI
+    UI.Open("home")
+    b, title = UI.townButton, UI.title
+    scenes = [f for f in fc.lua.globals().WowStub.frames.values() if f.SetScene]
+    assert scenes, "the page has its painting"
+    for scene in scenes:
+        assert b.GetRight(b) < scene.GetLeft(scene), "beside it"
+        assert b.GetFrameLevel(b) > scene.GetFrameLevel(scene), "and in front, whatever the size"
+    assert b.GetLeft(b) > title.GetLeft(title) + fc.ns.Widgets.TextWidth(title)

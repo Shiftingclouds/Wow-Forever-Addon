@@ -336,7 +336,7 @@ local function renderPage(page, id, opened)
     end
     -- Wowhead and Favourite at the right, whichever of them the page has
     local right
-    for _, b in ipairs({ UI.starButton, UI.wowheadButton, UI.townButton }) do
+    for _, b in ipairs({ UI.starButton, UI.wowheadButton }) do
         if b:IsShown() then
             b:ClearAllPoints()
             if right then b:SetPoint("RIGHT", right, "LEFT", -ns.Theme.space.s, 0)
@@ -348,6 +348,11 @@ local function renderPage(page, id, opened)
         UI.title:SetPoint("RIGHT", right, "LEFT", -ns.Theme.space.m, 0)
     else
         UI.title:SetPoint("RIGHT", UI.header, "RIGHT", 0, 0)
+    end
+    -- beside the title: the painting of the page stands up into the right end of the header
+    if UI.townButton:IsShown() then
+        UI.townButton:ClearAllPoints()
+        UI.townButton:SetPoint("LEFT", UI.title, "LEFT", ns.Widgets.TextWidth(UI.title) + ns.Theme.space.l, 0)
     end
     if not ok then
         if pageFrames[page] then pageFrames[page]:Hide() end
@@ -604,6 +609,7 @@ local function build()
         UI.TownCard.Toggle()
         UI.LabelTown()
     end)
+    UI.townButton:SetFrameLevel(frame:GetFrameLevel() + 30)      -- in front of the painting in a narrow window
     UI.title = W.Label(header, "", "story", "pageTitle", "text")
     UI.title:SetWordWrap(false)
     UI.title:SetPoint("LEFT", UI.backButton, "RIGHT", S.m, 0)

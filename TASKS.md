@@ -158,6 +158,7 @@ Asked for on 2026-12-28: "i want a shooting star nebula purple rainbow vibe for 
 - [x] 2026-12-28, after "there should be an animation of like a comet or several shooting stars that actually move and have shape", "a little bigger, wider", "a rectangle shape": a burning comet, stars that chase it, 400 by 32, a rectangle.
 - [x] The experience bar as a rainbow (`UI/XpBar.lua`), and a button for the town checklist at the top of Suggested.
 - [x] "an assortment of cute glowing effects with the mouse cursor, with lots of different options": 18 kinds (`UI/CursorFx.lua`, pictures from `tools/fc_tools/cursor.py`), a tab Mouse in Settings.
+- [x] The same day, in the game: "the light of the xp bar works great", "the mouse glow is definitely too much, the flicker is annoying and the stream isn't consistent", "thinner and more ribbon like": the puffs are one thin unbroken line now. The town button stood behind the painting on Suggested; it is beside the title now.
 - Not in the game yet when the owner wrote that: the last start was before the cast bar was installed.
 
 ## Not doing

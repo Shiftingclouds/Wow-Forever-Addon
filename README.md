@@ -66,7 +66,7 @@ A site row reads **25 from 170 loots (15%)** when Forever's own loots show the c
 
 **Action bars** wear the look of the addon: diamond buttons (or round, hexagon, octagon, soft square) with a thin moving edge, and a cooldown shade that fits the shape. They are the game's own buttons, only their pictures change, so they work as before, in a fight too. **Settings → Bars & selling** has the shape, the edge, its colour and the switch.
 
-**The mouse** has a glow and a trail: rainbow, aurora, galaxy, comet, stars, sparkles, gold dust, purple, mist, fire, frost, arcane, storm, shadow, hearts, bubbles, blossom or leaves, with a burst on a click. **Settings → Mouse** has them all, their size and amount, when they show, one that picks a kind for you at each login, and off.
+**The mouse** draws a thin ribbon behind it: rainbow, aurora, galaxy, comet, stars, sparkles, gold dust, purple, mist, fire, frost, arcane, storm, shadow, hearts, bubbles, blossom or leaves. **Settings → Mouse** has them all, their width, length and strength, how many small stars drift off, a light under the mouse, a burst on a click, one that picks a kind for you at each login, and off.
 
 **The experience bar** runs in a rainbow, or in the nebula of the cast bar: **Settings → Bars & selling**. The bar itself is the game's own.
 
@@ -153,7 +153,7 @@ The `/fc` commands:
 - **Town**: what the town checklist names, and from when.
 - **Herbs & veins**: which show, on which map, how large.
 - **Bars & selling**: the look of the action bars, and what happens at a vendor.
-- **Mouse**: the glow round the mouse.
+- **Mouse**: the ribbon behind the mouse.
 - **Cast bar**: size, colours, shooting stars, what is on it.
 - **Helpers**: fishing, cooldowns, the cards at the mailbox, the bank and the trainer, collecting, tracking.
 - **Menu**: which pages are in the menu, and the page the window opens on.

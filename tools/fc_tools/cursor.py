@@ -1,4 +1,4 @@
-"""Draws the pictures of the glow round the mouse and writes them as TGA files.
+"""Draws the pictures of the ribbon behind the mouse and writes them as TGA files.
 
     python -m fc_tools.cursor         writes into ForeverCompendium/Art/Cursor
 
@@ -10,7 +10,6 @@ import sys
 from pathlib import Path
 
 from fc_tools import art
-from fc_tools.night import Clouds
 
 OUT = art.ART_DIR / "Cursor"
 SIZE = 64
@@ -82,34 +81,6 @@ def flake(x, y):
     return exp(-(d / .045) ** 2) + .25 * exp(-(r / .5) ** 2)
 
 
-def flame(x, y):
-    """A drop that narrows upward and leans a little."""
-    t = (y + .8) / 1.6
-    if not 0 < t < 1:
-        return 0
-    wide = (.5 * math.sqrt(max(0, 1 - ((t - .3) / .3) ** 2)) if t < .3 else .5 * (1 - (t - .3) / .7) ** 1.25) + .001
-    v = (x - .12 * math.sin(t * 4)) / wide
-    return exp(-abs(v) ** 2.6 * 1.6) * (1 - t) ** .25 * (.75 + .25 * min(1, abs(t - .25) * 3))
-
-
-_clouds = Clouds(63, 1)
-
-
-def puff(x, y):
-    r = hypot(x, y)
-    n = _clouds.at((x + 1) / 4 % 1, (y + 1) / 2)
-    return max(0, 1 - r ** 1.6) ** 1.4 * min(1, max(0, .15 + 1.5 * (n - .25)))
-
-
-def curtain(x, y):
-    """A strip of northern light: sharp below, gone above, with folds in it."""
-    t = (y + .92) / 1.84
-    if not 0 < t < 1:
-        return 0
-    rays = .65 + .35 * math.cos(x * 19 + 2 * math.sin(x * 7))
-    return min(1, t * 9) * (1 - t) ** 1.7 * max(0, 1 - x * x) ** 2 * rays
-
-
 def petal(x, y):
     t = (y + .75) / 1.5
     if not 0 < t < 1:
@@ -141,18 +112,8 @@ def rune(x, y):
     return line + .12 * exp(-(r / .5) ** 2)
 
 
-def bolt(x, y):
-    ends = ((.1, .85), (-.16, .32), (.12, .18), (-.12, -.28), (.1, -.38), (-.06, -.85))
-    d = 9
-    for (ax, ay), (bx, by) in zip(ends, ends[1:]):
-        ex, ey = bx - ax, by - ay
-        t = min(max(((x - ax) * ex + (y - ay) * ey) / (ex * ex + ey * ey), 0), 1)
-        d = min(d, hypot(x - ax - t * ex, y - ay - t * ey))
-    return exp(-(d / .045) ** 2) + .4 * exp(-(d / .16) ** 2)
-
-
-PICTURES = {"soft": soft, "sparkle": sparkle, "star": star, "heart": _heart_up, "bubble": bubble, "flake": flake, "flame": flame,
-            "puff": puff, "curtain": curtain, "petal": petal, "leaf": leaf, "rune": rune, "bolt": bolt}
+PICTURES = {"soft": soft, "sparkle": sparkle, "star": star, "heart": _heart_up, "bubble": bubble, "flake": flake, 
+            "petal": petal, "leaf": leaf, "rune": rune}
 
 
 def _image(shape, size):
@@ -163,14 +124,26 @@ def _image(shape, size):
     return art._tga(size, size, pixel)
 
 
+def _ribbon(width=8, height=32):
+    """A piece of the ribbon: the same all along, soft at both sides, a little light in the middle."""
+    def pixel(px, py):
+        y = abs((py + .5) / height * 2 - 1)
+        return 255, 255, 255, round(255 * max(0, 1 - (y / .94) ** 2.4))
+    return art._tga(width, height, pixel)
+
+
 def images():
-    return {name: _image(shape, 128 if name == "rune" else SIZE) for name, shape in PICTURES.items()}
+    drawn = {name: _image(shape, 128 if name == "rune" else SIZE) for name, shape in PICTURES.items()}
+    return {**drawn, "ribbon": _ribbon()}
 
 
 def build(folder=OUT):
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     drawn = images()
+    for old in folder.glob("*.tga"):            # the folder is all ours
+        if old.stem not in drawn:
+            old.unlink()
     for name, data in drawn.items():
         (folder / f"{name}.tga").write_bytes(data)
     return sorted(drawn)
