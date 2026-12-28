@@ -19,8 +19,19 @@ BUTTONS = """
         b.icon, b.Flash, b.Border, b.SlotArt, b.SlotBackground = b:CreateTexture(), b:CreateTexture(), b:CreateTexture(), b:CreateTexture(), b:CreateTexture()
         b.IconMask = b:CreateMaskTexture()
         b.icon:AddMaskTexture(b.IconMask)
-        for _, n in ipairs({ "NormalTexture", "HighlightTexture", "PushedTexture", "CheckedTexture" }) do own(b, n) end
+        for _, n in ipairs({ "NormalTexture", "HighlightTexture", "PushedTexture", "CheckedTexture" }) do
+            local t = own(b, n)
+            t:SetAtlas("game-" .. n)
+            t:SetSize(46, 45)
+            t:SetPoint("TOPLEFT", b, "TOPLEFT", 0, 0)
+        end
+        b:GetCheckedTexture():SetBlendMode("ADD")
+        b.Border:SetAtlas("game-Border")
+        b.Border:SetPoint("TOPLEFT", b, "TOPLEFT", 0, 0)
         b.cooldown = CreateFrame("Frame", nil, b)
+        b.cooldown:SetPoint("TOPLEFT", b.icon, "TOPLEFT", 3, -3)
+        b.cooldown:SetPoint("BOTTOMRIGHT", b.icon, "BOTTOMRIGHT", -3, 3)
+        b.cooldown.SetUseCircularEdge = function(self, on) self.circular = on end
         b.cooldown.SetSwipeTexture = function(self, t) self.swipe = t end
         b.cooldown.SetSwipeColor = function(self, r, g, b, a) self.shade = a end
         b.UpdateButtonArt = function(self) self:GetNormalTexture():SetAlpha(1) end
@@ -112,12 +123,70 @@ def test_off_leaves_the_buttons_alone(fc):
     assert fc.ns.UI.BarSkin.Count() == 0
 
 
-def test_switched_off_later_it_says_what_to_do(bar):
+def as_the_game_made_it(bar, b):
+    ours = [t for t in regions(bar, b) if t.texture and "Compendium" in t.texture and t.shown]
+    assert not ours, "nothing of ours is seen"
+    assert [m.kind for m in b.icon.masks.values()] == ["MaskTexture"] and bar.lua.globals().rawequal(b.icon.masks[1], b.IconMask)
+    assert not (b.Flash.masks and list(b.Flash.masks.values()))
+    assert [t.GetAlpha(t) for t in (b.GetNormalTexture(b), b.SlotArt, b.SlotBackground)] == [1, 1, 1]
+    for name in ("HighlightTexture", "PushedTexture", "CheckedTexture"):
+        t = b["Get" + name](b)
+        assert t.atlas == "game-" + name and t.texture is None
+        assert [p[1] for p in t.points.values()] == ["TOPLEFT"] and (t.width, t.height) == (46, 45)
+        assert list(t.GetVertexColor(t)) == [1, 1, 1, 1]
+        assert t.GetBlendMode(t) == ("ADD" if name == "CheckedTexture" else "BLEND")
+    assert b.Border.atlas == "game-Border"
+    c = b.cooldown
+    assert [(p[1], p[4], p[5]) for p in c.points.values()] == [("TOPLEFT", 3, -3), ("BOTTOMRIGHT", -3, 3)]
+    assert "Compendium" not in c.swipe and c.shade == .64 and not c.circular
+
+
+def test_switched_off_the_games_own_buttons_are_back_at_once(bar):
+    """'when you turn off shaped buttons it just locks whatever option you had into place, it doesnt bring
+    back the base classic look of WoW' (owner, 2026-12-28)"""
+    bar.set("barShape", "round")
     bar.set("barLook", False)
-    assert "/reload" in printed(bar)[-1]
-    n = len(printed(bar))
-    bar.ns.UI.BarSkin.Refresh()
-    assert len(printed(bar)) == n
+    for name in ("ActionButton1", "MultiBarRightButton12", "StanceButton3"):
+        as_the_game_made_it(bar, bar.lua.globals()[name])
+    assert not printed(bar), "nothing to type"
+    bar.button.UpdateButtonArt(bar.button)
+    bar.lua.globals().UIStub.Tick(.1, 5)
+    bar.lua.globals().WowStub.Fire("ACTIONBAR_SLOT_CHANGED")
+    as_the_game_made_it(bar, bar.button)
+
+
+def test_on_again_and_off_again(bar):
+    for _ in range(3):
+        bar.set("barLook", False)
+        as_the_game_made_it(bar, bar.button)
+        bar.set("barLook", True)
+        assert len(list(bar.button.icon.masks.values())) == 1 and bar.edge().shown
+        assert bar.button.cooldown.swipe.endswith("diamond-fill.tga")
+        assert bar.ns.UI.BarSkin.Count() == 34
+
+
+def test_only_the_stance_buttons_go_back(bar):
+    bar.set("barSmall", False)
+    as_the_game_made_it(bar, bar.lua.globals().StanceButton1)
+    assert bar.edge().shown and bar.ns.UI.BarSkin.Count() == 24
+
+
+def test_what_the_game_changed_meanwhile_is_what_comes_back(bar):
+    pushed = bar.button.GetPushedTexture(bar.button)
+    pushed.SetAtlas(pushed, "game-full-bag")
+    bar.button.UpdateButtonArt(bar.button)
+    bar.set("barLook", False)
+    assert pushed.atlas == "game-full-bag"
+
+
+def test_in_a_fight_it_waits(bar):
+    bar.game(InCombat=lambda: True)
+    bar.set("barLook", False)
+    assert bar.edge().shown and "fight" in printed(bar)[-1]
+    bar.game(InCombat=lambda: False)
+    bar.lua.globals().WowStub.Fire("PLAYER_REGEN_ENABLED")
+    as_the_game_made_it(bar, bar.button)
+    bar.lua.execute("WowStub.printed = {}")
 
 
 def test_without_such_buttons_nothing_runs(fc):

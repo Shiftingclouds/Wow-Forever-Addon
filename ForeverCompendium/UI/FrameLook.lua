@@ -153,7 +153,7 @@ local function buff(button, i)
     end
     if not want then return end
     local shape = ns.Option("buffShape")
-    if shape == "bars" then shape = ns.Option("barShape") end
+    if shape == "bars" then shape = ns.Option("barLook") and ns.Option("barShape") or "soft" end      -- the game's own are soft squares
     own.mask:SetTexture(ART .. shape .. "-fill.tga", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
     own.edge:SetTexture(ART .. shape .. "-" .. ns.Option("barEdge") .. ".tga")
     own.edge:SetAlpha(ns.Option("buffGlow"))

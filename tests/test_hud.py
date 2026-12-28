@@ -170,6 +170,26 @@ def test_the_metal_and_its_new_posts(hud_):
     assert G.BagsBar.post.t.desaturated, "the one the game has just made"
 
 
+def test_the_addon_buttons_go_back_at_once(hud_):
+    t = hud_.G.AddonIcon.border
+    hud_.set("mapButtons", False)
+    assert not t.desaturated and hud_.rgb(t) == (1, 1, 1)
+    hud_.G.UIStub.Tick(.1, 5)
+    assert hud_.rgb(t) == (1, 1, 1)
+    hud_.set("mapButtons", True)
+    assert t.desaturated
+
+
+def test_the_light_on_a_bag_has_the_shape_of_the_bag(hud_):
+    b = hud_.G.MainMenuBarBackpackButton
+    mask = lambda: [m.texture for m in hud_.twin(b.icon).masks.values()]
+    assert "diamond-fill" in mask()[0]
+    hud_.ns.Options.Set("barBags", False)
+    hud_.ns.UI.BarSkin.Refresh()
+    hud_.ns.UI.Hud.Refresh()
+    assert len(mask()) == 1 and "Compendium" not in str(mask()[0])
+
+
 def ring(h):
     return next(t for t in h.G.MinimapBackdrop.stubChildren.values() if "Hud" in str(t.texture))
 

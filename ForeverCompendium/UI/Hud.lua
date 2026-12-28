@@ -37,18 +37,30 @@ local function child(t, ...)
 end
 
 local function add(group, t, at, wide, button, mask, dull)
-    if not region(t) or known[t] then return end
+    if not region(t) then return end
+    local had = known[t]
+    if had then
+        if had.mask ~= mask and had.twin and mask then            -- the bag has another shape now
+            if had.mask then had.twin:RemoveMaskTexture(had.mask) end
+            had.twin:AddMaskTexture(mask)
+            had.mask = mask
+        end
+        return
+    end
     local e = { t = t, at = at or 0, wide = wide, button = button }
     known[t] = e
     local list = groups[group]
     list[#list + 1] = e
-    if dull or type(t.GetParent) ~= "function" then return end
+    if dull or type(t.GetParent) ~= "function" then return e end
     local layer, sub = t:GetDrawLayer()
     e.twin = t:GetParent():CreateTexture(nil, layer or "ARTWORK", nil, math.min((sub or 0) + 1, 7))
     e.twin.ignoreInLayout = true                             -- the game measures its rows by what is in them
     e.twin:SetAllPoints(t)
     e.twin:SetBlendMode("ADD")
-    if mask and e.twin.AddMaskTexture then e.twin:AddMaskTexture(mask) end
+    if mask and e.twin.AddMaskTexture then
+        e.twin:AddMaskTexture(mask)
+        e.mask = mask
+    end
 end
 
 -- The light shows what the picture under it shows now.
@@ -102,22 +114,27 @@ local function drain(t)
     if t.SetDesaturation then t:SetDesaturation(ns.Option("hudDeep")) else t:SetDesaturated(true) end
 end
 
+-- As the game, or its addon, made it.
+local function plain(e)
+    e.t:SetDesaturated(false)
+    W.VertexColor(e.t, e.was or WHITE)
+    follow(e, false)
+end
+
 local function paint(group, moving)
     local how = ns.Option(group)
     local list = groups[group]
     if how == "game" then
         if not list.on then return end
         list.on = false
-        for _, e in ipairs(list) do
-            e.t:SetDesaturated(false)
-            W.VertexColor(e.t, e.was or WHITE)
-            follow(e, false)
-        end
+        for _, e in ipairs(list) do plain(e) end
         return
     end
     local one = flat(how)
     for _, e in ipairs(list) do
-        if not moving then
+        local off = e.only and not ns.Option(e.only)
+        if off and not moving and e.was ~= nil then plain(e) end
+        if not moving and not off then
             if e.was == nil and e.t.GetVertexColor then
                 local r, g, b = e.t:GetVertexColor()
                 e.was = r and { r, g, b } or false
@@ -125,8 +142,10 @@ local function paint(group, moving)
             drain(e.t)
             if e.twin then drain(e.twin) end
         end
-        if not moving or not one then colour(e, one) end
-        follow(e, true)
+        if not off then
+            if not moving or not one then colour(e, one) end
+            follow(e, true)
+        end
     end
     list.on = true
 end
@@ -267,7 +286,8 @@ local function addonButtons()
     local lib = type(LibStub) == "table" and LibStub("LibDBIcon-1.0", true)
     if not lib or not (lib.GetButtonList and lib.GetMinimapButton) then return end
     for i, name in ipairs(lib:GetButtonList()) do
-        add("hudTrim", child(lib:GetMinimapButton(name), "border"), i * .04, nil, nil, nil, true)
+        local e = add("hudTrim", child(lib:GetMinimapButton(name), "border"), i * .04, nil, nil, nil, true)
+        if e then e.only = "mapButtons" end                  -- it has a switch of its own
     end
 end
 

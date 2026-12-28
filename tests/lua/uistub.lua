@@ -99,10 +99,16 @@ function Region:ClearAllPoints() self.points = {} end
 function Region:SetAllPoints(rel) self.points = { { "ALL", rel } } end
 function Region:GetPoint(i)
     local p = self.points[i or 1]
+    local all = self.points[1]
+    if all and all[1] == "ALL" then                         -- the game answers with two corners
+        local corner = ({ "TOPLEFT", "BOTTOMRIGHT" })[i or 1]
+        if not corner then return nil end
+        return corner, all[2] or self:GetParent(), corner, 0, 0
+    end
     if not p then return nil end
     return p[1], p[2], p[3], p[4], p[5]
 end
-function Region:GetNumPoints() return #self.points end
+function Region:GetNumPoints() return self.points[1] and self.points[1][1] == "ALL" and 2 or #self.points end
 function Region:SetParent(p) self.parent = p end
 function Region:GetParent() return self.parent end
 function Region:SetAlpha(a) self.alpha = a end
@@ -250,7 +256,7 @@ function Layered:SetVertexColor(r, g, b, a) self.color, self.gradient = { r, g, 
 local Texture = merge(Layered)
 function Texture:SetTexture(t)
     if t ~= nil and UIStub.missingTextures[t] then self.texture = nil; return false end
-    self.texture = t
+    self.texture, self.atlas = t, nil                 -- as in the game: a file takes the place of an atlas
     return true
 end
 function Texture:SetTextureSliceMargins(l, t, r, b) self.slice = { l, t, r, b } end
@@ -262,10 +268,15 @@ function Texture:GetAtlas() return self.atlas end
 function Texture:GetVertexColor() local c = self.color or {}; return c[1] or 1, c[2] or 1, c[3] or 1, c[4] or 1 end
 function Texture:SetColorTexture(r, g, b, a) self.texture = "color"; self.color = { r, g, b, a } end
 function Texture:SetTexCoord(...) self.texCoord = { ... } end
-function Texture:SetAtlas(a) self.atlas = a end
+function Texture:SetAtlas(a) self.atlas, self.texture, self.texCoord = a, nil, nil end
 function Texture:SetDesaturated(on) self.desaturated = on and true or false end
 function Texture:SetDesaturation(k) if type(k) ~= "number" then error("SetDesaturation(desaturation)", 2) end; self.desaturated, self.desaturation = k > 0, k end
 function Texture:SetBlendMode(m) self.blend = m end
+function Texture:GetBlendMode() return self.blend or "BLEND" end
+function Texture:GetTexCoord()
+    local l, r, t, b = unpack(self.texCoord or { 0, 1, 0, 1 })
+    return l, t, l, b, r, t, r, b                       -- the game answers with the four corners
+end
 -- The modern form: a direction and two colours made by CreateColor.
 function Texture:SetGradient(orientation, from, to)
     if orientation ~= "HORIZONTAL" and orientation ~= "VERTICAL" then error("SetGradient(orientation, minColor, maxColor)", 2) end

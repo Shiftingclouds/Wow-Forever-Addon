@@ -3,14 +3,26 @@ import pytest
 
 from letters import use_real_widths
 from test_settings import printed
+from fc_tools import xpbar
 
 BARS = """
+    hooksecurefunc = function(t, name, fn)
+        local was = t[name]
+        t[name] = function(...) was(...); fn(...) end
+    end
     local function make(home, name, rest)
         local bar = CreateFrame("Frame", nil, home)
         bar.StatusBar = CreateFrame("StatusBar", nil, bar)
         bar.StatusBar:SetSize(500, 12)
         bar.StatusBar:SetStatusBarTexture("theirs")
-        if rest then bar.ExhaustionLevelFillBar = bar:CreateTexture() end
+        if rest then
+            bar.ExhaustionLevelFillBar = bar:CreateTexture()
+            bar.OverlayFrame = CreateFrame("Frame", nil, bar)
+            bar.OverlayFrame:SetSize(500, 12)
+            bar.OverlayFrame.Text = bar.OverlayFrame:CreateFontString()
+            bar.OverlayFrame.Text:Hide()
+            bar.UpdateTextVisibility = function() end
+        end
         home.bars[name] = bar
         return bar.StatusBar
     end
@@ -51,6 +63,108 @@ def test_nebula_and_off(bar):
     assert not any(t.shown for t in bar.ours(bar.G.xp))
     bar.set("rainbow")
     assert all(t.shown for t in bar.ours(bar.G.xp)) and not printed(bar)
+
+
+def pick(bar, key, value):
+    bar.ns.Options.Set(key, value)
+    bar.ns.UI.XpBar.Refresh()
+
+
+def shown(bar, name):
+    return [t for t in bar.ours(bar.G.xp) if t.texture.endswith(name) and t.shown]
+
+
+def test_more_colours(bar):
+    """'would like more options for the XP bar' (owner, 2026-12-28)"""
+    offered = {v[1] for v in bar.ns.Options.Choices("xpLook").values()}
+    assert offered == set(bar.ns.UI.XpBar.LOOKS) | {"game"} and len(offered) == 11
+    colours, seen = bar.ours(bar.G.xp)[0], set()
+    for name in sorted(offered - {"game"}):
+        bar.set(name)
+        assert colours.shown
+        file = colours.texture.split("Art\\")[1].replace("\\", "/")
+        assert (xpbar.OUT.parent / file).is_file()
+        seen.add(file)
+        was = list(colours.texCoord.values())
+        bar.G.UIStub.Tick(.1, 5)
+        assert list(colours.texCoord.values()) != was, name
+    assert len(seen) == 10
+
+
+def test_the_colour_of_the_class_and_white_after_it(bar):
+    bar.lua.execute("RAID_CLASS_COLORS = {MAGE = {r=.25, g=.78, b=.92}}")
+    bar.game(Class=lambda: "MAGE")
+    colours = bar.ours(bar.G.xp)[0]
+    bar.set("class")
+    assert list(colours.color.values())[:3] == [.25, .78, .92]
+    bar.set("fire")
+    assert list(colours.color.values())[:3] == [1, 1, 1], "its own colours"
+
+
+def test_star_and_dust_have_switches(bar):
+    assert shown(bar, "head.tga") and shown(bar, "dust.tga")
+    size = shown(bar, "head.tga")[0].width
+    pick(bar, "xpStarSize", 1.6)
+    assert shown(bar, "head.tga")[0].width == pytest.approx(size * 1.6)
+    pick(bar, "xpStar", False)
+    pick(bar, "xpDust", False)
+    assert not shown(bar, "head.tga") and not shown(bar, "dust.tga") and shown(bar, "rainbow.tga")
+
+
+def test_it_can_stand_still(bar):
+    pick(bar, "xpSpeed", 0)
+    was = list(bar.ours(bar.G.xp)[0].texCoord.values())
+    bar.G.UIStub.Tick(.1, 5)
+    assert list(bar.ours(bar.G.xp)[0].texCoord.values()) == was
+    pick(bar, "xpSpeed", 1)
+    bar.G.UIStub.Tick(.1, 5)
+    assert list(bar.ours(bar.G.xp)[0].texCoord.values()) != was
+
+
+def test_the_rested_part(bar):
+    home = bar.G.MainStatusTrackingBarContainer.bars[4]
+    ours = lambda: [t for t in home.stubChildren.values() if t.kind == "Texture" and "Compendium" in str(t.texture) and t.shown]
+    assert not ours()
+    pick(bar, "xpRest", True)
+    assert len(ours()) == 1 and ours()[0].alpha < .5
+    home.ExhaustionLevelFillBar.Hide(home.ExhaustionLevelFillBar)
+    bar.G.UIStub.Tick(.1, 2)
+    assert not ours(), "no rested experience"
+    home.ExhaustionLevelFillBar.Show(home.ExhaustionLevelFillBar)
+    bar.set("game")
+    assert not ours()
+
+
+def test_the_words(bar):
+    home = bar.G.MainStatusTrackingBarContainer.bars[4]
+    over = home.OverlayFrame
+    said = lambda: [t.text for t in over.stubChildren.values() if t.kind == "FontString" and t.shown and t.text]
+    bar.game(Experience=lambda: (4200, 10000, 1500))
+    assert not said()
+    pick(bar, "xpText", "percent")
+    assert said() == ["42%"]
+    pick(bar, "xpText", "left")
+    assert said() == ["5,800 XP to go"]
+    pick(bar, "xpText", "all")
+    assert said() == ["42%  ·  5,800 to go  ·  rested 1,500"]
+    bar.game(Experience=lambda: (5000, 10000, 0))
+    bar.G.WowStub.Fire("PLAYER_XP_UPDATE")
+    assert said() == ["50%  ·  5,000 to go"]
+    over.Text.Show(over.Text)
+    home.UpdateTextVisibility(home)
+    assert not said(), "the game shows its own under the mouse"
+    over.Text.Hide(over.Text)
+    home.UpdateTextVisibility(home)
+    assert said()
+    bar.game(Experience=lambda: (0, 0, 0))
+    bar.G.WowStub.Fire("PLAYER_XP_UPDATE")
+    assert not said(), "at the top level"
+
+
+def test_the_files_are_the_ones_the_tool_draws():
+    drawn = xpbar.images()
+    assert {p.stem for p in xpbar.OUT.glob("*.tga")} == set(drawn)
+    assert all((xpbar.OUT / f"{n}.tga").read_bytes() == data for n, data in drawn.items())
 
 
 def test_a_client_without_it(fc):

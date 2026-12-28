@@ -68,7 +68,7 @@ A site row reads **25 from 170 loots (15%)** when Forever's own loots show the c
 
 **The mouse** has something that follows it, each kind of its own material: rainbow, aurora, galaxy, comet, stars, sparkles, gold dust, purple, mist, fire, frost, arcane, storm, shadow, hearts, bubbles, blossom or leaves. **Settings → Mouse** has them all, their size, length and brightness, how many small stars, flakes or leaves drift off, a burst on a click, one that picks a kind for you at each login, and off. Further down on the same tab is a light under it: a glow, one ring or two, a star, a rune circle, a flower, a heart or a moon, in ten colours. Arcane has a rune circle of its own round the mouse, with its own switch, size and strength there.
 
-**The experience bar** runs in a rainbow, or in the nebula of the cast bar: **Settings → Bars**. The bar itself is the game's own.
+**The experience bar** runs in ten looks: rainbow, nebula, aurora, fire, frost, gold, purple, pink, forest or the colour of your class. **Settings → Experience bar** has them, with brightness, speed, the star at its end, star dust, the rested part in the same colours, and words on it: the percent, what is still to go, or all of it. The bar itself is the game's own.
 
 **The menu buttons, the bags, the metal round the bars and the minimap** take a colour each: the moving rainbow, one of seven colours, your class, or the game's own. The bags take the shape of your action buttons, and the minimap can be square. **Settings → Menu & bags** and **Minimap**.
 
@@ -151,7 +151,7 @@ The `/fc` commands:
 
 **The window takes any shape** you drag its corner to, from 480 by 360 up to the whole screen. Rows of buttons go on in the next row, texts wrap, cards and columns stack, and what is too long scrolls with the wheel. Narrower than 800, the menu folds to its pictures; point at one for its name. **Settings → Menu → Only pictures** keeps it folded always or never. In a low window the farm filters are behind **Filters**.
 
-`Settings`, at the bottom of the menu, has all of this as buttons, on twenty-one tabs. Sizes, brightness and the like have a slider beside the buttons; the mouse wheel moves it one step. Everything takes effect the moment you click it.
+`Settings`, at the bottom of the menu, has all of this as buttons, on twenty-two tabs. Sizes, brightness and the like have a slider beside the buttons; the mouse wheel moves it one step. Everything takes effect the moment you click it.
 
 - **Look**: theme; a size each for the window, the pop-ups and helper, the dungeon guide and the town checklist; how see-through the background is; how bright and fast the rainbow edges are.
 - **Text**: size, four kinds of letters, brighter small text, with a sample.
@@ -160,7 +160,8 @@ The `/fc` commands:
 - **Addons**: which of your other addons the Compendium asks.
 - **Town**: what the town checklist names, and from when.
 - **Herbs & veins**: which show, on which map, how large.
-- **Bars**: the look of the action bars and the experience bar.
+- **Bars**: the look of the action bars. Off, the game's own buttons are back at once.
+- **Experience bar**: its colours, speed, star, dust, rested part and words.
 - **Selling**: what happens at a vendor.
 - **Menu & bags**, **Bag window**, **Buffs**, **Tooltips**, **Quest list**, **Minimap**, **Chat**: the colours of the game's own frames.
 - **Mouse**: what follows the mouse, and the light under it.

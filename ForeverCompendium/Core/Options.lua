@@ -65,7 +65,12 @@ local KNOWN = {
     barShape = { "diamond", { { "diamond", "Diamond" }, { "round", "Round" }, { "hexagon", "Hexagon" }, { "octagon", "Octagon" }, { "soft", "Soft square" } } },
     barEdge = { "thin", { { "thin", "Thin" }, { "bold", "Bold" } } },
     barColour = { "rainbow", { { "rainbow", "Rainbow" }, { "class", "My class" }, { "silver", "Silver" } } },
-    xpLook = { "rainbow", { { "rainbow", "Rainbow" }, { "nebula", "Nebula" }, { "game", "The game's own" } } },
+    -- the experience bar
+    xpLook = { "rainbow", { { "rainbow", "Rainbow" }, { "nebula", "Nebula" }, { "aurora", "Aurora" }, { "fire", "Fire" }, { "frost", "Frost" }, { "gold", "Gold" },
+        { "purple", "Purple" }, { "pink", "Pink" }, { "forest", "Forest" }, { "class", "My class" }, { "game", "The game's own" } } },
+    xpSpeed = { 1, { { 0, "Still" }, { .5, "Slow" }, { 1, "Normal" }, { 2, "Fast" } } },
+    xpDust = { true }, xpStar = { true }, xpStarSize = { 1, { { .6, "Small" }, { 1, "Normal" }, { 1.6, "Large" } } }, xpRest = { false },
+    xpText = { "off", { { "off", "None" }, { "percent", "Percent" }, { "left", "Still to go" }, { "all", "All of it" } } },
     -- the effect behind the mouse
     cursorFx = { "rainbow", { { "off", "Off" }, { "lot", "Surprise me" }, { "rainbow", "Rainbow" }, { "aurora", "Aurora" }, { "galaxy", "Galaxy" }, { "comet", "Comet" },
         { "stars", "Stars" }, { "sparkles", "Sparkles" }, { "gold", "Gold dust" }, { "purple", "Purple" }, { "mist", "Mist" },
@@ -125,7 +130,7 @@ local SLIDE = {
     cursorSize = { .3, 4, .1 }, cursorLong = { .3, 3, .1 }, cursorSoft = { .1, 1, .05 }, cursorMuch = { 0, 4, .1 },
     cursorSignSize = { .3, 4, .1 }, cursorSignSoft = { .05, 1, .05 }, cursorLightSize = { .3, 4, .1 }, cursorLightSoft = { .05, 1, .05 }, castWidth = { 160, 900, 10 }, castHeight = { 12, 80, 1 },
     buffGlow = PART, tipGround = PART, tipEdge = PART, trackGround = PART, trackEdge = PART, bagGround = PART, bagEdge = PART, bagSky = PART,
-    chatGround = PART, chatEdge = PART, hudDeep = PART, hudLift = PART, hudRing = PART, barGlow = PART, xpGlow = PART, townWorn = { .05, 1, .05 },
+    chatGround = PART, chatEdge = PART, hudDeep = PART, hudLift = PART, hudRing = PART, barGlow = PART, xpGlow = PART, xpSpeed = { 0, 4, .1 }, xpStarSize = { .3, 3, .1 }, townWorn = { .05, 1, .05 },
 }
 
 local function saved()

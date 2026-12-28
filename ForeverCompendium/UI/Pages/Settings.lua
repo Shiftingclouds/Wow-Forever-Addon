@@ -21,7 +21,9 @@ local function castBar() UI.CastBar.Refresh() end
 local function bars()
     UI.BarSkin.Refresh()
     castBar()                       -- its icon has the same shape
+    hud()                           -- and so may the bags and the buffs
 end
+local function xpBar() UI.XpBar.Refresh() end
 local function cards() UI.SideCards.Refresh() end
 
 -- One line of a tab: a switch, with what it does beside it ...
@@ -166,15 +168,26 @@ local TABS = {
     } },
     { "bars", "Bars", {
         { heading = "Action bars" },
-        option("barLook", "Shaped buttons", "Off: /reload brings the game's own back.", bars),
+        option("barLook", "Shaped buttons", "Off: the game's own buttons, as they always were.", bars),
         choice("barShape", "Shape", bars),
         choice("barEdge", "Edge", bars),
         choice("barColour", "Its colour", bars),
         choice("barGlow", "Its brightness", bars),
         option("barShine", "Shine", "A soft light on the upper half.", bars),
-        option("barSmall", "Stance and pet buttons too", "Off: they keep their look after a /reload.", bars),
-        choice("xpLook", "Experience bar", function() UI.XpBar.Refresh() end),
-        choice("xpGlow", "Its brightness", function() UI.XpBar.Refresh() end),
+        option("barSmall", "Stance and pet buttons too", "Off: these stay the game's own.", bars),
+    } },
+    { "xp", "Experience bar", {
+        { heading = "Its colours" },
+        some("xpLook", "Colours", 1, 6, nil, xpBar),
+        some("xpLook", "", 7, 11, nil, xpBar),
+        choice("xpGlow", "Brightness", xpBar),
+        choice("xpSpeed", "How fast they run", xpBar),
+        { heading = "On it" },
+        option("xpStar", "Star at the end", "Where your experience stands now. It breathes a little.", xpBar),
+        choice("xpStarSize", "Its size", xpBar),
+        option("xpDust", "Star dust", "Small stars that drift along the filled part.", xpBar),
+        option("xpRest", "Rested part", "As far as your rested experience reaches, in the same colours, fainter.", xpBar),
+        choice("xpText", "Words", xpBar, "The game's own numbers still show under the mouse."),
     } },
     { "sell", "Selling", {
         { heading = "At a vendor" },
@@ -194,7 +207,7 @@ local TABS = {
         some("hudTrim", "", 6, 10, nil, hud),
         choice("hudDeep", "Intensity", hud),
         choice("hudLift", "Brightness", hud),
-        option("barBags", "Bags like my action buttons", "In the same shape. Off: /reload brings the game's own back.", bars),
+        option("barBags", "Bags like my action buttons", "In the same shape. Off: the game's own.", bars),
     } },
     { "bagwin", "Bag window", {
         { heading = "The window of Baganator" },
@@ -240,7 +253,7 @@ local TABS = {
         choice("hudRing", "Brightness", hud),
         { heading = "The map" },
         choice("mapShape", "Shape", hud),
-        option("mapButtons", "Addon buttons round it", "Their rings take the colour of the metal, see Menu & bags. Off: after a /reload.", hud),
+        option("mapButtons", "Addon buttons round it", "Their rings take the colour of the metal, see Menu & bags. Off: as their addons made them.", hud),
     } },
     { "chat", "Chat", {
         { heading = "The chat box" },
