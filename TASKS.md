@@ -94,6 +94,11 @@ Asked for on 2026-12-28: "a tab that shows fastest leveling through questing, wh
 - [ ] The owner restarts the game and looks at it: does the route make sense, do the skips?
 - Left to other addons: accepting quests by itself (Questie, DialogueUI), reminders to train (WhatsTraining).
 
+## 12. Filters that show whether they are on
+
+- [x] A button that is on is filled bright with dark letters, on every page and in every theme; before it had only a thin edge (asked for on 2026-12-28 about `Farms & gold`).
+- [ ] The owner sees that in the game.
+
 ## Not doing
 
 - Craft requests from chat: the owner has another addon for that (2026-12-24).

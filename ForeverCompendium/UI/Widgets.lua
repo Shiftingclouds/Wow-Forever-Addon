@@ -505,16 +505,17 @@ end
 
 -- Buttons ----------------------------------------------------------------------------
 
--- How each kind of button is drawn: at rest, under the mouse, and selected.
+-- How each kind of button is drawn: at rest, under the mouse, and selected. One that is switched on
+-- is filled with the bright accent and has dark letters: an outline alone was hard to see (owner, 2026-12-28).
 local STYLE = {
     -- plain dark glass
     button = { shape = "button", size = "body", height = "button", text = "text",
         fill = "btn", line = "btnBorder", hoverFill = "btnHover", hoverLine = "btnBorderHover",
-        selLine = "accent", selText = "accent" },
+        selFill = "accent", selLine = "accent", selText = "bg" },
     -- small and fully rounded, for minor actions ("Show on map", "Favourite")
     chip = { shape = "tag", size = "small", height = "button", text = "textDim",
         fill = "clear", line = "border", hoverFill = "panelAlt", hoverLine = "btnBorderHover",
-        hoverText = "text", selLine = "accent", selText = "accent" },
+        hoverText = "text", selFill = "accent", selLine = "accent", selText = "bg" },
     -- a menu entry: no outline, a soft highlight when chosen
     nav = { shape = "button", size = "body", height = "navButton", text = "textDim",
         fill = "clear", hoverFill = "panelAlt", hoverText = "text",

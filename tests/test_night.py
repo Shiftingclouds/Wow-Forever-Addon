@@ -115,6 +115,8 @@ def test_text_is_readable_on_everything_it_stands_on(fc, theme_id):
                      "good", "warn", "bad"):
             got = contrast(over(c[text], fill), fill)
             assert got >= 4.5, (text, "on", ground, round(got, 2))
+    assert contrast(bg, c["accent"]) >= 7, "the dark letters of a button that is on"
+    assert contrast(over(c["accent"], bg), bg) >= 7, "and on stands out from off"
     for ground in ("mainTop", "mainBottom", "mainTopHover", "mainBottomHover", "mainDown"):
         assert contrast(c["mainText"], c[ground]) >= 4.5, ground
 

@@ -118,15 +118,18 @@ def test_a_plain_button_is_dark_glass_and_brightens_under_the_mouse(ui):
     assert colour(b.shape.fill.color) == rgba(ui, "btn") and colour(b.shape.line.color) == rgba(ui, "btnBorder")
 
 
-def test_a_selected_button_is_outlined_in_the_accent_colour(ui):
-    b = run(ui, """
-        local b = ns.Widgets.Button(UIParent, "Trainers")
+@pytest.mark.parametrize("kind", ["Button", "Chip"])
+def test_a_button_that_is_on_is_filled_with_the_accent_colour(ui, kind):
+    b = run(ui, f"""
+        local b = ns.Widgets.{kind}(UIParent, "Trainers")
         b:MarkSelected(true)
         return b""")
-    assert colour(b.shape.line.color) == rgba(ui, "accent") and colour(b.label.textColor) == rgba(ui, "accent")
+    assert colour(b.shape.fill.color) == rgba(ui, "accent") and colour(b.label.textColor) == rgba(ui, "bg")
     b.GetScript(b, "OnEnter")(b)
     b.GetScript(b, "OnLeave")(b)
-    assert colour(b.shape.line.color) == rgba(ui, "accent"), "still selected after the mouse leaves"
+    assert colour(b.shape.fill.color) == rgba(ui, "accent"), "still on after the mouse leaves"
+    b.MarkSelected(b, False)
+    assert colour(b.shape.fill.color) == rgba(ui, "btn" if kind == "Button" else "clear")
 
 
 def test_a_small_button_is_fully_rounded(ui):
