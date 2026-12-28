@@ -13,34 +13,18 @@ local PARTS = { "Background", "TopLeftTexture", "BottomLeftTexture", "TopRightTe
     "BottomTexture", "TopTexture" }
 local TAB = { "Left", "Middle", "Right", "ActiveLeft", "ActiveMiddle", "ActiveRight" }
 local TYPING = { "Left", "Mid", "Right", "FocusLeft", "FocusMid", "FocusRight" }
-local LINE = 1.5
 
 local panels = {}                       -- a window, a typing line or a tab -> its pictures; none of ours is kept on theirs
 local mine                              -- is our look on them now
 
 local function on(option) return ns.Option("chatColour") ~= "game" and (not option or ns.Option(option)) end
 
--- A dark ground and four thin lines, on `frame`, as large as `room`, less `dx` and `dy` at each side.
 local function panel(frame, room, dx, dy)
-    local p = { ground = frame:CreateTexture(nil, "BACKGROUND", nil, -8), lines = {} }
-    p.ground:SetTexture(ns.Theme.texture.flat)
-    p.ground:SetPoint("TOPLEFT", room, "TOPLEFT", dx, -dy)
-    p.ground:SetPoint("BOTTOMRIGHT", room, "BOTTOMRIGHT", -dx, dy)
-    for i, at in ipairs({ { "TOPLEFT", "TOPRIGHT" }, { "BOTTOMLEFT", "BOTTOMRIGHT" }, { "TOPLEFT", "BOTTOMLEFT" }, { "TOPRIGHT", "BOTTOMRIGHT" } }) do
-        local t = frame:CreateTexture(nil, "BORDER", nil, 7)
-        t:SetTexture(ns.Theme.texture.flat)
-        for _, point in ipairs(at) do t:SetPoint(point, p.ground, point, 0, 0) end
-        if i < 3 then t:SetHeight(LINE) else t:SetWidth(LINE) end
-        p.lines[i] = t
-    end
-    panels[frame] = p
-    return p
+    panels[frame] = UI.Plate.New(frame, room, dx, dy)
+    return panels[frame]
 end
 
-local function show(p, yes)
-    p.ground:SetShown(yes)
-    for _, t in ipairs(p.lines) do t:SetShown(yes) end
-end
+local function show(p, yes) p:Show(yes) end
 
 -- The game sets how strong its window pictures are, but never whether they show; of the tab and the
 -- typing line it is the other way round.
@@ -81,7 +65,7 @@ local function dress(f)
             t:SetHeight(2)
             t:SetPoint("BOTTOMLEFT", tab, "BOTTOMLEFT", 6, 3)
             t:SetPoint("BOTTOMRIGHT", tab, "BOTTOMRIGHT", -6, 3)
-            panels[tab] = { lines = { t } }
+            panels[tab] = setmetatable({ lines = { t } }, UI.Plate)
         end
         clear(tab, name .. "Tab", TAB, on("chatTabs"))
         underline(tab)
@@ -92,18 +76,7 @@ end
 function Chat.Paint(phase, one, moving)
     if not mine or moving and one then return end
     local strength, ground = ns.Option("chatEdge"), ns.Option("chatGround")
-    for _, p in pairs(panels) do
-        if p.ground and not moving then
-            W.VertexColor(p.ground, "bg")
-            p.ground:SetAlpha(ground)
-        end
-        for i, t in ipairs(p.lines) do
-            if one then W.VertexColor(t, one)
-            elseif i < 3 then W.Gradient(t, "edge", -phase, .5 - phase, 1)
-            else W.VertexColor(t, "edge", (i - 3) * .5 - phase) end
-            t:SetAlpha(strength)
-        end
-    end
+    for _, p in pairs(panels) do p:Paint(phase, one, ground, strength, moving) end
 end
 
 function Chat.Any() return next(panels) ~= nil end

@@ -196,6 +196,43 @@ local TABS = {
         choice("hudLift", "Brightness", hud),
         option("barBags", "Bags like my action buttons", "In the same shape. Off: /reload brings the game's own back.", bars),
     } },
+    { "bagwin", "Bag window", {
+        { heading = "The window of Baganator" },
+        some("bagColour", "Edge", 1, 5, nil, hud),
+        some("bagColour", "", 6, 10, nil, hud),
+        choice("bagEdge", "Strength", hud),
+        choice("bagGround", "Ground", hud),
+        choice("bagSky", "Stars on it", hud),
+        { text = function() return UI.FrameLook.HasBags() and "Bags, bank and guild bank. What is in them and how it is sorted stays Baganator's."
+            or "Baganator is not there, so this has nothing to change." end },
+    } },
+    { "buffs", "Buffs", {
+        { heading = "The icons of what helps you" },
+        some("buffColour", "Edge", 1, 5, nil, hud),
+        some("buffColour", "", 6, 10, nil, hud),
+        choice("buffGlow", "Strength", hud),
+        some("buffShape", "Shape", 1, 3, nil, hud),
+        some("buffShape", "", 4, 6, nil, hud),
+        { text = function() return "Debuffs keep the game's edge: its colour says what can take them off." end },
+        { text = function() return "Size and place: the game's Edit Mode." end },
+    } },
+    { "tips", "Tooltips", {
+        { heading = "Tooltips" },
+        some("tipColour", "Edge", 1, 5, nil, hud),
+        some("tipColour", "", 6, 10, nil, hud),
+        choice("tipEdge", "Strength", hud),
+        choice("tipGround", "Ground", hud),
+        { text = function() return "When another addon marks a tooltip with a colour, as Pawn does for an upgrade, that colour shows." end },
+    } },
+    { "quests", "Quest list", {
+        { heading = "The quest list at the side" },
+        some("trackColour", "Edge", 1, 5, nil, hud),
+        some("trackColour", "", 6, 10, nil, hud),
+        choice("trackEdge", "Strength", hud),
+        choice("trackGround", "Dark behind it", hud),
+        { text = function() return type(_G.Questie_BaseFrame) == "table" and "This is Questie's list. Its text, size and place are in Questie's own settings."
+            or "Without Questie the headings of the game's own list take the colour." end },
+    } },
     { "map", "Minimap", {
         { heading = "The ring round it" },
         some("hudMap", "Colour", 1, 5, nil, hud),

@@ -23,7 +23,7 @@ local EDGE = 3
 
 -- group -> its pictures: t, twin (the light on it), at (its place in the rainbow), wide (how much of the
 -- rainbow it shows; nil: one colour), button (whose resting picture it is)
-local groups = { hudMenu = {}, hudBags = {}, hudTrim = {}, chatColour = {} }
+local groups = { hudMenu = {}, hudBags = {}, hudTrim = {}, chatColour = {}, trackColour = {} }
 local known = {}                        -- picture -> its entry
 local ring, sides, square               -- the light round the minimap; its four sides; is it a square now
 
@@ -154,6 +154,7 @@ function effect:Paint(moving)
     for group in pairs(groups) do paint(group, moving) end
     ringPaint()
     UI.ChatLook.Paint(self.phase, flat(ns.Option("chatColour")), moving)
+    UI.FrameLook.Paint(self.phase, flat, moving)
 end
 
 function effect:Step(seconds)
@@ -166,7 +167,7 @@ local function running()
     for group, list in pairs(groups) do
         if #list > 0 and ns.Option(group) == "rainbow" then return true end
     end
-    return ring and ns.Option("hudMap") == "rainbow" or UI.ChatLook.Any() and ns.Option("chatColour") == "rainbow"
+    return ring and ns.Option("hudMap") == "rainbow" or UI.ChatLook.Any() and ns.Option("chatColour") == "rainbow" or UI.FrameLook.Moves()
 end
 
 function effect:Update()
@@ -336,7 +337,9 @@ function Hud.Refresh()
         addonButtons()
     end
     if ns.Option("chatColour") ~= "game" then chat() end
+    if ns.Option("trackColour") ~= "game" then UI.FrameLook.Headings(add) end
     UI.ChatLook.Refresh()
+    UI.FrameLook.Refresh()
     map()
     hooks()
     shape()
@@ -348,5 +351,5 @@ function Hud.Count(group) return #groups[group] end
 
 W.OnRepaint(function() if hooked then Hud.Refresh() end end)
 ns.On("PLAYER_LOGIN", function()
-    for _, seconds in ipairs({ 0, 3 }) do C_Timer.After(seconds, function() ns.Guarded("menu, bags and map", Hud.Refresh) end) end
+    for _, seconds in ipairs({ 0, 3, 12 }) do C_Timer.After(seconds, function() ns.Guarded("menu, bags and map", Hud.Refresh) end) end
 end)

@@ -314,6 +314,64 @@ local function gameFont()
     return STANDARD_TEXT_FONT or ns.Theme.font.fallback
 end
 
+-- The game loads a font file when it is first asked for, and until it is there the words are blank,
+-- without an error; they stay blank until they are written again. The first thing with words after a fresh
+-- start was the town checklist, and it had none (owner, 2026-12-28). So the files are asked for when the
+-- addon is loaded, and what was written in the first seconds of a file is written again.
+local AGAIN, MINUTE = { .3, 1, 2, 4, 8 }, 60
+local fresh = setmetatable({}, { __mode = "k" })        -- a text -> how often it was written again
+local settled, waits = false, false                     -- a minute after login every file is there
+
+local function write(text)
+    local was = lettered[text]
+    text:SetFont(ns.Theme.font[was[1]], ns.Theme.size[was[2]], "")
+    if text:GetObjectType() ~= "FontString" then return end
+    local words = text:GetText()
+    if type(words) ~= "string" then return end
+    text:SetText("")
+    text:SetText(words)
+end
+
+local function again()
+    waits = false
+    local least
+    for text, times in pairs(fresh) do
+        ns.Guarded("letters", write, text)
+        times = times + 1
+        fresh[text] = times < #AGAIN and times or nil
+        if fresh[text] then least = math.min(least or times, times) end
+    end
+    if not least then return end
+    waits = true
+    C_Timer.After(AGAIN[least + 1], again)
+end
+
+local function isFresh(text)
+    if settled then return end
+    fresh[text] = 0
+    if waits then return end
+    waits = true
+    C_Timer.After(AGAIN[1], again)
+end
+ns.On("PLAYER_LOGIN", function() C_Timer.After(MINUTE, function() settled = true end) end)
+
+do
+    local first = CreateFrame("Frame", nil, UIParent)
+    first:SetSize(1, 1)
+    first:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 0, 0)
+    first:SetAlpha(.01)
+    first.words = {}
+    for _, path in pairs(ns.Theme.font) do
+        if path ~= ns.Theme.font.fallback and not first.words[path] then
+            local text = first:CreateFontString(nil, "BACKGROUND")
+            text:SetPoint("TOPLEFT", first, "TOPLEFT", 0, 0)
+            if text:SetFont(path, 8, "") then text:SetText("a") end
+            first.words[path] = text
+        end
+    end
+    C_Timer.After(30, function() first:Hide() end)
+end
+
 -- Set a theme font. The game font is used instead when that font does not cover
 -- the client's language, or when it does not load.
 function Widgets.Font(fontString, fontName, sizeName)
@@ -324,7 +382,7 @@ function Widgets.Font(fontString, fontName, sizeName)
     local covered = not OTHER_SCRIPTS[locale] or (ALSO_COVERS[fontName] and ALSO_COVERS[fontName][locale])
     if not covered or not fontString:SetFont(ns.Theme.font[fontName], size, "") then
         fontString:SetFont(gameFont(), size, "")
-    end
+    elseif not was then isFresh(fontString) end
 end
 
 -- A card: a rounded panel with a brighter top edge.

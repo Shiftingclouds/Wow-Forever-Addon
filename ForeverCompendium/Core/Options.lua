@@ -47,6 +47,16 @@ local KNOWN = {
     chatColour = hud("rainbow"), chatType = { true }, chatTabs = { true },
     chatGround = { .55, { { 0, "None" }, { .3, "Light" }, { .55, "Normal" }, { .8, "Dark" } } },
     chatEdge = { .7, { { 0, "None" }, { .4, "Faint" }, { .7, "Normal" }, { 1, "Bright" } } },
+    -- buff icons, tooltips, the quest list, the bag windows
+    buffColour = hud("rainbow"), buffGlow = { .85, { { .35, "Faint" }, { .6, "Soft" }, { .85, "Normal" }, { 1, "Bright" } } },
+    buffShape = { "bars", { { "bars", "As my action buttons" }, { "soft", "Soft square" }, { "round", "Round" }, { "hexagon", "Hexagon" }, { "octagon", "Octagon" }, { "diamond", "Diamond" } } },
+    tipColour = hud("rainbow"), tipGround = { .9, { { .6, "Light" }, { .75, "Medium" }, { .9, "Dark" }, { 1, "Solid" } } },
+    tipEdge = { .7, { { 0, "None" }, { .4, "Faint" }, { .7, "Normal" }, { 1, "Bright" } } },
+    trackColour = hud("rainbow"), trackGround = { .45, { { 0, "None" }, { .25, "Light" }, { .45, "Normal" }, { .75, "Dark" } } },
+    trackEdge = { .6, { { 0, "None" }, { .35, "Faint" }, { .6, "Normal" }, { 1, "Bright" } } },
+    bagColour = hud("rainbow"), bagGround = { .95, { { .6, "Light" }, { .8, "Medium" }, { .95, "Dark" }, { 1, "Solid" } } },
+    bagEdge = { .8, { { 0, "None" }, { .4, "Faint" }, { .8, "Normal" }, { 1, "Bright" } } },
+    bagSky = { .8, { { 0, "None" }, { .4, "Faint" }, { .8, "Normal" }, { 1, "Bright" } } },
     hudDeep = { 1, { { .5, "Light" }, { .75, "Medium" }, { 1, "Full" } } },
     hudLift = { .85, { { .3, "Dim" }, { .6, "Soft" }, { .85, "Normal" }, { 1, "Bright" } } },
     hudRing = { .75, { { .4, "Faint" }, { .75, "Normal" }, { 1, "Bright" } } },
@@ -114,6 +124,7 @@ local SLIDE = {
     popScale = SCALE, guideScale = SCALE, townScale = SCALE, ground = { .2, 1, .05 }, edges = PART, speed = { .1, 3, .1 }, nodeSize = { 6, 36, 1 },
     cursorSize = { .3, 4, .1 }, cursorLong = { .3, 3, .1 }, cursorSoft = { .1, 1, .05 }, cursorMuch = { 0, 4, .1 },
     cursorSignSize = { .3, 4, .1 }, cursorSignSoft = { .05, 1, .05 }, cursorLightSize = { .3, 4, .1 }, cursorLightSoft = { .05, 1, .05 }, castWidth = { 160, 900, 10 }, castHeight = { 12, 80, 1 },
+    buffGlow = PART, tipGround = PART, tipEdge = PART, trackGround = PART, trackEdge = PART, bagGround = PART, bagEdge = PART, bagSky = PART,
     chatGround = PART, chatEdge = PART, hudDeep = PART, hudLift = PART, hudRing = PART, barGlow = PART, xpGlow = PART, townWorn = { .05, 1, .05 },
 }
 
