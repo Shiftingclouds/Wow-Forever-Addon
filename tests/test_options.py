@@ -208,7 +208,7 @@ def test_a_slider_beside_the_presets(ui):
     """'maybe having both options, presets and sliders is better' (owner, 2026-12-28)"""
     page = (settings(ui), tab(ui, "mouse"))[1]
     shown = next(p for p in page.pages.values() if p.IsShown(p))
-    line = next(m for m in shown.lines.values() if m.line.name == "Width")
+    line = next(m for m in shown.lines.values() if m.line.name == "Size")
     s = line.slider
     g(ui).UIStub.cursor[1] = s.GetLeft(s) + s.GetWidth(s) / 2
     s.GetScript(s, "OnMouseDown")(s, "LeftButton")

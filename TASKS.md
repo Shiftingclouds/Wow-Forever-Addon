@@ -165,6 +165,10 @@ Asked for on 2026-12-28: "i want a shooting star nebula purple rainbow vibe for 
 - [x] "maybe having both options, presets and sliders is better": a slider beside the buttons of every size, brightness and strength (`Widgets.Slider`).
 - [x] "also dont know if you can change the chat box look too": `UI/ChatLook.lua`, a tab Chat.
 - [x] "for the arcane, there should be a separate option to turn off the arcane symbol or change its size": a switch, a size and a strength of its own on the tab Mouse light.
+- [x] The same day: buffs, tooltips, the quest list (Questie's or the game's own) and Baganator's bag window in our look (`UI/FrameLook.lua`), a tab for each. Debuffs keep the game's edge: its colour tells what removes them.
+- [x] "Before you leave is broken, it has icons and borders but its black inside": words written before the game had loaded our font file stayed blank. `Widgets.Font` writes them again. Inferred and reproduced in a test (`tests/test_font_loading.py`), not seen in the game.
+- [x] "you made all of the mouse effects ribbons ... styles should be distinct. I just want them to flow without stutter": each kind has its own material again (curtains, mist, flames, smoke, a comet, a galaxy, petals); only Rainbow, Arcane and Storm are lines. `tests/test_cursor_fx.py` looks at every kind for a gap or a blink.
+- [x] "the mouse and mouse light settings should all be under the same tab": one tab, Mouse.
 - [ ] The owner restarts the game and looks at all of it.
 
 ## 19. A window of any shape

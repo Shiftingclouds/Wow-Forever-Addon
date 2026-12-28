@@ -66,7 +66,7 @@ A site row reads **25 from 170 loots (15%)** when Forever's own loots show the c
 
 **Action bars** wear the look of the addon: diamond buttons (or round, hexagon, octagon, soft square) with a thin moving edge, and a cooldown shade that fits the shape. They are the game's own buttons, only their pictures change, so they work as before, in a fight too. **Settings → Bars** has the shape, the edge, its colour and the switch.
 
-**The mouse** draws a thin ribbon behind it: rainbow, aurora, galaxy, comet, stars, sparkles, gold dust, purple, mist, fire, frost, arcane, storm, shadow, hearts, bubbles, blossom or leaves. **Settings → Mouse** has them all, their width, length and strength, how many small stars drift off, a burst on a click, one that picks a kind for you at each login, and off. **Settings → Mouse light** puts a light under it as well: a glow, one ring or two, a star, a rune circle, a flower, a heart or a moon, in ten colours. The Arcane ribbon has a rune circle of its own round the mouse, with its own switch, size and strength there.
+**The mouse** has something that follows it, each kind of its own material: rainbow, aurora, galaxy, comet, stars, sparkles, gold dust, purple, mist, fire, frost, arcane, storm, shadow, hearts, bubbles, blossom or leaves. **Settings → Mouse** has them all, their size, length and brightness, how many small stars, flakes or leaves drift off, a burst on a click, one that picks a kind for you at each login, and off. Further down on the same tab is a light under it: a glow, one ring or two, a star, a rune circle, a flower, a heart or a moon, in ten colours. Arcane has a rune circle of its own round the mouse, with its own switch, size and strength there.
 
 **The experience bar** runs in a rainbow, or in the nebula of the cast bar: **Settings → Bars**. The bar itself is the game's own.
 
@@ -151,7 +151,7 @@ The `/fc` commands:
 
 **The window takes any shape** you drag its corner to, from 480 by 360 up to the whole screen. Rows of buttons go on in the next row, texts wrap, cards and columns stack, and what is too long scrolls with the wheel. Narrower than 800, the menu folds to its pictures; point at one for its name. **Settings → Menu → Only pictures** keeps it folded always or never. In a low window the farm filters are behind **Filters**.
 
-`Settings`, at the bottom of the menu, has all of this as buttons, on twenty-two tabs. Sizes, brightness and the like have a slider beside the buttons; the mouse wheel moves it one step. Everything takes effect the moment you click it.
+`Settings`, at the bottom of the menu, has all of this as buttons, on twenty-one tabs. Sizes, brightness and the like have a slider beside the buttons; the mouse wheel moves it one step. Everything takes effect the moment you click it.
 
 - **Look**: theme; a size each for the window, the pop-ups and helper, the dungeon guide and the town checklist; how see-through the background is; how bright and fast the rainbow edges are.
 - **Text**: size, four kinds of letters, brighter small text, with a sample.
@@ -163,7 +163,7 @@ The `/fc` commands:
 - **Bars**: the look of the action bars and the experience bar.
 - **Selling**: what happens at a vendor.
 - **Menu & bags**, **Bag window**, **Buffs**, **Tooltips**, **Quest list**, **Minimap**, **Chat**: the colours of the game's own frames.
-- **Mouse**, **Mouse light**: the ribbon behind the mouse, and the light under it.
+- **Mouse**: what follows the mouse, and the light under it.
 - **Cast bar**: size, colours, shooting stars, what is on it.
 - **Helpers**: fishing, cooldowns, the cards at the mailbox, the bank and the trainer, collecting, tracking.
 - **Menu**: which pages are in the menu, and the page the window opens on.

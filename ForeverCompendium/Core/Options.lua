@@ -66,26 +66,26 @@ local KNOWN = {
     barEdge = { "thin", { { "thin", "Thin" }, { "bold", "Bold" } } },
     barColour = { "rainbow", { { "rainbow", "Rainbow" }, { "class", "My class" }, { "silver", "Silver" } } },
     xpLook = { "rainbow", { { "rainbow", "Rainbow" }, { "nebula", "Nebula" }, { "game", "The game's own" } } },
-    -- the ribbon behind the mouse
+    -- the effect behind the mouse
     cursorFx = { "rainbow", { { "off", "Off" }, { "lot", "Surprise me" }, { "rainbow", "Rainbow" }, { "aurora", "Aurora" }, { "galaxy", "Galaxy" }, { "comet", "Comet" },
         { "stars", "Stars" }, { "sparkles", "Sparkles" }, { "gold", "Gold dust" }, { "purple", "Purple" }, { "mist", "Mist" },
         { "fire", "Fire" }, { "frost", "Frost" }, { "arcane", "Arcane" }, { "storm", "Storm" }, { "shadow", "Shadow" },
         { "hearts", "Hearts" }, { "bubbles", "Bubbles" }, { "blossom", "Blossom" }, { "nature", "Leaves" } } },
-    cursorSize = { 1, { { .6, "Hair-thin" }, { 1, "Thin" }, { 1.7, "Medium" }, { 2.8, "Wide" } } },
+    cursorSize = { 1, { { .6, "Small" }, { 1, "Normal" }, { 1.7, "Large" }, { 2.8, "Largest" } } },
     cursorLong = { 1, { { .6, "Short" }, { 1, "Normal" }, { 1.7, "Long" } } },
     cursorSoft = { .75, { { .4, "Faint" }, { .75, "Soft" }, { 1, "Bright" } } },
-    cursorMuch = { .5, { { 0, "None" }, { .5, "A few" }, { 1, "Some" }, { 2, "Lots" } } },
+    cursorMuch = { 1, { { 0, "None" }, { .5, "A few" }, { 1, "Normal" }, { 2, "Lots" } } },
     cursorCalm = { false }, cursorClick = { false },
     -- the light under the mouse
     cursorLight = { "off", { { "off", "Off" }, { "soft", "Glow" }, { "ring", "Ring" }, { "rings", "Two rings" }, { "sparkle", "Star" },
         { "rune", "Rune circle" }, { "flower", "Flower" }, { "heart", "Heart" }, { "moon", "Moon" } } },
-    cursorTint = { "ribbon", { { "ribbon", "As the ribbon" }, { "rainbow", "Rainbow" }, { "purple", "Purple" }, { "pink", "Pink" }, { "red", "Red" },
+    cursorTint = { "ribbon", { { "ribbon", "As the effect" }, { "rainbow", "Rainbow" }, { "purple", "Purple" }, { "pink", "Pink" }, { "red", "Red" },
         { "blue", "Blue" }, { "ice", "Ice" }, { "green", "Green" }, { "gold", "Gold" }, { "white", "White" } } },
     cursorLightSize = { 1, { { .6, "Small" }, { 1, "Normal" }, { 1.5, "Large" }, { 2.2, "Largest" } } },
     cursorLightSoft = { .5, { { .25, "Faint" }, { .5, "Soft" }, { .85, "Bright" } } },
     cursorWhen = { "always", { { "always", "Always" }, { "move", "While it moves" } } },
     cursorTurn = { true },
-    -- the symbol of the arcane ribbon, apart from that light
+    -- the symbol of Arcane, apart from that light
     cursorSign = { true },
     cursorSignSize = { 1, { { .6, "Small" }, { 1, "Normal" }, { 1.5, "Large" }, { 2.2, "Largest" } } },
     cursorSignSoft = { .5, { { .25, "Faint" }, { .5, "Soft" }, { .85, "Bright" } } },

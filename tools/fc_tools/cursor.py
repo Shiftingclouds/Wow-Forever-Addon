@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 from fc_tools import art
+from fc_tools.night import Clouds
 
 OUT = art.ART_DIR / "Cursor"
 SIZE = 64
@@ -81,6 +82,41 @@ def flake(x, y):
     return exp(-(d / .045) ** 2) + .25 * exp(-(r / .5) ** 2)
 
 
+def flame(x, y):
+    """A drop that narrows upward and leans a little."""
+    t = (y + .8) / 1.6
+    if not 0 < t < 1:
+        return 0
+    wide = (.5 * math.sqrt(max(0, 1 - ((t - .3) / .3) ** 2)) if t < .3 else .5 * (1 - (t - .3) / .7) ** 1.25) + .001
+    v = (x - .12 * math.sin(t * 4)) / wide
+    return exp(-abs(v) ** 2.6 * 1.6) * (1 - t) ** .25 * (.75 + .25 * min(1, abs(t - .25) * 3))
+
+
+_clouds = Clouds(63, 1)
+
+
+def puff(x, y):
+    r = hypot(x, y)
+    n = _clouds.at((x + 1) / 4 % 1, (y + 1) / 2)
+    return max(0, 1 - r ** 1.6) ** 1.4 * min(1, max(0, .15 + 1.5 * (n - .25)))
+
+
+def curtain(x, y):
+    """A strip of northern light: sharp below, gone above, with folds in it."""
+    t = (y + .92) / 1.84
+    if not 0 < t < 1:
+        return 0
+    rays = .65 + .35 * math.cos(x * 19 + 2 * math.sin(x * 7))
+    return min(1, t * 9) * (1 - t) ** 1.7 * max(0, 1 - x * x) ** 2 * rays
+
+
+def spiral(x, y):
+    """A small galaxy from above: two arms round a bright heart."""
+    r, a = hypot(x, y), math.atan2(y, x)
+    arm = (.5 + .5 * math.cos(2 * (a - 5.2 * math.sqrt(r + .02)))) ** 2.2
+    return max(0, 1 - r) ** .9 * (.12 + .88 * arm) * .85 + .9 * exp(-(r / .13) ** 2)
+
+
 def petal(x, y):
     t = (y + .75) / 1.5
     if not 0 < t < 1:
@@ -138,7 +174,8 @@ def moon(x, y):
     return _glowing(max(hypot(x, y) - .72, .62 - hypot(x - .34, y - .14)))
 
 
-PICTURES = {"ring": ring, "rings": rings, "flower": flower, "moon": moon,
+PICTURES = {"flame": flame, "puff": puff, "curtain": curtain, "spiral": spiral,
+            "ring": ring, "rings": rings, "flower": flower, "moon": moon,
             "soft": soft, "sparkle": sparkle, "star": star, "heart": _heart_up, "bubble": bubble, "flake": flake, 
             "petal": petal, "leaf": leaf, "rune": rune}
 
@@ -160,7 +197,7 @@ def _ribbon(width=8, height=32):
 
 
 def images():
-    drawn = {name: _image(shape, 128 if name in ("rune", "ring", "rings", "flower") else SIZE) for name, shape in PICTURES.items()}
+    drawn = {name: _image(shape, 128 if name in ("rune", "ring", "rings", "flower", "spiral", "puff", "curtain") else SIZE) for name, shape in PICTURES.items()}
     return {**drawn, "ribbon": _ribbon()}
 
 

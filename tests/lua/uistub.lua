@@ -386,9 +386,9 @@ function Frame:CreateFontString(name, layer)
     return t
 end
 
-function Frame:CreateLine(name, layer)
+function Frame:CreateLine(name, layer, template, sublevel)
     local t = newWidget("Line", name, self)
-    t.layer = layer
+    t.layer, t.sublevel = layer, sublevel or 0
     return t
 end
 function Frame:SetClipsChildren(on) self.clips = on end
