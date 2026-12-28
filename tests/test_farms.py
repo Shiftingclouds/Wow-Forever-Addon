@@ -169,6 +169,8 @@ def test_one_of_anything_is_singular_on_the_farm_page(page):
     f.SetFilter(f, "trogg")
     assert note().startswith("1 material ")
     slash("farm")
+    assert note().startswith("Level 14   ·   5 sites ")
+    f.filters.mine.Click(f.filters.mine)
     assert note().startswith("8 sites ")
 
 

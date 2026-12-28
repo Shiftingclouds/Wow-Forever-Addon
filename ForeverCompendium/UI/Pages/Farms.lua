@@ -6,7 +6,7 @@ local pending
 
 UI.Farms = {}
 -- kind: only sites of this kind ("fish"), or nil for all.
--- sort, mine: an order ("money") and "My level & skills" to start with.
+-- sort, mine: an order ("money") to start with, and "My level & skills" whatever the player chose.
 function UI.Farms.Open(mode, text, here, kind, sort, mine)
     pending = { mode = mode, text = text or "", here = here, kind = kind, sort = sort, mine = mine }
     UI.Open("farms")
@@ -235,7 +235,27 @@ local function fillRow(row, r)
     row.info:SetText(table.concat(facts, DOT))
 end
 
-local function hint(f, rows)
+-- "My level & skills" is on by itself (owner, 2026-12-28), and follows the character's level. Not
+-- where it would hide the answer: a question about a material or a zone, what the player saved, and
+-- the worth of what is in the bags. `levelOff` is the player's own choice to do without it;
+-- opt.chosen is a choice for this one list.
+local function goesByLevel(opt)
+    return (opt.mode == "farm" or (opt.mode == "sell" and not opt.bags)) and not opt.exact
+        and (opt.text or "") == "" and ns.State.Get().level > 0
+end
+
+local function automatic(opt)
+    return goesByLevel(opt) and not ns.DB().levelOff
+end
+
+local function chooseLevel(opt)
+    local want = not opt.mine
+    if goesByLevel(opt) then ns.DB().levelOff = not want or nil end
+    opt.chosen = nil
+    if want ~= automatic(opt) then opt.chosen = want end
+end
+
+local function siteHint(f, rows)
     local opt = f.opt
     local date = (ns.Data.meta and ns.Data.meta.farmDate) or "undated"
     if opt.mode == "runs" then
@@ -251,7 +271,8 @@ local function hint(f, rows)
         if #rows > 0 and not rows[1].far then
             return "The game does not say where you are in here, so nothing can be sorted by distance"
         end
-        return count(#rows, "site") .. DOT .. "Closest first, from where you stand" .. DOT .. "What is too hard for you is last"
+        return count(#rows, "site") .. DOT .. "Closest first, from where you stand" 
+            .. (opt.mine and "" or DOT .. "What is too hard for you is last")
     elseif opt.sort == "money" then
         return count(#rows, "material") .. DOT .. "Most money first: price times how often it drops" .. DOT
             .. (ns.Prices.HasMarket() and "TSM or your scan of today" or ns.Prices.Available()
@@ -262,6 +283,11 @@ local function hint(f, rows)
         return count(#rows, "site") .. DOT .. "Saved materials and bag shortages for your pinned craft" .. DOT .. "Sites " .. date
     end
     return count(#rows, "site") .. DOT .. "ForeverDB " .. date .. DOT .. "Pin again to cycle through mapped spots"
+end
+
+local function hint(f, rows)
+    local level = ns.State.Get().level
+    return (f.opt.mine and level > 0 and "Level " .. level .. DOT or "") .. siteHint(f, rows)
 end
 
 local function emptyText(f)
@@ -283,6 +309,8 @@ local function emptyText(f)
         return "Save a material in Farm sites or pin a recipe with missing farmable materials. Check your filters, too."
     elseif not ns.Data.farms then
         return "Install the matching ForeverCompendium_Data folder and restart the game to see farm sites."
+    elseif f.opt.mine then
+        return "Nothing here for your level and skills. Turn off My level & skills to see every site."
     end
     return "No recorded sites match. Clear filters or try a material, zone or creature name."
 end
@@ -333,7 +361,7 @@ local function buildPage(parent)
             {"reports", "Recent loot (4 wk)"}, {"bags", "In bags"} }) do
         local key = spec[1]
         local b = W.Chip(f, spec[2], function()
-            f.opt[key] = not f.opt[key]
+            if key == "mine" then chooseLevel(f.opt) else f.opt[key] = not f.opt[key] end
             f:Apply(true)
         end)
         f.filters[key] = b
@@ -383,6 +411,9 @@ local function buildPage(parent)
     end
     function f:Apply(toTop)
         local opt = self.opt
+        if opt.mode == "craft" or opt.mode == "runs" then opt.mine = false
+        elseif opt.chosen ~= nil then opt.mine = opt.chosen
+        else opt.mine = automatic(opt) end
         local p = Farms.Progress(clock())
         self.tracking = p ~= nil
         self.run:SetShown(self.tracking)
@@ -393,7 +424,7 @@ local function buildPage(parent)
             b:SetShown(locations)
             b:MarkSelected((opt.kind or "all") == b.kindID)
         end
-        self.reset:SetShown(opt.here or opt.kind ~= nil or opt.mine or opt.reports or opt.bags or opt.sort ~= nil
+        self.reset:SetShown(opt.here or opt.kind ~= nil or opt.chosen ~= nil or opt.reports or opt.bags or opt.sort ~= nil
             or opt.exact ~= nil or (opt.text or "") ~= "")
         self.filterBox.hint:SetText(opt.mode == "craft" and "Filter recipes" or "Filter name or zone")
         self.filters.bags:SetLabel(opt.mode == "craft" and "Ready in bags" or "In bags")
@@ -468,7 +499,7 @@ UI.RegisterPage("farms", {
             local text = pending and pending.text or (id and ns.Recipes.ItemName(id)) or ""
             f.opt = { mode = pending and pending.mode or "farm", exact = id, text = text:lower(),
                 here = pending and pending.here, kind = pending and pending.kind,
-                sort = pending and pending.sort, mine = pending and pending.mine }
+                sort = pending and pending.sort, chosen = pending and pending.mine }
             f.filterBox:SetText(text)
             pending = nil
         end

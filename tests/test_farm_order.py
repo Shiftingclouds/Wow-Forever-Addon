@@ -135,6 +135,8 @@ def test_the_words_stand_on_the_rows_in_colour(page):
     page.game(Level=lambda: 2)
     page.ns.State.Refresh()
     f.Apply(f, False)
+    assert "Guardian" not in {r.record.e.source for r in shown(f)}, "left out by itself"
+    f.filters.mine.Click(f.filters.mine)
     said = {r.record.e.source: r.grade for r in shown(f)}
     assert said["Guardian"].label.text == "not alone" and color(said["Guardian"]) == theme("bad")
 

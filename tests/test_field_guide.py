@@ -61,7 +61,9 @@ def test_zone_material_links_and_nearby_filters(guide):
     ui.Back()
     click(p.main)
     f = ui.PageFrame("farms")
-    assert f.filters.here.selected and len(f.list["items"]) == 3
+    assert f.filters.here.selected and f.filters.mine.selected and len(f.list["items"]) == 2, "no Herbalism"
+    click(f.filters.mine)
+    assert len(f.list["items"]) == 3
     assert f.types[6].GetRight(f.types[6]) < f.filterBox.GetLeft(f.filterBox)
     assert f.tabs[5].GetRight(f.tabs[5]) < f.reset.GetLeft(f.reset)
     click(f.types[3])
@@ -82,7 +84,7 @@ def test_unknown_map_can_still_browse_and_does_not_filter_to_nowhere(guide):
     p = fc.home.localGuide
     assert p.main.label.text == "Browse farms"
     click(p.main)
-    assert len(fc.ui.PageFrame("farms").list["items"]) == 4
+    assert len(fc.ui.PageFrame("farms").list["items"]) == 3, "all but the herb, without Herbalism"
 
 
 def test_pin_takes_priority_and_links_to_exact_material(guide):
@@ -95,7 +97,7 @@ def test_pin_takes_priority_and_links_to_exact_material(guide):
     f = fc.ui.PageFrame("farms")
     assert f.opt.exact == 2589 and len(f.list["items"]) == 3
     click(f.filterBox.clear)
-    assert not f.opt.exact and len(f.list["items"]) == 4
+    assert not f.opt.exact and len(f.list["items"]) == 3
     fc.ui.Back()
     fc.ns.DB().pinnedRecipe = None
     fc.ns.State.Refresh()

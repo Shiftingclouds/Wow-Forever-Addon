@@ -206,6 +206,72 @@ def test_rising_prices_is_an_order_and_says_what_it_needs(day):
     assert f.empty.IsShown(f.empty) and "TradeSkillMaster" in f.empty.text
 
 
+def fc_(day, text):
+    day.lua.globals().SlashCmdList.FOREVERCOMPENDIUM(text)
+    return day.ns.UI.PageFrame("farms")
+
+
+def test_the_list_goes_by_the_characters_level_without_being_asked(day):
+    """Owner, 2026-12-28: "should be able to filter that based on character level automatically"."""
+    day.game(Level=lambda: 2)
+    day.ns.State.Refresh()
+    f = fc_(day, "farm")
+    assert f.opt.mine and f.filters.mine.selected and not f.reset.IsShown(f.reset), "that is how it starts"
+    assert all(r.record.reachable for r in shown(f)) and "Level 2" in f.note.text
+    few = len(shown(f))
+    f.SetMode(f, "sell")
+    assert f.opt.mine
+    f.SetMode(f, "saved")
+    assert not f.opt.mine, "what the player saved is never hidden"
+    f.SetMode(f, "farm")
+    day.game(Level=lambda: 10)
+    day.ns.State.Refresh()
+    assert len(shown(f)) > few and "Level 10" in f.note.text, "a new level shows more at once"
+
+
+def test_a_question_about_one_material_is_answered_in_full(day):
+    day.game(Level=lambda: 2)
+    day.ns.State.Refresh()
+    f = fc_(day, "farm linen")
+    assert not f.opt.mine and shown(f)
+    day.ns.UI.Open("farms", 2589)
+    assert f.opt.exact == 2589 and not f.opt.mine and shown(f)
+
+
+def test_turned_off_it_stays_off_and_reset_goes_back_to_how_it_starts(day):
+    f = fc_(day, "farm")
+    f.filters.mine.Click(f.filters.mine)
+    assert not f.opt.mine and not f.reset.IsShown(f.reset)
+    day.ns.UI.Open("settings")
+    f = fc_(day, "farm")
+    assert not f.opt.mine, "the player's choice is remembered"
+    assert fc_(day, "today").opt.mine, "today's farms are always for this character"
+    f = fc_(day, "farm")
+    f.filters.mine.Click(f.filters.mine)
+    f.filters.here.Click(f.filters.here)
+    f.reset.Click(f.reset)
+    assert f.opt.mine and not f.opt.here
+
+
+def test_what_is_in_the_bags_is_priced_whoever_drops_it(day):
+    day.game(Level=lambda: 2)
+    day.ns.State.Refresh()
+    f = fc_(day, "gold")
+    f.filters.bags.Click(f.filters.bags)
+    assert not f.opt.mine
+    f.filters.bags.Click(f.filters.bags)
+    assert f.opt.mine
+
+
+def test_with_nothing_for_this_level_it_says_so(day):
+    day.game(Level=lambda: 1, Professions=lambda: day.lua.table())
+    day.ns.State.Refresh()
+    f = fc_(day, "farm")
+    herbs = next(b for b in f.types.values() if b.kindID == "herb")
+    herbs.Click(herbs)
+    assert not shown(f) and f.empty.IsShown(f.empty) and "My level & skills" in f.empty.text
+
+
 @pytest.mark.parametrize("width", (960, 1300))
 def test_the_new_order_fits_on_the_page(day, width):
     use_real_widths(day.lua)
