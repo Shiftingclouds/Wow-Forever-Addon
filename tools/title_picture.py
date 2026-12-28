@@ -1,58 +1,40 @@
-"""Draws "Forever Compendium" with letters cut out of a bright star field.
+"""Draws the letters of "Forever Compendium" for the title bar.
 
-    python tools/title_picture.py      writes ForeverCompendium/Art/Title/title.tga
+    python tools/title_picture.py      writes letters.tga, edge.tga and star.tga into ForeverCompendium/Art/Title
 
-Needs Pillow (only this tool does; the picture is kept in the repository). The
-letters are Almendra Bold and the stars are those of the chosen design,
-design/mockups/suggested/art/title-stars.svg. The picture is drawn much larger
-and made smaller, so that the letters come out smooth.
+letters.tga is the window through which the nebula and the falling stars are seen (UI/TitleArt.lua moves
+them); edge.tga is the thin line round the letters, which the running rainbow shines through. Both are white
+with the shape in the alpha. star.tga is one falling star, drawn on its slant. Needs Pillow (only this tool does; the pictures are kept in the repository). The
+letters are Almendra Bold, drawn much larger and made smaller, so that they come out smooth.
 """
-import re
+import math
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "ForeverCompendium" / "Art" / "Title" / "title.tga"
-STARS = ROOT / "design" / "mockups" / "suggested" / "art" / "title-stars.svg"
+OUT = ROOT / "ForeverCompendium" / "Art" / "Title"
 FONT = ROOT / "ForeverCompendium" / "Fonts" / "Almendra-Bold.ttf"
 TEXT = "Forever Compendium"
-WIDTH, HEIGHT = 512, 64          # the file; it is shown at Theme.layout.brand wide
+WIDTH, HEIGHT = 1024, 128        # the files; they are shown at Theme.layout.brand wide
 UNITS = 320                      # what WIDTH stands for in the window
-SIZE, EDGE = 33, .8              # letters and their pale edge, in the window's pixels
-FINER = 6                        # drawn this many times larger first
-EDGE_COLOUR = (220, 216, 255)
+SIZE, EDGE = 33, 1.0             # letters and the line round them, in the window's pixels
+FINER = 4                        # drawn this many times larger first
 
 
-def stars(size, k):
-    """The star field, k pixels to one of the design's."""
-    svg = STARS.read_text(encoding="utf-8")
-    stops = [(float(a), tuple(int(c[i:i + 2], 16) for i in (0, 2, 4)))
-             for a, c in re.findall(r'<stop offset="([\d.]+)" stop-color="#(\w{6})"', svg)]
-    img = Image.new("RGB", size)
-    draw = ImageDraw.Draw(img)
-    for x in range(size[0]):
-        at = min(1, x / k / 420)
-        (a, one), (b, two) = next((p, q) for p, q in zip(stops, stops[1:]) if at <= q[0])
-        f = (at - a) / (b - a)
-        draw.line((x, 0, x, size[1]), fill=tuple(round(o + (t - o) * f) for o, t in zip(one, two)))
-    for x, y, r in re.findall(r'<circle cx="([-\d.]+)" cy="([-\d.]+)" r="([\d.]+)"', svg):
-        x, y, r = float(x) * k, float(y) * k, float(r) * k
-        draw.ellipse((x - r, y - r, x + r, y + r), fill="white")
-    for path in re.findall(r'<path d="M([^"]+)z"', svg):
-        n = [float(v) for v in re.findall(r"-?\d*\.?\d+", path)]
-        x, y, pts = n[0], n[1], []
-        for i in range(2, len(n) - 3, 4):                     # q: a bend towards the first point
-            cx, cy, ex, ey = n[i:i + 4]
-            for s in range(8):
-                t = s / 8
-                pts.append(((x + 2 * t * (1 - t) * cx + t * t * ex) * k, (y + 2 * t * (1 - t) * cy + t * t * ey) * k))
-            x, y = x + ex, y + ey
-        draw.polygon(pts, fill="white")
-    return img
+STAR, SLANT = 128, 38            # the falling star's picture, and how steep it falls, in degrees
 
 
-def build():
+def _write(path, alpha):
+    head = bytearray(18)
+    head[2], head[16], head[17] = 2, 32, 8
+    head[12:16] = alpha.width.to_bytes(2, "little") + alpha.height.to_bytes(2, "little")
+    white = Image.new("L", alpha.size, 255)
+    path.write_bytes(bytes(head) + Image.merge("RGBA", (white, white, white, alpha)).transpose(Image.FLIP_TOP_BOTTOM).tobytes())
+
+
+def draw():
+    """The two shapes: letters and edge."""
     k = WIDTH / UNITS * FINER
     size = (WIDTH * FINER, HEIGHT * FINER)
     font = ImageFont.truetype(str(FONT), round(SIZE * k))
@@ -61,27 +43,33 @@ def build():
         raise SystemExit(f"the title is {(right - left) / k:.0f} wide: more than the picture has")
     at = (round(2 * k) - left, round(size[1] * .70))
     half = max(1, round(EDGE * k / 2))
-    outer, inner = Image.new("L", size), Image.new("L", size)
-    ImageDraw.Draw(outer).text(at, TEXT, font=font, fill=255, anchor="ls", stroke_width=half)
-    ImageDraw.Draw(inner).text(at, TEXT, font=font, fill=255, anchor="ls")
-    inner = inner.filter(ImageFilter.MinFilter(2 * half + 1))
-    img = Image.new("RGB", size, EDGE_COLOUR)
-    img.paste(stars(size, k), (0, 0), inner)
-    img.putalpha(outer)
-    small = Image.new("RGB", (WIDTH, HEIGHT), EDGE_COLOUR)     # no dark fringe where it is clear
-    shrunk = img.resize((WIDTH, HEIGHT), Image.LANCZOS)
-    small.paste(shrunk.convert("RGB"), (0, 0))
-    small.putalpha(shrunk.split()[3])
-    r, g, b, a = small.split()
-    head = bytearray(18)
-    head[2], head[16], head[17] = 2, 32, 8
-    head[12:16] = WIDTH.to_bytes(2, "little") + HEIGHT.to_bytes(2, "little")
-    pixels = Image.merge("RGBA", (b, g, r, a)).transpose(Image.FLIP_TOP_BOTTOM).tobytes()
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_bytes(bytes(head) + pixels)
-    print(f"wrote {OUT}, letters {(right - left) / k:.0f} wide")
-    return small
+
+    def shape(more):
+        img = Image.new("L", size)
+        ImageDraw.Draw(img).text(at, TEXT, font=font, fill=255, anchor="ls", stroke_width=more)
+        return img
+    letters = shape(0)
+    inner = letters.filter(ImageFilter.MinFilter(2 * half + 1))
+    edge = ImageChops.subtract(shape(half), inner).filter(ImageFilter.GaussianBlur(k * .12))
+    return [img.resize((WIDTH, HEIGHT), Image.LANCZOS) for img in (letters, edge)]
+
+
+def star():
+    """A bright head at the lower right and a tail that thins out behind it."""
+    img, c, s = Image.new("L", (STAR, STAR)), math.cos(math.radians(SLANT)), math.sin(math.radians(SLANT))
+    long, mid = STAR * .84, STAR / 2
+    for y in range(STAR):
+        for x in range(STAR):
+            dx, dy = x + .5 - mid, y + .5 - mid
+            along, off = (dx * c + dy * s) / long + .5, abs(dy * c - dx * s)
+            tail = math.exp(-(off / (.8 + 4.2 * max(0, along))) ** 2) * max(0, along) ** 1.7 if along < .92 else 0
+            head = math.exp(-(math.hypot((along - .9) * long, off) / 5.5) ** 2)
+            img.putpixel((x, y), round(255 * min(1, max(tail * .9, head))))
+    return img
 
 
 if __name__ == "__main__":
-    build()
+    OUT.mkdir(parents=True, exist_ok=True)
+    for name, img in zip(("letters", "edge", "star"), [*draw(), star()]):
+        _write(OUT / f"{name}.tga", img)
+        print("wrote", OUT / f"{name}.tga")

@@ -164,25 +164,66 @@ def test_bags_take_shape_and_colour_and_keep_both(hud_):
 def test_the_metal_and_its_new_posts(hud_):
     G = hud_.G
     metal = [G.MainActionBar.BorderArt, G.MicroMenu.BorderArt, G.BagsBar.BorderArt, G.MainActionBar.EndCaps.LeftEndCap.Texture, G.MainActionBar.post.t,
-             G.MinimapCompassTexture, G.AddonIcon.border]
+             G.AddonIcon.border]
     assert all(t.desaturated for t in metal) and len({hud_.rgb(t) for t in metal}) == 1
     G.BagsBar.UpdateDividers(G.BagsBar)
     assert G.BagsBar.post.t.desaturated, "the one the game has just made"
 
 
-def test_the_edges_round_the_minimap_have_their_own_colours(hud_):
-    bar, frame, icon = hud_.G.MainActionBar.BorderArt, hud_.G.MinimapCompassTexture, hud_.G.AddonIcon.border
-    purple = hud_.rgb(bar)
-    hud_.set("mapTrim", "gold")
-    assert hud_.rgb(frame) != purple == hud_.rgb(icon) == hud_.rgb(bar)
+def test_the_ring_round_the_minimap_goes_by_one_setting(hud_):
+    metal, bar = hud_.G.MinimapCompassTexture, hud_.G.MainActionBar.BorderArt
+    assert metal.desaturated and hud_.twin(metal) is None, "nothing of it on it but the ring of light"
+    for key in ("mapTrim", "mapIcons", "hudTrim"):
+        was, light = hud_.rgb(metal), hud_.rgb(ring(hud_))
+        hud_.set(key, "gold")
+        assert (hud_.rgb(metal), hud_.rgb(ring(hud_))) == (was, light), key
+    hud_.set("hudMap", "gold")
+    r, g, b = hud_.rgb(metal)
+    assert r > g > b and hud_.rgb(ring(hud_)) == (1, .8, .32)
+    hud_.set("hudMap", "game")
+    assert not metal.desaturated and hud_.rgb(metal) == (1, 1, 1) and not ring(hud_).shown
+    assert bar.desaturated
+
+
+def test_the_rings_of_the_icons_have_their_own_colour(hud_):
+    bar, icon = hud_.G.MainActionBar.BorderArt, hud_.G.AddonIcon.border
     hud_.set("mapIcons", "ice")
-    assert len({hud_.rgb(t) for t in (bar, frame, icon)}) == 3
+    assert hud_.rgb(icon) != hud_.rgb(bar) and hud_.twin(icon).shown
     hud_.set("mapIcons", "game")
-    assert not icon.desaturated and hud_.rgb(icon) == (1, 1, 1), "at once"
+    assert not icon.desaturated and hud_.rgb(icon) == (1, 1, 1) and not hud_.twin(icon).shown, "at once"
     hud_.G.UIStub.Tick(.1, 5)
-    assert hud_.rgb(icon) == (1, 1, 1) and frame.desaturated
-    hud_.set("mapTrim", "game")
-    assert not frame.desaturated and hud_.rgb(bar) == purple
+    assert hud_.rgb(icon) == (1, 1, 1)
+
+
+OWN = """
+    Own = {}
+    function OwnIcon(file)
+        local b = CreateFrame("Button", nil, Minimap)
+        local back, ring = b:CreateTexture(), b:CreateTexture()
+        back:SetTexture("Interface\\\\Minimap\\\\UI-Minimap-Background") ring:SetTexture(file)
+        b.GetRegions = function() return back, ring end
+        b.back, b.edge = back, ring
+        Own[#Own + 1] = b
+        return b
+    end
+    function Minimap:GetChildren() return unpack(Own) end
+"""
+
+
+def test_an_addon_that_makes_its_own_button_is_found(hud_):
+    G = hud_.G
+    hud_.lua.execute(OWN)
+    a, b = G.OwnIcon("Interface\\Minimap\\MiniMap-TrackingBorder"), G.OwnIcon(136430)
+    pin = G.OwnIcon("a pin of a quest")
+    hud_.set("mapIcons", "ice")
+    for x in (a, b):
+        assert x.edge.desaturated and not x.back.desaturated, "its ring, not its ground"
+    assert not pin.edge.desaturated
+    late = G.OwnIcon(136430)
+    G.Minimap.GetScript(G.Minimap, "OnEnter")(G.Minimap)
+    assert late.edge.desaturated and hud_.rgb(late.edge) == hud_.rgb(a.edge)
+    hud_.set("mapIcons", "game")
+    assert not any(x.edge.desaturated for x in (a, b, late))
 
 
 @pytest.mark.parametrize("old,frame,icons", [({"hudTrim": "gold"}, "gold", "gold"), ({"mapButtons": False}, "purple", "game"), ({}, "purple", "purple")])

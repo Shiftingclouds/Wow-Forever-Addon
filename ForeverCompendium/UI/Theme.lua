@@ -141,7 +141,7 @@ ns.Theme = {
         fill5 = "Interface\\AddOns\\ForeverCompendium\\Art\\fill5.tga",
         line5 = "Interface\\AddOns\\ForeverCompendium\\Art\\line5.tga",
         hairline = "Interface\\AddOns\\ForeverCompendium\\Art\\hairline.tga",
-        title = "Interface\\AddOns\\ForeverCompendium\\Art\\Title\\title.tga",   -- drawn by tools/title_picture.py
+        title = "Interface\\AddOns\\ForeverCompendium\\Art\\Title\\letters.tga",   -- drawn by tools/title_picture.py
         -- the Night Sky pictures, drawn by fc_tools.night
         skyLit = "Interface\\AddOns\\ForeverCompendium\\Art\\Night\\sky-lit.tga",
         skyDim = "Interface\\AddOns\\ForeverCompendium\\Art\\Night\\sky-dim.tga",

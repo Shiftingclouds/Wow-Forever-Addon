@@ -83,10 +83,38 @@ def test_moving_a_window_held_smaller_by_the_screen_keeps_the_setting(win):
 
 def test_the_title_is_a_picture_with_stars_in_its_letters(win):
     pic, name = win.UI.titlePicture, win.UI.name
-    assert pic.IsVisible(pic) and pic.texture == win.ns.Theme.texture.title
+    assert pic.IsVisible(pic) and pic.probe.texture == win.ns.Theme.texture.title
+    cut = lambda t: [m.texture.rsplit("\\", 1)[1] for m in t.masks.values()]  # noqa: E731
+    assert cut(pic.nebula) == cut(pic.dust) == cut(pic.stars[1].t) == ["letters.tga"], "seen through the letters"
+    assert cut(pic.edge) == ["edge.tga"] and pic.edge.texture.endswith("rainbow.tga")
     assert not name.IsShown(name)
     assert (pic.GetWidth(pic), pic.GetHeight(pic)) == (320, 40)
     assert pic.GetRight(pic) < win.UI.searchBox.GetLeft(win.UI.searchBox)
+
+
+def test_the_title_moves_while_it_is_seen_and_can_be_stilled(win):
+    pic = win.UI.titlePicture
+    where = lambda t: list(t.GetTexCoord(t))  # noqa: E731
+    falling = lambda: sum(s.t.IsShown(s.t) for s in pic.stars.values())  # noqa: E731
+
+    def moves(n=20):
+        was = [where(t) for t in (pic.nebula, pic.dust, pic.edge)]
+        win.G.UIStub.Tick(.05, n)
+        return [where(t) != w for t, w in zip((pic.nebula, pic.dust, pic.edge), was)]
+    assert moves(60) == [True] * 3 and falling() > 0
+    s = next(s for s in pic.stars.values() if s.y)
+    x, y = s.x, s.y
+    win.G.UIStub.Tick(.02, 1)
+    assert s.y is None or s.x > x and s.y < y, "down and to the right"
+    win.ns.Options.Set("titleMove", False)
+    assert moves() == [False] * 3 and falling() == 0
+    win.ns.Options.Set("titleMove", True)
+    win.W.SetMotion(False)
+    assert moves() == [False] * 3
+    win.W.SetMotion(True)
+    assert all(moves())
+    win.UI.Toggle()
+    assert moves() == [False] * 3
 
 
 @pytest.mark.parametrize("theme_id", OTHERS)

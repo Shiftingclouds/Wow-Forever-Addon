@@ -52,6 +52,7 @@ UI\List.lua
 UI\Tile.lua
 UI\Fit.lua
 UI\Strip.lua
+UI\TitleArt.lua
 UI\Window.lua
 UI\Link.lua
 UI\MinimapButton.lua

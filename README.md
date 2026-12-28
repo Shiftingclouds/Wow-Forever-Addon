@@ -296,7 +296,7 @@ The Night Sky pictures (the two skies, the rainbow, stars, corners and glows) ar
 .venv\Scripts\python.exe -m fc_tools.night
 ```
 
-The title in the title bar is one picture, `ForeverCompendium/Art/Title/title.tga`. `python tools/title_picture.py` draws it again; that one needs a Python with Pillow.
+The title in the title bar is a mask of the letters and one of the line round them, in `ForeverCompendium/Art/Title`; `UI/TitleArt.lua` moves the nebula and the falling stars behind them. `python tools/title_picture.py` draws it again; that one needs a Python with Pillow.
 
 ## Where the data comes from
 

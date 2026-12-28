@@ -30,6 +30,7 @@ local KNOWN = {
     textSize = { 0, { { -1, "Small" }, { 0, "Normal" }, { 1, "Large" }, { 2, "Largest" } } },
     font = { "story", { { "story", "Storybook" }, { "bold", "Storybook bold" }, { "game", "The game's own" }, { "narrow", "Narrow" } } },
     brightText = { false },
+    titleMove = { true },
     -- features
     tipAdvice = { true }, cardAdvice = { true },
     -- herbs and veins on the maps

@@ -73,6 +73,7 @@ local TABS = {
         choice("speed", "Their speed", looks),
         switch("Moving colours", "The running edges and rolling rainbows of Night Sky. Off leaves the colours still.",
             function() return ns.Widgets.Motion() end, function() ns.Widgets.SetMotion(not ns.Widgets.Motion()) end),
+        option("titleMove", "Moving title", "Nebula and falling stars in the letters at the top of the window.", looks),
         switch("Painted artwork", "Adds illustrated icons and books. High Contrast always uses outlines.",
             function(db) return db.paintedArt ~= false end, function(db)
                 db.paintedArt = db.paintedArt == false
@@ -261,8 +262,8 @@ local TABS = {
         some("hudMap", "Colour", 1, 5, nil, hud),
         some("hudMap", "", 6, 10, nil, hud),
         choice("hudRing", "Brightness", hud),
-        { heading = "The edges round it" },
-        some("mapTrim", "Frame, area, calendar", 1, 5, nil, hud),
+        { heading = "Beside it" },
+        some("mapTrim", "Area name, calendar", 1, 5, nil, hud),
         some("mapTrim", "", 6, 10, nil, hud),
         some("mapIcons", "Rings of the icons", 1, 5, nil, hud),
         some("mapIcons", "", 6, 10, nil, hud),

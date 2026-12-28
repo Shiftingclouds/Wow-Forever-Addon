@@ -455,10 +455,9 @@ local function buildSearchBox(parent)
     return box
 end
 
--- The name of the addon: in Night Sky a picture, with stars in its letters.
+-- The name of the addon: in Night Sky a picture, with stars falling in its letters.
 local function drawTitle()
-    local night = ns.Themes[ns.Theme.current].sky
-        and UI.titlePicture:SetTexture(ns.Theme.texture.title) ~= false or false
+    local night = ns.Themes[ns.Theme.current].sky and UI.titlePicture:Dress() or false
     -- a narrow title bar keeps the book and the search box
     local room = UI.titleBar.roomy ~= false
     UI.titlePicture:SetShown(night and room)
@@ -591,7 +590,7 @@ local function build()
     bar.emblem:SetPainted("book")
     bar.emblem:SetPoint("LEFT", bar, "LEFT", S.m + 2, 0)
     bar.emblem:Follow(bar.emblem)
-    UI.titlePicture = bar:CreateTexture(nil, "ARTWORK")
+    UI.titlePicture = UI.TitleArt(bar)
     UI.titlePicture:SetSize(L.brandWidth, L.brandHeight)
     UI.titlePicture:SetPoint("LEFT", bar.emblem, "RIGHT", S.m - 2, 0)
     UI.name = W.Label(bar, "Forever Compendium", "story", "brand", "text")

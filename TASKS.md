@@ -188,7 +188,9 @@ Asked for on 2026-12-28.
 - [x] Suggested begins with the page that was open last and what belongs to it (`Core/Related.lua`). The farming card of the zone went to the top of Farms & gold.
 - [x] The bank tips are a rainbow square left of the bag slots; a click opens and closes the card, and it stays as it was left. With Baganator the card stood behind the window, because the game's own bank window is never seen then. It finds free room in front now, and so do the mail, trainer and vendor cards.
 - [x] The game's red and gold buttons, and the red crosses, in our look (`UI/ButtonLook.lua`).
-- [ ] The owner looks at all three in the game. Most uncertain: whether every red button is found, and whether any window of another addon looks odd with them.
+- [x] The ring round the minimap goes by one setting (two of them coloured the same ring), and the rings of all icons are found by their picture, whichever addon made the button.
+- [x] The title at the top of the window: thin rainbow edges, and a nebula with falling stars in the letters. It can be stilled in Settings, Look.
+- [ ] The owner looks at all of it in the game. Most uncertain: whether every red button is found, and whether any window of another addon looks odd with them.
 
 ## Not doing
 

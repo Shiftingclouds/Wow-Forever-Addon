@@ -20,10 +20,11 @@ local FLAT = { purple = { .62, .38, 1 }, pink = { 1, .5, .82 }, blue = { .38, .5
 local WHITE = { 1, 1, 1 }
 local ROUND, SQUARE = "ui-hud-minimap-frame-generic-mask", "Interface\\Buttons\\WHITE8X8"
 local EDGE = 3
+local UNDER = { .4, .34, .58 }         -- the metal under the rainbow ring: the light on it has the colours
 
 -- group -> its pictures: t, twin (the light on it), at (its place in the rainbow), wide (how much of the
 -- rainbow it shows; nil: one colour), button (whose resting picture it is)
-local groups = { hudMenu = {}, hudBags = {}, hudTrim = {}, mapTrim = {}, mapIcons = {}, chatColour = {}, trackColour = {} }
+local groups = { hudMenu = {}, hudBags = {}, hudTrim = {}, hudMap = {}, mapTrim = {}, mapIcons = {}, chatColour = {}, trackColour = {} }
 local known = {}                        -- picture -> its entry
 local ring, sides, square               -- the light round the minimap; its four sides; is it a square now
 
@@ -96,6 +97,7 @@ end
 
 -- Our colour, or less of it and more white: then the picture's own colours show through (SetDesaturation).
 local function colour(e, one)
+    if e.under and not one then return W.VertexColor(e.t, UNDER) end
     local at, deep = e.at - effect.phase, ns.Option("hudDeep")
     if e.wide and not one then
         W.Gradient(e.t, "edge", at, at + e.wide, 1)
@@ -259,12 +261,20 @@ local function trim()
     posts(bagBar)
 end
 
--- Round the minimap: its frame, the name of the area and the calendar.
+-- The game's metal ring round the minimap. Our light lies on it (ringPaint), so both go by one setting: with
+-- one each they lay on top of each other in two colours.
+local function mapRing()
+    for _, t in ipairs({ _G.MinimapCompassTexture or false, _G.MinimapCompassTextureUnderlay or false }) do
+        local e = add("hudMap", t, 0, nil, nil, nil, true)
+        if e then e.under = true end
+    end
+end
+
+-- Beside the minimap: the name of the area, the calendar and the number of addons.
 local function mapTrim()
-    add("mapTrim", _G.MinimapCompassTexture, 0, .5)
-    add("mapTrim", _G.MinimapCompassTextureUnderlay, 0, .5)
     add("mapTrim", child(_G.MinimapCluster, "ZoneTextButton", "StateTexture"), 0, .4)
     add("mapTrim", child(_G.GameTimeFrame, "StateTexture"), .4)
+    add("mapTrim", child(_G.AddonCompartmentFrame, "StateTexture"), .5)
 end
 
 -- The buttons beside the chat; the rest of it is in ChatLook.lua.
@@ -278,16 +288,60 @@ local function chat()
     end
 end
 
--- The little rings of the buttons round the map: tracking, and those of addons, through the library that
--- draws them for nearly all.
+-- The little rings of the buttons round the map. Many addons make theirs with one library, but others make
+-- their own, so a ring is known by its picture: they all use the game's.
+local ringFile
+local function isRing(t)
+    if not region(t) or not t.GetTexture then return false end
+    if not ringFile then
+        local probe = UIParent:CreateTexture()              -- the client answers with a number, not with the name
+        probe:Hide()
+        probe:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+        ringFile = probe:GetTexture() or 136430
+        probe:SetTexture(nil)
+    end
+    local file = t:GetTexture()
+    return file ~= nil and (file == ringFile or file == 136430)
+end
+
+-- Where a button stands round the map, as a place in the rainbow: so it goes round with them.
+local function angle(b)
+    local x, y = b:GetCenter()
+    local mx, my = Minimap:GetCenter()
+    if not (x and mx) then return 0 end
+    local s, ms = b:GetEffectiveScale(), Minimap:GetEffectiveScale()
+    return math.atan2(y * s - my * ms, x * s - mx * ms) / 6.2832 % 1
+end
+
 local function mapIcons()
     add("mapIcons", child(_G.MinimapCluster, "Tracking", "Background"), 0)
+    add("mapIcons", child(_G.MinimapCluster, "ExternalEventURLButton", "Border"), 0)
     add("mapIcons", child(UI, "minimapButton", "ring"), 0, nil, nil, nil, true)
     local lib = type(LibStub) == "table" and LibStub("LibDBIcon-1.0", true)
-    if not lib or not (lib.GetButtonList and lib.GetMinimapButton) then return end
-    for i, name in ipairs(lib:GetButtonList()) do
-        add("mapIcons", child(lib:GetMinimapButton(name), "border"), i * .04, nil, nil, nil, true)
+    if lib and lib.GetButtonList and lib.GetMinimapButton then
+        for _, name in ipairs(lib:GetButtonList()) do
+            local b = lib:GetMinimapButton(name)
+            if type(b) == "table" and b.border then add("mapIcons", b.border, angle(b)) end
+        end
     end
+    for _, parent in ipairs({ _G.Minimap or false, _G.MinimapBackdrop or false, _G.MinimapCluster or false }) do
+        for _, b in ipairs(parent and parent.GetChildren and { parent:GetChildren() } or {}) do
+            if not (b.IsForbidden and b:IsForbidden()) and b.IsObjectType and b:IsObjectType("Button") and b.GetRegions then
+                for _, t in ipairs({ b:GetRegions() }) do
+                    if not known[t] and isRing(t) then add("mapIcons", t, angle(b)) end
+                end
+            end
+        end
+    end
+end
+
+-- A button that came later: when the library says so, and when the mouse comes to the map.
+local lookedAt = -9
+local function newIcons()
+    if ns.Option("mapIcons") == "game" then return end
+    local before = #groups.mapIcons
+    mapIcons()
+    if #groups.mapIcons > before then again() end
 end
 
 local function map()
@@ -345,6 +399,18 @@ local function hooks()
     end
     hook(_G.MinimapCluster, "UpdateMinimapConfig", function() ns.Guarded("menu, bags and map", shape) end)
     if type(Minimap) == "table" then Minimap:HookScript("OnSizeChanged", function() ns.Guarded("menu, bags and map", shape) end) end
+    local lib = type(LibStub) == "table" and LibStub("LibDBIcon-1.0", true)
+    if lib and lib.RegisterCallback then
+        lib.RegisterCallback(Hud, "LibDBIcon_IconCreated", function() C_Timer.After(0, function() ns.Guarded("menu, bags and map", newIcons) end) end)
+    end
+    if type(Minimap) == "table" then
+        Minimap:HookScript("OnEnter", function()
+            local now = GetTime and GetTime() or 0
+            if now - lookedAt < 5 then return end
+            lookedAt = now
+            ns.Guarded("menu, bags and map", newIcons)
+        end)
+    end
 end
 
 -- A setting changed, or the game has made more of them by now.
@@ -352,6 +418,7 @@ function Hud.Refresh()
     if ns.Option("hudMenu") ~= "game" then menu() end
     if ns.Option("hudBags") ~= "game" then bags() end
     if ns.Option("hudTrim") ~= "game" then trim() end
+    if ns.Option("hudMap") ~= "game" then mapRing() end
     if ns.Option("mapTrim") ~= "game" then mapTrim() end
     if ns.Option("mapIcons") ~= "game" then mapIcons() end
     if ns.Option("chatColour") ~= "game" then chat() end
