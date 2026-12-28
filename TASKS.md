@@ -164,7 +164,16 @@ Asked for on 2026-12-28: "i want a shooting star nebula purple rainbow vibe for 
 - [x] "can you change the colors of the buttons for character and stuff and the bag symbols? and the mini map?": `UI/Hud.lua`, pictures from `tools/fc_tools/hud.py`, after Blizzard's own interface code for this game.
 - [x] "maybe having both options, presets and sliders is better": a slider beside the buttons of every size, brightness and strength (`Widgets.Slider`).
 - [x] "also dont know if you can change the chat box look too": `UI/ChatLook.lua`, a tab Chat.
+- [x] "for the arcane, there should be a separate option to turn off the arcane symbol or change its size": a switch, a size and a strength of its own on the tab Mouse light.
 - [ ] The owner restarts the game and looks at all of it.
+
+## 19. A window of any shape
+
+Asked for on 2026-12-28: "I can change the size but it limits me, it doesnt reform the text or shorten the sides or anything in order to fit inside whatever shape I make".
+
+- [x] Every page reflows from 480 by 360 up (`UI/Fit.lua`): rows of buttons wrap, cards stack, texts wrap, what is too long scrolls, the menu folds to pictures. `tests/test_fit.py` opens the pages in five shapes.
+- [x] A mistake found on the way: half of the tabs in Settings stood beyond the right edge of the window. They wrap now, and a test looks at it.
+- [ ] The owner drags it in the game. Most uncertain without the game: how smooth it is while dragging.
 
 ## Not doing
 

@@ -66,9 +66,33 @@ end
 -- made bigger, as long as it still fits under the header; the steps take the
 -- rest. At the window's first size it is MAP_WIDTH wide.
 local MAP_WIDTH, MAP_SHARE = 330, 0.47
+local STACK, STEPS_LEAST, MAP_LEAST = 640, 130, 150
 
 local function layout(f)
     local S, L = ns.Theme.space, ns.Theme.layout
+    -- a narrow page has the map over the steps, as wide as the page, and only where the steps keep a part
+    if f:GetWidth() < STACK then
+        local w = f:GetWidth() - L.scrollBar - S.xs
+        local chips = ns.Fit.Flow(f, f.floorChips, 0, f.header:GetHeight() + S.s, w, S.xs, L.button + S.xs)
+        local left = f:GetHeight() - f.header:GetHeight() - S.s - chips
+        local mapWidth = math.floor(math.min(w, (left - math.max(STEPS_LEAST, left * .45)) / UI.DungeonMap.ASPECT))
+        f.noMap = mapWidth < MAP_LEAST
+        for _, chip in ipairs(f.floorChips) do chip:SetAlpha(f.noMap and 0 or 1) end
+        f.map:SetShown(not f.noMap)
+        f.list:ClearAllPoints()
+        f.list:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 0, 0)
+        if f.noMap then
+            f.list:SetPoint("TOPLEFT", f.header, "BOTTOMLEFT", 0, 0)
+            return
+        end
+        f.map:Resize(mapWidth)
+        f.map:ClearAllPoints()
+        f.map:SetPoint("TOP", f.header, "BOTTOM", 0, -(S.s + chips))
+        f.list:SetPoint("TOPLEFT", f.header, "BOTTOMLEFT", 0, -(S.s + chips + f.map:GetHeight() + S.s))
+        return
+    end
+    f.noMap = false
+    for _, chip in ipairs(f.floorChips) do chip:SetAlpha(1) end
     local room = f:GetHeight() - L.pageHeader - L.button - 2 * S.s
     local width = math.min(f:GetWidth() * MAP_SHARE, room / UI.DungeonMap.ASPECT)
     width = math.floor(math.max(MAP_WIDTH, width))
@@ -165,8 +189,8 @@ UI.RegisterPage("dungeon", {
             chip:Show()
         end
         for i = #view.floors + 1, #f.floorChips do f.floorChips[i]:Hide() end
-        layout(f)
         f.map:Show()
+        layout(f)
         drawMap(f)
 
         local items = {}

@@ -177,25 +177,29 @@ end
 local rectOf
 
 -- The size a widget has without anchors: set, or for a font string its text (a
--- width of 0 gives a font string its own width back, as in the game).
+-- width or height of 0 gives a font string its own back, as in the game).
 local function ownSize(w)
     local width, height = w.width, w.height
     if w.kind == "FontString" then
         width = width and width > 0 and width or w:GetUnboundedStringWidth()
-        height = height or (w.font and w.font[2]) or 0
+        height = height and height > 0 and height or (w.font and w.font[2]) or 0
     end
     return width or 0, height or 0
 end
 
 -- left, right, bottom, top, and whether both horizontal edges are anchored
-rectOf = function(w, depth)
-    depth = (depth or 0) + 1
+-- `known`: what this one question has worked out already, as a widget held at two points asks for the
+-- same one twice at every level. It ends with the question, so it is never out of date.
+rectOf = function(w, depth, known)
+    depth, known = (depth or 0) + 1, known or {}
     if depth > 64 then error("anchor loop", 2) end
     if w == UIParent then return 0, w.width, 0, w.height, true, true end
+    local k = known[w]
+    if k then return k[1], k[2], k[3], k[4], k[5], k[6] end
     local l, r, b, t, cx, cy
     for _, p in ipairs(w.points) do
         local rel = p[2] or w.parent or UIParent
-        local rl, rr, rb, rt = rectOf(rel, depth)
+        local rl, rr, rb, rt = rectOf(rel, depth, known)
         if p[1] == "ALL" then
             l, r, b, t = rl, rr, rb, rt
         else
@@ -214,6 +218,7 @@ rectOf = function(w, depth)
     if bothV then height = t - b end
     l = l or (r and r - width) or (cx and cx - width / 2) or 0
     b = b or (t and t - height) or (cy and cy - height / 2) or 0
+    known[w] = { l, l + width, b, b + height, bothH, bothV }
     return l, l + width, b, b + height, bothH, bothV
 end
 

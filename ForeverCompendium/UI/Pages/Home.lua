@@ -353,11 +353,37 @@ local function planPanel(parent)
     return p
 end
 
+-- In a narrow page the count goes under the name, and the button under the step.
+local function shapePlan(p, narrow)
+    local S, L = ns.Theme.space, ns.Theme.layout
+    if p.narrow == narrow then return end
+    p.narrow = narrow
+    p.open:SetPoint("TOPRIGHT", p, "TOPRIGHT", narrow and -S.l or -(COUNT_WIDTH + 2 * S.l), -S.m)
+    p.summary:ClearAllPoints()
+    p.stepIcon:ClearAllPoints()
+    p.action:ClearAllPoints()
+    p.where:ClearAllPoints()
+    local under = narrow and L.mainButton + S.s or 0
+    p.where:SetPoint("BOTTOMLEFT", p.box, "BOTTOMLEFT", S.s + L.stepIcon + S.m, S.s - 2 + under)
+    if narrow then
+        p.summary:SetPoint("RIGHT", p.open, "BOTTOMRIGHT", 0, S.s)
+        p.stepIcon:SetPoint("TOPLEFT", p.box, "TOPLEFT", S.s, -(S.s - 2))
+        p.action:SetPoint("BOTTOMRIGHT", p.box, "BOTTOMRIGHT", -S.s, S.s)
+    else
+        p.summary:SetPoint("TOPRIGHT", p, "TOPRIGHT", -(S.xl - 1), -(S.m + S.xs))
+        p.stepIcon:SetPoint("LEFT", p.box, "LEFT", S.s, 0)
+        p.action:SetPoint("RIGHT", p.box, "RIGHT", -S.m, 0)
+    end
+end
+
 local function showPlan(p, plan)
     local W, S, L = ns.Widgets, ns.Theme.space, ns.Theme.layout
     p.plan = plan
     p:SetShown(plan ~= nil)
     if not plan then return end
+    local narrow = p:GetWidth() < ns.Fit.NARROW
+    shapePlan(p, narrow)
+    local beside = narrow and 0 or nil              -- what the button takes from the step's room
     -- the recipe
     if plan.makes then p.icon:SetItem(plan.makes) else p.icon:SetPainted(W.ProfessionArt(plan.skillLine)) end
     local left = L.stepIcon + S.m
@@ -373,11 +399,11 @@ local function showPlan(p, plan)
         or (plan.ready .. " of " .. plan.total .. (plan.total == 1 and " material ready" or " materials ready")))
     local stars = plan.total <= MOST_STARS
     for i, star in ipairs(p.stars) do
-        star:SetShown(stars and i <= plan.total)
+        star:SetShown(stars and i <= plan.total and not narrow)
         -- they are placed from the right, and the full ones come first
         if stars and i <= plan.total then star:Set(plan.total - i < plan.ready and "have" or "lack") end
     end
-    p.progress:SetShown(not stars)
+    p.progress:SetShown(not stars and not narrow)
     p.progress:Set(plan.total > 0 and plan.ready / plan.total or 1)
     W.VertexColor(p.progress.fill, plan.next and "accent" or "good")
     -- the next thing to get
@@ -398,7 +424,7 @@ local function showPlan(p, plan)
             (p.farmable and "Find farms") or
             (source and source.kind == "stock" and "View recipe") or "View item")
         p.stepIcon:SetItem(step.item)
-        local room = p.box:GetWidth() - p.action:GetWidth() - L.stepIcon - S.s - 3 * S.m
+        local room = p.box:GetWidth() - (beside or p.action:GetWidth()) - L.stepIcon - S.s - 3 * S.m
         p.item:Set(step.item, room - p.need:GetWidth() - S.m, { "popTitle", "popItem", "popButton", "popBody" })
         rows = p.where:Set(whereEntries(step), room)
     else
@@ -410,9 +436,11 @@ local function showPlan(p, plan)
         rows = p.where:Set({ { art = plan.known and "crafting" or "recipe", parts = plan.known and profession.page and
             { { text = "Open " }, profession, { text = " in game to craft." } }
             or { { text = plan.known and "Open your profession window to craft." or "Check how to learn this recipe." } }
-        } }, p.box:GetWidth() - p.action:GetWidth() - L.stepIcon - S.s - 3 * S.m)
+        } }, p.box:GetWidth() - (beside or p.action:GetWidth()) - L.stepIcon - S.s - 3 * S.m)
     end
-    p.box:SetHeight(STEP_HEIGHT + (rows - 1) * LINKS.height)
+    local box = STEP_HEIGHT + (rows - 1) * LINKS.height + (narrow and L.mainButton + S.s or 0)
+    p.box:SetHeight(box)
+    p:SetHeight(math.max(L.plan, S.m + L.stepIcon + S.m + box + S.m))
 end
 
 -- The zone you are in ---------------------------------------------------------------------------------
@@ -465,7 +493,10 @@ local function showLocal(p, state)
     p.zone = map and z.map or nil
     p.nearby = nearby and nearby.count > 0 or false
     p.scene:SetScene(p.dungeon and "gate" or "valley")
-    local room = p:GetWidth() - 2 * L.scene - 2 * S.l
+    -- beside the painting; in a narrow page in its place
+    local narrow = p:GetWidth() < ns.Fit.NARROW
+    p.scene:SetShown(not narrow and not p.low)
+    local room = p:GetWidth() - (narrow and 0 or 2 * L.scene) - 2 * S.l
     local function detail(parts) return p.detail:Set(parts, room) end
     if p.dungeon then
         local run = ns.Dungeon.View()
@@ -478,7 +509,7 @@ local function showLocal(p, state)
         p.title:SetText(p.nearby and (map and map.name or z.name) or "Find a farming spot")
         if p.nearby then
             local most = 3
-            while detail(materialsHere(nearby, most)) > DETAIL_ROWS * LINKS.height and most > 0 do most = most - 1 end
+            while detail(materialsHere(nearby, most)) > (narrow and DETAIL_ROWS + 1 or DETAIL_ROWS) * LINKS.height and most > 0 do most = most - 1 end
         else
             detail({ { text = "Search by material, creature or zone, then pin a spot on your map." } })
         end
@@ -486,10 +517,12 @@ local function showLocal(p, state)
         p.more:SetLabel(p.zone and "Zone guide" or "Sell materials")
     end
     W.FitText(p.title, "story", { "heroTitle", "pageTitle", "popHead" }, room)
+    p:SetHeight(math.max(L.plan, 2 * S.xl + S.xs + p.detail:GetHeight() + S.m + L.mainButton + S.m))
 end
 
 -- The dungeon you are in ------------------------------------------------------------------------------------
 
+local STEP_ROW = 16
 local MAP_TOP, MAP_EDGE = 72, 4                 -- the map inside its card
 local HANDLE = 20                               -- between the card and what is under it, for the handle
 local SMALL_MAP, SMALL_SHARE = 250, 0.42        -- the card with the sections open: at least, and of the page
@@ -525,6 +558,7 @@ local function showDungeon(p, view, height)
     local W, S = ns.Widgets, ns.Theme.space
     p.key = view.key
     p:SetHeight(height)
+    local narrow = p:GetWidth() < ns.Fit.NARROW
     local room = p:GetWidth() - p.main:GetWidth() - p.more:GetWidth() - 4 * S.l
     p.title:SetText(view.title)
     local wide = W.FitText(p.title, "story", { "mapTitle", "popHead" }, room)
@@ -533,57 +567,102 @@ local function showDungeon(p, view, height)
     p.floorName:SetWidth(0)
     -- beside the name where there is room for it, and only when it says something new
     p.floorName:SetShown(floor ~= nil and floor ~= view.title and wide + S.m + W.TextWidth(p.floorName) <= room)
-    p.map:Fit(p:GetWidth() - 2 * MAP_EDGE, height - MAP_TOP - MAP_EDGE)
+    local top = MAP_TOP + (narrow and STEP_ROW or 0)
+    p.map:SetPoint("TOPLEFT", p, "TOPLEFT", MAP_EDGE, -top)
+    p.map:Fit(p:GetWidth() - 2 * MAP_EDGE, height - top - MAP_EDGE)
     p.map:Draw(view, view.floor)
     local say = UI.DungeonGuide.Direction(view)
     if view.step and not p.map.nextNamed then say = "Next: " .. view.step.name .. ". " .. say end
     p.step:SetText(say)
-    W.FitText(p.step, "calm", { "popBody", "body" }, room)
+    p.step:ClearAllPoints()
+    if narrow then                      -- the whole width, on two rows if it has to be
+        W.Font(p.step, "calm", "body")
+        p.step:SetPoint("TOPLEFT", p, "TOPLEFT", S.l + 2, -(2 * S.xl - 1))
+        ns.Fit.Text(p.step, p:GetWidth() - 2 * S.l, STEP_ROW - 1, 2)
+    else
+        p.step:SetHeight(0)
+        p.step:SetWordWrap(false)
+        p.step:SetPoint("LEFT", p, "TOPLEFT", S.l + 2, -(2 * S.xl + S.s))
+        W.FitText(p.step, "calm", { "popBody", "body" }, room)
+    end
 end
 
 -- The page ------------------------------------------------------------------------------------------------
 
+local HINT = { { text = "Choose a recipe", page = "crafting" }, { text = " and pin it to track its materials here." } }
+
 local function bigMap()
     return ns.DB().bigMap ~= false
+end
+
+local CARD_LEAST = 225                          -- a profession card narrower than this goes to the next row
+local SECTION_LEAST = 150                       -- how high Favourites and Recent are at least
+
+-- How many profession cards stand beside each other, and in how many rows.
+local function across(f)
+    local gap = ns.Theme.layout.gap
+    local n = math.max(1, math.min(math.max(1, f.count), math.floor((f.body:GetWidth() + gap) / (CARD_LEAST + gap))))
+    return n, math.ceil(f.count / n)
 end
 
 -- How high the map card is: what the folded sections leave, or its small size.
 local function mapHeight(f)
     local L = ns.Theme.layout
     if not bigMap() then return math.max(SMALL_MAP, math.floor(f:GetHeight() * SMALL_SHARE)) end
-    local below = HANDLE + L.foldRow
-    if f.count > 0 then below = below + L.foldRow + L.gap end
+    local _, rows = across(f)
+    local below = HANDLE + L.foldRow + rows * (L.foldRow + L.gap)
+    if f.body:GetWidth() < ns.Fit.NARROW then below = below + L.foldRow + L.gap end
     return math.max(SMALL_MAP, f:GetHeight() - below)
 end
 
--- The sections one under the other; only the cards in use share the width.
+-- The sections one under the other; only the cards in use share the width. Returns how high it all is.
 local function layoutPage(f)
     local L = ns.Theme.layout
     local gap = L.gap
     local inDungeon = f.dungeonCard:IsShown()
     local folded = inDungeon and bigMap()
-    local top = inDungeon and f.dungeonCard:GetHeight() + HANDLE or L.plan + gap
-    local count = math.max(1, f.count)
-    local width = math.max(1, (f:GetWidth() - (count - 1) * gap) / count)
+    local head = f.plan:IsShown() and f.plan or f.localGuide
+    local top = inDungeon and f.dungeonCard:GetHeight() + HANDLE or head:GetHeight() + gap
+    local count, rows = across(f)
+    local width = math.max(1, (f.body:GetWidth() - (count - 1) * gap) / count)
+    local high = folded and L.foldRow or L.card
     for i = 1, f.count do
         local c = f.cards[i]
         placeCard(c, width, folded)
         c:ClearAllPoints()
-        c:SetPoint("TOPLEFT", f, "TOPLEFT", (i - 1) * (width + gap), -top)
+        c:SetPoint("TOPLEFT", f.body, "TOPLEFT", (i - 1) % count * (width + gap), -top - math.floor((i - 1) / count) * (high + gap))
     end
-    if f.count > 0 then top = top + (folded and L.foldRow or L.card) + gap end
+    top = top + rows * (high + gap)
     f.hint:SetShown(f.localGuide:IsShown() and not f.localGuide.dungeon)
     if f.hint:IsShown() then
         f.hint:ClearAllPoints()
-        f.hint:SetPoint("TOPLEFT", f, "TOPLEFT", ns.Theme.space.xs, -top)
-        top = top + LINKS.height + gap
+        f.hint:SetPoint("TOPLEFT", f.body, "TOPLEFT", ns.Theme.space.xs, -top)
+        top = top + f.hint:Set(HINT, f.body:GetWidth() - 2 * ns.Theme.space.xs) + gap
     end
     f.columns:ClearAllPoints()
-    f.columns:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -top)
-    f.columns:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 0, 0)
+    f.columns:SetPoint("TOPLEFT", f.body, "TOPLEFT", 0, -top)
+    f.columns:SetPoint("TOPRIGHT", f.body, "TOPRIGHT", 0, -top)
+    -- beside each other, or in a narrow page the one under the other
+    local stacked = f.body:GetWidth() < ns.Fit.NARROW
+    local least = folded and L.foldRow or SECTION_LEAST
+    local room = math.max(stacked and 2 * least + gap or least, f:GetHeight() - top)
+    f.columns:SetHeight(room)
+    local left, right = f.favourites.column, f.recents.column
+    left:ClearAllPoints()
+    right:ClearAllPoints()
+    left:SetPoint("TOPLEFT", f.columns, "TOPLEFT", 0, 0)
+    right:SetPoint("BOTTOMRIGHT", f.columns, "BOTTOMRIGHT", 0, 0)
+    if stacked then
+        left:SetPoint("BOTTOMRIGHT", f.columns, "RIGHT", 0, gap / 2)
+        right:SetPoint("TOPLEFT", f.columns, "LEFT", 0, -gap / 2)
+    else
+        left:SetPoint("BOTTOMRIGHT", f.columns, "BOTTOM", -gap / 2, 0)
+        right:SetPoint("TOPLEFT", f.columns, "TOP", gap / 2, 0)
+    end
     for _, grid in ipairs({ f.favourites, f.recents }) do
         if grid.folded ~= folded then grid:Arrange(folded) end
     end
+    return top + room
 end
 
 local function draw(f)
@@ -605,14 +684,19 @@ local function draw(f)
     if run then plan = nil end
     local mapped = run and #run.floors > 0 or false
     f.dungeonCard:SetShown(mapped)
-    if mapped then
-        f.dungeonCard.handle:SetLabel(bigMap() and "Show the sections below" or "Bigger map")
-        showDungeon(f.dungeonCard, run, mapHeight(f))
-    end
-    showPlan(f.plan, plan)
     f.localGuide:SetShown(not plan and not mapped)
-    if f.localGuide:IsShown() then showLocal(f.localGuide, state) end
-    layoutPage(f)
+    -- once with all the room, and where that is too high once more beside a scroll bar
+    for _, low in ipairs({ false, true }) do
+        f.body:SetWidth(f.area:Room(low))
+        f.localGuide.low = low
+        if mapped then
+            f.dungeonCard.handle:SetLabel(bigMap() and "Show the sections below" or "Bigger map")
+            showDungeon(f.dungeonCard, run, mapHeight(f))
+        end
+        showPlan(f.plan, plan)
+        if f.localGuide:IsShown() then showLocal(f.localGuide, state) end
+        if not f.area:Fit(layoutPage(f)) then break end
+    end
     fill(f.favourites, entryItems(ns.Nav.Favourites()))
     fill(f.recents, entryItems(ns.Nav.Recents()))
 end
@@ -622,33 +706,24 @@ UI.RegisterPage("home", {
     build = function(parent)
         local W = ns.Widgets
         local f = CreateFrame("Frame", nil, parent)
-        f.plan = planPanel(f)
-        f.localGuide = localPanel(f)
-        f.dungeonCard = dungeonPanel(f, function()
+        f.area = ns.Fit.Area(f, 40)                     -- the painting stands up out of its card
+        f.body = f.area.body
+        f.plan = planPanel(f.body)
+        f.localGuide = localPanel(f.body)
+        f.dungeonCard = dungeonPanel(f.body, function()
             ns.DB().bigMap = not bigMap()
             draw(f)
         end)
         f.cards = {}
-        for i = 1, CARDS do f.cards[i] = card(f) end
+        for i = 1, CARDS do f.cards[i] = card(f.body) end
         local style = linkStyle()
         style.underline = nil
-        f.hint = W.Words(f, style)
-        f.hint:Set({ { text = "Choose a recipe", page = "crafting" },
-            { text = " and pin it to track its materials here." } }, 700)
-        local columns = CreateFrame("Frame", nil, f)
-        f.columns = columns
-        local half = ns.Theme.layout.gap / 2
-        local left = CreateFrame("Frame", nil, columns)
-        left:SetPoint("TOPLEFT", columns, "TOPLEFT", 0, 0)
-        left:SetPoint("BOTTOMRIGHT", columns, "BOTTOM", -half, 0)
-        local right = CreateFrame("Frame", nil, columns)
-        right:SetPoint("TOPLEFT", columns, "TOP", half, 0)
-        right:SetPoint("BOTTOMRIGHT", columns, "BOTTOMRIGHT", 0, 0)
+        f.hint = W.Words(f.body, style)
+        f.columns = CreateFrame("Frame", nil, f.body)
+        local left, right = CreateFrame("Frame", nil, f.columns), CreateFrame("Frame", nil, f.columns)
         f.favourites = section(left, 40, 60, "Favourites", FAVOURITES_EMPTY, "favourites")
         f.recents = section(right, 330, 20, "Recent", RECENT_EMPTY, "recent")
-        f:SetScript("OnSizeChanged", function(self)
-            if self.count and not UI.sizing then draw(self) end
-        end)
+        ns.Fit.Live(f, function(self) if self.count then draw(self) end end)
         return f
     end,
     show = draw,
@@ -663,6 +738,8 @@ local function listPage(titleText, entries, emptyText)
             f.list:SetAllPoints(f)
             f.list.empty = ns.Widgets.Text(f, emptyText, true)
             f.list.empty:SetPoint("TOPLEFT", f, "TOPLEFT", ns.Theme.space.s, -ns.Theme.space.xs)
+            f.list.empty:SetPoint("RIGHT", f, "RIGHT", -ns.Theme.space.s, 0)
+            f.list.empty:SetWordWrap(true)
             return f
         end,
         show = function(f) fill(f.list, entryItems(entries())) end,
@@ -678,8 +755,7 @@ UI.RegisterPage("search", {
     title = function(text) return "Search: " .. tostring(text) end,
     build = function(parent)
         local f = CreateFrame("Frame", nil, parent)
-        f.filters = {}
-        local prev
+        f.filters, f.tabs = {}, {}
         for _, pair in ipairs({ {"all", "All"}, {"item", "Items"}, {"recipe", "Recipes"},
                 {"profession", "Professions"}, {"npc", "Creatures"}, {"zone", "Zones"}, {"dungeon", "Dungeons"} }) do
             local key = pair[1]
@@ -687,15 +763,19 @@ UI.RegisterPage("search", {
                 f.filter = key
                 f:Results(true)
             end)
-            if prev then tab:SetPoint("LEFT", prev, "RIGHT", 3, 0)
-            else tab:SetPoint("TOPLEFT", f, "TOPLEFT", 0, 0) end
-            prev, f.filters[key] = tab, tab
+            f.filters[key], f.tabs[#f.tabs + 1] = tab, tab
         end
         f.count = ns.Widgets.Caption(f, "")
         f.count:SetPoint("TOPRIGHT", f, "TOPRIGHT", -8, -6)
         f.list = ns.List.Links(f)
-        f.list:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -34)
-        f.list:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 0, 0)
+        local function arrange()
+            local high = ns.Fit.Flow(f, f.tabs, 0, 0, f:GetWidth() - 40, 3)
+            f.list:ClearAllPoints()
+            f.list:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -(high + 6))
+            f.list:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 0, 0)
+        end
+        arrange()
+        ns.Fit.Live(f, arrange)
         f.list.empty = ns.Widgets.Text(f, "", true)
         f.list.empty:SetPoint("TOPLEFT", f.list, "TOPLEFT", 8, -8)
         f.list.empty:SetPoint("TOPRIGHT", f.list, "TOPRIGHT", -8, -8)

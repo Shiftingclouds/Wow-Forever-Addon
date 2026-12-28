@@ -250,3 +250,26 @@ def test_the_files_are_the_ones_the_tool_draws():
     drawn = cursor.images()
     assert {p.stem for p in cursor.OUT.glob("*.tga")} == set(drawn)
     assert all((cursor.OUT / f"{n}.tga").read_bytes() == data for n, data in drawn.items())
+
+
+def sign(m):
+    return next(t for t in m.frame.stubChildren.values() if t.layer == "BACKGROUND" and t.sublevel == 1)
+
+
+def test_the_arcane_symbol_is_apart_from_the_light(m):
+    """'a separate option to turn off the arcane symbol or change its size ... separate from the light' (2026-12-28)"""
+    m.set("cursorFx", "arcane")
+    m.move(300, 300, 60)
+    s = sign(m)
+    assert s.shown and s.texture.endswith("rune.tga") and not light(m).shown
+    was = s.GetWidth(s)
+    m.set("cursorSignSize", 2.5)
+    assert s.GetWidth(s) == pytest.approx(was * 2.5)
+    m.set("cursorLight", "ring")
+    m.set("cursorSign", False)
+    m.move(300, 300, 60)
+    assert not s.shown and light(m).shown, "the light stays"
+    m.set("cursorSign", True)
+    m.set("cursorFx", "fire")
+    m.move(300, 300, 60)
+    assert not s.shown, "it belongs to Arcane"

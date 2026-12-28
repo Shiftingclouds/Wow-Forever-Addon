@@ -80,19 +80,23 @@ UI.RegisterPage("zone", {
         -- chips: everything, or one group
         f.header:SetHeight(2 * L.cardPad + 2 * L.line + L.button + S.xs)
         f.chips, f.filter = {}, "all"
-        local x = S.s
         local function add(label, key)
             local c = ns.Widgets.Chip(f.header, label, function()
                 f.filter = key
                 ns.UI.Refresh()
             end)
             c.key = key
-            c:SetPoint("BOTTOMLEFT", f.header, "BOTTOMLEFT", x, L.cardPad)
-            x = x + c:GetWidth() + S.xs
             f.chips[#f.chips + 1] = c
         end
         add("All", "all")
         for _, g in ipairs(GROUPS) do add(g.chip, g.key) end
+        function f:Arrange()
+            local top = L.cardPad + 2 * L.line + S.xs
+            local high = ns.Fit.Flow(self.header, self.chips, S.s, top, self.header:GetWidth() - 2 * S.s, S.xs, L.button + S.xs)
+            self.header:SetHeight(top + high - S.xs + L.cardPad)
+        end
+        f:Arrange()
+        ns.Fit.Live(f, f.Arrange)
         return f
     end,
     show = function(f, id)

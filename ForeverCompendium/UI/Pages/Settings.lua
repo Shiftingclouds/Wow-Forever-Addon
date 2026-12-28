@@ -5,6 +5,7 @@ local ADDON, ns = ...
 -- slash commands too (/fc help lists them). The values are in Core/Options.lua.
 local UI = ns.UI
 
+local ROW = 27              -- from one row of buttons to the next, in one line
 local PITCH = 31            -- from one line to the next
 local NAME = 190            -- where the buttons of a line with a name begin
 local SLIDER = 110          -- how long a slider is
@@ -256,6 +257,10 @@ local TABS = {
         choice("cursorWhen", "When", mouse, "It comes and goes softly."),
         option("cursorTurn", "Turns slowly", "The star, the rings, the rune circle and the flower.", mouse),
         option("cursorCalm", "Not in a fight", "The same switch as for the ribbon.", mouse),
+        { heading = "The symbol of the Arcane ribbon" },
+        option("cursorSign", "Arcane symbol", "A rune circle round the mouse, only with the Arcane ribbon. The light above is something else.", mouse),
+        choice("cursorSignSize", "Size", mouse),
+        choice("cursorSignSoft", "Strength", mouse),
     } },
     { "helpers", "Helpers", {
         { heading = "Fishing" },
@@ -277,6 +282,7 @@ local TABS = {
     { "menu", "Menu", {
         { heading = "Open on" },
         choice("startPage"),
+        choice("menuFold", "Only pictures", function() UI.LayoutMenu() end),
         { heading = "In the menu" },
         option("menu_home", "Suggested", "What to do next, for where you are.", function() UI.LayoutMenu() end),
         option("menu_leveling", "Leveling", "The best quests, and which to skip.", function() UI.LayoutMenu() end),
@@ -381,51 +387,32 @@ local function sureButton(f, label, act)
     return b
 end
 
-local function chain(buttons, f, x, y)
-    for i, b in ipairs(buttons) do
-        if i == 1 then b:SetPoint("TOPLEFT", f, "TOPLEFT", x, y)
-        else b:SetPoint("LEFT", buttons[i - 1], "RIGHT", ns.Theme.space.xs, 0) end
-    end
-end
-
--- What a line does, after its last button; how wide it may be is known when the line is filled.
-local function beside(tab, made, button)
-    made.note, made.last = ns.Widgets.Text(tab, made.line.note, true), button
+-- What a line does, after its last button or under it; how much room there is is known when it is laid out.
+local function beside(tab, made)
+    made.note = ns.Widgets.Text(tab, made.line.note, true)
     made.note:SetWordWrap(false)
-    made.note:SetPoint("LEFT", button, "RIGHT", ns.Theme.space.m, 0)
 end
 
-local function buildTab(f, lines)
-    local W, S = ns.Widgets, ns.Theme.space
-    local tab = CreateFrame("Frame", nil, f)
-    tab:SetPoint("TOPLEFT", f.tabs[1], "BOTTOMLEFT", 0, -S.m)
-    tab:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 0, 20)
+local function buildTab(area, lines)
+    local W = ns.Widgets
+    local tab = CreateFrame("Frame", nil, area.body)
+    tab:SetPoint("TOPLEFT", area.body, "TOPLEFT", 0, 0)
+    tab:SetPoint("TOPRIGHT", area.body, "TOPRIGHT", 0, 0)
     tab.lines = {}
-    local y = 0
     for i, line in ipairs(lines) do
-        local made = { line = line }
+        local made = { line = line, row = {} }
         if line.heading then
-            if i > 1 then y = y - 5 end
-            W.Heading(tab, line.heading):SetPoint("TOPLEFT", tab, "TOPLEFT", 0, y - 1)
-            y = y - 27
+            made.heading = W.Heading(tab, line.heading)
         elseif line.text then
             made.text = line.sample and W.Label(tab, "", line.sample, line.size, line.dim and "textDim" or "text") or W.Text(tab, "", true)
-            made.text:SetWordWrap(false)
-            made.text:SetPoint("TOPLEFT", tab, "TOPLEFT", 0, y - 2)
-            made.text:SetPoint("TOPRIGHT", tab, "TOPRIGHT", 0, y - 2)
-            y = y - 24
         elseif line.buttons then
             made.buttons = {}
             for n, b in ipairs(line.buttons) do
                 made.buttons[n] = b.sure and sureButton(tab, b[1], b[2]) or W.Button(tab, b[1], function() b[2]() redraw() end)
+                made.row[n] = made.buttons[n]
             end
-            chain(made.buttons, tab, 0, y)
-            y = y - PITCH
         elseif line.values then
-            if line.name then
-                local name = W.Text(tab, line.name)
-                name:SetPoint("TOPLEFT", tab, "TOPLEFT", 0, y - 4)
-            end
+            if line.name then made.name = W.Text(tab, line.name) end
             made.values = {}
             for n, value in ipairs(line.values) do
                 local b = W[line.big and "Button" or "Chip"](tab, value[2], function()
@@ -433,10 +420,8 @@ local function buildTab(f, lines)
                     redraw()
                 end)
                 b.value = value[1]
-                made.values[n] = b
+                made.values[n], made.row[n] = b, b
             end
-            chain(made.values, tab, line.name and NAME or 0, y)
-            local last = made.values[#made.values]
             if line.slide then
                 local range = line.slide
                 made.slider = W.Slider(tab, SLIDER, range[1], range[2], range[3], function(value, done)
@@ -444,24 +429,72 @@ local function buildTab(f, lines)
                     line.set(value)
                     redraw()
                 end)
-                made.slider:SetPoint("LEFT", last, "RIGHT", S.m, 0)
-                last = made.slider.words
+                made.slider.takes = SLIDER + 46                 -- with the number behind it
+                made.row[#made.row + 1] = made.slider
             end
-            if line.note then beside(tab, made, last) end
-            y = y - PITCH
+            if line.note then beside(tab, made) end
         else
             made.switch = W.Chip(tab, line.label, function()
                 line.toggle(ns.DB())
                 redraw()
             end)
-            made.switch:SetPoint("TOPLEFT", tab, "TOPLEFT", 0, y)
-            beside(tab, made, made.switch)
-            y = y - PITCH
+            made.row[1] = made.switch
+            beside(tab, made)
         end
         tab.lines[i] = made
     end
-    tab.high = -y
     return tab
+end
+
+-- Every line at its place for a tab that wide. A row of buttons goes on in the next row, a name stands
+-- over its buttons and a note under them where there is no room beside.
+local function arrange(tab, wide)
+    local S, Fit = ns.Theme.space, ns.Fit
+    local y = 0
+    local function put(text, x, top)
+        text:ClearAllPoints()
+        text:SetPoint("TOPLEFT", tab, "TOPLEFT", x, -top)
+    end
+    for i, made in ipairs(tab.lines) do
+        if made.heading then
+            if i > 1 then y = y + 5 end
+            put(made.heading, 0, y + 1)
+            y = y + math.max(27, made.heading:GetStringHeight() + 8)
+        elseif made.text then
+            put(made.text, 0, y + 2)
+            local letters = math.ceil(made.text:GetStringHeight())      -- a sample may be larger than the rest
+            y = y + math.max(Fit.Text(made.text, wide, math.max(16, letters + 2)), letters) + 8
+        else
+            local left = 0
+            if made.name and wide >= Fit.NARROW then
+                left = NAME
+                put(made.name, 0, y + 4)
+            elseif made.name then
+                local said = made.line.name ~= ""
+                made.name:SetShown(said)
+                put(made.name, 0, y + 2)
+                if said then y = y + 20 end
+            end
+            local high, last = Fit.Flow(tab, made.row, left, y, wide - left, S.xs, ROW)
+            y = y + high - ROW
+            if made.note then
+                local x = left + last + S.m
+                made.note:SetWidth(0)
+                if x + ns.Widgets.TextWidth(made.note) <= wide then
+                    Fit.Text(made.note, wide - x, 14, 1)
+                    put(made.note, x, y + 4)
+                else
+                    y = y + ROW
+                    put(made.note, left + S.xs, y - 2)
+                    y = y + Fit.Text(made.note, wide - left - S.xs, 14) - ROW
+                end
+            end
+            y = y + PITCH
+        end
+    end
+    tab.high = y
+    tab:SetHeight(math.max(1, y))
+    return y
 end
 
 local function same(a, b)
@@ -487,9 +520,6 @@ local function fill(tab)
             made.switch:SetLabel(line.label .. (on and ": on" or ": off"))
             made.switch:MarkSelected(on)
         end
-        if made.note then
-            made.note:SetWidth(math.max(40, (tab:GetRight() or 0) - (made.last:GetRight() or 0) - ns.Theme.space.m))
-        end
     end
 end
 
@@ -507,15 +537,21 @@ UI.RegisterPage("settings", {
                 redraw()
             end)
             b.tab = def[1]
-            if i == 1 then b:SetPoint("TOPLEFT", f, "TOPLEFT", 0, 0)
-            else b:SetPoint("LEFT", f.tabs[i - 1], "RIGHT", ns.Theme.space.xs, 0) end
             f.tabs[i] = b
         end
         -- the addon's version, where the data comes from and which game build it was made for
         f.source = W.Text(f, "", true)
         f.source:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 0, 0)
-        f.source:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 0, 0)
-        f.source:SetWordWrap(true)
+        f.area = ns.Fit.Area(f)
+        function f:Arrange()
+            local tab, Fit = self.shown, ns.Fit
+            if not tab then return end
+            local wide = self:GetWidth()
+            local top = Fit.Flow(self, self.tabs, 0, 0, wide, ns.Theme.space.xs, ROW) + ns.Theme.space.s
+            self.area:Place(top, Fit.Text(self.source, wide, 14) + 6)
+            if self.area:Fit(arrange(tab, wide)) then self.area:Fit(arrange(tab, self.area:Room(true))) end
+        end
+        ns.Fit.Live(f, f.Arrange)
         return f
     end,
     show = function(f)
@@ -523,11 +559,16 @@ UI.RegisterPage("settings", {
         for i, def in ipairs(TABS) do
             local open = f.open == def[1]
             f.tabs[i]:MarkSelected(open)
-            if open and not f.pages[i] then f.pages[i] = buildTab(f, type(def[3]) == "function" and def[3]() or def[3]) end
+            if open and not f.pages[i] then f.pages[i] = buildTab(f.area, type(def[3]) == "function" and def[3]() or def[3]) end
             if f.pages[i] then
                 f.pages[i]:SetShown(open)
-                if open then fill(f.pages[i]) end
+                if open then
+                    fill(f.pages[i])
+                    if f.shown ~= f.pages[i] then f.area:ToTop() end
+                    f.shown = f.pages[i]
+                end
             end
         end
+        f:Arrange()
     end,
 })

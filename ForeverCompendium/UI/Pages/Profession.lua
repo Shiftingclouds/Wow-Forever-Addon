@@ -87,12 +87,10 @@ end
 -- Buttons sit left to right under the header lines; hidden ones leave no gap.
 local function placeButtons(f, buttons)
     local S, L = ns.Theme.space, ns.Theme.layout
-    local x = S.s
-    for _, b in ipairs(buttons) do
-        b:ClearAllPoints()
-        b:SetPoint("TOPLEFT", f.header, "TOPLEFT", x, -(L.cardPad + 3 * L.line + S.xs))
-        x = x + b:GetWidth() + S.xs
-    end
+    local top = L.cardPad + 3 * L.line + S.xs
+    local high = ns.Fit.Flow(f.header, buttons, S.s, top, f.header:GetWidth() - 2 * S.s, S.xs, L.button + S.xs, true)
+    f.header:SetHeight(top + high - S.xs + L.cardPad)
+    f.progress:SetWidth(math.min(L.linkWidth / 2, f.header:GetWidth() * .4))
 end
 
 local function render(f, skillLine)
@@ -103,6 +101,9 @@ local function render(f, skillLine)
     end
     local gather = view.kind == "gather"
     f.badge:SetSymbol("profession", skillLine)
+    local tight = f:GetWidth() < 460               -- then the words need the room of the picture
+    f.badge:SetShown(not tight)
+    f:SetTextLeft(tight and ns.Theme.space.s or ns.Theme.space.s + 46 + ns.Theme.space.m)
     local mine = ns.State.Profession(skillLine)
     f.progress:SetShown(mine ~= nil and (mine.max or 0) > 0)
     if f.progress:IsShown() then f.progress:Set(mine.skill / mine.max) end
@@ -262,6 +263,13 @@ UI.RegisterPage("professions", {
         local f = CreateFrame("Frame", nil, parent)
         f.list = ns.List.Create(f, 76, professionCard, fillProfession, 2)
         f.list:SetAllPoints(f)
+        -- two beside each other, or in a narrow page one
+        local function arrange()
+            f.list:Shape(76, f:GetWidth() < ns.Fit.NARROW and 1 or 2)
+            f.list:Refresh()
+        end
+        f.Arrange = arrange
+        ns.Fit.Live(f, arrange)
         return f
     end,
     show = function(f)
@@ -274,5 +282,6 @@ UI.RegisterPage("professions", {
                 note = row.skill and (row.skill .. " / " .. row.max) or nil }
         end
         f.list:SetItems(items)
+        f:Arrange()
     end,
 })

@@ -217,13 +217,20 @@ end
 
 local function fillRow(row, r)
     row.record = r
+    -- in a narrow list the words get the whole width, and the rest a line of its own under them
+    local narrow = row:GetParent().narrow
+    row.icon:ClearAllPoints()
+    row.icon:SetPoint(narrow and "TOPLEFT" or "LEFT", row, narrow and "TOPLEFT" or "LEFT", 10, narrow and -10 or 2)
+    row.one:ClearAllPoints()
+    row.one:SetPoint(narrow and "BOTTOMRIGHT" or "RIGHT", row, narrow and "BOTTOMRIGHT" or "RIGHT", -10, narrow and 10 or 2)
     if r.item then row.icon:SetItem(r.item) else row.icon:SetPainted(r.art) end
     row.name:SetText(r.name)
     row.details:SetText(r.details)
     row.right:SetText(r.right or "")
     W.TextColor(row.right, r.good and "good" or "textDim")
     row.right:ClearAllPoints()
-    if r.two then row.right:SetPoint("RIGHT", row.two, "LEFT", -12, 0)
+    if narrow then row.right:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", 50, 14)
+    elseif r.two then row.right:SetPoint("RIGHT", row.two, "LEFT", -12, 0)
     elseif r.one then row.right:SetPoint("RIGHT", row.one, "LEFT", -12, 0)
     else row.right:SetPoint("RIGHT", row, "RIGHT", -14, 2) end
     for key in pairs({ one = true, two = true }) do
@@ -232,7 +239,7 @@ local function fillRow(row, r)
     end
     -- without buttons the words get their room
     for fs, y in pairs({ [row.name] = -7, [row.details] = -28 }) do
-        fs:SetPoint("TOPRIGHT", row, "TOPRIGHT", (r.two or r.one and r.right) and -330 or -170, y)
+        fs:SetPoint("TOPRIGHT", row, "TOPRIGHT", narrow and -12 or (r.two or r.one and r.right) and -330 or -170, y)
     end
 end
 
@@ -259,29 +266,44 @@ local function buildPage(parent)
     for _, spec in ipairs(MODES) do
         local b = W.Tab(f, spec[2], function() mode = spec[1]; f:Apply(true) end, spec[3])
         b.mode = spec[1]
-        if #f.tabs > 0 then b:SetPoint("LEFT", f.tabs[#f.tabs], "RIGHT", 4, 0)
-        else b:SetPoint("TOPLEFT", f, "TOPLEFT", 0, 0) end
         f.tabs[#f.tabs + 1] = b
     end
     f.filterBox = W.FilterBox(f, "Filter this list")
-    f.filterBox:SetPoint("TOPRIGHT", f, "TOPRIGHT", 0, -34)
-    f.filterBox:SetWidth(230)
     f.status = W.Text(f, "")
     f.status:SetWordWrap(false)
-    f.status:SetPoint("TOPLEFT", f, "TOPLEFT", 2, -40)
-    f.status:SetPoint("TOPRIGHT", f.filterBox, "TOPLEFT", -8, -6)
     f.note = W.Text(f, "", true)
     W.Font(f.note, "body", "small")
     f.note:SetWordWrap(false)
-    f.note:SetPoint("TOPLEFT", f, "TOPLEFT", 2, -66)
-    f.note:SetPoint("TOPRIGHT", f, "TOPRIGHT", -2, -66)
     f.list = ns.List.Create(f, 56, buildRow, fillRow)
-    f.list:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -88)
-    f.list:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 0, 0)
     f.empty = W.Text(f.list, "", true)
     f.empty:SetWordWrap(true)
     f.empty:SetPoint("TOPLEFT", f.list, "TOPLEFT", 8, -8)
     f.empty:SetPoint("TOPRIGHT", f.list, "TOPRIGHT", -8, -8)
+
+    function f:Arrange()
+        local Fit, w = ns.Fit, self:GetWidth()
+        local y = Fit.Flow(self, self.tabs, 0, 0, w, 4) + 6
+        local narrow = w < Fit.NARROW
+        self.filterBox:ClearAllPoints()
+        self.filterBox:SetPoint("TOPRIGHT", self, "TOPRIGHT", 0, -y)
+        self.filterBox:SetWidth(narrow and w or 230)
+        if narrow then y = y + Fit.ROW end
+        self.status:SetPoint("TOPLEFT", self, "TOPLEFT", 2, -(y + (narrow and 0 or 6)))
+        local said = (self.status:GetText() or "") ~= ""
+        local high = Fit.Text(self.status, narrow and w - 4 or w - 240, 16, 2)
+        y = y + (narrow and (said and high + 4 or 0) or math.max(32, high + 10))
+        self.note:SetPoint("TOPLEFT", self, "TOPLEFT", 2, -y)
+        local low = self:GetHeight() < Fit.LOW
+        self.note:SetShown(not low)
+        if not low then y = y + math.max(22, Fit.Text(self.note, w - 4, 14, 3) + 6) end
+        self.list.narrow = narrow
+        self.list:Shape(narrow and 82 or 56)
+        self.list:ClearAllPoints()
+        self.list:SetPoint("TOPLEFT", self, "TOPLEFT", 0, -y)
+        self.list:SetPoint("BOTTOMRIGHT", self, "BOTTOMRIGHT", 0, 0)
+        self.list:Refresh()
+    end
+    ns.Fit.Live(f, f.Arrange)
 
     function f:SetFilter(text)
         self.text = text:lower():match("^%s*(.-)%s*$")
@@ -298,6 +320,7 @@ local function buildPage(parent)
         self.empty:SetText(not ns.Data and "Install the matching ForeverCompendium_Data folder and restart the game."
             or self.text ~= "" and "Nothing here matches. Clear the filter to see all." or EMPTY[mode])
         self.empty:SetShown(#rows == 0)
+        self:Arrange()
         self.list:SetItems(rows)
         if toTop then self.list:ScrollToTop() end
     end

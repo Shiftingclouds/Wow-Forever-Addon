@@ -66,7 +66,7 @@ A site row reads **25 from 170 loots (15%)** when Forever's own loots show the c
 
 **Action bars** wear the look of the addon: diamond buttons (or round, hexagon, octagon, soft square) with a thin moving edge, and a cooldown shade that fits the shape. They are the game's own buttons, only their pictures change, so they work as before, in a fight too. **Settings → Bars** has the shape, the edge, its colour and the switch.
 
-**The mouse** draws a thin ribbon behind it: rainbow, aurora, galaxy, comet, stars, sparkles, gold dust, purple, mist, fire, frost, arcane, storm, shadow, hearts, bubbles, blossom or leaves. **Settings → Mouse** has them all, their width, length and strength, how many small stars drift off, a burst on a click, one that picks a kind for you at each login, and off. **Settings → Mouse light** puts a light under it as well: a glow, one ring or two, a star, a rune circle, a flower, a heart or a moon, in ten colours.
+**The mouse** draws a thin ribbon behind it: rainbow, aurora, galaxy, comet, stars, sparkles, gold dust, purple, mist, fire, frost, arcane, storm, shadow, hearts, bubbles, blossom or leaves. **Settings → Mouse** has them all, their width, length and strength, how many small stars drift off, a burst on a click, one that picks a kind for you at each login, and off. **Settings → Mouse light** puts a light under it as well: a glow, one ring or two, a star, a rune circle, a flower, a heart or a moon, in ten colours. The Arcane ribbon has a rune circle of its own round the mouse, with its own switch, size and strength there.
 
 **The experience bar** runs in a rainbow, or in the nebula of the cast bar: **Settings → Bars**. The bar itself is the game's own.
 
@@ -146,6 +146,8 @@ The `/fc` commands:
 | `/fc settings` | Opens the Settings page: size, looks, text, and every feature on or off. |
 | `/fc theme <name>` | Changes the theme: `night`, `glass`, `warcraft`, `slate`, `arcane` or `contrast`. |
 | `/fc help` or `/fc ?` | Lists these commands in chat. |
+
+**The window takes any shape** you drag its corner to, from 480 by 360 up to the whole screen. Rows of buttons go on in the next row, texts wrap, cards and columns stack, and what is too long scrolls with the wheel. Narrower than 800, the menu folds to its pictures; point at one for its name. **Settings → Menu → Only pictures** keeps it folded always or never. In a low window the farm filters are behind **Filters**.
 
 `Settings`, at the bottom of the menu, has all of this as buttons, on eighteen tabs. Sizes, brightness and the like have a slider beside the buttons; the mouse wheel moves it one step. Everything takes effect the moment you click it.
 

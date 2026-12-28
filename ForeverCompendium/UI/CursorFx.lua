@@ -22,7 +22,7 @@ local GOLD, CREAM, AMBER, RED, TEAL, MINT, LIME = c(1, .8, .3), c(1, .95, .75), 
 local GREY, PLUM, BLUSH, FERN = c(.75, .8, .9), c(.3, .12, .5), c(1, .75, .86), c(.35, .8, .35)
 
 -- A kind: strands, each { colours, width, strength, wave (how far it swings out), turn (where in the swing
--- it begins), long (the way of one swing) }; fade: the colours go from the mouse to the end, instead of
+-- it begins), long (the way of one swing) }; sign: a symbol of its own round the mouse, besides the light; fade: the colours go from the mouse to the end, instead of
 -- staying where they were laid; jag: it jumps from side to side. light: the colour that a light under the
 -- mouse takes from it. small: what drifts off it now and then, each pic, tints, every (pixels of way for one), life and
 -- size (from, to), out, up, fall, sway, spin, flat (drawn over, not lit).
@@ -40,7 +40,7 @@ local KINDS = {
     fire = { light = AMBER, { { CREAM, GOLD, AMBER, RED, RED }, 3.4, 1, fade = true }, { { GOLD, AMBER, RED }, 1.8, .7, 4, 1, 90, fade = true },
         small = { { pic = "soft", tints = { GOLD, AMBER }, every = 32, life = { .5, .9 }, size = { 3, 5 }, up = 45, out = 14, sway = 6 } } },
     frost = { light = SKY, { { ICE, SKY, WHITE }, 2.2, .9 }, { { SKY, BLUE, ICE }, 1.5, .6, 4, 0, 150 }, small = { { pic = "flake", tints = { WHITE, ICE, SKY }, every = 48, life = { .8, 1.4 }, size = { 8, 14 }, out = 8, up = -20, sway = 8, spin = .12 } } },
-    arcane = { light = VIOLET, { { VIOLET, BLUE }, 2, .9, 5, 0, 110 }, { { PINK, LILAC }, 2, .8, 5, 2.09, 110 }, { { BLUE, SKY }, 1.6, .75, 5, 4.19, 110 } },
+    arcane = { light = VIOLET, sign = "rune", { { VIOLET, BLUE }, 2, .9, 5, 0, 110 }, { { PINK, LILAC }, 2, .8, 5, 2.09, 110 }, { { BLUE, SKY }, 1.6, .75, 5, 4.19, 110 } },
     storm = { light = SKY, { { WHITE, SKY, LILAC }, 1.8, 1, 5, jag = true }, { { SKY, BLUE }, 1.4, .6, 8, jag = true } },
     shadow = { light = PLUM, { { PLUM }, 9, .4 }, { { VIOLET, PLUM, PINK }, 1.8, .85, 3, 0, 170 } },
     hearts = { light = PINK, { { PINK, ROSE, LILAC }, 1.8, .75 }, small = { { pic = "heart", tints = { ROSE, PINK, LILAC }, every = 48, life = { .8, 1.3 }, size = { 8, 14 }, out = 8, up = 28, sway = 6, flat = true } } },
@@ -57,7 +57,8 @@ local SHAPES = { soft = { 46, .7 }, ring = { 40, 1 }, rings = { 48, 1, turn = tr
 local TINTS = { purple = VIOLET, pink = PINK, red = c(1, .25, .3), blue = BLUE, ice = ICE, green = MINT, gold = GOLD, white = WHITE }
 local LAP, REST, SOFTLY = 14, .5, 3     -- seconds for all the rainbow; at rest until it goes; how fast it comes and goes
 
-local frame, light
+local frame, light, sign
+local SIGN = 52
 local lines = {}                        -- strand -> its pieces
 local pool, live = {}, {}               -- small things at rest; those in the air
 local kind, chance                      -- the kind now; the one drawn by lot for this login
@@ -280,6 +281,20 @@ local function build()
     frame:SetFrameStrata("TOOLTIP")
     light = frame:CreateTexture(nil, "BACKGROUND")
     light:SetBlendMode("ADD")
+    sign = frame:CreateTexture(nil, "BACKGROUND", nil, 1)
+    sign:SetBlendMode("ADD")
+end
+
+-- The symbol of a kind (arcane has one), with a switch, a size and a strength of its own.
+local signed = 0
+local function mark(seconds, x, y, away)
+    local want = kind.sign and ns.Option("cursorSign") and not away
+    signed = away and 0 or math.max(0, math.min(1, signed + (want and seconds or -seconds) * 3))
+    sign:SetShown(signed > 0)
+    if signed <= 0 then return end
+    sign:SetPoint("CENTER", frame, "BOTTOMLEFT", x, y)
+    sign:SetAlpha(signed * ns.Option("cursorSignSoft"))
+    sign:SetRotation(-clock * .3)
 end
 
 -- The light: steady, and never on or off at once.
@@ -317,6 +332,7 @@ local function step(_, seconds)
         if ns.Option("cursorClick") then click(x, y) end
     end
     shine(seconds, x, y, way, away)
+    mark(seconds, x, y, away)
     draw(seconds)
     move(seconds)
 end
@@ -355,6 +371,12 @@ function Fx.Refresh()
         light:SetTexture(ART .. ns.Option("cursorLight") .. ".tga")
         light:SetSize(size, size)
         W.VertexColor(light, TINTS[ns.Option("cursorTint")] or kind.light)
+    end
+    if kind.sign then
+        local size = SIGN * ns.Option("cursorSignSize")
+        sign:SetTexture(ART .. kind.sign .. ".tga")
+        sign:SetSize(size, size)
+        W.VertexColor(sign, kind.light)
     end
     frame:Show()
     frame:SetScript("OnUpdate", function(f, seconds)

@@ -49,6 +49,7 @@ UI\Night.lua
 UI\HoverCard.lua
 UI\List.lua
 UI\Tile.lua
+UI\Fit.lua
 UI\Strip.lua
 UI\Window.lua
 UI\Link.lua

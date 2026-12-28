@@ -264,10 +264,10 @@ def test_setting_a_size_grows_the_window_and_is_remembered(win):
     assert (saved.w, saved.h) == (1100, 700)
 
 
-def test_the_window_never_gets_smaller_than_its_first_size_or_bigger_than_the_screen(win):
+def test_the_window_never_gets_smaller_than_a_page_can_show_or_bigger_than_the_screen(win):
     f = win.UI.frame
     win.UI.SetWindowSize(300, 200)
-    assert (f.GetWidth(f), f.GetHeight(f)) == (960, 680)
+    assert (f.GetWidth(f), f.GetHeight(f)) == (480, 360)
     win.UI.SetWindowSize(5000, 5000)
     assert (f.GetWidth(f), f.GetHeight(f)) == (1920, 1080)
 

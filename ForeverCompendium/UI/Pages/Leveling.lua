@@ -201,6 +201,28 @@ local function buildRow(list)
     row.xp:SetWordWrap(false)
     row.xp:SetJustifyH("RIGHT")
     row.xp:SetPoint("TOPRIGHT", row, "TOPRIGHT", -112, -31)
+    -- in a narrow list the words get the whole width, and the rest a line of its own under them
+    function row:Shape(narrow)
+        if self.narrow == narrow then return end
+        self.narrow = narrow
+        for fs, y in pairs({ [self.name] = -7, [self.details] = -29, [self.info] = -47 }) do
+            fs:SetPoint("TOPRIGHT", self, "TOPRIGHT", -(narrow and 12 or 220), y)
+        end
+        for _, part in ipairs({ self.action, self.verdict, self.xp }) do part:ClearAllPoints() end
+        if narrow then
+            self.action:SetPoint("RIGHT", self.mark, "LEFT", -6, 0)
+            self.verdict:SetPoint("BOTTOMLEFT", self, "BOTTOMLEFT", 12, 12)
+            self.xp:SetPoint("BOTTOMLEFT", self, "BOTTOMLEFT", 84, 14)
+            self.info:SetWordWrap(true)
+            self.info:SetMaxLines(2)
+        else
+            self.info:SetWordWrap(false)
+            self.info:SetMaxLines(1)
+            self.action:SetPoint("TOPRIGHT", self, "TOPRIGHT", -10, -6)
+            self.verdict:SetPoint("TOPRIGHT", self, "TOPRIGHT", -112, -9)
+            self.xp:SetPoint("TOPRIGHT", self, "TOPRIGHT", -112, -31)
+        end
+    end
     return row
 end
 
@@ -247,6 +269,7 @@ end
 
 local function fillRow(row, r)
     row.record = r
+    row:Shape(row:GetParent().narrow or false)
     local quest = r.quest ~= nil
     local reward = quest and r.judge.reward or nil
     row.surface.shape:Color(r.head and "well" or "panel", r.head and "selected" or "border")
@@ -256,6 +279,8 @@ local function fillRow(row, r)
     row.item:SetShown(reward ~= nil)
     row.verdict:SetShown(false)
     row.info:SetPoint("TOPLEFT", row, "TOPLEFT", 12, -47)
+    row.details:SetWordWrap(r.head ~= nil)          -- a heading has nothing under it
+    row.details:SetMaxLines(r.head and 2 or 1)
     if r.character then return fillCharacter(row, r.character) end
     if r.head then
         row.name:SetText(r.head)
@@ -357,17 +382,11 @@ local function buildPage(parent)
     for _, spec in ipairs(MODES) do
         local b = W.Tab(f, spec[2], function() f.mode = spec[1]; f:Apply(true) end, spec[3])
         b.mode = spec[1]
-        if #f.tabs > 0 then b:SetPoint("LEFT", f.tabs[#f.tabs], "RIGHT", 4, 0)
-        else b:SetPoint("TOPLEFT", f, "TOPLEFT", 0, 0) end
         f.tabs[#f.tabs + 1] = b
     end
     f.status = W.Text(f, "")
     f.status:SetWordWrap(false)
-    f.status:SetPoint("TOPLEFT", f, "TOPLEFT", 2, -36)
-    f.status:SetPoint("TOPRIGHT", f, "TOPRIGHT", -2, -36)
     f.bar = W.Progress(f)
-    f.bar:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -56)
-    f.bar:SetPoint("TOPRIGHT", f, "TOPRIGHT", 0, -56)
     f.guide = W.Chip(f, "Guide me", function()
         local mine = ns.State.Mine("questGuide")
         mine.on = not mine.on or nil
@@ -375,7 +394,6 @@ local function buildPage(parent)
         guide(true)
         f:Apply(false)
     end)
-    f.guide:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -68)
     f.reset = W.Chip(f, "Reset skips", function()
         local marks = ns.State.Mine("questMarks")
         for id in pairs(marks) do marks[id] = nil end
@@ -384,20 +402,48 @@ local function buildPage(parent)
     end)
     f.reset:SetPoint("LEFT", f.guide, "RIGHT", 6, 0)
     f.filterBox = W.FilterBox(f, "Filter quest, zone or reward")
-    f.filterBox:SetPoint("TOPRIGHT", f, "TOPRIGHT", 0, -66)
-    f.filterBox:SetWidth(230)
     f.note = W.Text(f, "", true)
     W.Font(f.note, "body", "small")
     f.note:SetWordWrap(false)
-    f.note:SetPoint("TOPLEFT", f, "TOPLEFT", 2, -96)
-    f.note:SetPoint("TOPRIGHT", f, "TOPRIGHT", -2, -96)
     f.list = ns.List.Create(f, 72, buildRow, fillRow)
-    f.list:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -116)
-    f.list:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 0, 0)
     f.empty = W.Text(f.list, "", true)
     f.empty:SetWordWrap(true)
     f.empty:SetPoint("TOPLEFT", f.list, "TOPLEFT", 8, -8)
     f.empty:SetPoint("TOPRIGHT", f.list, "TOPRIGHT", -8, -8)
+
+    function f:Arrange()
+        local Fit, w = ns.Fit, self:GetWidth()
+        local y = Fit.Flow(self, self.tabs, 0, 0, w, 4) + 8
+        -- a low page leaves out the words and the bar: the game shows both elsewhere
+        local low = self:GetHeight() < Fit.LOW
+        self.status:SetShown(not low)
+        self.bar:SetShown(not low)
+        self.note:SetShown(not low)
+        self.status:SetPoint("TOPLEFT", self, "TOPLEFT", 2, -y)
+        if not low then y = y + Fit.Text(self.status, w - 4, 16, 2) + 4 end
+        self.bar:SetPoint("TOPLEFT", self, "TOPLEFT", 0, -y)
+        self.bar:SetPoint("TOPRIGHT", self, "TOPRIGHT", 0, -y)
+        if not low then y = y + 12 end
+        self.guide:SetPoint("TOPLEFT", self, "TOPLEFT", 0, -y)
+        local left = self.guide:GetWidth() + 6 + (self.reset:IsShown() and self.reset:GetWidth() + 6 or 0)
+        self.filterBox:ClearAllPoints()
+        if left + 130 > w then
+            y = y + Fit.ROW
+            left = 0
+        end
+        self.filterBox:SetPoint("TOPRIGHT", self, "TOPRIGHT", 0, -(y - 2))
+        self.filterBox:SetWidth(math.min(230, w - left))
+        y = y + Fit.ROW
+        self.note:SetPoint("TOPLEFT", self, "TOPLEFT", 2, -y)
+        if not low then y = y + Fit.Text(self.note, w - 4, 14, 3) + 6 end
+        self.list.narrow = w < Fit.NARROW
+        self.list:Shape(self.list.narrow and 112 or 72)
+        self.list:ClearAllPoints()
+        self.list:SetPoint("TOPLEFT", self, "TOPLEFT", 0, -y)
+        self.list:SetPoint("BOTTOMRIGHT", self, "BOTTOMRIGHT", 0, 0)
+        self.list:Refresh()
+    end
+    ns.Fit.Live(f, f.Arrange)
 
     function f:SetFilter(text)
         self.text = text:lower():match("^%s*(.-)%s*$")
@@ -419,6 +465,7 @@ local function buildPage(parent)
         self.empty:SetText(not has and "Install the matching ForeverCompendium_Data folder and restart the game to see quests."
             or self.text ~= "" and "Nothing here matches. Clear the filter to see all." or EMPTY[self.mode])
         self.empty:SetShown(#rows == 0)
+        self:Arrange()
         self.list:SetItems(rows)
         if toTop then self.list:ScrollToTop() end
     end

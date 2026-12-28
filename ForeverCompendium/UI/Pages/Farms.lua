@@ -168,6 +168,28 @@ local function buildRow(list)
     row.grade:SetPoint("TOPLEFT", row, "TOPLEFT", 8, -26)
     row.info = line(row, 45, true, 106)
     row.place = line(row, 6, false, 300)
+    -- in a narrow list the words get the whole width, and the buttons a line of their own under them
+    function row:Shape(narrow)
+        if self.narrow == narrow then return end
+        self.narrow = narrow
+        for fs, inset in pairs({ [self.details] = 106, [self.info] = 106, [self.place] = 300 }) do
+            local _, _, _, _, y = fs:GetPoint(1)
+            fs:SetPoint("TOPRIGHT", self, "TOPRIGHT", -(narrow and 10 or inset), y)
+        end
+        self.action:ClearAllPoints()
+        self.check:ClearAllPoints()
+        self.action:SetPoint(narrow and "BOTTOMRIGHT" or "TOPRIGHT", self, narrow and "BOTTOMRIGHT" or "TOPRIGHT", -10, narrow and 10 or -6)
+        self.grade:ClearAllPoints()
+        if narrow then
+            self.check:SetPoint("RIGHT", self.timer, "LEFT", -6, 0)
+            self.grade:SetPoint("BOTTOMLEFT", self, "BOTTOMLEFT", 8, 12)
+        else
+            self.check:SetPoint("BOTTOMRIGHT", self, "BOTTOMRIGHT", -10, 10)
+            self.grade:SetPoint("TOPLEFT", self, "TOPLEFT", 8, -26)
+        end
+        self.info:SetWordWrap(narrow)
+        self.info:SetMaxLines(narrow and 2 or 1)
+    end
     W.Font(row.place, "strong", "heading")
     W.Font(row.info, "body", "small")
     return row
@@ -179,6 +201,8 @@ local function fillRow(row, r)
     if row.record == nil or row.record.e ~= r.e or row.nearest ~= r.point then row.point = r.point or 1 end
     row.nearest = r.point
     row.record = r
+    local narrow = row:GetParent().narrow or false
+    row:Shape(narrow)
     row.surface.shape:Color(r.need and "missFill" or (r.saved and "well" or "panel"),
         r.need and "shortLine" or (r.saved and "selected" or "border"))
     row.surface.rim:Strong(r.saved or r.need)
@@ -199,7 +223,7 @@ local function fillRow(row, r)
         return
     end
     row.item:SetItem(r.item)
-    row.item:SetMaxWidth(math.max(140, row:GetParent():GetWidth() - 466))
+    row.item:SetMaxWidth(math.max(140, row:GetParent():GetWidth() - (narrow and 160 or 466)))
     row.watch:SetShown(not r.spell and not r.run)
     row.timer:SetShown(not r.spell and not r.run and not f.tracking)
     row.action:SetShown(not r.run or r.run.map ~= nil)
@@ -207,10 +231,13 @@ local function fillRow(row, r)
     row.value:ClearAllPoints()
     row.value:SetPoint("LEFT", row.item, "RIGHT", 8, 0)
     local anchor = (r.spell or r.run) and row.action or (f.tracking and row.watch or row.timer)
-    row.value:SetPoint("RIGHT", anchor, "LEFT", -10, 0)
+    if narrow then
+        row.value:ClearAllPoints()
+        row.value:SetPoint("TOPRIGHT", row, "TOPRIGHT", -12, -9)
+    else row.value:SetPoint("RIGHT", anchor, "LEFT", -10, 0) end
     W.TextColor(row.value, (r.value or r.worth) and "good" or r.far and "accent" or "text")
     row.grade:Set(r.grade, r.lack)
-    row.details:SetPoint("TOPLEFT", row, "TOPLEFT", r.grade and 8 + row.grade:GetWidth() + 8 or 8, -27)
+    row.details:SetPoint("TOPLEFT", row, "TOPLEFT", r.grade and not narrow and 8 + row.grade:GetWidth() + 8 or 8, -27)
     if r.run then
         local run = r.run
         row.action:SetLabel("Pin start")
@@ -341,21 +368,20 @@ local function buildPage(parent)
     f.opt = { mode = "farm" }
     f.tabs, f.filters = {}, {}
     f.left = {}         -- material (0 for none) -> the tab and filters it was left with
-    local function place(button, prev, top)
-        if prev then button:SetPoint("LEFT", prev, "RIGHT", 4, 0)
-        else button:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -top) end
-    end
     for _, spec in ipairs({ {"farm", "Farm sites", "pin"}, {"sell", "Sell materials", "gold"},
             {"craft", "Craft margins", "crafting"}, {"saved", "My list", "favourites"},
             {"runs", "My runs", "recent"} }) do
         local mode = spec[1]
         local b = W.Tab(f, spec[2], function() f:SetMode(mode) end, spec[3])
         b.mode = mode
-        place(b, f.tabs[#f.tabs], 0)
         f.tabs[#f.tabs + 1] = b
     end
     f.refresh = W.Button(f, "Refresh", function() f:Apply(false) end)
     f.refresh:SetPoint("TOPRIGHT", f, "TOPRIGHT", 0, -2)
+    f.unfold = W.Chip(f, "Filters", function()
+        f.unfolded = not f.unfolded
+        f:Arrange()
+    end)
     f.reset = W.Chip(f, "Reset", function()
         f.opt = { mode = f.opt.mode }
         f.filterBox:SetText("")
@@ -375,7 +401,6 @@ local function buildPage(parent)
             f:Apply(true)
         end)
         b.kindID = kind
-        place(b, f.types[#f.types], 34)
         f.types[#f.types+1] = b
     end
     for _, spec in ipairs({ {"here", "This zone"}, {"mine", "My level & skills"},
@@ -421,6 +446,55 @@ local function buildPage(parent)
         if p then f.progress:SetText(status(p)) end
     end)
 
+    -- The head: tabs, kinds and filters. What does not fit beside each other goes under it.
+    function f:Arrange()
+        local Fit, w, gap = ns.Fit, self:GetWidth(), 4
+        local corner = self.refresh:GetWidth() + 6 + (self.reset:IsShown() and self.reset:GetWidth() + 6 or 0)
+        -- a low page keeps its kinds and filters behind one button
+        local low = self:GetHeight() < Fit.LOW
+        local open = not low or self.unfolded
+        for _, b in ipairs(self.types) do b:SetShown(self.located and open) end
+        for _, b in ipairs(self.chips) do b:SetShown(open) end
+        self.unfold:SetShown(low)
+        self.unfold:MarkSelected(open)
+        self.note:SetShown(not low)
+        local first, second = self.types, self.chips
+        if not self.located then first, second = self.chips, {} end
+        local y, box = 34, 194
+        local top = 2                                                  -- where Refresh and Reset are
+        if Fit.Wide(self.tabs, gap) + corner <= w then
+            Fit.Flow(self, self.tabs, 0, 0, w, gap)
+        else
+            y = Fit.Flow(self, self.tabs, 0, 0, w, gap) + 6
+            top = y
+        end
+        self.refresh:SetPoint("TOPRIGHT", self, "TOPRIGHT", 0, -top)
+        self.filterBox:ClearAllPoints()
+        self.unfold:SetPoint("TOPLEFT", self, "TOPLEFT", 0, -y)
+        local left = low and self.unfold:GetWidth() + 6 or 0
+        if not low and top == 2 and Fit.Wide(first, gap) + box + 8 <= w then
+            self.filterBox:SetPoint("TOPRIGHT", self, "TOPRIGHT", 0, -y)
+            self.filterBox:SetWidth(box)
+        else
+            self.filterBox:SetPoint("TOPLEFT", self, "TOPLEFT", left, -y)
+            self.filterBox:SetWidth(math.max(80, (top == 2 and w or w - corner - 4) - left))
+            y = y + Fit.ROW
+        end
+        y = y + math.max((Fit.Flow(self, first, 0, y, w, gap)), top == 2 and not low and Fit.ROW or 0)
+        y = y + Fit.Flow(self, second, 0, y, w, gap)
+        self.note:ClearAllPoints()
+        self.note:SetPoint("TOPLEFT", self, "TOPLEFT", 2, -y)
+        y = y + (low and 4 or math.max(20, Fit.Text(self.note, w - 4, 14, 3) + 6))
+        self.list.narrow = w < Fit.NARROW
+        self.list:Shape(self.list.narrow and 110 or 68)
+        self.list:ClearAllPoints()
+        self.list:SetPoint("TOPLEFT", self, "TOPLEFT", 0, -y)
+        self.list:SetPoint("BOTTOMRIGHT", self, "BOTTOMRIGHT", 0, self.tracking and 38 or 0)
+        self.list:SetShown(self:GetHeight() - y > 40)
+        self.list:Refresh()
+    end
+    ns.Fit.Live(f, f.Arrange)
+
     function f:SetMode(mode)
         self.opt = { mode = mode, text = self.opt.text, exact = self.opt.exact }
         self:Apply(true)
@@ -441,6 +515,7 @@ local function buildPage(parent)
         if p then self.progress:SetText(status(p)) end
         for _, b in ipairs(self.tabs) do b:MarkSelected(b.mode == opt.mode) end
         local locations = opt.mode ~= "craft" and opt.mode ~= "runs"
+        self.located = locations
         for _, b in ipairs(self.types) do
             b:SetShown(locations)
             b:MarkSelected((opt.kind or "all") == b.kindID)
@@ -449,7 +524,7 @@ local function buildPage(parent)
             or opt.exact ~= nil or (opt.text or "") ~= "")
         self.filterBox.hint:SetText(opt.mode == "craft" and "Filter recipes" or "Filter name or zone")
         self.filters.bags:SetLabel(opt.mode == "craft" and "Ready in bags" or "In bags")
-        local prev
+        self.chips = {}
         for _, key in ipairs({ "near", "money", "rise", "here", "mine", "reports", "bags" }) do
             local order = self.orders[key]
             local b = order or self.filters[key]
@@ -464,24 +539,16 @@ local function buildPage(parent)
             b:SetShown(show)
             if show then
                 b:MarkSelected(order and opt.sort == key or not order and opt[key] ~= nil and opt[key] ~= false)
-                b:ClearAllPoints()
-                place(b, prev, locations and 62 or 34)
-                prev = b
+                self.chips[#self.chips + 1] = b
             end
         end
-        self.list:ClearAllPoints()
-        local y = locations and 90 or 62
-        self.note:ClearAllPoints()
-        self.note:SetPoint("TOPLEFT", self, "TOPLEFT", 2, -y)
-        self.note:SetPoint("TOPRIGHT", self, "TOPRIGHT", -2, -y)
-        self.list:SetPoint("TOPLEFT", self, "TOPLEFT", 0, -y-20)
-        self.list:SetPoint("BOTTOMRIGHT", self, "BOTTOMRIGHT", 0, p and 38 or 0)
         local rows = Farms.Build(opt)
         if toTop then self.pin = nil end
         self.note:SetText(self.pin or hint(self, rows))
         W.TextColor(self.note, self.pin and "accent" or "textDim")
         self.empty:SetText(emptyText(self))
         self.empty:SetShown(#rows == 0)
+        self:Arrange()
         self.list:SetItems(rows)
         if toTop then self.list:ScrollToTop() end
     end

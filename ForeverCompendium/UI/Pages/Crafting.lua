@@ -85,8 +85,27 @@ local function fillRow(row, e)
     if wide then row.profession:SetParts(e.professionParts) end
     showDisenchant(row.sell, row.de, row.numbers, not wide)
     row.name:ClearAllPoints()
-    row.name:SetPoint("LEFT", row, "LEFT", S.s, 0)
-    row.name:SetPoint("RIGHT", wide and row.profession or row.times, "LEFT", -S.s, 0)
+    row.times:ClearAllPoints()
+    row.numbers:ClearAllPoints()
+    -- narrow: without the price and the like, and narrower still the name on a line of its own
+    local shape = row:GetParent().form
+    row.sell:SetShown(shape == "wide")
+    if shape ~= "wide" then
+        row.de:Hide()
+        row.profession:Hide()
+    end
+    if shape == "two" then
+        row.name:SetPoint("TOPLEFT", row, "TOPLEFT", S.s, -3)
+        row.name:SetPoint("TOPRIGHT", row, "TOPRIGHT", -S.s, -3)
+        row.times:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", S.s, 4)
+        row.numbers:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -S.s, 4)
+    else
+        row.numbers:SetPoint("RIGHT", row, "RIGHT", -S.s, 0)
+        row.times:SetPoint("RIGHT", shape == "wide" and row.sell or row.numbers, "LEFT", -S.s, 0)
+        row.name:SetPoint("LEFT", row, "LEFT", S.s, 0)
+        row.name:SetPoint("RIGHT", wide and shape == "wide" and row.profession or row.times, "LEFT", -S.s, 0)
+    end
+    row.times:SetJustifyH(shape == "two" and "LEFT" or "RIGHT")
 
     -- "stored" is what the bank and the player's other characters hold
     if e.times > 0 then
@@ -168,7 +187,6 @@ local function layoutProfessionChips(f, state)
         order[#order + 1] = f.profession
     end
     order[#order + 1] = false   -- "All professions"
-    local x = 0
     for i, skillLine in ipairs(order) do
         local chip = f.professionChips[i]
         if not chip then
@@ -178,22 +196,15 @@ local function layoutProfessionChips(f, state)
         chip.skillLine = skillLine or nil
         chip:SetLabel(skillLine and professionName(skillLine) or ALL_PROFESSIONS)
         chip:MarkSelected(chip.skillLine == f.profession)
-        chip:ClearAllPoints()
-        chip:SetPoint("TOPLEFT", f.chipArea, "TOPLEFT", x, 0)
         chip:Show()
-        x = x + chip:GetWidth() + S.xs
     end
     for i = #order + 1, #f.professionChips do f.professionChips[i]:Hide() end
 end
 
 local function buildModeChips(f)
-    local S, L = ns.Theme.space, ns.Theme.layout
-    local x = 0
     for i, mode in ipairs(ns.CraftList.MODES) do
         local chip = ns.Widgets.Chip(f.chipArea, MODE_LABEL[mode], function() f:SetMode(mode) end)
         chip.mode = mode
-        chip:SetPoint("TOPLEFT", f.chipArea, "TOPLEFT", x, -(L.button + S.xs))
-        x = x + chip:GetWidth() + S.xs
         f.modeChips[i] = chip
     end
 end
@@ -213,13 +224,8 @@ local function buildPage(parent)
     f.chipArea:SetHeight(2 * L.button + S.xs)
     buildModeChips(f)
     f.filterBox = W.FilterBox(f)
-    f.filterBox:SetPoint("TOPRIGHT", f, "TOPRIGHT", 0, -(L.button + S.xs))
 
-    local y = 2 * L.button + 2 * S.xs
     f.note = W.Text(f, "", true)
-    f.note:SetPoint("TOPLEFT", f, "TOPLEFT", S.s, -y)
-    f.note:SetPoint("TOPRIGHT", f, "TOPRIGHT", -S.s, -y)
-    f.note:SetWordWrap(false)
 
     -- column captions, over the columns of the rows
     local captions = CreateFrame("Frame", nil, f)
@@ -252,16 +258,42 @@ local function buildPage(parent)
 
     -- the note (shown only without professions) pushes the captions and the list down
     function f:Place(withNote)
-        local top = y + (withNote and (L.line + S.xs) or 0)
-        self.note:SetShown(withNote)
+        self.noted = withNote
+        self:Arrange()
+    end
+    function f:Arrange()
+        local Fit, w, pitch = ns.Fit, self:GetWidth(), L.button + S.xs
+        local y = math.max((Fit.Flow(self.chipArea, self.professionChips, 0, 0, w, S.xs, pitch)), pitch)
+        local modes, box = Fit.Wide(self.modeChips, S.xs), L.search
+        self.filterBox:ClearAllPoints()
+        if modes + box + S.s <= w then
+            self.filterBox:SetPoint("TOPRIGHT", self, "TOPRIGHT", 0, -y)
+            self.filterBox:SetWidth(box)
+        else
+            self.filterBox:SetPoint("TOPLEFT", self, "TOPLEFT", 0, -y)
+            self.filterBox:SetWidth(w)
+            y = y + pitch
+        end
+        y = y + Fit.Flow(self.chipArea, self.modeChips, 0, y, w, S.xs, pitch)
+        self.chipArea:SetHeight(y - S.xs)
+        self.note:SetPoint("TOPLEFT", self, "TOPLEFT", S.s, -y)
+        local top = y
+        self.note:SetShown(self.noted)
+        if self.noted then top = top + Fit.Text(self.note, w - 2 * S.s, L.line, 2) + S.xs end
+        local shape = w >= 700 and "wide" or w >= 460 and "one" or "two"
+        self.list.form = shape
+        self.list:Shape(shape == "two" and 42 or T.rowHeight)
+        self.captions:SetShown(shape == "wide")
         self.captions:ClearAllPoints()
         self.captions:SetPoint("TOPLEFT", self, "TOPLEFT", 0, -top)
         self.captions:SetPoint("TOPRIGHT", self, "TOPRIGHT", 0, -top)
         self.list:ClearAllPoints()
-        self.list:SetPoint("TOPLEFT", self, "TOPLEFT", 0, -top - L.line - S.xs)
+        self.list:SetPoint("TOPLEFT", self, "TOPLEFT", 0, -top - (shape == "wide" and L.line + S.xs or 0))
         self.list:SetPoint("BOTTOMRIGHT", self, "BOTTOMRIGHT", 0, 0)
+        self.list:Refresh()
     end
     f:Place(false)
+    ns.Fit.Live(f, f.Arrange)
 
     -- fill the list for the chosen profession, view and filter; toTop starts it at the top
     function f:Apply(toTop)
@@ -271,6 +303,7 @@ local function buildPage(parent)
         local items = ns.CraftList.Build(state, self.mode, self.profession, self.text)
         self.list.wide = self.profession == nil
         showDisenchant(shown[3], shown[2], shown[1], not self.list.wide)
+        self:Arrange()
         self.list:SetItems(items)
         if toTop then self.list:ScrollToTop() end
         self.empty:SetText(emptyText(self.mode, self.profession, self.text))

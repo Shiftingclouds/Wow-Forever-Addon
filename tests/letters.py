@@ -85,14 +85,16 @@ def use_real_widths(lua):
 WALK = """
     local root = ...
     Boxes = {}
-    local function walk(w, inside)
+    local function walk(w, inside, window)
+        window = w.kind == "ScrollFrame" and w or window
         for _, c in ipairs(w.stubChildren or {}) do
             if c:IsVisible() and (c.alpha or 1) > 0 then
                 local at = { kind = c.kind, region = c, inside = inside, left = c:GetLeft(), right = c:GetRight(),
                     top = c:GetTop(), bottom = c:GetBottom() }
                 if c.kind == "FontString" then at.text, at.size, at.font = c.text or "", c.font[2], c.font[1] end
-                Boxes[#Boxes + 1] = at
-                walk(c, c.kind == "Button" and c.mouse ~= false and c or inside)
+                -- a scroll area hides what is outside of it
+                if not window or at.bottom >= window:GetBottom() - 1 and at.top <= window:GetTop() + 1 then Boxes[#Boxes + 1] = at end
+                walk(c, c.kind == "Button" and c.mouse ~= false and c or inside, window)
             end
         end
     end

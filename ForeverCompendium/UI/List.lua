@@ -37,6 +37,32 @@ function Proto:Scroll(rows)
     self:Refresh()
 end
 
+local function putRow(list, row, i, inset)
+    local rh = list.rowHeight
+    row:ClearAllPoints()
+    if list.paired then
+        local top = -math.floor((i - 1) / list.columns) * rh
+        local left = i % 2 == 1 or list.columns == 1
+        row:SetHeight(rh - ns.Theme.space.s)
+        row:SetPoint("TOPLEFT", list, left and "TOPLEFT" or "TOP", 0, top)
+        row:SetPoint("TOPRIGHT", list, left and list.columns == 2 and "TOP" or "TOPRIGHT", -inset, top)
+    else
+        row:SetHeight(rh)
+        row:SetPoint("TOPLEFT", list, "TOPLEFT", 0, -(i - 1) * rh)
+        row:SetPoint("TOPRIGHT", list, "TOPRIGHT", -inset, -(i - 1) * rh)
+    end
+end
+
+-- Another shape for all rows: how high they are, and for a list of pairs whether they stand beside
+-- each other. True when that changed something.
+function Proto:Shape(rowHeight, columns)
+    columns = columns or self.columns
+    if rowHeight == self.rowHeight and columns == self.columns then return false end
+    self.rowHeight, self.columns = rowHeight, columns
+    for i, row in ipairs(self.rows) do putRow(self, row, i, ns.Theme.layout.scrollBar + ns.Theme.space.xs) end
+    return true
+end
+
 function Proto:Refresh()
     local count, rh = self:Visible(), self.rowHeight
     local inset = ns.Theme.layout.scrollBar + ns.Theme.space.xs
@@ -48,17 +74,7 @@ function Proto:Refresh()
         if item then
             if not row then
                 row = self.buildRow(self)
-                if self.columns == 2 then
-                    local top = -math.floor((i - 1) / 2) * rh
-                    local left = i % 2 == 1
-                    row:SetHeight(rh - ns.Theme.space.s)
-                    row:SetPoint("TOPLEFT", self, left and "TOPLEFT" or "TOP", 0, top)
-                    row:SetPoint("TOPRIGHT", self, left and "TOP" or "TOPRIGHT", -inset, top)
-                else
-                    row:SetHeight(rh)
-                    row:SetPoint("TOPLEFT", self, "TOPLEFT", 0, -(i - 1) * rh)
-                    row:SetPoint("TOPRIGHT", self, "TOPRIGHT", -inset, -(i - 1) * rh)
-                end
+                putRow(self, row, i, inset)
                 self.rows[i] = row
             end
             self.fillRow(row, item, index)
@@ -91,6 +107,7 @@ function List.Create(parent, rowHeight, buildRow, fillRow, columns)
     for name, fn in pairs(Proto) do list[name] = fn end
     list.rowHeight, list.buildRow, list.fillRow = rowHeight, buildRow, fillRow
     list.columns = columns == 2 and 2 or 1
+    list.paired = list.columns == 2
     list.items, list.rows, list.offset = {}, {}, 0
     local width = ns.Theme.layout.scrollBar
     list.track = ns.Widgets.Fill(list, "panelAlt", "BACKGROUND")

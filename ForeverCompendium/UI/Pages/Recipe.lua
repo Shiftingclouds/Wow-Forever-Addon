@@ -129,7 +129,32 @@ local function drawBatch(f, pinned)
     W.TextColor(f.plus.label, f.crafts == ns.Recipes.MAX_CRAFTS and "textDim" or "text")
     local used = f.minus:GetWidth() + f.count:GetWidth() + f.plus:GetWidth() + f.pinButton:GetWidth()
         + 3 * S.s + S.m + (pinned and f.plan:GetWidth() + S.s or 0)
-    f.itemButton:SetMaxWidth(math.max(1, f.header:GetWidth() - used))
+    -- in a narrow page: the item, what it is, the numbers and the buttons, each on a line of its own
+    local L, room = ns.Theme.layout, f.header:GetWidth()
+    local narrow = room < ns.Fit.NARROW
+    local pitch = L.button + S.xs
+    f.header:SetHeight(narrow and 2 * L.cardPad + 4 * pitch + S.m or L.pageHeader)
+    f.itemButton:SetMaxWidth(math.max(1, narrow and room - 2 * S.s or room - used))
+    f.pinButton:ClearAllPoints()
+    f.ruler:ClearAllPoints()
+    f.badge:ClearAllPoints()
+    f.lines[1]:ClearAllPoints()
+    f.lines[1]:SetPoint("TOPLEFT", f.header, "TOPLEFT", S.s, -L.cardPad)
+    f.subLine:ClearAllPoints()
+    f.subLine:SetPoint("LEFT", f.badge, "RIGHT", S.s, 0)
+    if narrow then
+        f.badge:SetPoint("TOPLEFT", f.header, "TOPLEFT", S.s, -L.cardPad - pitch)
+        f.ruler:SetPoint("BOTTOMLEFT", f.header, "BOTTOMLEFT", S.s, L.cardPad + pitch + S.xs)
+        f.pinButton:SetPoint("BOTTOMRIGHT", f.header, "BOTTOMRIGHT", -S.s, L.cardPad)
+        f.lines[1]:SetPoint("RIGHT", f.header, "RIGHT", -S.s, 0)
+        f.subLine:SetPoint("RIGHT", f.header, "RIGHT", -S.s, 0)
+    else
+        f.badge:SetPoint("BOTTOMLEFT", f.header, "BOTTOMLEFT", S.s, L.cardPad)
+        f.ruler:SetPoint("BOTTOMRIGHT", f.header, "BOTTOMRIGHT", -S.s, L.cardPad)
+        f.pinButton:SetPoint("TOPRIGHT", f.header, "TOPRIGHT", -S.s, -L.cardPad + (L.mainSmall - L.button) / 2)
+        f.lines[1]:SetPoint("RIGHT", f.minus, "LEFT", -S.s, 0)
+        f.subLine:SetPoint("RIGHT", f.ruler, "LEFT", -S.s, 0)
+    end
 end
 
 UI.RegisterPage("recipe", {
@@ -145,7 +170,6 @@ UI.RegisterPage("recipe", {
         f.itemButton = W.ItemButton(f.header, nil)
         f.itemButton:SetPoint("TOPLEFT", f.header, "TOPLEFT", S.s, -L.cardPad)
         f.pinButton = W.MainButton(f.header, "Pin", function() pin(f) end, true)
-        f.pinButton:SetPoint("TOPRIGHT", f.header, "TOPRIGHT", -S.s, -L.cardPad + (L.mainSmall - L.button) / 2)
         f.plan = W.Chip(f.header, "View plan", function() UI.Open("home") end)
         f.plan:SetPoint("RIGHT", f.pinButton, "LEFT", -S.s, 0)
         f.plus = W.Button(f.header, "+", function() adjust(f, 1) end)
@@ -155,18 +179,14 @@ UI.RegisterPage("recipe", {
         f.count:SetPoint("RIGHT", f.plus, "LEFT", 0, 0)
         f.minus = W.Button(f.header, "-", function() adjust(f, -1) end)
         f.minus:SetPoint("RIGHT", f.count, "LEFT", 0, 0)
-        f.lines[1]:ClearAllPoints()
-        f.lines[1]:SetPoint("TOPLEFT", f.header, "TOPLEFT", S.s, -L.cardPad)
-        f.lines[1]:SetPoint("RIGHT", f.minus, "LEFT", -S.s, 0)
         -- bottom line: the missing tag and the profession on the left, the ruler on the right
         f.ruler = W.SkillRuler(f.header)
-        f.ruler:SetPoint("BOTTOMRIGHT", f.header, "BOTTOMRIGHT", -S.s, L.cardPad)
         f.badge = W.Tag(f.header)
-        f.badge:SetPoint("BOTTOMLEFT", f.header, "BOTTOMLEFT", S.s, L.cardPad)
         f.lines[2]:Hide()   -- the sub line is drawn with links instead
         f.subLine = W.LinkText(f.header, nil)
-        f.subLine:SetPoint("LEFT", f.badge, "RIGHT", S.s, 0)
-        f.subLine:SetPoint("RIGHT", f.ruler, "LEFT", -S.s, 0)
+        ns.Fit.Live(f, function(self)
+            if self.recipeID and not UI.sizing then drawBatch(self, ns.State.Get().pinned == self.recipeID) end
+        end)
         return f
     end,
     show = function(f, id)

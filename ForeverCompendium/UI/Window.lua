@@ -16,6 +16,8 @@ local BROKEN_TEXT = "This page could not be shown."
 local SEARCH_DELAY = 0.2
 UI.SEARCH_DELAY = SEARCH_DELAY   -- pages with a filter box throttle the same way
 local MIN_SCALE, MAX_SCALE = 0.5, 2
+local LEAST = { width = 480, height = 360 }     -- as small as it can be dragged; it opens at Theme.window
+local FOLD, RAIL = 800, 56                      -- narrower than that the menu shows only its pictures, on a rail
 -- x, y: the part of the night sky behind the entry
 local NAV = {
     { label = "Suggested", page = "home", x = 0, y = 0, group = "Explore" },
@@ -90,19 +92,21 @@ end
 -- The scale the window is shown at: the setting, or less where the window would
 -- not fit the screen.
 local function shownScale()
-    local size = ns.Theme.window
-    return math.min(UI.Scale(), UIParent:GetWidth() / size.width, UIParent:GetHeight() / size.height)
+    local size, saved = ns.Theme.window, savedWindow()
+    local w = math.max(LEAST.width, math.min(tonumber(saved.w) or size.width, size.width))
+    local h = math.max(LEAST.height, math.min(tonumber(saved.h) or size.height, size.height))
+    return math.min(UI.Scale(), UIParent:GetWidth() / w, UIParent:GetHeight() / h)
 end
 
--- The window is never smaller than the size it was designed at, and never
--- bigger than the screen.
+-- The window is never smaller than what its pages can still be laid out in, and
+-- never bigger than the screen.
 local function clampSize(w, h)
     local T = ns.Theme
     local scale = shownScale()
-    local maxW = math.max(T.window.width, UIParent:GetWidth() / scale)
-    local maxH = math.max(T.window.height, UIParent:GetHeight() / scale)
-    w = math.min(math.max(tonumber(w) or T.window.width, T.window.width), maxW)
-    h = math.min(math.max(tonumber(h) or T.window.height, T.window.height), maxH)
+    local maxW = math.max(LEAST.width, UIParent:GetWidth() / scale)
+    local maxH = math.max(LEAST.height, UIParent:GetHeight() / scale)
+    w = math.min(math.max(tonumber(w) or T.window.width, LEAST.width), maxW)
+    h = math.min(math.max(tonumber(h) or T.window.height, LEAST.height), maxH)
     return math.floor(w + 0.5), math.floor(h + 0.5)
 end
 
@@ -209,7 +213,7 @@ function UI.SetScale(scale)
     UI.Rescale()
 end
 
--- Make the window w by h (kept between its first size and the screen's),
+-- Make the window w by h (kept between its least size and the screen's),
 -- remember it, and lay the open page out again for the new room.
 function UI.SetWindowSize(w, h)
     local saved = savedWindow()
@@ -455,8 +459,10 @@ end
 local function drawTitle()
     local night = ns.Themes[ns.Theme.current].sky
         and UI.titlePicture:SetTexture(ns.Theme.texture.title) ~= false or false
-    UI.titlePicture:SetShown(night)
-    UI.name:SetShown(not night)
+    -- a narrow title bar keeps the book and the search box
+    local room = UI.titleBar.roomy ~= false
+    UI.titlePicture:SetShown(night and room)
+    UI.name:SetShown(not night and room)
 end
 
 local HINT = "Right-click any name for its Wowhead page."
@@ -472,10 +478,23 @@ function UI.UseEscape()
     if ns.Option("escape") then tinsert(UISpecialFrames, "ForeverCompendiumFrame") end
 end
 
+local HINT_HIGH, SEARCH_LEAST, LOW = 62, 170, 460
 -- The menu from top to bottom: the pages that are not switched off, a heading only over some of its own.
 function UI.LayoutMenu()
     if not UI.navButtons then return end
     local L, S = ns.Theme.layout, ns.Theme.space
+    local how = ns.Option("menuFold")
+    local folded = how == "always" or how == "auto" and frame:GetWidth() < FOLD
+    UI.nav:SetWidth(folded and RAIL or L.nav)
+    -- all of it has to fit: first the hint goes, then the headings, then the entries get lower
+    local count, high = 0, frame:GetHeight() - L.titleBar - 2 * S.m
+    for _, entry in ipairs(NAV) do
+        if entry.page == "settings" or ns.Option("menu_" .. entry.page) then count = count + 1 end
+    end
+    local bar, headed = L.menuBar, not folded
+    local need = count * (bar + S.xs) + S.s
+    if headed and need + #UI.navHeads * (L.navButton + S.xs + S.s) > high then headed = false end
+    if need > high then bar = math.max(20, math.floor((high - S.s) / math.max(1, count)) - S.xs) end
     local y, head, heads = S.m, nil, 0
     for i, entry in ipairs(NAV) do
         if entry.group then
@@ -486,18 +505,45 @@ function UI.LayoutMenu()
         local b, on = UI.navButtons[i], entry.page == "settings" or ns.Option("menu_" .. entry.page)
         b:SetShown(on)
         if on then
-            if y > S.m and (entry.apart or head and not head:IsShown()) then y = y + S.s end
-            if head and not entry.apart and not head:IsShown() then
+            if y > S.m and (entry.apart or headed and head and not head:IsShown()) then y = y + S.s end
+            if headed and head and not entry.apart and not head:IsShown() then
                 head:ClearAllPoints()
                 head:SetPoint("TOPLEFT", UI.nav, "TOPLEFT", S.m + S.s, -y)
                 head:Show()
                 y = y + L.navButton + S.xs
             end
             b:ClearAllPoints()
-            b:SetPoint("TOPLEFT", UI.nav, "TOPLEFT", S.m, -y)
-            y = y + L.menuBar + S.xs
+            b:SetPoint("TOPLEFT", UI.nav, "TOPLEFT", folded and S.s or S.m, -y)
+            b:Shape(folded and RAIL - 2 * S.s or L.nav - 2 * S.m, bar, folded)
+            y = y + bar + S.xs
         end
     end
+    if UI.wowheadHint then UI.wowheadHint:SetShown(not folded and y + HINT_HIGH <= high + 2 * S.m) end
+end
+
+-- The title bar and the menu for the size the window has now.
+local shaped
+local function shape()
+    local L, S = ns.Theme.layout, ns.Theme.space
+    local w, h = frame:GetWidth(), frame:GetHeight()
+    if shaped and shaped.w == w and shaped.h == h then return end
+    shaped = { w = w, h = h }
+    local room = w - L.book - UI.closeButton:GetWidth() - 5 * S.m
+    local roomy = room - L.brandWidth >= SEARCH_LEAST
+    UI.searchBox:SetWidth(math.min(L.searchTop, roomy and room - L.brandWidth or room))
+    if UI.titleBar.roomy ~= roomy then
+        UI.titleBar.roomy = roomy
+        drawTitle()
+    end
+    UI.LayoutMenu()
+    -- a low window gives the room of the strip to the page
+    local low = h < LOW
+    UI.statusBar:SetShown(not low)
+    UI.content:ClearAllPoints()
+    UI.content:SetPoint("TOPLEFT", UI.header, "BOTTOMLEFT", 0, -S.xs)
+    UI.content:SetPoint("TOPRIGHT", UI.header, "BOTTOMRIGHT", 0, -S.xs)
+    if low then UI.content:SetPoint("BOTTOM", frame, "BOTTOM", 0, S.l)
+    else UI.content:SetPoint("BOTTOM", UI.statusBar, "TOP", 0, S.s - L.border) end
 end
 
 local function build()
@@ -513,7 +559,7 @@ local function build()
     -- the corner grip resizes it; the game keeps it inside these bounds while dragging
     frame:SetResizable(true)
     if frame.SetResizeBounds then
-        frame:SetResizeBounds(T.window.width, T.window.height, UIParent:GetWidth(), UIParent:GetHeight())
+        frame:SetResizeBounds(LEAST.width, LEAST.height, UIParent:GetWidth(), UIParent:GetHeight())
     end
     UI.KeepInFront(frame)
     frame:SetToplevel(true)
@@ -573,10 +619,8 @@ local function build()
         if entry.group then UI.navHeads[#UI.navHeads + 1] = W.Shimmer(nav, entry.group, "navHead") end
         local b = W.MenuBar(nav, entry.label, entry.art or entry.page, entry.x, entry.y, function() UI.Open(entry.page) end)
         b.page = entry.page
-        b:SetWidth(L.nav - 2 * S.m)
         UI.navButtons[i] = b
     end
-    UI.LayoutMenu()
     -- how to reach Wowhead from anything on a page; UI.Notice speaks here too
     UI.wowheadHint = W.Label(nav, "", "calm", "body", "textDim")
     UI.ShowHint()
@@ -633,10 +677,9 @@ local function build()
 
     -- page area: right under the title, down to the status bar
     content = CreateFrame("Frame", nil, frame)
-    content:SetPoint("TOPLEFT", header, "BOTTOMLEFT", 0, -S.xs)
-    content:SetPoint("TOPRIGHT", header, "BOTTOMRIGHT", 0, -S.xs)
-    content:SetPoint("BOTTOM", status, "TOP", 0, S.s - L.border)
     UI.content = content
+    shape()
+    frame:HookScript("OnSizeChanged", function() ns.Guarded("window layout", shape) end)
     UI.message = W.Label(content, "", "calm", "popBody", "text")
     UI.message:SetPoint("TOPLEFT", content, "TOPLEFT", 0, 0)
     UI.message:SetPoint("TOPRIGHT", content, "TOPRIGHT", 0, 0)

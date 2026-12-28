@@ -75,6 +75,10 @@ local KNOWN = {
     cursorLightSoft = { .5, { { .25, "Faint" }, { .5, "Soft" }, { .85, "Bright" } } },
     cursorWhen = { "always", { { "always", "Always" }, { "move", "While it moves" } } },
     cursorTurn = { true },
+    -- the symbol of the arcane ribbon, apart from that light
+    cursorSign = { true },
+    cursorSignSize = { 1, { { .6, "Small" }, { 1, "Normal" }, { 1.5, "Large" }, { 2.2, "Largest" } } },
+    cursorSignSoft = { .5, { { .25, "Faint" }, { .5, "Soft" }, { .85, "Bright" } } },
     -- the cast bar
     castBar = { true }, castIcon = { true }, castName = { true }, castTime = { true }, castStars = { true },
     castWidth = { 400, { { 240, "Narrow" }, { 320, "Slim" }, { 400, "Normal" }, { 480, "Wide" }, { 600, "Widest" } } },
@@ -90,6 +94,7 @@ local KNOWN = {
     startPage = { "last", { { "last", "Where you left" }, { "home", "Suggested" }, { "leveling", "Leveling" }, { "crafting", "Crafting" },
         { "professions", "Professions" }, { "dungeons", "Dungeons" }, { "farms", "Farms & gold" },
         { "tracker", "Tracker" } } },
+    menuFold = { "auto", { { "auto", "When it is narrow" }, { "always", "Always" }, { "never", "Never" } } },
     menu_home = { true }, menu_leveling = { true }, menu_crafting = { true }, menu_professions = { true },
     menu_dungeons = { true }, menu_farms = { true }, menu_favourites = { true }, menu_recent = { true }, menu_tracker = { true },
     -- the town checklist
@@ -108,7 +113,7 @@ local SCALE, PART = { .6, 1.8, .05 }, { 0, 1, .05 }
 local SLIDE = {
     popScale = SCALE, guideScale = SCALE, townScale = SCALE, ground = { .2, 1, .05 }, edges = PART, speed = { .1, 3, .1 }, nodeSize = { 6, 36, 1 },
     cursorSize = { .3, 4, .1 }, cursorLong = { .3, 3, .1 }, cursorSoft = { .1, 1, .05 }, cursorMuch = { 0, 4, .1 },
-    cursorLightSize = { .3, 4, .1 }, cursorLightSoft = { .05, 1, .05 }, castWidth = { 160, 900, 10 }, castHeight = { 12, 80, 1 },
+    cursorSignSize = { .3, 4, .1 }, cursorSignSoft = { .05, 1, .05 }, cursorLightSize = { .3, 4, .1 }, cursorLightSoft = { .05, 1, .05 }, castWidth = { 160, 900, 10 }, castHeight = { 12, 80, 1 },
     chatGround = PART, chatEdge = PART, hudDeep = PART, hudLift = PART, hudRing = PART, barGlow = PART, xpGlow = PART, townWorn = { .05, 1, .05 },
 }
 

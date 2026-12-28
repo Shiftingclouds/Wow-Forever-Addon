@@ -1198,6 +1198,18 @@ function Widgets.MenuBar(parent, text, picture, x, y, onClick)
     b.star = Widgets.Star(b, 12)
     b.star:Set("accent")
     b.star:SetPoint("RIGHT", b, "RIGHT", -ns.Theme.space.xs, 0)
+    -- as high as the menu has room for; folded only its picture is left, and pointing at it says the rest
+    function b:Shape(wide, high, folded)
+        self:SetSize(wide, high)
+        self.folded = folded
+        local size = math.min(L.menuIcon, high - 6)
+        self.icon:Resize(size)
+        self.icon:ClearAllPoints()
+        if folded then self.icon:SetPoint("CENTER", self, "CENTER", 0, 0)
+        else self.icon:SetPoint("LEFT", self, "LEFT", gap, 0) end
+        self.label:SetShown(not folded)
+        self.star:SetShown(self.selected and not folded)
+    end
     local over = false
     local function paint()
         b.shape:Color(b.selected and "selected" or over and "panelAlt" or "panel",
@@ -1209,13 +1221,26 @@ function Widgets.MenuBar(parent, text, picture, x, y, onClick)
         self.selected = on
         if on then self.sky:Set("lit", 118, 84) else self.sky:Set("dim", x, y, MENU_SKY) end
         Widgets.Font(self.label, on and "calmStrong" or "calm", "popPair")
-        self.star:SetShown(on)
+        self.star:SetShown(on and not self.folded)
         self.rim:Strong(on)
         paint()
     end
-    b:SetScript("OnEnter", function() over = true paint() end)
-    b:SetScript("OnLeave", function() over = false paint() end)
-    b:SetScript("OnHide", function() over = false paint() end)
+    b:SetScript("OnEnter", function(self)
+        over = true
+        paint()
+        if self.folded and GameTooltip then
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:SetText(text)
+            GameTooltip:Show()
+        end
+    end)
+    local function leave(self)
+        over = false
+        paint()
+        if GameTooltip and GameTooltip:IsOwned(self) then GameTooltip:Hide() end
+    end
+    b:SetScript("OnLeave", leave)
+    b:SetScript("OnHide", leave)
     b:SetScript("OnClick", function(self, mouse)
         Widgets.ReleaseKeyboard()
         onClick(self, mouse)
