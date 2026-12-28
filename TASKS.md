@@ -9,12 +9,14 @@ Asked for by the owner and built on 2026-12-24.
 
 - [x] It starts as a tiny square with the profession's picture, on the upper right corner of the profession window. A click opens it, the minus folds it again. (The slim bar built first was "still way too large".)
 - [x] It is a square again each time a profession window opens. It stays open while that window does.
-- [ ] The owner looks at it in the game.
+- [x] The owner looked at it in the game (2026-12-28): it opens and folds.
+- [x] The cross made the square vanish until the profession window was opened again. Since 2026-12-28 it leaves the square.
+- [ ] The owner sees that in the game.
 
 ## 2. Keep the work safe
 
 - [x] Save the finished work (the repairs, the Night Sky theme and the pop-ups) to the project's history. Done 2026-12-24.
-- [ ] Upload to GitHub, when the owner says so. Everything since 2026-12-02 is missing there.
+- [x] Upload to GitHub: everything up to 2026-12-24 went up on 2026-12-28, with the owner's yes.
 
 ## 3. Look at it in the game (only the owner can)
 

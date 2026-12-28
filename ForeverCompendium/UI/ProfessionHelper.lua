@@ -31,7 +31,6 @@ local SIGN = 12         -- the minus on the button that folds the panel
 
 local frame              -- built on first show
 local square             -- the panel folded: a tiny square at the corner of the profession window
-local dismissed = false  -- the x was pressed: hidden until the next window opens
 local folded = true      -- the square until the player opens it (owner's request), with each new window
 local crafting           -- the spell the button last started, while it is still the best
 local making             -- the batch the button last started, until it is over (see resting)
@@ -489,9 +488,11 @@ local function build()
     frame.title = words(frame, "story", "popTitle", "text", TITLE, { link = "text", over = "link" })
     frame.progress = W.Progress(frame)
     frame.far = W.Label(frame, "", "calm", "popSmall", "textDim")
+    -- the cross folds the panel too: the square stays while the profession window is
+    -- open, so that the panel is always one click away (owner's request)
     frame.close = W.PopButton(frame, "", "close", function()
-        dismissed, folded = true, true
-        Helper.Hide()
+        folded = true
+        Helper.Refresh()
     end)
     frame.close.symbol = W.Symbol(frame.close, "close", 15, "textDim")
     frame.close.symbol:SetPoint("CENTER", frame.close, "CENTER", 0, 0)
@@ -918,7 +919,7 @@ end
 -- Showing ------------------------------------------------------------------------------
 
 local function wanted()
-    return ns.DB().helper and not dismissed and ns.State.Get().openProfession ~= nil
+    return ns.DB().helper and ns.State.Get().openProfession ~= nil
 end
 
 local function refresh()
@@ -978,7 +979,6 @@ end
 ns.State.OnChange(Helper.Refresh)
 
 ns.On("TRADE_SKILL_SHOW", function()
-    dismissed = false
     -- the state notices the open window a moment later; drawing again then
     -- also catches a window closed and reopened within that moment
     C_Timer.After(STATE_DELAY, Helper.Refresh)

@@ -127,13 +127,20 @@ def test_the_square_follows_the_profession_and_a_bag_change_does_not_open_it(p):
     assert "Find Linen Cloth" in p.reads(), "it opens on what is true now"
 
 
-def test_after_the_cross_it_comes_back_as_a_square(p):
+def test_the_cross_leaves_the_square_and_a_click_opens_it_again(p):
+    """Owner, 2026-12-28: after the cross "the square doesn't come back", and the profession
+    window had to be closed and opened again to get it."""
     k = start(p)
     click(k)
     click(p.frame.close)
-    assert not p.frame.IsShown(p.frame) and not k.IsShown(k)
-    start(p)
     assert folded(p)
+    p.fire("BAG_UPDATE_DELAYED")
+    assert folded(p)
+    click(k)
+    assert not folded(p) and "Craft 25" in p.reads()
+    click(p.frame.close)
+    close(p)
+    assert not k.IsShown(k) and not p.frame.IsShown(p.frame), "both go with the profession window"
 
 
 def test_a_pinned_recipe_waits_in_the_square_too(p):
