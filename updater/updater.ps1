@@ -17,14 +17,17 @@
 #   -Mode Off    stop that ("Turn Off Auto Update.cmd")
 #   -Mode Auto   what Windows starts every few minutes: ends at once when the game is not running,
 #                and otherwise stays until the game is closed
+#   -Mode Message  show -Title and -Text on top of the game, when it runs (for the farm data)
 #   -AddOns      the game's AddOns folder, when it cannot be found by itself
 param(
-    [ValidateSet('Now', 'Auto', 'On', 'Off')][string]$Mode = 'Now',
+    [ValidateSet('Now', 'Auto', 'On', 'Off', 'Message')][string]$Mode = 'Now',
     [string]$AddOns = '',
     [string]$TocUrl = 'https://raw.githubusercontent.com/Shiftingclouds/Wow-Forever-Addon/main/ForeverCompendium/ForeverCompendium.toc',
     [string]$ZipUrl = 'https://codeload.github.com/Shiftingclouds/Wow-Forever-Addon/zip/refs/heads/main',
     [string]$StateDir = (Join-Path $env:LOCALAPPDATA 'ForeverCompendium'),
     [string]$TaskName = 'Forever Compendium Updater',
+    [string]$Title = '',
+    [string]$Text = '',
     [int]$PollSeconds = 5,
     [int]$CheckSeconds = 3600,
     [int]$MessageSeconds = 60,
@@ -446,6 +449,7 @@ try {
     switch ($Mode) {
         'Off' { Disable-AutoUpdate }
         'Auto' { Watch-Game (Find-AddOns) }
+        'Message' { if (Test-GameRunning (Find-AddOns)) { Show-Message $Title $Text } }
         'Now' { Update-Once (Find-AddOns) }
         'On' {
             $target = Find-AddOns

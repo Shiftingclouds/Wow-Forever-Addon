@@ -153,6 +153,17 @@ To update the locations and loot samples, run the following command from the dev
 .venv\Scripts\python.exe -m fc_tools.build --refresh-foreverdb
 ```
 
+The farm data can refresh itself on the PC this project is on. Double-click one of these in `tools`:
+
+| File | What it does |
+| --- | --- |
+| `Farm Data Every Week.cmd` | Fetches fresh farm spots and drops from ForeverDB once a week. |
+| `Farm Data Every Day.cmd` | The same, once a day. The last one you clicked counts. |
+| `Farm Data Off.cmd` | Stops that. |
+| `Farm Data Now.cmd` | Does it once, now. |
+
+`fc_tools/refresh.py` builds in a copy of the last commit (`build/refresh`) and checks the result: every table keeps at least nine tenths of its rows, and every farm site has a zone, places, a source and a possible chance. Only then does the new data take the place of the old in the game and in the project, where it waits to be committed. Data somebody is working on is never overwritten. When the game runs, a message on top of it says to type `/reload`. A run that fails changes nothing and is tried again the next day; after two weeks of failing there is a message. What it did is in `%LOCALAPPDATA%\ForeverCompendium\farm-data.log`. It uploads nothing.
+
 Rewrite the small test data files (each command writes only that file, not the addon data):
 
 ```

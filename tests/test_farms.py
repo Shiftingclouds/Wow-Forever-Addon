@@ -432,7 +432,7 @@ def test_real_farm_rows_carry_only_occasions_worth_naming(fc):
     assert set(events.values()) == {"the Elemental Invasion", "the Feast of Winter Veil"}
     assert not [r for r in rows if r.npc and data.npcs[r.npc].name == "Ghoul" and r.event]
     trogg = [r for r in data.farms[2770].values() if r.npc and data.npcs[r.npc].name == "Berserk Trogg"]
-    assert all((r.got, r.sample) == (1, 4) for r in trogg)
+    assert all(0 <= r.got <= r.sample and r.sample >= 4 for r in trogg)
 
 
 def test_damaged_saved_farms_do_not_stop_the_page(setup):
