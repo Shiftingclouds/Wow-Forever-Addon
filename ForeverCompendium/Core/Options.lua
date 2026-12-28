@@ -41,6 +41,15 @@ local KNOWN = {
     barEdge = { "thin", { { "thin", "Thin" }, { "bold", "Bold" } } },
     barColour = { "rainbow", { { "rainbow", "Rainbow" }, { "class", "My class" }, { "silver", "Silver" } } },
     xpLook = { "rainbow", { { "rainbow", "Rainbow" }, { "nebula", "Nebula" }, { "game", "The game's own" } } },
+    -- the glow round the mouse
+    cursorFx = { "rainbow", { { "off", "Off" }, { "lot", "Surprise me" }, { "rainbow", "Rainbow" }, { "aurora", "Aurora" }, { "galaxy", "Galaxy" }, { "comet", "Comet" },
+        { "stars", "Stars" }, { "sparkles", "Sparkles" }, { "gold", "Gold dust" }, { "purple", "Purple" }, { "mist", "Mist" },
+        { "fire", "Fire" }, { "frost", "Frost" }, { "arcane", "Arcane" }, { "storm", "Storm" }, { "shadow", "Shadow" },
+        { "hearts", "Hearts" }, { "bubbles", "Bubbles" }, { "blossom", "Blossom" }, { "nature", "Leaves" } } },
+    cursorSize = { 1, { { .6, "Small" }, { 1, "Normal" }, { 1.4, "Large" }, { 1.9, "Largest" } } },
+    cursorMuch = { 1, { { .5, "Little" }, { 1, "Normal" }, { 1.8, "Lots" } } },
+    cursorWhen = { "always", { { "always", "Always" }, { "move", "While it moves" }, { "calm", "Not in a fight" } } },
+    cursorGlow = { true }, cursorClick = { true },
     -- the cast bar
     castBar = { true }, castIcon = { true }, castName = { true }, castTime = { true }, castStars = { true },
     castWidth = { 400, { { 240, "Narrow" }, { 320, "Slim" }, { 400, "Normal" }, { 480, "Wide" }, { 600, "Widest" } } },

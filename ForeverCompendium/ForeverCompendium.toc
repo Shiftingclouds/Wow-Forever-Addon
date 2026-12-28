@@ -64,6 +64,7 @@ UI\FishBar.lua
 UI\BarSkin.lua
 UI\CastBar.lua
 UI\XpBar.lua
+UI\CursorFx.lua
 UI\Pages\Home.lua
 UI\Pages\Item.lua
 UI\Pages\Npc.lua

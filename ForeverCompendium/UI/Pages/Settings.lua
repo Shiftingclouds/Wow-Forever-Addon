@@ -13,6 +13,7 @@ local function redraw() UI.Refresh() end
 local function looks() ns.Widgets.Restyle() end
 local function town() UI.TownCard.Refresh() end
 local function pins() UI.NodePins.Refresh() end
+local function mouse() UI.CursorFx.Refresh() end
 local function castBar() UI.CastBar.Refresh() end
 local function bars()
     UI.BarSkin.Refresh()
@@ -38,6 +39,13 @@ local function choice(key, name, after, note)
         end }
 end
 
+-- Some of the many kinds of glow, in a row with a name.
+local function kinds(name, first, last)
+    local line, some = choice("cursorFx", name, mouse), {}
+    for i = first, last do some[#some + 1] = line.values[i] end
+    line.values = some
+    return line
+end
 local themes = {}
 for i, id in ipairs(ns.Themes.order) do themes[i] = { id, ns.Themes[id].name } end
 
@@ -181,6 +189,22 @@ local TABS = {
         option("castName", "Name of the spell", "On the left.", castBar),
         option("castTime", "Seconds left", "On the right.", castBar),
         { text = function() return "How fast it all moves, or that it stands still: the Look tab. /fc cast shows it as well." end },
+    } },
+    { "mouse", "Mouse", {
+        { heading = "A glow round the mouse" },
+        kinds("On or off", 1, 2),
+        kinds("Sky", 3, 6),
+        kinds("Glitter", 7, 9),
+        kinds("Soft", 10, 11),
+        kinds("Magic", 12, 16),
+        kinds("Cute", 17, 20),
+        { heading = "How much of it" },
+        choice("cursorSize", "Size", mouse),
+        choice("cursorMuch", "Amount", mouse),
+        choice("cursorWhen", "When", mouse),
+        option("cursorGlow", "Light under the mouse", "Off: only the trail.", mouse),
+        option("cursorClick", "Burst on a click", "A handful of them fly out.", mouse),
+        { text = function() return "Click one and move the mouse: it changes at once. Surprise me picks another each time you log in." end },
     } },
     { "helpers", "Helpers", {
         { heading = "Fishing" },

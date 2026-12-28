@@ -867,6 +867,7 @@ function UI.ApplyOptions()
     if UI.BarSkin then UI.BarSkin.Refresh() end
     if UI.CastBar then UI.CastBar.Refresh() end
     if UI.XpBar then UI.XpBar.Refresh() end
+    if UI.CursorFx then UI.CursorFx.Refresh() end
     UI.Rescale()
 end
 

@@ -303,6 +303,8 @@ def test_the_clock_is_stopped_when_nothing_moves(ui):
 
 def test_one_frame_drives_everything(ui):
     ui.ns.UI.TownCard.Toggle()          # it looks at the place every two seconds; that is no picture
+    ui.ns.Options.Set("cursorFx", "off")   # the glow round the mouse has to keep up with it, every frame
+    ui.ns.UI.CursorFx.Refresh()
     run(ui, """
         for i = 1, 5 do
             local f = CreateFrame("Frame", nil, UIParent)
@@ -448,6 +450,8 @@ EVERYTHING = """
                                   "SetBlendMode", "SetDesaturated", "eight places", "SetRGBA"))
 @pytest.mark.parametrize("how", ("missing", "refuses"))
 def test_a_game_function_that_fails_never_reaches_the_player_as_an_error(ui, name, how):
+    ui.ns.Options.Set("cursorFx", "off")    # the glow round the mouse has its own test for this (test_cursor_fx.py)
+    ui.ns.UI.CursorFx.Refresh()
     if name == "eight places":
         ui.lua.execute("""
             local real = UIStub.TextureMethods.SetTexCoord

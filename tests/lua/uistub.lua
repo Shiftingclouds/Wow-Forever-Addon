@@ -264,6 +264,7 @@ function Texture:SetGradient(orientation, from, to)
     if type(from) ~= "table" or type(to) ~= "table" then error("SetGradient(orientation, minColor, maxColor)", 2) end
     self.gradient = { orientation, { from:GetRGBA() }, { to:GetRGBA() } }
 end
+function Texture:SetRotation(radians) if type(radians) ~= "number" then error("SetRotation(radians)", 2) end; self.rotation = radians end
 function Texture:SetSnapToPixelGrid(on) self.snap = on end
 function Texture:SetTexelSnappingBias(n) self.snapBias = n end
 
