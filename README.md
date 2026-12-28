@@ -68,7 +68,7 @@ A site row reads **25 from 170 loots (15%)** when Forever's own loots show the c
 
 **The mouse** has something that follows it, each kind of its own material: rainbow, aurora, galaxy, comet, stars, sparkles, gold dust, purple, mist, fire, frost, arcane, storm, shadow, hearts, bubbles, blossom or leaves. **Settings → Mouse** has them all, their size, length and brightness, how many small stars, flakes or leaves drift off, a burst on a click, one that picks a kind for you at each login, and off. Further down on the same tab is a light under it: a glow, one ring or two, a star, a rune circle, a flower, a heart or a moon, in ten colours. Arcane has a rune circle of its own round the mouse, with its own switch, size and strength there.
 
-**The experience bar** runs in ten looks: rainbow, nebula, aurora, fire, frost, gold, purple, pink, forest or the colour of your class. **Settings → Experience bar** has them, with brightness, speed, the star at its end, star dust, the rested part in the same colours, and words on it: the percent, what is still to go, or all of it. The bar itself is the game's own.
+**The experience bar** runs in ten looks: rainbow, nebula, aurora, fire, frost, gold, purple, pink, forest or the colour of your class. **Settings → Experience bar** has them, with brightness, speed, the star at its end, star dust, the rested part in the same colours, and words on it: the percent, what is still to go, or all of it, sized to fit the bar, with a dark outline and a soft shade behind them. The bar itself is the game's own.
 
 **The menu buttons, the bags, the metal round the bars and the minimap** take a colour each: the moving rainbow, one of seven colours, your class, or the game's own. The bags take the shape of your action buttons, and the minimap can be square. The frame of the minimap with the area name and calendar, and the rings of the icons round it, have colours of their own. **Settings → Menu & bags** and **Minimap**.
 
@@ -76,7 +76,7 @@ A site row reads **25 from 170 loots (15%)** when Forever's own loots show the c
 
 **Buff icons, tooltips, the quest list and the bag window** get the thin edge and a dark ground too, each with its own colour, strength and off switch. Buffs take the shape of your action buttons; debuffs keep the game's edge, whose colour says what can take them off. The quest list is Questie's if you have it, and the bag window Baganator's, with stars on its ground. **Settings → Buffs**, **Tooltips**, **Quest list** and **Bag window**.
 
-**The chat box** gets a dark ground and the thin edge in place of the game's grey frame, and so does the line you type in; a line marks the tab you read. What is said, its colours and its size stay as you set them in the game. **Settings → Chat**.
+**The chat box** gets a dark ground and the thin edge in place of the game's grey frame, and so do the line you type in and the tabs, which no longer fade to almost nothing. The letters are the storybook ones; the game's own are one click away. What is said, its colours and its size stay as you set them in the game. **Settings → Chat**.
 
 **The cast bar** is a rectangle of violet nebula that a burning comet flies through, with shooting stars that chase it and burst into it, stardust and a rainbow running round it. A channel runs back, and the comet with it. It takes the place of the game's own bar. `/fc cast` shows it over and over, so you can drag it where you want it; right-click it when it is there. **Settings → Cast bar** has its size, colours, what is on it and the switch.
 
@@ -149,6 +149,7 @@ The `/fc` commands:
 | `/fc town` | The town checklist for the town you are in, also after you closed it. |
 | `/fc settings` | Opens the Settings page: size, looks, text, and every feature on or off. |
 | `/fc theme <name>` | Changes the theme: `night`, `glass`, `warcraft`, `slate`, `arcane` or `contrast`. |
+| `/fc lag` | The last freezes of the game, with the addons that took the time. |
 | `/fc help` or `/fc ?` | Lists these commands in chat. |
 
 **The window takes any shape** you drag its corner to, from 480 by 360 up to the whole screen. Rows of buttons go on in the next row, texts wrap, cards and columns stack, and what is too long scrolls with the wheel. Narrower than 800, the menu folds to its pictures; point at one for its name. **Settings → Menu → Only pictures** keeps it folded always or never. In a low window the farm filters are behind **Filters**.

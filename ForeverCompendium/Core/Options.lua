@@ -30,7 +30,7 @@ local KNOWN = {
     textSize = { 0, { { -1, "Small" }, { 0, "Normal" }, { 1, "Large" }, { 2, "Largest" } } },
     font = { "story", { { "story", "Storybook" }, { "bold", "Storybook bold" }, { "game", "The game's own" }, { "narrow", "Narrow" } } },
     brightText = { false },
-    titleMove = { true },
+    titleMove = { true }, lagWatch = { true },
     -- features
     tipAdvice = { true }, cardAdvice = { true },
     -- herbs and veins on the maps
@@ -46,6 +46,8 @@ local KNOWN = {
     hudMenu = hud("rainbow"), hudBags = hud("rainbow"), hudTrim = hud("purple"), hudMap = hud("rainbow"),
     mapShape = { "round", { { "round", "Round" }, { "square", "Square" } } }, mapTrim = hud("purple"), mapIcons = hud("purple"), barBags = { true },
     chatColour = hud("rainbow"), chatType = { true }, chatTabs = { true },
+    chatTabSeen = { .85, { { 0, "As the game" }, { .6, "Half" }, { .85, "Clear" }, { 1, "Always full" } } },
+    chatFont = { "bold", { { "bold", "Storybook bold" }, { "story", "Storybook" }, { "game", "The game's own" } } }, chatOutline = { false },
     chatGround = { .55, { { 0, "None" }, { .3, "Light" }, { .55, "Normal" }, { .8, "Dark" } } },
     chatEdge = { .7, { { 0, "None" }, { .4, "Faint" }, { .7, "Normal" }, { 1, "Bright" } } },
     -- buff icons, tooltips, the quest list, the bag windows
@@ -55,7 +57,7 @@ local KNOWN = {
     tipEdge = { .7, { { 0, "None" }, { .4, "Faint" }, { .7, "Normal" }, { 1, "Bright" } } },
     trackColour = hud("rainbow"), trackGround = { .45, { { 0, "None" }, { .25, "Light" }, { .45, "Normal" }, { .75, "Dark" } } },
     trackEdge = { .6, { { 0, "None" }, { .35, "Faint" }, { .6, "Normal" }, { 1, "Bright" } } },
-    bagColour = hud("rainbow"), bagGround = { .95, { { .6, "Light" }, { .8, "Medium" }, { .95, "Dark" }, { 1, "Solid" } } },
+    bagColour = hud("rainbow"), bagTabs = { true }, bagGround = { .95, { { .6, "Light" }, { .8, "Medium" }, { .95, "Dark" }, { 1, "Solid" } } },
     bagEdge = { .8, { { 0, "None" }, { .4, "Faint" }, { .8, "Normal" }, { 1, "Bright" } } },
     bagSky = { .8, { { 0, "None" }, { .4, "Faint" }, { .8, "Normal" }, { 1, "Bright" } } },
     hudDeep = { 1, { { .5, "Light" }, { .75, "Medium" }, { 1, "Full" } } },
@@ -73,6 +75,7 @@ local KNOWN = {
         { "purple", "Purple" }, { "pink", "Pink" }, { "forest", "Forest" }, { "class", "My class" }, { "game", "The game's own" } } },
     xpSpeed = { 1, { { 0, "Still" }, { .5, "Slow" }, { 1, "Normal" }, { 2, "Fast" } } },
     xpDust = { true }, xpStar = { true }, xpStarSize = { 1, { { .6, "Small" }, { 1, "Normal" }, { 1.6, "Large" } } }, xpRest = { false },
+    xpTextSize = { 1, { { .8, "Small" }, { 1, "Fits the bar" }, { 1.3, "Large" } } }, xpShade = { .6, { { 0, "None" }, { .35, "Light" }, { .6, "Normal" }, { .85, "Dark" } } },
     xpText = { "off", { { "off", "None" }, { "percent", "Percent" }, { "left", "Still to go" }, { "all", "All of it" } } },
     -- the effect behind the mouse
     cursorFx = { "rainbow", { { "off", "Off" }, { "lot", "Surprise me" }, { "rainbow", "Rainbow" }, { "aurora", "Aurora" }, { "galaxy", "Galaxy" }, { "comet", "Comet" },
@@ -133,7 +136,7 @@ local SLIDE = {
     cursorSize = { .3, 4, .1 }, cursorLong = { .3, 3, .1 }, cursorSoft = { .1, 1, .05 }, cursorMuch = { 0, 4, .1 },
     cursorSignSize = { .3, 4, .1 }, cursorSignSoft = { .05, 1, .05 }, cursorLightSize = { .3, 4, .1 }, cursorLightSoft = { .05, 1, .05 }, castWidth = { 160, 900, 10 }, castHeight = { 12, 80, 1 },
     buffGlow = PART, tipGround = PART, tipEdge = PART, btnGround = PART, btnEdge = PART, trackGround = PART, trackEdge = PART, bagGround = PART, bagEdge = PART, bagSky = PART,
-    chatGround = PART, chatEdge = PART, hudDeep = PART, hudLift = PART, hudRing = PART, barGlow = PART, xpGlow = PART, xpSpeed = { 0, 4, .1 }, xpStarSize = { .3, 3, .1 }, townWorn = { .05, 1, .05 },
+    chatTabSeen = PART, chatGround = PART, chatEdge = PART, hudDeep = PART, hudLift = PART, hudRing = PART, barGlow = PART, xpGlow = PART, xpSpeed = { 0, 4, .1 }, xpTextSize = { .6, 2, .05 }, xpShade = PART, xpStarSize = { .3, 3, .1 }, townWorn = { .05, 1, .05 },
 }
 
 local function saved()

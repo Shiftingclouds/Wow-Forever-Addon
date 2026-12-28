@@ -305,6 +305,8 @@ def test_one_frame_drives_everything(ui):
     ui.ns.UI.TownCard.Toggle()          # it looks at the place every two seconds; that is no picture
     ui.ns.Options.Set("cursorFx", "off")   # the ribbon behind the mouse has to keep up with it, every frame
     ui.ns.UI.CursorFx.Refresh()
+    ui.ns.Options.Set("lagWatch", False)   # and the freeze watch measures every frame
+    ui.ns.Lag.Refresh()
     run(ui, """
         for i = 1, 5 do
             local f = CreateFrame("Frame", nil, UIParent)

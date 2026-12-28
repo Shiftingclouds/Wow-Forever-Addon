@@ -44,6 +44,7 @@ Core\Fishing.lua
 Core\Paid.lua
 Core\Goals.lua
 Core\Selling.lua
+Core\Lag.lua
 UI\Theme.lua
 UI\Widgets.lua
 UI\Night.lua
@@ -69,6 +70,7 @@ UI\CastBar.lua
 UI\XpBar.lua
 UI\CursorFx.lua
 UI\Plate.lua
+UI\TabLook.lua
 UI\Hud.lua
 UI\ChatLook.lua
 UI\FrameLook.lua

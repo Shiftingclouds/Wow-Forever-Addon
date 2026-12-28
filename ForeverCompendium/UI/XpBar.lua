@@ -76,14 +76,21 @@ local SAY = {
     end,
 }
 
+local FITS = .86                        -- letters to the height of the bar: then they stay inside it
+local DARK = { .03, .01, .08 }
+
 local function words()
     local say = SAY[ns.Option("xpText")]
-    for _, own in pairs(dressed) do
+    for bar, own in pairs(dressed) do
         local over = own.home and own.home.OverlayFrame
         if over and say and not own.text then
             own.text = W.Text(over, "")
-            own.text:SetPoint("CENTER", over, "CENTER", 0, 1)
+            own.text:SetPoint("CENTER", bar, "CENTER", 0, 0)
             W.TextColor(own.text, PLAIN)
+            -- behind them, for the bright parts of the bar; it fades out at both ends
+            own.shade = over:CreateTexture(nil, "ARTWORK", nil, 7)
+            own.shade:SetTexture(ART .. "Xp\\shade.tga")
+            W.VertexColor(own.shade, DARK)
             if type(hooksecurefunc) == "function" and type(own.home.UpdateTextVisibility) == "function" then
                 hooksecurefunc(own.home, "UpdateTextVisibility", function() ns.Guarded("experience bar", words) end)
             end
@@ -91,9 +98,16 @@ local function words()
         if own.text then
             local xp, most, rested = ns.Game.Experience()
             local theirs = over.Text and over.Text:IsShown()
-            W.Font(own.text, "strong", "small")
+            local high = bar:GetHeight()
+            W.Font(own.text, "strong", math.max(6, high * FITS * ns.Option("xpTextSize")), "OUTLINE")
             own.text:SetText(say and most > 0 and say(xp, most, rested) or "")
-            own.text:SetShown(say ~= nil and not theirs)
+            local seen = say ~= nil and most > 0 and not theirs
+            own.text:SetShown(seen)
+            own.shade:SetShown(seen and ns.Option("xpShade") > 0)
+            own.shade:SetAlpha(ns.Option("xpShade"))
+            own.shade:ClearAllPoints()
+            own.shade:SetPoint("CENTER", bar, "CENTER", 0, 0)
+            own.shade:SetSize(math.min(W.TextWidth(own.text) + 5 * high, bar:GetWidth()), high)
         end
     end
 end

@@ -471,7 +471,9 @@ function Button:UnlockHighlight() end
 -- The game's red button (UIPanelButtonTemplate): its own text, set with SetText.
 local Font = {}
 Font.__index = Font
-function Font:CopyFontObject(other) self.copied, self.textColor = other, other.textColor end
+function Font:CopyFontObject(other) self.copied, self.textColor, self.font = other, other.textColor, other.font end
+function Font:SetFont(path, size, flags) self.font = { path, size, flags }; return true end
+function Font:GetFont() if self.font then return self.font[1], self.font[2], self.font[3] end end
 function Font:SetTextColor(r, g, b, a) self.textColor = { r, g, b, a } end
 function Font:GetTextColor() return unpack(self.textColor or { 1, 1, 1, 1 }) end
 function CreateFont(name)

@@ -74,6 +74,8 @@ GAME = """
         GetButtonList = function() return { "One" } end, GetMinimapButton = function() return icon end, Refresh = function() Refreshed = Refreshed + 1 end } or nil end })
     AddonIcon = icon
     CHAT_FRAMES = {}
+    NORMAL_FONT_COLOR = { r = 1, g = .82, b = 0 }
+    TabFont = CreateFont("TheirTabFont") TabFont:SetFont("theirs", 10, "")
     function MakeChat(i)
         local n = "ChatFrame" .. i
         local f, buttons = CreateFrame("Frame", n, UIParent), CreateFrame("Frame", nil, UIParent)
@@ -84,11 +86,17 @@ GAME = """
         local box, tab = CreateFrame("EditBox", n .. "EditBox", f), CreateFrame("Button", n .. "Tab", UIParent)
         for _, p in ipairs({ "Left", "Mid", "Right", "FocusLeft", "FocusMid", "FocusRight" }) do _G[n .. "EditBox" .. p] = art(box, p) end
         for _, p in ipairs({ "Left", "Middle", "Right", "ActiveLeft", "ActiveMiddle", "ActiveRight" }) do tab[p] = art(tab, p) end
+        f.SetFont = function(self, a, b, c) self.font = { a, b, c } end f.GetFont = function(self) return unpack(self.font) end
+        f:SetFont("theirs", 18, "") box:SetFont("theirs", 14, "")
+        tab:SetSize(80, 32) tab.words = tab:CreateFontString() tab.words:SetFont("theirs", 10, "")
+        tab.GetFontString = function(self) return self.words end
+        tab.normal = TabFont tab.GetNormalFontObject = function(self) return self.normal end tab.SetNormalFontObject = function(self, o) self.normal = o end
+        tab.noMouseAlpha = .2 tab:SetAlpha(.2)
         _G[n], _G[n .. "EditBox"], _G[n .. "Tab"] = f, box, tab
         CHAT_FRAMES[#CHAT_FRAMES + 1] = n
         FCFTab_UpdateColors(tab, i == 1)
     end
-    function FCFTab_UpdateColors(tab, selected) tab.ActiveLeft:SetShown(selected) end
+    function FCFTab_UpdateColors(tab, selected) tab.ActiveLeft:SetShown(selected) tab.words:SetTextColor(1, .82, 0) end
     function FCF_OpenTemporaryWindow() MakeChat(#CHAT_FRAMES + 1) end
     MakeChat(1) MakeChat(2)
     ChatFrameMenuButton = CreateFrame("Button", nil, ChatFrame1) pictures(ChatFrameMenuButton, { "Normal" })
@@ -303,13 +311,65 @@ def test_the_chat_box(hud_):
 
 def test_the_line_under_the_tab_you_read(hud_):
     G = hud_.G
-    line = lambda i: ours(hud_, G[f"ChatFrame{i}Tab"])[0].shown
+    line = lambda i: ours(hud_, G[f"ChatFrame{i}Tab"])[2].height == 3  # noqa: E731
     assert line(1) and not line(2) and G.ChatFrame2Tab.Left.alpha == 0
     G.FCFTab_UpdateColors(G.ChatFrame1Tab, False)
     G.FCFTab_UpdateColors(G.ChatFrame2Tab, True)
     assert line(2) and not line(1)
     hud_.set("chatTabs", False)
-    assert not line(2) and G.ChatFrame2Tab.Left.alpha == 1
+    assert not any(t.shown for t in ours(hud_, G.ChatFrame2Tab)) and G.ChatFrame2Tab.Left.alpha == 1
+
+
+def test_the_tabs_can_be_seen_and_have_light_words(hud_):
+    G = hud_.G
+    one, two = G.ChatFrame1Tab, G.ChatFrame2Tab
+    gold = [1, .82, 0]
+    words = lambda t: list(t.words.textColor.values())[:3]  # noqa: E731
+    assert one.alpha == pytest.approx(.85) and two.alpha == pytest.approx(.68), "the game leaves .4 and .2"
+    one.SetAlpha(one, .4)
+    assert one.alpha == pytest.approx(.85)
+    one.SetAlpha(one, 1)
+    assert one.alpha == 1
+    one.SetAlpha(one, 0)
+    assert one.alpha == 0, "hidden stays hidden"
+    one.SetAlpha(one, .4)
+    assert words(one) != gold and words(two) != gold and words(one) != words(two)
+    G.FCFTab_UpdateColors(two, True)
+    assert words(two) != gold, "the game paints them gold each time"
+    assert one.normal.GetFont(one.normal)[0].endswith("Philosopher-Bold.ttf") and one.normal.GetFont(one.normal)[1] == 11
+    edge = lambda t: ours(hud_, t)[1].alpha  # noqa: E731
+    G.FCFTab_UpdateColors(one, False)
+    assert edge(two) > 2 * edge(one)
+    hud_.set("chatTabSeen", 0)
+    one.SetAlpha(one, .2)
+    assert one.alpha == pytest.approx(.2)
+    hud_.set("chatColour", "game")
+    assert words(one) == words(two) == gold and one.normal.name == "TheirTabFont" and one.alpha == pytest.approx(.2)
+    hud_.ns.Widgets.Repaint()
+    assert words(one) == gold, "given back for good"
+
+
+def test_the_letters_of_the_chat(hud_):
+    G = hud_.G
+    chat, box = G.ChatFrame1, G.ChatFrame1EditBox
+    font = lambda f: list(f.font.values())  # noqa: E731
+    assert font(chat)[0].endswith("Philosopher-Bold.ttf") and font(chat)[1] == 18 and font(box)[1] == 14
+    chat.SetFont(chat, font(chat)[0], 20, "")               # the game's own menu for the size
+    hud_.set("chatFont", "story")
+    assert font(chat)[0].endswith("Philosopher-Regular.ttf") and font(chat)[1] == 20
+    hud_.set("chatOutline", True)
+    assert font(chat)[2] == "OUTLINE"
+    hud_.set("chatColour", "game")
+    assert "Philosopher" in font(chat)[0], "the letters have a setting of their own"
+    hud_.set("chatFont", "game")
+    hud_.set("chatOutline", False)
+    assert font(chat) == ["theirs", 20, ""] and font(box) == ["theirs", 14, ""]
+
+
+def test_a_language_with_other_signs_keeps_the_games_letters(hud_):
+    hud_.G.GetLocale = lambda: "koKR"
+    hud_.ns.UI.Hud.Refresh()
+    assert list(hud_.G.ChatFrame1.font.values())[0] == "theirs"
 
 
 def test_a_whisper_window_of_its_own_is_dressed_too(hud_):

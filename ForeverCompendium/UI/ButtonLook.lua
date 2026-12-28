@@ -74,15 +74,21 @@ local function light(font)
     return own
 end
 
-local function words(b, own)
-    if own.kind ~= "wide" or not b.GetNormalFontObject then return end
+-- Light words on a button or a tab, or its own again; own.font keeps theirs.
+local function swap(b, own, want)
+    if not b.GetNormalFontObject then return end
     local now = b:GetNormalFontObject()
-    if on() and ns.Option("btnWords") then
+    if want then
         if now and fonts[now] ~= now then own.font = now end
         if own.font then b:SetNormalFontObject(light(own.font)) end
     elseif own.font and now and fonts[now] == now then
         b:SetNormalFontObject(own.font)
     end
+end
+Look.Words = swap
+
+local function words(b, own)
+    if own.kind == "wide" then swap(b, own, on() and ns.Option("btnWords")) end
 end
 
 local function sign(b, own)

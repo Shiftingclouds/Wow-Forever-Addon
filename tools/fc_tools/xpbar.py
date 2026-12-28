@@ -4,7 +4,7 @@
 
 Each is a strip that begins again where it ends, so it can run for ever. "light" is white, with soft waves of
 light in it, and takes its one colour in the game. The rainbow and the nebula are those of the edges and of
-the cast bar. Nothing here is hand-made; change a number and run it again.
+the cast bar. "shade" lies behind the words. Nothing here is hand-made; change a number and run it again.
 """
 import math
 import sys
@@ -41,8 +41,16 @@ def _strip(colours):
     return art._tga(WIDE, HIGH, pixel)
 
 
+def _shade():
+    """Behind the words: whole in the middle, gone at both ends."""
+    def pixel(x, y):
+        t = min(1, min(x + .5, WIDE - x - .5) / (WIDE * .22))
+        return (255, 255, 255, round(255 * t * t * (3 - 2 * t)))
+    return art._tga(WIDE, HIGH, pixel)
+
+
 def images():
-    return {name: _strip(_rgb(colours)) for name, colours in STRIPS.items()}
+    return {**{name: _strip(_rgb(colours)) for name, colours in STRIPS.items()}, "shade": _shade()}
 
 
 def build(folder=OUT):

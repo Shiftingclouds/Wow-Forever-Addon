@@ -43,6 +43,9 @@ local function remember(region, painter, name, at, more, strength)
     rec[1], rec[2], rec[3], rec[4], rec[5] = painter, name, at, more, strength
 end
 
+-- Someone else's text or picture, given back: a change of theme leaves it alone from now on.
+function Widgets.Forget(region) painted[region] = nil end
+
 function Widgets.TextColor(region, name)
     remember(region, Widgets.TextColor, name)
     region:SetTextColor(Widgets.Color(name))
@@ -118,13 +121,13 @@ function Widgets.SetTheme(id)
     return applied
 end
 
-local lettered = setmetatable({}, { __mode = "k" })     -- text -> { font, size }, by their names
+local lettered = setmetatable({}, { __mode = "k" })     -- text -> { font, size, flags }, by their names
 local buttons = setmetatable({}, { __mode = "k" })      -- as wide as their words
 
 -- Settings changed the letters, the edges or the ground: everything is drawn again that way.
 function Widgets.Restyle()
     ns.Themes.Tune()
-    for text, was in pairs(lettered) do Widgets.Font(text, was[1], was[2]) end
+    for text, was in pairs(lettered) do Widgets.Font(text, was[1], was[2], was[3]) end
     for b in pairs(buttons) do b:SetLabel(b.label:GetText()) end
     Widgets.SetTheme(ns.Theme.current)
 end
@@ -310,6 +313,9 @@ end
 local OTHER_SCRIPTS = { ruRU = true, koKR = true, zhCN = true, zhTW = true }
 local ALSO_COVERS = { calm = { ruRU = true }, calmStrong = { ruRU = true } }
 
+-- Is this a language that our storybook letters do not have?
+function Widgets.OtherScript() return OTHER_SCRIPTS[GetLocale and GetLocale()] == true end
+
 local function gameFont()
     return STANDARD_TEXT_FONT or ns.Theme.font.fallback
 end
@@ -324,7 +330,7 @@ local settled, waits = false, false                     -- a minute after login 
 
 local function write(text)
     local was = lettered[text]
-    text:SetFont(ns.Theme.font[was[1]], ns.Theme.size[was[2]], "")
+    text:SetFont(ns.Theme.font[was[1]], type(was[2]) == "number" and was[2] or ns.Theme.size[was[2]], was[3] or "")
     if text:GetObjectType() ~= "FontString" then return end
     local words = text:GetText()
     if type(words) ~= "string" then return end
@@ -374,14 +380,16 @@ end
 
 -- Set a theme font. The game font is used instead when that font does not cover
 -- the client's language, or when it does not load.
-function Widgets.Font(fontString, fontName, sizeName)
-    local size = ns.Theme.size[sizeName]
+-- sizeName may be a number: letters that have to fit something and stay out of the setting for text size.
+-- flags: "OUTLINE" for a dark line round the letters.
+function Widgets.Font(fontString, fontName, sizeName, flags)
+    local size = type(sizeName) == "number" and sizeName or ns.Theme.size[sizeName]
     local was = lettered[fontString]
-    if was then was[1], was[2] = fontName, sizeName else lettered[fontString] = { fontName, sizeName } end
+    if was then was[1], was[2], was[3] = fontName, sizeName, flags else lettered[fontString] = { fontName, sizeName, flags } end
     local locale = GetLocale and GetLocale()
     local covered = not OTHER_SCRIPTS[locale] or (ALSO_COVERS[fontName] and ALSO_COVERS[fontName][locale])
-    if not covered or not fontString:SetFont(ns.Theme.font[fontName], size, "") then
-        fontString:SetFont(gameFont(), size, "")
+    if not covered or not fontString:SetFont(ns.Theme.font[fontName], size, flags or "") then
+        fontString:SetFont(gameFont(), size, flags or "")
     elseif not was then isFresh(fontString) end
 end
 

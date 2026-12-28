@@ -161,6 +161,28 @@ def test_the_words(bar):
     assert not said(), "at the top level"
 
 
+def test_the_words_fit_the_bar_and_stand_out(bar):
+    over = bar.G.MainStatusTrackingBarContainer.bars[4].OverlayFrame
+    bar.game(Experience=lambda: (4200, 10000, 1500))
+    pick(bar, "xpText", "all")
+    text = next(t for t in over.stubChildren.values() if t.kind == "FontString" and t.text)
+    shade = next(t for t in over.stubChildren.values() if t.kind == "Texture" and "shade" in str(t.texture))
+    assert text.font[2] <= 12 * .9 and text.font[3] == "OUTLINE", "the bar is 12 high"
+    assert shade.IsVisible(shade) and shade.GetHeight(shade) == 12 and shade.alpha == .6
+    small = text.font[2]
+    bar.ns.Options.Set("textSize", 1.25)
+    bar.ns.Widgets.Restyle()
+    assert text.font[2] == small and text.font[3] == "OUTLINE", "larger letters elsewhere leave them inside the bar"
+    pick(bar, "xpTextSize", 1.3)
+    assert text.font[2] > small
+    pick(bar, "xpShade", 0)
+    assert not shade.IsShown(shade)
+    pick(bar, "xpShade", .85)
+    assert shade.IsShown(shade) and shade.alpha == .85
+    pick(bar, "xpText", "off")
+    assert not shade.IsShown(shade) and not text.IsShown(text)
+
+
 def test_the_files_are_the_ones_the_tool_draws():
     drawn = xpbar.images()
     assert {p.stem for p in xpbar.OUT.glob("*.tga")} == set(drawn)

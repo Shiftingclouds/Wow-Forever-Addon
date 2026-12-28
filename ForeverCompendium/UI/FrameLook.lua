@@ -17,11 +17,12 @@ local HEADS = { "ObjectiveTrackerFrame", "ScenarioObjectiveTracker", "CampaignQu
 local BACKDROP = { "Center", "TopEdge", "BottomEdge", "LeftEdge", "RightEdge", "TopLeftCorner", "TopRightCorner", "BottomLeftCorner", "BottomRightCorner" }
 
 -- group -> frame -> its panel; the options of a group; whether our look is on it now
-local panels = { tip = {}, track = {}, bag = {} }
+local panels = { tip = {}, track = {}, bag = {}, bagTab = {} }
 local OPTIONS = {
     tip = { colour = "tipColour", ground = "tipGround", edge = "tipEdge" },
     track = { colour = "trackColour", ground = "trackGround", edge = "trackEdge" },
     bag = { colour = "bagColour", ground = "bagGround", edge = "bagEdge" },
+    bagTab = { colour = "bagColour", ground = "bagGround", edge = "bagEdge" },
     btn = { colour = "btnColour", ground = "btnGround", edge = "btnEdge" },         -- ButtonLook.lua
 }
 local buffs, phase = {}, 0
@@ -59,7 +60,7 @@ Look.Hush, Look.On = hush, on
 local function paint(group, p, moving)
     local o = OPTIONS[group]
     p:Paint(phase, flat(ns.Option(o.colour)), ns.Option(o.ground), ns.Option(o.edge), moving)
-    if not moving then p:Stars(ns.Option("bagSky")) end
+    if not moving and p.Stars then p:Stars(ns.Option("bagSky")) end
 end
 
 -- Tooltips ------------------------------------------------------------------------------------------------
@@ -137,6 +138,55 @@ local function window(f, tags)
     p:Show(on("bag"))
     if on("bag") then paint("bag", p) end
 end
+
+-- Their tabs: the two below the bank, those of its pages at the side, and those on top of Baganator's own
+-- settings. A page has a picture of its own, which stays.
+local TABS = {
+    TabButton = { "Left", "Middle", "Right", "LeftActive", "MiddleActive", "RightActive", "LeftHighlight", "MiddleHighlight", "RightHighlight",
+        box = { 1, 0, -1, 5 } },
+    SideTabButton = { "Background", "SelectedTexture", box = { -3, 3, 3, -3 } },
+}
+TABS.TopTabButton = { box = { 1, -5, -1, 0 }, unpack(TABS.TabButton) }
+local tabs, late = {}, nil              -- tab -> what kind it is; one could not be touched in a fight
+
+local function dressTab(b, kind)
+    local p, want = panels.bagTab[b], on("bag") and ns.Option("bagTabs")
+    if not p then
+        if not want then return end
+        if InCombatLockdown and InCombatLockdown() and b:IsProtected() then
+            late = true
+            return
+        end
+        local side, box = kind == "SideTabButton", TABS[kind].box
+        local mark = side and b.SelectedTexture
+        p = UI.TabLook.New(b, function()
+            if side then return type(mark) == "table" and mark:IsShown() end
+            return not b:IsEnabled()                       -- the game's tabs: the open one cannot be pressed
+        end, unpack(box))
+        panels.bagTab[b] = p
+        local function again() if p.on then ns.Guarded("bag windows", paint, "bagTab", p) end end
+        for _, script in ipairs({ "OnShow", "OnEnable", "OnDisable" }) do b:HookScript(script, again) end
+        if type(mark) == "table" then
+            for _, method in ipairs({ "Show", "Hide", "SetShown" }) do hooksecurefunc(mark, method, again) end
+        end
+    end
+    for _, key in ipairs(TABS[kind]) do hush(b[key], "bag", want) end
+    p:Show(want)
+    if kind ~= "SideTabButton" then UI.ButtonLook.Words(b, p, want) end
+    if want then paint("bagTab", p) end
+end
+
+local function tab(b, kind)
+    if type(b) ~= "table" or not b.CreateTexture then return end
+    tabs[b] = kind
+    dressTab(b, kind)
+end
+
+local function redressTabs()
+    late = nil
+    for b, kind in pairs(tabs) do dressTab(b, kind) end
+end
+ns.On("PLAYER_REGEN_ENABLED", function() if late then ns.Guarded("bag windows", redressTabs) end end)
 
 function Look.Windows() return windows end
 
@@ -229,9 +279,11 @@ local function listen()
     Baganator.API.Skins.RegisterListener(function(details)
         if details.regionType == "Button" then ns.Guarded("buttons", UI.ButtonLook.Dress, details.region) end
         if details.regionType == "ButtonFrame" then ns.Guarded("bag windows", window, details.region, details.tags) end
+        if TABS[details.regionType] then ns.Guarded("bag windows", tab, details.region, details.regionType) end
     end)
     for _, details in ipairs(Baganator.API.Skins.GetAllFrames()) do
         if details.regionType == "ButtonFrame" then window(details.region, details.tags) end
+        if TABS[details.regionType] then tab(details.region, details.regionType) end
     end
 end
 
@@ -242,6 +294,7 @@ function Look.Refresh()
     end
     if on("track") or next(panels.track) then tracker() end
     for f in pairs(windows) do window(f) end
+    redressTabs()
     hooks()
     listen()
     local list = type(_G.BuffFrame) == "table" and _G.BuffFrame.auraFrames

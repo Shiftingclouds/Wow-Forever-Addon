@@ -197,6 +197,8 @@ function effect:Still() self:Paint() end
 -- Finding them ---------------------------------------------------------------------------------------------
 
 local function again() ns.Guarded("menu, bags and map", effect.Paint, effect) end
+-- One group only: the game does this a dozen times in a row, once for each button.
+local function only(group) ns.Guarded("menu, bags and map", paint, group) end
 local function hook(t, method, fn)
     if type(t) == "table" and type(t[method]) == "function" then hooksecurefunc(t, method, fn) end
 end
@@ -390,11 +392,11 @@ local hooked
 local function hooks()
     if hooked then return end
     hooked = true
-    if type(LoadMicroButtonTextures) == "function" then hooksecurefunc("LoadMicroButtonTextures", again) end
+    if type(LoadMicroButtonTextures) == "function" then hooksecurefunc("LoadMicroButtonTextures", function() only("hudMenu") end) end
     for _, bar in ipairs({ _G.MainActionBar or false, _G.BagsBar or false }) do
         hook(bar, "UpdateDividers", function()
-            ns.Guarded("menu, bags and map", posts, bar)
-            again()
+            if ns.Option("hudTrim") ~= "game" then ns.Guarded("menu, bags and map", posts, bar) end
+            only("hudTrim")
         end)
     end
     hook(_G.MinimapCluster, "UpdateMinimapConfig", function() ns.Guarded("menu, bags and map", shape) end)
@@ -435,6 +437,9 @@ end
 
 -- Something whose colours move has come to be seen.
 function Hud.Wake() if hooked and running() then W.Clock.Start(effect) end end
+
+-- The colours of now again, for something that has changed.
+function Hud.Repaint() if hooked then effect:Paint() end end
 
 function Hud.Count(group) return #groups[group] end
 

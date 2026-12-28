@@ -119,6 +119,7 @@ local TABS = {
         switch("Farms of the day", "The best farms for you, in chat, once a day. Needs TradeSkillMaster with its app.",
             function(db) return not db.tipOff end, function(db) db.tipOff = not db.tipOff end),
         option("strip", "Bottom line", "Your place, level and professions along the bottom of the window."),
+        option("lagWatch", "Freeze watch", "Notes which addon was busy when the game stops for a moment. /fc lag shows it.", function() ns.Lag.Refresh() end),
         option("newsLine", "Update message", "One line in chat when a new version runs for the first time."),
         switch("Minimap button", "The book on the edge of the minimap. Without it, type /fc.",
             function(db) return not db.minimapHidden end, function(db)
@@ -189,6 +190,8 @@ local TABS = {
         option("xpDust", "Star dust", "Small stars that drift along the filled part.", xpBar),
         option("xpRest", "Rested part", "As far as your rested experience reaches, in the same colours, fainter.", xpBar),
         choice("xpText", "Words", xpBar, "The game's own numbers still show under the mouse."),
+        choice("xpTextSize", "Their size", xpBar),
+        choice("xpShade", "Dark behind them", xpBar),
     } },
     { "sell", "Selling", {
         { heading = "At a vendor" },
@@ -217,6 +220,7 @@ local TABS = {
         choice("bagEdge", "Strength", hud),
         choice("bagGround", "Ground", hud),
         choice("bagSky", "Stars on it", hud),
+        option("bagTabs", "Tabs too", "The tabs of the bank, in the same colours as the window.", hud),
         { text = function() return UI.FrameLook.HasBags() and "Bags, bank and guild bank. What is in them and how it is sorted stays Baganator's."
             or "Baganator is not there, so this has nothing to change." end },
     } },
@@ -277,7 +281,12 @@ local TABS = {
         choice("chatGround", "Dark behind it", hud),
         choice("chatEdge", "Edge", hud),
         option("chatType", "The line you type in", "The same dark ground and edge.", hud),
-        option("chatTabs", "Tabs", "Without their frames, and a line under the one you read.", hud),
+        { heading = "Tabs" },
+        option("chatTabs", "In our look", "A dark plate with the same edge, brightest on the one you read.", hud),
+        choice("chatTabSeen", "How clear", hud, "While the mouse is elsewhere. The game lets them fade to almost nothing."),
+        { heading = "Letters" },
+        choice("chatFont", "Letters", hud, "What is said, the line you type in and the tabs."),
+        option("chatOutline", "Dark line round them", "Easier to read when the ground behind the chat is light.", hud),
         { text = function() return "Text size and window colours: right-click a chat tab, as always." end },
     } },
     { "cast", "Cast bar", {

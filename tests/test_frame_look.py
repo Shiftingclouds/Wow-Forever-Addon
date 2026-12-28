@@ -198,3 +198,45 @@ def test_without_questie_and_baganator(fc):
     fc.lua.globals().WowStub.RunTimers()
     fc.ns.UI.Hud.Refresh()
     assert not printed(fc)
+
+
+TABS = """
+    function MakeTab(kind, open)
+        local b = CreateFrame("Button", nil, First) b:SetSize(90, 32) b:SetPoint("TOP", First, "BOTTOM", 0, 0)
+        for _, k in ipairs({ "Left", "Middle", "Right", "LeftActive", "MiddleActive", "RightActive", "LeftHighlight", "Background", "SelectedTexture" }) do
+            b[k] = b:CreateTexture() b[k]:SetTexture("theirs")
+        end
+        b.SelectedTexture:SetShown(open)
+        b.IsEnabled = function(self) return not self.off end b.off = open
+        b.normal = TabFont b.GetNormalFontObject = function(self) return self.normal end b.SetNormalFontObject = function(self, o) self.normal = o end
+        local details = { regionType = kind, region = b }
+        Frames[#Frames + 1] = details
+        for _, fn in ipairs(Listeners) do fn(details) end
+        return b
+    end
+"""
+
+
+@pytest.mark.parametrize("kind", ["TabButton", "TopTabButton", "SideTabButton"])
+def test_the_tabs_of_the_bank_go_with_the_window(h, kind):
+    h.lua.execute(TABS)
+    one, two = h.G.MakeTab(kind, True), h.G.MakeTab(kind, False)
+    side = kind == "SideTabButton"
+    theirs = lambda b: b.Background.alpha if side else b.LeftActive.alpha  # noqa: E731
+    assert [t.shown for t in lines(one)] == [True] * 4 and theirs(one) == theirs(two) == 0
+    assert lines(one)[0].alpha > 2 * lines(two)[0].alpha and lines(one)[1].height == 3
+    h.set("bagColour", "ice")
+    assert h.rgb(lines(one)[0]) == h.rgb(lines(h.G.First)[0]), "the colour of the window"
+    if side:
+        two.SelectedTexture.Show(two.SelectedTexture)
+    else:
+        two.off = True
+        two.scripts.OnDisable(two)
+    assert lines(two)[1].height == 3, "the one you press is marked at once"
+    assert side or two.normal.name != "TheirTabFont"
+    h.set("bagTabs", False)
+    assert not any(t.shown for t in lines(one)) and theirs(one) == 1 and two.normal.name == "TheirTabFont"
+    assert all(t.shown for t in lines(h.G.First))
+    h.set("bagTabs", True)
+    h.set("bagColour", "game")
+    assert not any(t.shown for t in lines(one)) and theirs(one) == 1 and not printed(h)
