@@ -528,6 +528,105 @@ function Game.UpgradeGain(itemID)
     return nil
 end
 
+-- For the town checklist and what is learned from play -------------------------------------------
+
+-- { [quest] = how much of its objectives is done } for every quest in the log.
+function Game.QuestProgress()
+    local out = {}
+    for id, state in pairs(Game.QuestLog()) do
+        local ok, list = call("C_QuestLog.GetQuestObjectives", id)
+        local done = state == "ready" and 1 or 0
+        for _, o in ipairs(ok and type(list) == "table" and list or {}) do
+            done = done + (tonumber(Game.Plain(o.numFulfilled)) or 0)
+        end
+        out[id] = done
+    end
+    return out
+end
+
+local function yes(name, ...)
+    local ok, answer = call(name, ...)
+    return ok and answer and true or false
+end
+function Game.InGroup() return yes("IsInGroup") end
+function Game.Away() return yes("UnitIsAFK", "player") end
+function Game.OnTaxi() return yes("UnitOnTaxi", "player") end
+function Game.InCombat() return yes("InCombatLockdown") end
+
+function Game.SpellName(id)
+    if type(id) ~= "number" then return nil end
+    local ok, name = call("C_Spell.GetSpellName", id)
+    return ok and type(name) == "string" and name or nil
+end
+
+-- What a vendor pays for one, as far as the game has the item at hand.
+function Game.SellPrice(item)
+    local known = ns.Data and ns.Data.items and ns.Data.items[item]
+    if known and known.sell then return known.sell end
+    local ok, price = plain(pcall(function() return (select(11, _G.C_Item.GetItemInfo(item))) end))
+    return ok and tonumber(price) or nil
+end
+
+-- Free places in the ordinary bags, or nil.
+function Game.FreeSlots()
+    local free
+    for bag = 0, 4 do
+        local ok, n, family = call("C_Container.GetContainerNumFreeSlots", bag)
+        if ok and type(n) == "number" and (family or 0) == 0 then free = (free or 0) + n end
+    end
+    return free
+end
+
+-- The most worn piece of what is worn: 1 is whole, 0 broken; nil when nothing wears out.
+function Game.Durability()
+    local least
+    for slot = 1, 18 do
+        local ok, now, most = call("GetInventoryItemDurability", slot)
+        if ok and type(now) == "number" and type(most) == "number" and most > 0 then
+            least = math.min(least or 1, now / most)
+        end
+    end
+    return least
+end
+
+-- "3 Silver\n40 Copper" in the game's own language -> 340
+local COINS = { { "GOLD_AMOUNT", 10000 }, { "SILVER_AMOUNT", 100 }, { "COPPER_AMOUNT", 1 } }
+local function coins(text)
+    local sum = 0
+    for _, coin in ipairs(COINS) do
+        local form = _G[coin[1]]
+        if type(form) == "string" then
+            local pattern = form:gsub("[%(%)%.%+%-%*%?%[%]%^%$]", "%%%0"):gsub("%%d", "(%%d+)")
+            sum = sum + (tonumber(text:match(pattern)) or 0) * coin[2]
+        end
+    end
+    return sum
+end
+
+-- What lies in the open loot window, by the corpse it comes from: { { guid, npc, item, count } or
+-- { guid, npc, copper } }. Not what is stolen from somebody alive.
+function Game.Loot()
+    local out = {}
+    local ok, count = call("GetNumLootItems")
+    local _, target = call("UnitGUID", "target")
+    local victim = target and not yes("UnitIsDead", "target") and target or nil
+    for slot = 1, ok and tonumber(count) or 0 do
+        local _, guid = call("GetLootSourceInfo", slot)
+        local kind, npc
+        if type(guid) == "string" then kind, npc = guid:match("^(%a+)%-%d+%-%d+%-%d+%-%d+%-(%d+)") end
+        if kind == "Creature" and guid ~= victim then
+            local _, _, name, n = call("GetLootSlotInfo", slot)
+            local _, link = call("GetLootSlotLink", slot)
+            local item = type(link) == "string" and tonumber(link:match("item:(%d+)"))
+            if item then out[#out + 1] = { guid = guid, npc = tonumber(npc), item = item, count = tonumber(n) or 1 }
+            elseif type(name) == "string" and coins(name) > 0 then
+                out[#out + 1] = { guid = guid, npc = tonumber(npc), copper = coins(name) }
+            end
+        end
+    end
+    return out
+end
+
 function Game.TrackedQuestTitle()
     local ok, id = call("C_SuperTrack.GetSuperTrackedQuestID")
     if not ok or not id or id == 0 then return nil end

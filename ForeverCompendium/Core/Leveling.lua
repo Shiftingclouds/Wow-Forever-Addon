@@ -42,8 +42,10 @@ end
 
 -- Who is asking -----------------------------------------------------------------------------------
 
+local tune      -- below, with the times
 function Leveling.Who()
     local s, Game = ns.State.Get(), ns.Game
+    tune()
     local xp, most, rested = Game.Experience()
     return { level = s.level, xp = xp, most = most, rested = rested, side = s.faction, class = s.class,
         classID = Game.ClassID(), raceID = Game.RaceID(), done = Game.QuestsDone(), log = Game.QuestLog(),
@@ -99,11 +101,25 @@ local function kills(q, level)
     return math.min(2 * xpNow(q, level), q.kills * (45 + 5 * q.level))
 end
 
-local function seconds(q) return (q.took or q.work) + q.walk / 2 end
+local function guess(q) return (q.took or q.work) + q.walk / 2 end
+
+-- How this player's own times stand to the estimates (ns.Learn): read once for a page.
+local factor = 1
+local function seconds(id, q)
+    return ns.Learn and ns.Learn.QuestTime(id) or guess(q) * factor
+end
 
 local function usual(level)
     local par = ns.Data.questPar
-    return math.max(1, par and par[math.max(1, math.min(TOP, level))] or 1)
+    return math.max(1, par and par[math.max(1, math.min(TOP, level))] or 1) / factor
+end
+
+function tune()
+    if not ns.Learn then return end
+    factor = ns.Learn.Factor(function(id)
+        local q = ns.Data and ns.Data.quests and ns.Data.quests[id]
+        return q and not q.dungeon and guess(q) or nil
+    end)
 end
 
 -- quest -> the quests that come after it, made once for a data pack
@@ -245,8 +261,9 @@ end
 function Leveling.Judge(id, who)
     local q = ns.Data.quests[id]
     local now = xpNow(q, who.level)
-    local xp, time = now + kills(q, who.level), seconds(q)
+    local xp, time = now + kills(q, who.level), seconds(id, q)
     local out = { xp = now, reward = Leveling.Reward(q, who) }
+    if ns.Learn then out.mine, out.times = ns.Learn.QuestTime(id) end
     local yard = usual(math.min(q.level, who.level))
     local pace, sumXP, sumTime = xp * 60 / math.max(30, time) / yard, xp, time
     local led, ledTo
@@ -254,7 +271,7 @@ function Leveling.Judge(id, who)
     for _, quest in ipairs(line) do
         local n = ns.Data.quests[quest]
         if not n.dungeon and not n.elite then
-            sumXP, sumTime = sumXP + xpNow(n, who.level) + kills(n, who.level), sumTime + seconds(n)
+            sumXP, sumTime = sumXP + xpNow(n, who.level) + kills(n, who.level), sumTime + seconds(quest, n)
         end
         local r = Leveling.Reward(n, who)
         if prize(r) and betterReward(r, led) then led, ledTo = r, quest end
@@ -326,6 +343,21 @@ function Leveling.Log(who)
         return a.quest < b.quest
     end)
     return rows, ready
+end
+
+-- What the quest givers of a place have for this character and is worth taking; inside(place) says
+-- whether somebody stands there.
+function Leveling.Offered(who, inside)
+    local rows = {}
+    for _, id in ipairs(takeable(who)) do
+        local q = ns.Data.quests[id]
+        if q.start and not who.log[id] and inside(q.start) and not tooHard(q, who.level) and open(q, who.done, who.log)
+            and Leveling.Share(q.level, who.level) > .4 then
+            local judged = Leveling.Judge(id, who)
+            if judged.verdict ~= "skip" then rows[#rows + 1] = row(id, who, judged) end
+        end
+    end
+    return rows
 end
 
 -- Rewards worth a quest, now and a few levels ahead: the biggest gain first. A chain is listed by the
@@ -440,7 +472,12 @@ local function visit(quests, at, who, verdict)
                 and Leveling.Share(q.level, at.level) > .4 and open(q, done, who.log) and verdict(id) ~= "skip" then
                 took[id], more, list[#list + 1] = true, true, id
                 xp = xp + xpNow(q, at.level) + kills(q, at.level)
-                work, far, walk = work + (q.took or q.work), math.max(far, q.walk), walk + q.walk
+                local mine = ns.Learn and ns.Learn.QuestTime(id)
+                if mine then work = work + mine         -- the way is in it
+                else
+                    work = work + (q.took or q.work) * factor
+                    far, walk = math.max(far, q.walk * factor), walk + q.walk * factor
+                end
             end
         end
     end

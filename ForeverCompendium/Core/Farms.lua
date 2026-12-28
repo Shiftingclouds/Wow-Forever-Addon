@@ -136,7 +136,8 @@ end
 local function worthOf(data, id, site, quote)
     local item = data.items[id]
     local paid = math.max(quote and quote.price or 0, item and item.sell or 0)
-    local pct = site.pct or (site.got and site.sample and site.sample >= 10 and 100 * site.got / site.sample)
+    local pct = site.pct or (site.got and site.sample and site.sample >= 10 and 100 * site.got / site.sample) or nil
+    if site.kind == "drop" and site.npc then pct = ns.Learn.Chance(site.npc, id, pct, site.sample) end
     if paid <= 0 or not pct then return nil end
     return paid * pct / 100, paid
 end
@@ -194,7 +195,8 @@ local function sites(data, state, opt, quote)
                 if money then
                     row.worth, row.paid = worthOf(data, id, site, q or nil)
                     -- too few loots in Forever itself, or none: the chance is from an old list
-                    row.unsure = (site.sample or 0) < 10 and (site.npc ~= nil or site.pct ~= 100)
+                    local _, own = ns.Learn.Drops(site.npc, id)
+                    row.unsure = (site.sample or 0) + (own or 0) < 10 and (site.npc ~= nil or site.pct ~= 100)
                     -- how it stands on the market; of no use when a vendor pays more
                     local now = q and row.paid == q.price and ns.Prices.Market(id)
                     if now then
@@ -287,6 +289,11 @@ end
 
 local function runs(data, state, opt, quote)
     local rows = {}
+    -- first what the player's own play brought in each zone
+    for _, z in ipairs(ns.Learn.Zones()) do
+        local zone = data.maps[z.map]
+        if zone and matches(zone.name:lower(), opt.text) then rows[#rows + 1] = { learned = z, zone = zone.name } end
+    end
     for _, entry in ipairs(history()) do
         local name = ns.Recipes.ItemName(entry.item)
         if matches((name .. " " .. entry.zone):lower(), opt.text) then

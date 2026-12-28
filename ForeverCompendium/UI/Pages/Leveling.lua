@@ -218,6 +218,7 @@ local function infoWords(r)
     local q, j, parts = r.q, r.judge, {}
     if j.verdict == "skip" then parts[#parts + 1] = "Skip: " .. j.why
     elseif j.why then parts[#parts + 1] = j.why:sub(1, 1):upper() .. j.why:sub(2) end
+    if j.mine then parts[#parts + 1] = "Took you " .. minutes(j.mine / 60) end
     if r.soon then parts[#parts + 1] = "From level " .. r.soon
     elseif not r.open and not r.log then
         local before = q.any and q.any[1] or q.all and q.all[1]

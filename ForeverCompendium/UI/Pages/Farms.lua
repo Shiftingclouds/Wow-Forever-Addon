@@ -167,6 +167,8 @@ local function buildRow(list)
     row.grade = W.Grade(row)
     row.grade:SetPoint("TOPLEFT", row, "TOPLEFT", 8, -26)
     row.info = line(row, 45, true, 106)
+    row.place = line(row, 6, false, 300)
+    W.Font(row.place, "strong", "heading")
     W.Font(row.info, "body", "small")
     return row
 end
@@ -180,6 +182,22 @@ local function fillRow(row, r)
     row.surface.shape:Color(r.need and "missFill" or (r.saved and "well" or "panel"),
         r.need and "shortLine" or (r.saved and "selected" or "border"))
     row.surface.rim:Strong(r.saved or r.need)
+    row.item:SetShown(not r.learned)
+    row.place:SetShown(r.learned ~= nil)
+    if r.learned then
+        for _, b in ipairs({ row.watch, row.timer, row.action, row.check, row.grade }) do b:Hide() end
+        local z = r.learned
+        row.place:SetText(r.zone)
+        row.value:ClearAllPoints()
+        row.value:SetPoint("TOPRIGHT", row, "TOPRIGHT", -12, -9)
+        W.TextColor(row.value, "good")
+        row.value:SetText("~" .. money(z.rate) .. " an hour")
+        row.details:SetPoint("TOPLEFT", row, "TOPLEFT", 12, -27)
+        row.details:SetText(("Your own loot: %s in %d:%02d hours"):format(count(z.corpses, "corpse"),
+            math.floor(z.seconds / 3600), math.floor(z.seconds / 60) % 60))
+        row.info:SetText("Counted by itself while you play alone, at the prices of the moment, before fees")
+        return
+    end
     row.item:SetItem(r.item)
     row.item:SetMaxWidth(math.max(140, row:GetParent():GetWidth() - 466))
     row.watch:SetShown(not r.spell and not r.run)
@@ -226,6 +244,9 @@ local function fillRow(row, r)
         if r.sold then facts[#facts + 1] = r.slow and "Hardly sells" or ("%d sold a day"):format(r.sold) end
     end
     if r.longShot then facts[#facts + 1] = (s.sample or 10) < 10 and "Small sample" or "Rare" end
+    local got, own = nil, nil
+    if s.npc and s.kind == "drop" then got, own = ns.Learn.Drops(s.npc, r.item) end
+    if own then table.insert(facts, 2, ("You: %d of %d"):format(got, own)) end
     if r.need then table.insert(facts, 1, "Need " .. r.need .. " for pin") end
     if s.event then facts[#facts + 1] = "Only during " .. s.event end
     addChance(facts, s)

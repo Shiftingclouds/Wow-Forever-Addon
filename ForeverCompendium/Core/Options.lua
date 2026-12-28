@@ -1,0 +1,85 @@
+local ADDON, ns = ...
+
+-- The settings with a value of their own (owner's request, 2026-12-28: switch anything off, and adjust
+-- size, looks, text and behaviour). Only what differs from the default is saved, in db.options, and
+-- only a value from the list here is ever used. Older settings keep the places they had in ns.DB().
+local Options = {}
+ns.Options = Options
+
+local function sizes(first)
+    local list = { { .8, "80%" }, { .9, "90%" }, { 1, "100%" }, { 1.1, "110%" }, { 1.25, "125%" }, { 1.5, "150%" } }
+    if first then table.insert(list, 1, first) end
+    return list
+end
+
+-- key -> its default, and the values there are with what to call them; true and false have no list
+local KNOWN = {
+    -- looks
+    popScale = { 0, sizes({ 0, "As the window" }) },
+    guideScale = { 1, sizes() },
+    townScale = { 1, sizes() },
+    ground = { 1, { { 1, "Solid" }, { .9, "90%" }, { .8, "80%" }, { .65, "65%" }, { .5, "50%" } } },
+    edges = { .85, { { 0, "Only under the mouse" }, { .5, "Soft" }, { .85, "Normal" }, { 1, "Bright" } } },
+    speed = { 1, { { .4, "Slow" }, { 1, "Normal" }, { 2, "Fast" } } },
+    -- text
+    textSize = { 0, { { -1, "Small" }, { 0, "Normal" }, { 1, "Large" }, { 2, "Largest" } } },
+    font = { "story", { { "story", "Storybook" }, { "bold", "Storybook bold" }, { "game", "The game's own" }, { "narrow", "Narrow" } } },
+    brightText = { false },
+    -- features
+    itemCard = { true }, gameTip = { true }, strip = { true }, wowhead = { true }, newsLine = { true },
+    -- the menu
+    startPage = { "last", { { "last", "Where you left" }, { "home", "Suggested" }, { "leveling", "Leveling" }, { "crafting", "Crafting" },
+        { "professions", "Professions" }, { "dungeons", "Dungeons" }, { "farms", "Farms & gold" } } },
+    menu_home = { true }, menu_leveling = { true }, menu_crafting = { true }, menu_professions = { true },
+    menu_dungeons = { true }, menu_farms = { true }, menu_favourites = { true }, menu_recent = { true },
+    -- the town checklist
+    town_handin = { true }, town_take = { true }, town_train = { true }, town_recipe = { true }, town_batch = { true },
+    town_repair = { true }, town_sell = { true },
+    townRows = { 7, { { 3, "3" }, { 5, "5" }, { 7, "7" }, { 10, "10" } } },
+    townWorn = { .5, { { .25, "25%" }, { .5, "50%" }, { .75, "75%" }, { .9, "90%" } } },
+    townFree = { 3, { { 1, "1" }, { 3, "3" }, { 6, "6" }, { 10, "10" } } },
+    -- behaviour
+    locked = { false }, escape = { true }, fightHide = { false }, mapFront = { true }, helperOpen = { false },
+}
+
+local function saved()
+    local db = ns.DB()
+    if type(db.options) ~= "table" then db.options = {} end
+    return db.options
+end
+
+function Options.Choices(key) return KNOWN[key][2] end
+function Options.Default(key) return KNOWN[key][1] end
+
+function Options.Get(key)
+    local known, value = KNOWN[key], saved()[key]
+    if known[2] then
+        for _, choice in ipairs(known[2]) do if choice[1] == value then return value end end
+    elseif type(value) == "boolean" then
+        return value
+    end
+    return known[1]
+end
+ns.Option = Options.Get
+
+function Options.Set(key, value)
+    if value == KNOWN[key][1] then value = nil end
+    saved()[key] = value
+end
+
+function Options.Keys()
+    local keys = {}
+    for key in pairs(KNOWN) do keys[#keys + 1] = key end
+    table.sort(keys)
+    return keys
+end
+
+-- Every setting as it came. Where windows stand, favourites, notes about characters and what was
+-- learned are no settings: they stay.
+function Options.Reset()
+    local db = ns.DB()
+    db.options = nil
+    db.theme, db.helper = "night", true
+    for _, key in ipairs({ "motion", "paintedArt", "dungeonGuide", "tipOff", "townOff", "learnOff", "questHintOff",
+        "minimapHidden", "copyDirect", "levelOff", "bigMap" }) do db[key] = nil end
+end

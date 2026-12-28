@@ -79,8 +79,12 @@ end)
 function ns.UI.ToggleMinimapButton()
     local db = ns.DB()
     db.minimapHidden = not db.minimapHidden
-    if button then button:SetShown(not db.minimapHidden) end
+    ns.UI.ShowMinimapButton()
     return db.minimapHidden
+end
+
+function ns.UI.ShowMinimapButton()
+    if button then button:SetShown(not ns.DB().minimapHidden) end
 end
 
 -- The AddOns compartment (## AddonCompartmentFunc in the .toc) calls this.

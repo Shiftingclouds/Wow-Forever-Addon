@@ -63,13 +63,18 @@ end
 
 -- The game's own tooltip for the item (its stats and description), under our
 -- card. The game knows these; nothing is copied into the addon.
-local function showGameTooltip(itemID)
+-- With the card switched off it hangs from what the mouse is on.
+local tipOwner
+local function showGameTooltip(itemID, anchor)
     local tip = _G.GameTooltip
-    if type(tip) ~= "table" or not tip.SetItemByID then return end
+    if type(tip) ~= "table" or not tip.SetItemByID or not ns.Option("gameTip") then return end
+    tipOwner = anchor or frame
     pcall(function()
-        tip:SetOwner(frame, "ANCHOR_NONE")
-        tip:ClearAllPoints()
-        tip:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", 0, -ns.Theme.space.xs)
+        tip:SetOwner(tipOwner, anchor and "ANCHOR_RIGHT" or "ANCHOR_NONE")
+        if not anchor then
+            tip:ClearAllPoints()
+            tip:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", 0, -ns.Theme.space.xs)
+        end
         tip:SetItemByID(itemID)
         tip:Show()
     end)
@@ -78,13 +83,18 @@ end
 -- Hide the game's tooltip, but only while it is still ours.
 local function hideGameTooltip()
     local tip = _G.GameTooltip
-    if type(tip) ~= "table" or not frame then return end
+    if type(tip) ~= "table" or not tipOwner then return end
     pcall(function()
-        if tip:IsOwned(frame) then tip:Hide() end
+        if tip:IsOwned(tipOwner) then tip:Hide() end
     end)
 end
 
 function Card.Show(anchor, itemID)
+    if not ns.Option("itemCard") then
+        owner = anchor
+        showGameTooltip(itemID, anchor)
+        return
+    end
     if not frame then build() end
     local W, L, gap = ns.Widgets, ns.Theme.layout, ns.Theme.space.s + 2
     local view = ns.HelperView.Hover(itemID, ns.State.Get())

@@ -65,7 +65,7 @@ end
 -- box, ready to copy. (The game cannot open a web browser. With the helper in
 -- tools/ running on the PC, copying an address opens it there.)
 function UI.GiveAddress(url)
-    if not url then return end
+    if not url or not ns.Option("wowhead") then return end
     if copied(url) then
         if UI.Notice then UI.Notice("Copied. Paste it into your browser.") end
     else

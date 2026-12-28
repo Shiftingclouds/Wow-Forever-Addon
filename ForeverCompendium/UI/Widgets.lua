@@ -51,6 +51,15 @@ function Widgets.VertexColor(region, name, at, strength)
     region:SetVertexColor(Widgets.Color(name, at, strength))
 end
 
+-- The ground of a window, as see-through as Settings says. `under` is the second layer, which only a
+-- solid window has: two half layers would show where they overlap.
+function Widgets.Ground(region, name, under)
+    remember(region, Widgets.Ground, name, under)
+    local r, g, b, a = Widgets.Color(name)
+    local solid = ns.Option("ground")
+    region:SetVertexColor(r, g, b, under and solid < 1 and 0 or a * solid)
+end
+
 function Widgets.LineColor(region, name)
     remember(region, Widgets.LineColor, name)
     region:SetColorTexture(Widgets.Color(name))
@@ -107,6 +116,17 @@ function Widgets.SetTheme(id)
     return applied
 end
 
+local lettered = setmetatable({}, { __mode = "k" })     -- text -> { font, size }, by their names
+local buttons = setmetatable({}, { __mode = "k" })      -- as wide as their words
+
+-- Settings changed the letters, the edges or the ground: everything is drawn again that way.
+function Widgets.Restyle()
+    ns.Themes.Tune()
+    for text, was in pairs(lettered) do Widgets.Font(text, was[1], was[2]) end
+    for b in pairs(buttons) do b:SetLabel(b.label:GetText()) end
+    Widgets.SetTheme(ns.Theme.current)
+end
+
 -- Use the theme saved in the settings, if it is not the one in use. Settings
 -- without one, or with one that does not exist, get Night Sky.
 function Widgets.UseSavedTheme()
@@ -114,7 +134,10 @@ function Widgets.UseSavedTheme()
     if want ~= ns.Theme.current then Widgets.SetTheme(want) end
 end
 -- the saved settings are there by login
-ns.On("PLAYER_LOGIN", Widgets.UseSavedTheme)
+ns.On("PLAYER_LOGIN", function()
+    ns.Themes.Tune()
+    Widgets.SetTheme(ns.DB().theme)
+end)
 
 -- Rounded shapes -----------------------------------------------------------------
 
@@ -170,8 +193,12 @@ Shape.__index = Shape
 -- theme's "rim" tint is laid over it, when the shape is made.
 function Shape:Color(fillName, lineName)
     if fillName then
-        Widgets.VertexColor(self.fill, fillName)
-        if self.backing then Widgets.VertexColor(self.backing, fillName) end
+        if self.plain then
+            Widgets.Ground(self.fill, fillName)
+            Widgets.Ground(self.backing, fillName, true)
+        else
+            Widgets.VertexColor(self.fill, fillName)
+        end
     end
     if lineName and not self.plain then
         if self.line then Widgets.VertexColor(self.line, lineName) end
@@ -206,7 +233,7 @@ function Widgets.Rounded(frame, shapeName, fillName, lineName, topInset)
         tex:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, 0)
     end
     if s.plain then
-        -- A window must never be see-through: a plain rectangle in the same
+        -- A window is only see-through when Settings says so: a plain rectangle in the same
         -- colour sits under the rounded fill, inset so it stays inside the
         -- rounded corners. If the image fails without saying so, text still
         -- has its black behind it.
@@ -215,7 +242,7 @@ function Widgets.Rounded(frame, shapeName, fillName, lineName, topInset)
         s.backing:SetTexture(T.texture.flat)
         s.backing:SetPoint("TOPLEFT", frame, "TOPLEFT", back, -inset - back)
         s.backing:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -back, back)
-        Widgets.VertexColor(s.backing, fillName or "clear")
+        Widgets.Ground(s.backing, fillName or "clear", true)
     end
     s.fill = frame:CreateTexture(nil, "BACKGROUND")
     cover(s.fill)
@@ -236,6 +263,7 @@ function Widgets.Rounded(frame, shapeName, fillName, lineName, topInset)
     end
     Widgets.VertexColor(s.fill, fillName or "clear")
     if s.plain then
+        Widgets.Ground(s.fill, fillName or "clear")
         if s.line then Widgets.VertexColor(s.line, "rim") end
         if s.edges then
             for _, e in pairs(s.edges) do Widgets.VertexColor(e, "rimFlat") end
@@ -247,7 +275,7 @@ function Widgets.Rounded(frame, shapeName, fillName, lineName, topInset)
 end
 
 -- A pop-up over the game: a rounded frame of its own in the window's colour. It
--- must never be see-through either, so it has the same plain rectangle under its
+-- must not be see-through by accident either, so it has the same plain rectangle under its
 -- fill as a window.
 function Widgets.PopUp(name)
     local frame = CreateFrame("Frame", name, UIParent)
@@ -255,9 +283,10 @@ function Widgets.PopUp(name)
     back:SetTexture(ns.Theme.texture.flat)
     back:SetPoint("TOPLEFT", frame, "TOPLEFT", BACKING_INSET, -BACKING_INSET)
     back:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -BACKING_INSET, BACKING_INSET)
-    Widgets.VertexColor(back, "bg")
+    Widgets.Ground(back, "bg", true)
     frame.back = back
     frame.shape = Widgets.Rounded(frame, "card12", "bg", "listLine")
+    Widgets.Ground(frame.shape.fill, "bg")
     Widgets.Rim(frame, 12)
     Widgets.Shadow(frame)
     return frame
@@ -287,6 +316,8 @@ end
 -- the client's language, or when it does not load.
 function Widgets.Font(fontString, fontName, sizeName)
     local size = ns.Theme.size[sizeName]
+    local was = lettered[fontString]
+    if was then was[1], was[2] = fontName, sizeName else lettered[fontString] = { fontName, sizeName } end
     local locale = GetLocale and GetLocale()
     local covered = not OTHER_SCRIPTS[locale] or (ALSO_COVERS[fontName] and ALSO_COVERS[fontName][locale])
     if not covered or not fontString:SetFont(ns.Theme.font[fontName], size, "") then
@@ -571,7 +602,7 @@ local function makeButton(parent, text, onClick, styleName)
 
     function b:SetLabel(newText)
         self.label:SetText(newText or "")
-        local width = Widgets.TextWidth(self.label) + 2 * space.s + 2 * space.xs
+        local width = Widgets.TextWidth(self.label) + 2 * space.s + 2 * space.xs + (self.extra or 0)
         self:SetWidth(math.max(width, self.minWidth or 0))
     end
 
@@ -591,6 +622,7 @@ local function makeButton(parent, text, onClick, styleName)
         if onClick then onClick(self, mouse) end
     end)
     b:SetLabel(text)
+    buttons[b] = true
     return b
 end
 
@@ -621,7 +653,8 @@ function Widgets.Tab(parent, text, fn, icon)
         b.symbol:SetPoint("LEFT", b, "LEFT", 6, 0)
         b.label:ClearAllPoints()
         b.label:SetPoint("LEFT", b.symbol, "RIGHT", 4, 0)
-        b:SetWidth(b:GetWidth() + 10)
+        b.extra = 10
+        b:SetLabel(text)
     end
     b.indicator = Widgets.Fill(b, "accent", "OVERLAY")
     b.indicator:SetPoint("BOTTOMLEFT", b, "BOTTOMLEFT", 6, 0)

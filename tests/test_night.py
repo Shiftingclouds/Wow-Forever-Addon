@@ -105,6 +105,8 @@ def over(fill, under):
 
 @pytest.mark.parametrize("theme_id", IDS)
 def test_text_is_readable_on_everything_it_stands_on(fc, theme_id):
+    fc.load("ForeverCompendium/Core/Init.lua")
+    fc.load("ForeverCompendium/Core/Options.lua")
     fc.load("ForeverCompendium/UI/Theme.lua")
     fc.ns.Themes.Apply(theme_id)
     c = {k: list(v.values()) for k, v in fc.ns.Theme.color.items()}
@@ -151,6 +153,8 @@ def test_the_empty_part_of_a_progress_bar_shows_on_every_card(ui, theme_id):
 @pytest.mark.parametrize("kind", ("lit", "dim"))
 def test_text_is_readable_anywhere_on_either_sky(fc, kind):
     """The brightest cloud decides; a single star behind a letter does not."""
+    fc.load("ForeverCompendium/Core/Init.lua")
+    fc.load("ForeverCompendium/Core/Options.lua")
     fc.load("ForeverCompendium/UI/Theme.lua")
     fc.ns.Themes.Apply("night")
     c = {k: list(v.values()) for k, v in fc.ns.Theme.color.items()}
@@ -174,6 +178,8 @@ def test_text_is_readable_anywhere_on_either_sky(fc, kind):
 
 
 def test_links_in_the_older_themes_keep_the_colour_they_had(fc):
+    fc.load("ForeverCompendium/Core/Init.lua")
+    fc.load("ForeverCompendium/Core/Options.lua")
     fc.load("ForeverCompendium/UI/Theme.lua")
     for theme_id in OLDER:
         fc.ns.Themes.Apply(theme_id)
@@ -296,6 +302,7 @@ def test_the_clock_is_stopped_when_nothing_moves(ui):
 
 
 def test_one_frame_drives_everything(ui):
+    ui.ns.UI.TownCard.Toggle()          # it looks at the place every two seconds; that is no picture
     run(ui, """
         for i = 1, 5 do
             local f = CreateFrame("Frame", nil, UIParent)
@@ -1375,7 +1382,7 @@ def test_the_settings_page_still_fits_the_window(ui):
     lowest = min(w.GetBottom(w) for w in page.stubChildren.values() if w.IsVisible(w))
     content = ui.ns.UI.content
     assert lowest >= content.GetBottom(content)
-    last = page.themes[6]
+    last = page.pages[1].lines[2]["values"][6]
     assert last.GetRight(last) <= content.GetRight(content), "six themes in one row"
 
 

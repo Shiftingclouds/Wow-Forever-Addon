@@ -38,7 +38,7 @@ def theme_colour(fc, theme, name):
 # The themes themselves -----------------------------------------------------------------
 
 def test_there_are_six_themes_and_night_sky_is_first(fc):
-    fc.load("ForeverCompendium/UI/Theme.lua")
+    fc.load("ForeverCompendium/Core/Init.lua", "ForeverCompendium/Core/Options.lua", "ForeverCompendium/UI/Theme.lua")
     T = fc.ns.Themes
     assert list(T.order.values()) == IDS
     assert [T[i].name for i in IDS] == NAMES
@@ -49,7 +49,7 @@ def test_there_are_six_themes_and_night_sky_is_first(fc):
 
 
 def test_themes_match_the_tokens_file(fc):
-    fc.load("ForeverCompendium/UI/Theme.lua")
+    fc.load("ForeverCompendium/Core/Init.lua", "ForeverCompendium/Core/Options.lua", "ForeverCompendium/UI/Theme.lua")
     with open(ROOT / "design" / "tokens.json", encoding="utf-8") as f:
         tokens = json.load(f)["themes"]
     assert list(tokens) == IDS
@@ -62,7 +62,7 @@ def test_themes_match_the_tokens_file(fc):
 
 
 def test_a_theme_only_changes_colours_the_look_already_has(fc):
-    fc.load("ForeverCompendium/UI/Theme.lua")
+    fc.load("ForeverCompendium/Core/Init.lua", "ForeverCompendium/Core/Options.lua", "ForeverCompendium/UI/Theme.lua")
     base = set(fc.ns.Themes.base.keys())
     for theme in IDS:
         for name, c in fc.ns.Themes[theme].color.items():
@@ -87,7 +87,7 @@ def contrast(a, b):
 
 @pytest.mark.parametrize("theme", IDS)
 def test_every_theme_is_readable(fc, theme):
-    fc.load("ForeverCompendium/UI/Theme.lua")
+    fc.load("ForeverCompendium/Core/Init.lua", "ForeverCompendium/Core/Options.lua", "ForeverCompendium/UI/Theme.lua")
     fc.ns.Themes.Apply(theme)
     c = {k: list(v.values()) for k, v in fc.ns.Theme.color.items()}
     bg = c["bg"]
@@ -102,7 +102,7 @@ def test_every_theme_is_readable(fc, theme):
 
 
 def test_applying_a_theme_changes_the_colours_in_place_and_glass_puts_them_back(fc):
-    fc.load("ForeverCompendium/UI/Theme.lua")
+    fc.load("ForeverCompendium/Core/Init.lua", "ForeverCompendium/Core/Options.lua", "ForeverCompendium/UI/Theme.lua")
     before = {k: rgba(v) for k, v in fc.ns.Theme.color.items()}
     bg = fc.ns.Theme.color.bg
     assert fc.ns.Themes.Apply("warcraft") == "warcraft"
@@ -114,7 +114,7 @@ def test_applying_a_theme_changes_the_colours_in_place_and_glass_puts_them_back(
 
 
 def test_a_theme_that_does_not_exist_is_night_sky(fc):
-    fc.load("ForeverCompendium/UI/Theme.lua")
+    fc.load("ForeverCompendium/Core/Init.lua", "ForeverCompendium/Core/Options.lua", "ForeverCompendium/UI/Theme.lua")
     fc.ns.Themes.Apply("slate")
     for bad in ("nonsense", None, 7, "order", "base", "Apply"):
         assert fc.ns.Themes.Apply(bad) == "night", bad
@@ -232,4 +232,4 @@ def test_every_colour_goes_through_the_painter():
         if lines:
             found[path.name] = lines
     assert list(found) == ["Widgets.lua"], found
-    assert len(found["Widgets.lua"]) == 3, "the three painter functions, and nothing else"
+    assert len(found["Widgets.lua"]) == 4, "the four painter functions, and nothing else"

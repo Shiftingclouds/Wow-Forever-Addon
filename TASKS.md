@@ -99,6 +99,21 @@ Asked for on 2026-12-28: "a tab that shows fastest leveling through questing, wh
 - [x] A button that is on is filled bright with dark letters, on every page and in every theme; before it had only a thin edge (asked for on 2026-12-28 about `Farms & gold`).
 - [ ] The owner sees that in the game.
 
+## 13. Town checklist and learning from own play
+
+Chosen by the owner on 2026-12-28 from the ideas offered ("yeah i like both ideas"). Built the same day.
+
+- [x] Town checklist: a card on entering a town, `/fc town` (`Core/Town.lua`, `UI/TownCard.lua`).
+- [x] Learning: quest times, drops, gold an hour by zone (`Core/Learn.lua`), used by Leveling and Farms & gold.
+- [ ] The owner restarts the game and sees both: does the card come at the right moment, is it too much?
+
+## 14. Settings for everything
+
+Asked for on 2026-12-28: "an option to turn off and on anything and any function, and to tweak and adjust things like size, appearance, text, and app behaviur".
+
+- [x] Six tabs: Look, Text, Features, Town, Menu, Behaviour (`Core/Options.lua`, `UI/Pages/Settings.lua`).
+- [ ] The owner sees that in the game.
+
 ## Not doing
 
 - Craft requests from chat: the owner has another addon for that (2026-12-24).

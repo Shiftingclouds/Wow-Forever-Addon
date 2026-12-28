@@ -129,13 +129,26 @@ end
 -- Size ------------------------------------------------------------------------
 
 -- The window, what pops out of it (the hover card,
--- the address box) and the profession helper follow the size setting; the dungeon guide keeps
--- its own size, so it stays where it was put.
+-- the address box) and the profession helper follow the size setting; the dungeon
+-- guide and the town checklist have sizes of their own.
 local scaled = setmetatable({}, { __mode = "k" })
 
-function UI.ScaleWith(other)
-    scaled[other] = true
-    other:SetScale(UI.Scale())
+-- key: the option with its own size (ns.Options), for the panels on the screen.
+local function sizeOf(key)
+    local own = ns.Option(key)
+    return own > 0 and own or UI.Scale()
+end
+
+function UI.ScaleWith(other, key)
+    scaled[other] = key or "popScale"
+    other:SetScale(sizeOf(scaled[other]))
+end
+
+function UI.Rescale()
+    for other, key in pairs(scaled) do other:SetScale(sizeOf(key)) end
+    if UI.Helper then UI.Helper.Refresh() end    -- it finds its place beside the game's window again
+    if UI.DungeonGuide then UI.DungeonGuide.Refresh() end
+    if UI.TownCard then UI.TownCard.Refresh() end
 end
 
 -- Show on map: the map comes to the front (owner's request). Our windows are in a layer above
@@ -158,7 +171,7 @@ end
 
 function UI.StepBehindMap()
     local map = _G.WorldMapFrame
-    if not map then return end
+    if not map or not ns.Option("mapFront") then return end
     if watched ~= map then
         watched = map
         map:HookScript("OnHide", function() step(false) end)
@@ -189,8 +202,7 @@ function UI.SetScale(scale)
     local new = shownScale()
     if x and y then saved.x, saved.y = x * old / new, y * old / new end
     if frame then restorePosition() end
-    for other in pairs(scaled) do other:SetScale(scale) end
-    if UI.Helper then UI.Helper.Refresh() end    -- it finds its place beside the game's window again
+    UI.Rescale()
 end
 
 -- Make the window w by h (kept between its first size and the screen's),
@@ -270,7 +282,7 @@ local function showPage(def, page, id, opened)
     end
     -- the page's own address, else the one its kind of thing has
     local url = (def.wowhead and def.wowhead(id)) or UI.WowheadFor(page, id)
-    if url then
+    if url and ns.Option("wowhead") then
         currentURL = url
         UI.wowheadButton:Show()
     end
@@ -428,6 +440,45 @@ local function drawTitle()
 end
 
 local HINT = "Right-click any name for its Wowhead page."
+function UI.ShowHint()
+    if UI.wowheadHint then UI.wowheadHint:SetText(ns.Option("wowhead") and HINT or "") end
+end
+
+-- Escape closes the window, unless that is switched off.
+function UI.UseEscape()
+    for i = #UISpecialFrames, 1, -1 do
+        if UISpecialFrames[i] == "ForeverCompendiumFrame" then table.remove(UISpecialFrames, i) end
+    end
+    if ns.Option("escape") then tinsert(UISpecialFrames, "ForeverCompendiumFrame") end
+end
+
+-- The menu from top to bottom: the pages that are not switched off, a heading only over some of its own.
+function UI.LayoutMenu()
+    if not UI.navButtons then return end
+    local L, S = ns.Theme.layout, ns.Theme.space
+    local y, head, heads = S.m, nil, 0
+    for i, entry in ipairs(NAV) do
+        if entry.group then
+            heads = heads + 1
+            head = UI.navHeads[heads]
+            head:Hide()
+        end
+        local b, on = UI.navButtons[i], entry.page == "settings" or ns.Option("menu_" .. entry.page)
+        b:SetShown(on)
+        if on then
+            if y > S.m and (entry.apart or head and not head:IsShown()) then y = y + S.s end
+            if head and not entry.apart and not head:IsShown() then
+                head:ClearAllPoints()
+                head:SetPoint("TOPLEFT", UI.nav, "TOPLEFT", S.m + S.s, -y)
+                head:Show()
+                y = y + L.navButton + S.xs
+            end
+            b:ClearAllPoints()
+            b:SetPoint("TOPLEFT", UI.nav, "TOPLEFT", S.m, -y)
+            y = y + L.menuBar + S.xs
+        end
+    end
+end
 
 local function build()
     local T, W = ns.Theme, ns.Widgets
@@ -451,7 +502,7 @@ local function build()
     frame:SetDontSavePosition(true)
     frame:EnableMouse(true)
     frame:Hide()
-    tinsert(UISpecialFrames, "ForeverCompendiumFrame")
+    UI.UseEscape()
     restorePosition()
     UI.frame = frame
 
@@ -463,7 +514,7 @@ local function build()
     bar:SetHeight(L.titleBar)
     bar:EnableMouse(true)
     bar:RegisterForDrag("LeftButton")
-    bar:SetScript("OnDragStart", function() frame:StartMoving() end)
+    bar:SetScript("OnDragStart", function() if not ns.Option("locked") then frame:StartMoving() end end)
     bar:SetScript("OnDragStop", function()
         frame:StopMovingOrSizing()
         savePosition()
@@ -498,24 +549,17 @@ local function build()
     nav.divider:SetWidth(L.border)
     UI.nav = nav
     UI.navButtons, UI.navHeads = {}, {}
-    local navY = S.m
     for i, entry in ipairs(NAV) do
-        if i > 1 and (entry.group or entry.apart) then navY = navY + S.s end
-        if entry.group then
-            local head = W.Shimmer(nav, entry.group, "navHead")
-            head:SetPoint("TOPLEFT", nav, "TOPLEFT", S.m + S.s, -navY)
-            UI.navHeads[#UI.navHeads + 1] = head
-            navY = navY + L.navButton + S.xs
-        end
+        if entry.group then UI.navHeads[#UI.navHeads + 1] = W.Shimmer(nav, entry.group, "navHead") end
         local b = W.MenuBar(nav, entry.label, entry.art or entry.page, entry.x, entry.y, function() UI.Open(entry.page) end)
         b.page = entry.page
         b:SetWidth(L.nav - 2 * S.m)
-        b:SetPoint("TOPLEFT", nav, "TOPLEFT", S.m, -navY)
-        navY = navY + L.menuBar + S.xs
         UI.navButtons[i] = b
     end
+    UI.LayoutMenu()
     -- how to reach Wowhead from anything on a page; UI.Notice speaks here too
-    UI.wowheadHint = W.Label(nav, HINT, "calm", "body", "textDim")
+    UI.wowheadHint = W.Label(nav, "", "calm", "body", "textDim")
+    UI.ShowHint()
     UI.wowheadHint:SetPoint("BOTTOMLEFT", nav, "BOTTOMLEFT", S.m + S.s, S.m)
     UI.wowheadHint:SetPoint("BOTTOMRIGHT", nav, "BOTTOMRIGHT", -S.m, S.m)
     UI.wowheadHint:SetWordWrap(true)
@@ -596,11 +640,12 @@ local function build()
         for _, line in ipairs(self.lines) do W.LineColor(line, "textDim") end
     end)
     grip:SetScript("OnMouseDown", function(_, button)
-        if button ~= "LeftButton" then return end
+        if button ~= "LeftButton" or ns.Option("locked") then return end
         UI.sizing = true
         frame:StartSizing("BOTTOMRIGHT")
     end)
     grip:SetScript("OnMouseUp", function()
+        if not UI.sizing then return end
         frame:StopMovingOrSizing()
         UI.sizing = false
         local w, h = frame:GetWidth(), frame:GetHeight()
@@ -620,7 +665,7 @@ end
 -- Draw the strip from the character's state; hidden while the data addon is
 -- missing. (Suggestions are the cards of the Suggested page.)
 local function drawAwareness()
-    local usable = not dataMissing()
+    local usable = not dataMissing() and ns.Option("strip")
     UI.strip:SetShown(usable)
     if not usable then return end
     local ok, err = pcall(UI.strip.Refresh, UI.strip)
@@ -658,7 +703,7 @@ function UI.Notice(text, colorName)
     ns.Widgets.TextColor(UI.wowheadHint, colorName or "good")
     C_Timer.After(NOTICE_SECONDS, function()
         if mine ~= noticeTicket then return end
-        UI.wowheadHint:SetText(HINT)
+        UI.ShowHint()
         ns.Widgets.TextColor(UI.wowheadHint, "textDim")
     end)
 end
@@ -700,6 +745,10 @@ function UI.Toggle()
     end
     ensureWindow()
     readCharacter()
+    local start = ns.Option("startPage")
+    if start ~= "last" and ns.Nav.Current() ~= start and not dataMissing() then
+        ns.Nav.Push(start, nil, pages[start] and pages[start].recent == false)
+    end
     render(ns.Nav.Current())
 end
 
@@ -760,6 +809,40 @@ end
 ns.On("BAG_UPDATE_DELAYED", scheduleRedraw)
 ns.On("NEW_RECIPE_LEARNED", scheduleRedraw)
 ns.Dungeon.OnChange(scheduleRedraw)   -- a boss died: the dungeon pages and the card on Suggested move on
+
+-- Out of the way in a fight, if the player wants that, and back after it.
+local away = false
+ns.On("PLAYER_REGEN_DISABLED", function()
+    if not ns.Option("fightHide") then return end
+    if frame and frame:IsShown() then
+        away = true
+        frame:Hide()
+    end
+    if UI.Helper then UI.Helper.Hide() end
+    if UI.TownCard then UI.TownCard.Hide() end
+end)
+ns.On("PLAYER_REGEN_ENABLED", function()
+    if not ns.Option("fightHide") then return end
+    if UI.Helper then UI.Helper.Refresh() end
+    if away then
+        ensureWindow()
+        UI.Refresh()
+    end
+    away = false
+end)
+
+-- Everything as the settings say, after all of them changed.
+function UI.ApplyOptions()
+    ns.Widgets.UseSavedTheme()
+    ns.Widgets.Restyle()
+    UI.UseEscape()
+    UI.LayoutMenu()
+    UI.ShowHint()
+    if UI.ShowMinimapButton then UI.ShowMinimapButton() end
+    if UI.DungeonGuide then UI.DungeonGuide.Check() end
+    if UI.TownCard then UI.TownCard.Watch() end
+    UI.Rescale()
+end
 
 -- Key binding (Bindings.xml) and the AddOns compartment entry call these.
 function ForeverCompendium_Toggle()

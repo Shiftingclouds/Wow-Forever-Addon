@@ -473,6 +473,7 @@ local function build()
     frame:EnableMouse(true)
     frame:RegisterForDrag("LeftButton")
     frame:SetScript("OnDragStart", function(self)
+        if ns.Option("locked") then return end
         self.dragging = true
         self:StartMoving()
     end)
@@ -922,6 +923,7 @@ end
 
 local function wanted()
     return ns.DB().helper and ns.State.Get().openProfession ~= nil
+        and not (ns.Option("fightHide") and ns.Game.InCombat())
 end
 
 local function refresh()
@@ -981,6 +983,7 @@ end
 ns.State.OnChange(Helper.Refresh)
 
 ns.On("TRADE_SKILL_SHOW", function()
+    if ns.Option("helperOpen") then folded = false end
     -- the state notices the open window a moment later; drawing again then
     -- also catches a window closed and reopened within that moment
     C_Timer.After(STATE_DELAY, Helper.Refresh)

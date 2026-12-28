@@ -55,7 +55,8 @@ end
 Guide.Enabled = enabled
 
 local function savePosition()
-    ns.DB().guidePos = { x = frame:GetLeft(), y = frame:GetTop() }
+    local scale = frame:GetScale()
+    ns.DB().guidePos = { x = frame:GetLeft() * scale, y = frame:GetTop() * scale }
 end
 
 local function place()
@@ -64,8 +65,9 @@ local function place()
     local pos = ns.DB().guidePos
     local x, y = type(pos) == "table" and tonumber(pos.x), type(pos) == "table" and tonumber(pos.y)
     if x and y then
-        x, y = UI.ClampPosition(x, y, frame:GetWidth(), frame:GetHeight(), UIParent:GetWidth(), UIParent:GetHeight())
-        frame:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x, y)
+        local scale = frame:GetScale()      -- the place is in the units of the screen
+        x, y = UI.ClampPosition(x, y, frame:GetWidth() * scale, frame:GetHeight() * scale, UIParent:GetWidth(), UIParent:GetHeight())
+        frame:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x / scale, y / scale)
     else
         frame:SetPoint("RIGHT", UIParent, "RIGHT", -ns.Theme.space.xl * 8, 0)
     end
@@ -92,7 +94,9 @@ local function build()
     frame:SetDontSavePosition(true)
     frame:EnableMouse(true)
     frame:RegisterForDrag("LeftButton")
+    UI.ScaleWith(frame, "guideScale")
     frame:SetScript("OnDragStart", function(self)
+        if ns.Option("locked") then return end
         self.dragging = true
         self:StartMoving()
     end)

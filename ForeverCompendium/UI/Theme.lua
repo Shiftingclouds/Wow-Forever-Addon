@@ -405,6 +405,30 @@ function ns.Themes.Apply(id)
         local into = ns.Theme.color[name]
         into[1], into[2], into[3], into[4] = over[1], over[2], over[3], over[4]
     end
+    if ns.Option("brightText") then
+        local dim, text = ns.Theme.color.textDim, ns.Theme.color.text
+        for i = 1, 3 do dim[i] = dim[i] + (text[i] - dim[i]) * .65 end
+    end
     ns.Theme.current = id
     return id
+end
+
+-- The letters and the moving edges as chosen in Settings, laid over the numbers above.
+local sizes, fonts, motion = {}, {}, {}
+for name, n in pairs(ns.Theme.size) do sizes[name] = n end
+for name, path in pairs(ns.Theme.font) do fonts[name] = path end
+for name, n in pairs(ns.Theme.motion) do motion[name] = n end
+
+function ns.Themes.Tune()
+    local T, letters, speed = ns.Theme, ns.Option("font"), ns.Option("speed")
+    for name, n in pairs(sizes) do T.size[name] = n + ns.Option("textSize") end
+    for name, path in pairs(fonts) do
+        if letters == "bold" and (name == "body" or name == "calm") then path = fonts.strong
+        elseif letters == "game" then path = STANDARD_TEXT_FONT or fonts.fallback
+        elseif letters == "narrow" then path = "Fonts\\ARIALN.TTF" end
+        T.font[name] = path
+    end
+    for _, name in ipairs({ "run", "slow", "thin" }) do T.motion[name] = motion[name] * speed end
+    for _, name in ipairs({ "tint", "shimmer" }) do T.motion[name] = motion[name] / speed end
+    T.motion.soft = ns.Option("edges")
 end

@@ -23,8 +23,21 @@ def settings(fc):
     return fc.ns.UI.PageFrame("settings")
 
 
+def tab(fc, name):
+    page = fc.ns.UI.PageFrame("settings")
+    b = next(b for b in page.tabs.values() if b.tab == name)
+    b.Click(b)
+    return page
+
+
 def button(fc, page, text):
     b = g(fc).UIStub.FindButton(page, text)
+    if b is None and page.tabs is not None:         # on another tab
+        for t in list(page.tabs.values()):
+            t.Click(t)
+            b = g(fc).UIStub.FindButton(page, text)
+            if b is not None:
+                break
     assert b is not None, (text, list(g(fc).UIStub.Texts(page).values()))
     return b
 
@@ -99,14 +112,14 @@ def test_size_buttons_scale_the_window_and_what_pops_out_of_it(ui):
 
 def test_the_size_says_what_it_applies_to(ui):
     ui.ns.UI.Open("settings")
-    said = list(ui.lua.globals().UIStub.Texts(ui.ns.UI.PageFrame("settings")).values())
-    assert "The Compendium, its pop-ups and the profession helper." in said
+    said = texts(ui, ui.ns.UI.PageFrame("settings"))
+    assert {"The window", "Pop-ups and helper", "Dungeon guide", "Town checklist"} <= set(said)
 
 
 def test_a_size_saved_by_hand_shows_no_button_as_chosen_but_is_kept(ui):
     ui.ns.DB().window.scale = 1.4
     page = settings(ui)
-    for label in ("90%", "100%", "110%", "125%"):
+    for label in ("90%", "100%", "110%", "125%"):       # the first line of sizes is the window's
         assert not button(ui, page, label).selected
     assert ui.ns.UI.Scale() == 1.4
 

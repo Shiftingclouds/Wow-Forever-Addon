@@ -63,7 +63,7 @@ end
 -- /reload worked (owner's request). Not for a first install.
 ns.On("PLAYER_LOGIN", function()
     local db = ns.DB()
-    if db.lastVersion and db.lastVersion ~= ns.VERSION then
+    if db.lastVersion and db.lastVersion ~= ns.VERSION and ns.Option("newsLine") then
         ns.Print("Forever Compendium is now version " .. ns.VERSION .. ".")
     end
     db.lastVersion = ns.VERSION
@@ -102,10 +102,10 @@ local HELP = {
     "/fc <text>  searches for text",
     "/fc farm [text]  find a material, zone or creature; /fc level: the best quests for you",
     "/fc gold  compare fresh auction prices and crafting margins; /fc today: the best farms for you",
-    "/fc settings  themes, size and options",
+    "/fc settings  size, looks, text, and every feature on or off",
     "/fc theme <name>  changes the theme",
     "/fc helper  turns the profession helper off or on (/fc helper reset puts it back beside the profession window)",
-    "/fc dungeon  toggles the guide. Use /fc lost to find a landmark.",
+    "/fc dungeon  toggles the guide. Use /fc lost to find a landmark. /fc town: what to do in this town",
     "/fc minimap  hides or shows the minimap button",
     "/fc copy  makes a right-click copy a Wowhead address at once",
     "/fc help  shows this list",
@@ -186,6 +186,8 @@ SlashCmdList["FOREVERCOMPENDIUM"] = function(msg)
         ns.UI.Farms.Open("farm", "", nil, nil, "money", true)
     elseif text:lower() == "level" or text:lower() == "leveling" or text:lower() == "quests" then
         ns.UI.Open("leveling")
+    elseif text:lower() == "town" then
+        ns.UI.TownCard.Show()
     elseif text:lower() == "gold" then
         ns.UI.Farms.Open("sell")
     elseif text:lower() == "settings" or text:lower() == "theme" then

@@ -54,6 +54,10 @@ A site row reads **25 from 170 loots (15%)** when Forever's own loots show the c
 
 **Recent loot (4 wk)** shows sources with player reports in the four weeks ending on the displayed ForeverDB date. The counts are items received and loots recorded for the creature or node across zones. A report about a copper vein applies to that node type. It cannot confirm a particular vein was active recently. The wider list also uses historical sources. Locations refresh with the data pack.
 
+**The town checklist** is a small card that comes when you walk into a town where there is something to do: quests to hand in and to take, recipes and ranks at the trainers, recipes a vendor sells that you do not know, what the bank or a vendor has for your pinned batch, repairs, full bags. Click a line to pin the place. The x puts it away until your next visit. Spells of your class are left to What's Training.
+
+**It learns from your own play**: how long each quest took you, what creatures really dropped, and what an hour in a zone brought. The Leveling route uses your own times in place of the estimates, for all your characters; after five quests the other estimates follow your pace. Farm rows say `You: 6 of 40`, and `My runs` lists your zones once you have farmed one for ten minutes. Loot counts only while you play alone. All of it stays on your PC, in the addon's saved settings.
+
 **Farms of the day** are three or four lines in chat, once a day for each character, a moment after you log in: the best farms you can do now, and what has risen most. Turn them off in **Settings**.
 
 **Prices** come from your own Auctionator scan of today, or else from [TradeSkillMaster](https://tradeskillmaster.com). With TSM's desktop app running you do not need to scan: it fetches your realm's prices about once an hour, and the game reads them when you log in or type `/reload`. The addon only asks TSM through the functions it offers other addons; if the desktop app is not running, those prices are as old as its last download. An Auctionator scan or shopping search can refresh the list while it is open. **Refresh** rereads the local data. **Check AH** starts an exact search at the open auction house. For crafts, it searches the output and all materials. Auctionator prices qualify when they are at most two calendar days old. Craft margins count owned supplies at replacement cost and exclude missing quotes, bound products and nonpositive margins. Asking prices can differ from actual sale prices. The estimates exclude fees and deposits.
@@ -108,11 +112,19 @@ The `/fc` commands:
 | `/fc dungeon` | Turns the dungeon guide off or on. |
 | `/fc lost` | Opens the landmark guide inside a supported dungeon. |
 | `/fc copy` | Makes a right-click on a name copy its Wowhead address at once, instead of showing it in a box. |
-| `/fc settings` | Opens the Settings page: theme, size, and the options above as buttons. |
+| `/fc town` | The town checklist for the town you are in, also after you closed it. |
+| `/fc settings` | Opens the Settings page: size, looks, text, and every feature on or off. |
 | `/fc theme <name>` | Changes the theme: `night`, `glass`, `warcraft`, `slate`, `arcane` or `contrast`. |
 | `/fc help` or `/fc ?` | Lists these commands in chat. |
 
-`Settings`, at the bottom of the menu, has all of this as buttons. A theme or size takes effect the moment you click it.
+`Settings`, at the bottom of the menu, has all of this as buttons, on six tabs. Everything takes effect the moment you click it.
+
+- **Look**: theme; a size each for the window, the pop-ups and helper, the dungeon guide and the town checklist; how see-through the background is; how bright and fast the rainbow edges are.
+- **Text**: size, four kinds of letters, brighter small text, with a sample.
+- **Features**: every feature on or off.
+- **Town**: what the town checklist names, and from when.
+- **Menu**: which pages are in the menu, and the page the window opens on.
+- **Behaviour**: Escape, locking everything in place, out of the way in a fight, the map in front, and the resets.
 
 Shift-click an item's name to put its link in the chat box you are typing in. This also works in search results, Recent and Favourites. Right-click any name for its Wowhead address.
 
