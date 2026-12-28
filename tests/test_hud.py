@@ -170,14 +170,29 @@ def test_the_metal_and_its_new_posts(hud_):
     assert G.BagsBar.post.t.desaturated, "the one the game has just made"
 
 
-def test_the_addon_buttons_go_back_at_once(hud_):
-    t = hud_.G.AddonIcon.border
-    hud_.set("mapButtons", False)
-    assert not t.desaturated and hud_.rgb(t) == (1, 1, 1)
+def test_the_edges_round_the_minimap_have_their_own_colours(hud_):
+    bar, frame, icon = hud_.G.MainActionBar.BorderArt, hud_.G.MinimapCompassTexture, hud_.G.AddonIcon.border
+    purple = hud_.rgb(bar)
+    hud_.set("mapTrim", "gold")
+    assert hud_.rgb(frame) != purple == hud_.rgb(icon) == hud_.rgb(bar)
+    hud_.set("mapIcons", "ice")
+    assert len({hud_.rgb(t) for t in (bar, frame, icon)}) == 3
+    hud_.set("mapIcons", "game")
+    assert not icon.desaturated and hud_.rgb(icon) == (1, 1, 1), "at once"
     hud_.G.UIStub.Tick(.1, 5)
-    assert hud_.rgb(t) == (1, 1, 1)
-    hud_.set("mapButtons", True)
-    assert t.desaturated
+    assert hud_.rgb(icon) == (1, 1, 1) and frame.desaturated
+    hud_.set("mapTrim", "game")
+    assert not frame.desaturated and hud_.rgb(bar) == purple
+
+
+@pytest.mark.parametrize("old,frame,icons", [({"hudTrim": "gold"}, "gold", "gold"), ({"mapButtons": False}, "purple", "game"), ({}, "purple", "purple")])
+def test_what_was_chosen_before_they_had_their_own_stays(fc, old, frame, icons):
+    fc.load_all()
+    db = fc.ns.DB()
+    db.mapEdges, db.options = None, fc.lua.table_from(old)
+    assert (fc.ns.Option("mapTrim"), fc.ns.Option("mapIcons")) == (frame, icons)
+    fc.ns.Options.Set("hudTrim", "pink")
+    assert (fc.ns.Option("mapTrim"), fc.ns.Option("mapIcons")) == (frame, icons), "only once"
 
 
 def test_the_light_on_a_bag_has_the_shape_of_the_bag(hud_):
@@ -273,12 +288,12 @@ def test_nothing_moves_without_the_rainbow(hud_):
 def test_all_off_leaves_the_game_alone(fc):
     fc.load_all()
     fc.lua.execute(GAME)
-    for key in ("hudMenu", "hudBags", "hudTrim", "hudMap", "chatColour"):
+    for key in ("hudMenu", "hudBags", "hudTrim", "mapTrim", "mapIcons", "hudMap", "chatColour"):
         fc.ns.Options.Set(key, "game")
     G = fc.lua.globals()
     G.WowStub.Fire("PLAYER_LOGIN")
     G.WowStub.RunTimers()
-    assert all(fc.ns.UI.Hud.Count(g) == 0 for g in ("hudMenu", "hudBags", "hudTrim"))
+    assert all(fc.ns.UI.Hud.Count(g) == 0 for g in ("hudMenu", "hudBags", "hudTrim", "mapTrim", "mapIcons"))
     assert G.ChatFrame1Background.shown
     assert not G.MainActionBar.BorderArt.desaturated and not normal(G.CharacterMicroButton).desaturated
 

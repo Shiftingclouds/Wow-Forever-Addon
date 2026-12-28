@@ -70,7 +70,7 @@ A site row reads **25 from 170 loots (15%)** when Forever's own loots show the c
 
 **The experience bar** runs in ten looks: rainbow, nebula, aurora, fire, frost, gold, purple, pink, forest or the colour of your class. **Settings → Experience bar** has them, with brightness, speed, the star at its end, star dust, the rested part in the same colours, and words on it: the percent, what is still to go, or all of it. The bar itself is the game's own.
 
-**The menu buttons, the bags, the metal round the bars and the minimap** take a colour each: the moving rainbow, one of seven colours, your class, or the game's own. The bags take the shape of your action buttons, and the minimap can be square. **Settings → Menu & bags** and **Minimap**.
+**The menu buttons, the bags, the metal round the bars and the minimap** take a colour each: the moving rainbow, one of seven colours, your class, or the game's own. The bags take the shape of your action buttons, and the minimap can be square. The frame of the minimap with the area name and calendar, and the rings of the icons round it, have colours of their own. **Settings → Menu & bags** and **Minimap**.
 
 **The game's red and gold buttons** are dark violet with the thin moving edge and light words, in the game's windows and in those of addons that use the game's buttons. The red cross that closes a window goes with them. **Settings → Buttons** has the colour, strength and ground, and turns all of it off.
 

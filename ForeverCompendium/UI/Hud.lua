@@ -23,7 +23,7 @@ local EDGE = 3
 
 -- group -> its pictures: t, twin (the light on it), at (its place in the rainbow), wide (how much of the
 -- rainbow it shows; nil: one colour), button (whose resting picture it is)
-local groups = { hudMenu = {}, hudBags = {}, hudTrim = {}, chatColour = {}, trackColour = {} }
+local groups = { hudMenu = {}, hudBags = {}, hudTrim = {}, mapTrim = {}, mapIcons = {}, chatColour = {}, trackColour = {} }
 local known = {}                        -- picture -> its entry
 local ring, sides, square               -- the light round the minimap; its four sides; is it a square now
 
@@ -132,9 +132,7 @@ local function paint(group, moving)
     end
     local one = flat(how)
     for _, e in ipairs(list) do
-        local off = e.only and not ns.Option(e.only)
-        if off and not moving and e.was ~= nil then plain(e) end
-        if not moving and not off then
+        if not moving then
             if e.was == nil and e.t.GetVertexColor then
                 local r, g, b = e.t:GetVertexColor()
                 e.was = r and { r, g, b } or false
@@ -142,10 +140,8 @@ local function paint(group, moving)
             drain(e.t)
             if e.twin then drain(e.twin) end
         end
-        if not off then
-            if not moving or not one then colour(e, one) end
-            follow(e, true)
-        end
+        if not moving or not one then colour(e, one) end
+        follow(e, true)
     end
     list.on = true
 end
@@ -261,12 +257,14 @@ local function trim()
     end
     posts(bar)
     posts(bagBar)
-    -- round the minimap
-    add("hudTrim", _G.MinimapCompassTexture, 0, .5)
-    add("hudTrim", _G.MinimapCompassTextureUnderlay, 0, .5)
-    add("hudTrim", child(_G.MinimapCluster, "ZoneTextButton", "StateTexture"), 0, .4)
-    add("hudTrim", child(_G.MinimapCluster, "Tracking", "Background"), 0)
-    add("hudTrim", child(_G.GameTimeFrame, "StateTexture"), .4)
+end
+
+-- Round the minimap: its frame, the name of the area and the calendar.
+local function mapTrim()
+    add("mapTrim", _G.MinimapCompassTexture, 0, .5)
+    add("mapTrim", _G.MinimapCompassTextureUnderlay, 0, .5)
+    add("mapTrim", child(_G.MinimapCluster, "ZoneTextButton", "StateTexture"), 0, .4)
+    add("mapTrim", child(_G.GameTimeFrame, "StateTexture"), .4)
 end
 
 -- The buttons beside the chat; the rest of it is in ChatLook.lua.
@@ -280,15 +278,15 @@ local function chat()
     end
 end
 
--- The little rings of the addon buttons round the map, through the library that draws them for nearly all.
-local function addonButtons()
-    if not ns.Option("mapButtons") then return end
-    add("hudTrim", child(UI, "minimapButton", "ring"), 0, nil, nil, nil, true)
+-- The little rings of the buttons round the map: tracking, and those of addons, through the library that
+-- draws them for nearly all.
+local function mapIcons()
+    add("mapIcons", child(_G.MinimapCluster, "Tracking", "Background"), 0)
+    add("mapIcons", child(UI, "minimapButton", "ring"), 0, nil, nil, nil, true)
     local lib = type(LibStub) == "table" and LibStub("LibDBIcon-1.0", true)
     if not lib or not (lib.GetButtonList and lib.GetMinimapButton) then return end
     for i, name in ipairs(lib:GetButtonList()) do
-        local e = add("hudTrim", child(lib:GetMinimapButton(name), "border"), i * .04, nil, nil, nil, true)
-        if e then e.only = "mapButtons" end                  -- it has a switch of its own
+        add("mapIcons", child(lib:GetMinimapButton(name), "border"), i * .04, nil, nil, nil, true)
     end
 end
 
@@ -353,10 +351,9 @@ end
 function Hud.Refresh()
     if ns.Option("hudMenu") ~= "game" then menu() end
     if ns.Option("hudBags") ~= "game" then bags() end
-    if ns.Option("hudTrim") ~= "game" then
-        trim()
-        addonButtons()
-    end
+    if ns.Option("hudTrim") ~= "game" then trim() end
+    if ns.Option("mapTrim") ~= "game" then mapTrim() end
+    if ns.Option("mapIcons") ~= "game" then mapIcons() end
     if ns.Option("chatColour") ~= "game" then chat() end
     if ns.Option("trackColour") ~= "game" then UI.FrameLook.Headings(add) end
     UI.ChatLook.Refresh()

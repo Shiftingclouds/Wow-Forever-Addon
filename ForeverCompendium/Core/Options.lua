@@ -43,7 +43,7 @@ local KNOWN = {
     -- the action bars, and selling
     -- the game's menu buttons, bags, bar trim and minimap
     hudMenu = hud("rainbow"), hudBags = hud("rainbow"), hudTrim = hud("purple"), hudMap = hud("rainbow"),
-    mapShape = { "round", { { "round", "Round" }, { "square", "Square" } } }, mapButtons = { true }, barBags = { true },
+    mapShape = { "round", { { "round", "Round" }, { "square", "Square" } } }, mapTrim = hud("purple"), mapIcons = hud("purple"), barBags = { true },
     chatColour = hud("rainbow"), chatType = { true }, chatTabs = { true },
     chatGround = { .55, { { 0, "None" }, { .3, "Light" }, { .55, "Normal" }, { .8, "Dark" } } },
     chatEdge = { .7, { { 0, "None" }, { .4, "Faint" }, { .7, "Normal" }, { 1, "Bright" } } },
@@ -138,6 +138,14 @@ local SLIDE = {
 local function saved()
     local db = ns.DB()
     if type(db.options) ~= "table" then db.options = {} end
+    -- until 2026-12-28 the edges round the minimap went with the metal of the bars; they keep what they had
+    if not db.mapEdges then
+        db.mapEdges = true
+        local o = db.options
+        if o.mapTrim == nil then o.mapTrim = o.hudTrim end
+        if o.mapIcons == nil then o.mapIcons = o.mapButtons == false and "game" or o.hudTrim end
+        o.mapButtons = nil
+    end
     return db.options
 end
 
