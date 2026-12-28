@@ -2,7 +2,7 @@
 ## Title: Forever Compendium
 ## IconTexture: Interface\AddOns\ForeverCompendium\Art\Painted\book.tga
 ## Notes: Crafting, farming, auction prices and dungeon guides for WoW: Forever. /fc
-## Version: 0.1.0
+## Version: 0.2.0
 ## SavedVariables: ForeverCompendiumDB
 ## OptionalDeps: Auctionator, TomTom
 ## X-License: GPL-3.0

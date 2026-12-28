@@ -1,0 +1,2 @@
+# These run on Windows as downloaded: keep their Windows line endings.
+updater/*.cmd -text

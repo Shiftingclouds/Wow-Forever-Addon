@@ -60,6 +60,21 @@ Built on 2026-12-24 (`Core/Reach.lua`). An ordinary creature up to your level is
 - [x] A new safe copy of everything: `D:\WoW Addon Backup\2026-12-24`.
 - [ ] The owner restarts the game and looks at all of it.
 
+## 8. The addon updates itself
+
+Asked for on 2026-12-28. Built the same day (`updater/`), tried with the real GitHub on a scratch folder.
+
+- [x] A helper on the PC looks on GitHub while the game runs, installs a higher version and shows a message to type `/reload` (the owner's second wish). A version with new files or pictures waits until the game is closed.
+- [x] The version (now 0.2.0) at the foot of Settings; a check that it goes up with every upload (`fc_tools.release`).
+- [ ] The owner double-clicks `updater\Turn On Auto Update.cmd`.
+- [ ] Upload version 0.2.0, when the owner says so.
+- [ ] Not built: the data (drops, prices of vendors, new recipes) following a game update by itself. It is rebuilt by hand; the data is from build 71542, the game was at 71619 on 2026-12-28.
+
+## 9. The map in front
+
+- [x] `Show on map` puts the map in front: the Compendium and the profession pop-up step behind it, and come back when the map closes, with a click on them, or with `/fc` (2026-12-28).
+- [ ] The owner sees that in the game.
+
 ## Not doing
 
 - Craft requests from chat: the owner has another addon for that (2026-12-24).

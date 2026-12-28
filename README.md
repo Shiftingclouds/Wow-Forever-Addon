@@ -92,9 +92,30 @@ The `/fc` commands:
 
 Shift-click an item's name to put its link in the chat box you are typing in. This also works in search results, Recent and Favourites. Right-click any name for its Wowhead address.
 
-Three things appear by themselves: the minimap button, the helper when you open a profession window, and the dungeon guide inside a dungeon. Each can be turned off. The window opens only when you ask for it. Chat lines come only in reply to something you did: a `/fc` command, a click on `Show on map` that could not place or show a pin, **Finish** on a farm run, **Check AH** when it cannot search, **I'm lost** where the guide cannot help, or a Shift-click or address copy made on the profession helper while the window is closed. The one exception is a report of an error in the addon itself.
+Three things appear by themselves: the minimap button, the helper when you open a profession window, and the dungeon guide inside a dungeon. Each can be turned off. The window opens only when you ask for it. Chat lines come only in reply to something you did: a `/fc` command, a click on `Show on map` that could not place or show a pin, **Finish** on a farm run, **Check AH** when it cannot search, **I'm lost** where the guide cannot help, or a Shift-click or address copy made on the profession helper while the window is closed. There are two exceptions: a report of an error in the addon itself, and one line the first time a new version runs.
 
 To check that everything works in the game, follow the list in [docs/checklists/project-1-acceptance.md](docs/checklists/project-1-acceptance.md).
+
+### Keep it up to date
+
+A WoW addon cannot go online or change its own files, so a small helper in the `updater` folder does it from outside the game. It needs Windows and nothing else.
+
+1. On this project's GitHub page, choose **Code → Download ZIP**, and unpack it.
+2. In the `updater` folder, double-click one of these:
+
+| File | What it does |
+| --- | --- |
+| `Update Now.cmd` | Looks once and installs the newest version. It also installs the addon for the first time. |
+| `Turn On Auto Update.cmd` | Does the same, and from then on updates by itself while you play. You need to do this only once; you can delete the unpacked folder after it. |
+| `Turn Off Auto Update.cmd` | Stops that. The addon stays installed. |
+
+Auto update works only while the game runs: it looks a few minutes after you start the game, and then once an hour. When a new version is in, a small message on top of the game tells you to type `/reload`; after that, a line in chat names the new version. The message goes away with a click or after a minute, and never takes the keyboard from the game.
+
+`/reload` does not find new files or pictures. A version that has those waits until you close the game, and the message says so.
+
+A download that is not complete, or that holds anything but addon files, is refused, and the version you have stays. If you installed a higher version than the one on GitHub, it is left alone. It sends nothing about you, and it does not update itself.
+
+What it did is written to `%LOCALAPPDATA%\ForeverCompendium\update.log`. The version you have is at the foot of the **Settings** page. If your game is in an unusual place, run `updater.ps1` with `-AddOns "<your AddOns folder>"`.
 
 ## For builders
 
@@ -146,6 +167,13 @@ Copy both addon folders into the game. Close the game first, or restart it fully
 
 ```
 .venv\Scripts\python.exe -m fc_tools.deploy
+```
+
+Before every upload to GitHub, raise the version number and check it. The updater goes by this number alone: with the old number, no PC fetches the new version:
+
+```
+.venv\Scripts\python.exe -m fc_tools.release 0.3.0
+.venv\Scripts\python.exe -m fc_tools.release
 ```
 
 The addon is two folders: `ForeverCompendium` (the code) and `ForeverCompendium_Data` (the generated data, loaded on demand). The design is in `docs/superpowers/specs/`.

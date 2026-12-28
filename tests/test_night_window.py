@@ -281,7 +281,7 @@ def test_the_data_source_is_at_the_foot_of_settings_and_no_longer_under_the_menu
     assert win.UI.footer is None
     win.UI.Open("settings")
     page = win.UI.PageFrame("settings")
-    assert page.source.IsVisible(page.source) and page.source.text == win.ns.Recipes.Footer()
+    assert page.source.IsVisible(page.source) and page.source.text.endswith(win.ns.Recipes.Footer())
     assert page.source.GetBottom(page.source) >= page.GetBottom(page)
     assert win.ns.Recipes.Footer() not in win.G.UIStub.Texts(win.UI.nav).values()
 

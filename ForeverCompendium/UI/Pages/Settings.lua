@@ -160,7 +160,7 @@ UI.RegisterPage("settings", {
 
         local more = W.Text(f, "Type /fc help in chat for the slash commands. Shift-click an item to link it in chat.", true)
         more:SetPoint("TOPLEFT", last, "BOTTOMLEFT", 0, -S.l)
-        -- where the data comes from and which game build it was made for
+        -- the addon's version, where the data comes from and which game build it was made for
         f.source = W.Text(f, "", true)
         f.source:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 0, 0)
         f.source:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 0, 0)
@@ -169,7 +169,7 @@ UI.RegisterPage("settings", {
     end,
     show = function(f)
         local db = ns.DB()
-        f.source:SetText(ns.Recipes.Footer())
+        f.source:SetText("Forever Compendium " .. ns.VERSION .. ". " .. ns.Recipes.Footer())
         for _, b in ipairs(f.themes) do b:MarkSelected(b.theme == ns.Theme.current) end
         f.themeNote:SetText(ns.Themes[ns.Theme.current].note)
         local scale = UI.Scale()

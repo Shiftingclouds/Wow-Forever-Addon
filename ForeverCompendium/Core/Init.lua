@@ -1,6 +1,6 @@
 local ADDON, ns = ...
 
-ns.VERSION = "0.1.0"
+ns.VERSION = "0.2.0"
 
 local handlers = {}
 
@@ -58,6 +58,16 @@ function ns.DB()
     if not db.nightSky then db.nightSky, db.theme = true, "night" end
     return db
 end
+
+-- The first time a new version runs, say so once: the player sees that the update and the
+-- /reload worked (owner's request). Not for a first install.
+ns.On("PLAYER_LOGIN", function()
+    local db = ns.DB()
+    if db.lastVersion and db.lastVersion ~= ns.VERSION then
+        ns.Print("Forever Compendium is now version " .. ns.VERSION .. ".")
+    end
+    db.lastVersion = ns.VERSION
+end)
 
 -- Keep the character snapshot fresh: a burst of events schedules one refresh.
 local refreshPending = false

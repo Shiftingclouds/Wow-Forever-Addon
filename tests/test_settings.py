@@ -33,6 +33,12 @@ def texts(fc, root):
     return list(g(fc).UIStub.Texts(root).values())
 
 
+def test_the_foot_of_the_page_says_which_version_this_is(ui):
+    from fc_tools import release
+    page = settings(ui)
+    assert page.source.text.startswith(f"Forever Compendium {release.current()}. Source: ")
+
+
 # Getting there -----------------------------------------------------------------------------
 
 def test_settings_is_the_last_entry_in_the_menu(ui):
@@ -342,3 +348,14 @@ def test_slash_fc_with_one_letter_does_not_leave_older_results_under_it(ui):
     slash("e")
     assert ui.ns.UI.Current() == "home" or tuple(ui.ns.UI.Current()) == ("home",)
     assert ui.ns.UI.wowheadHint.text == "Type at least two letters to search."
+
+
+@pytest.mark.parametrize("last, says", [
+    (None, []), ("0.0.1", ["Forever Compendium is now version {}."])], ids=["first install", "after an update"])
+def test_a_new_version_says_so_once(fc, last, says):
+    fc.load_all()
+    G = g(fc)
+    if last: fc.ns.DB().lastVersion = last
+    G.WowStub.Fire("PLAYER_LOGIN")
+    G.WowStub.Fire("PLAYER_LOGIN")
+    assert printed(fc) == [line.format(fc.ns.VERSION) for line in says]
