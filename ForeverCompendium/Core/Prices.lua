@@ -133,15 +133,63 @@ function Prices.Auction(itemID)
   return auctionPrice(itemID)
 end
 
--- Auctionator counts calendar days. Unknown ages stay out of the market views.
+-- TradeSkillMaster, through the functions it offers other addons (TSM_API). Its desktop app
+-- fetches the realm's prices about once an hour; the game reads them at login and at /reload.
+local function tsmFn()
+  local api = _G.TSM_API
+  local fn = type(api) == "table" and api.GetCustomPriceValue
+  return type(fn) == "function" and fn or nil
+end
+
+function Prices.HasMarket()
+  return tsmFn() ~= nil
+end
+
+-- The numbers stay the same until the next /reload, so each is asked for once. What it did not
+-- know is asked again: TSM reads its data a moment after login.
+local market = {}
+local function tsm(fn, key, itemID)
+  local known = market[key]
+  if not known then known = {}; market[key] = known end
+  if known[itemID] == nil then
+    local ok, value = pcall(fn, key, "i:" .. itemID)
+    if ok and validPrice(value) and value > 0 then known[itemID] = value end
+  end
+  return known[itemID]
+end
+
+-- What TSM says about an item, or nil:
+--   price   what one is worth now: the lowest ask, or the market value when that is less (one
+--           dear ask on an empty market is not a price)
+--   ask     what one costs now
+--   usual   the realm's price over the past weeks;  change  0.5 for half as much again
+--   sold    how many are sold a day in the whole region
+function Prices.Market(itemID)
+  local fn = tsmFn()
+  if not fn then return nil end
+  local ask, worth = tsm(fn, "DBMinBuyout", itemID), tsm(fn, "DBMarket", itemID)
+  if not ask and not worth then return nil end
+  local price, usual = math.min(ask or worth, worth or ask), tsm(fn, "DBHistorical", itemID)
+  return { price = price, ask = ask or worth, usual = usual, change = usual and price / usual - 1 or nil,
+    sold = tsm(fn, "DBRegionSoldPerDay", itemID) }
+end
+
+-- What one sells for, how many calendar days old that is, what one costs, and "tsm" when TSM says
+-- so. The player's own scan of today comes first, then TSM, then a scan up to two days old.
+-- Unknown ages stay out of the market views.
 Prices.MAX_AGE = 2
 function Prices.Quote(itemID)
-  local price = auctionPrice(itemID)
-  if not price then return nil end
-  local fn = _G.Auctionator.API.v1.GetAuctionAgeByItemID
-  if type(fn) ~= "function" then return nil end
-  local ok, age = pcall(fn, ADDON, itemID)
-  if ok and validPrice(age) and age <= Prices.MAX_AGE then return price, age end
+  local price, age = auctionPrice(itemID), nil
+  if price then
+    local fn = _G.Auctionator.API.v1.GetAuctionAgeByItemID
+    local ok, days = false, nil
+    if type(fn) == "function" then ok, days = pcall(fn, ADDON, itemID) end
+    if ok and validPrice(days) and days <= Prices.MAX_AGE then age = days end
+  end
+  if age == 0 then return price, age, price end
+  local now = Prices.Market(itemID)
+  if now then return now.price, 0, now.ask, "tsm" end
+  if age then return price, age, price end
 end
 
 function Prices.Watch(callback)

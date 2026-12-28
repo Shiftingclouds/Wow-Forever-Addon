@@ -3,6 +3,8 @@ local Farms = {}
 ns.Farms = Farms
 
 Farms.names = { herb = "Herbs", ore = "Mining", skin = "Skinning", fish = "Fishing", drop = "Drops" }
+-- What the worth of a site is for: "~45s a kill".
+Farms.one = { drop = "kill", skin = "skin", herb = "herb", ore = "vein", fish = "catch" }
 
 -- The saved farm sites; a new list when there is none, or a damaged one.
 local function watched()
@@ -48,8 +50,8 @@ local function freshQuotes()
     local seen = {}
     return function(id)
         if seen[id] == nil then
-            local price, age = ns.Prices.Quote(id)
-            seen[id] = price and { price = price, age = age } or false
+            local price, age, ask, from = ns.Prices.Quote(id)
+            seen[id] = price and { price = price, age = age, ask = ask, tsm = from == "tsm" } or false
         end
         return seen[id]
     end
@@ -140,14 +142,20 @@ local function worthOf(data, id, site, quote)
 end
 
 -- Behind what one can farm: too hard, or the skill is missing; then what is only there
--- on some occasion. A worth that rests on a few loots stands behind too.
+-- on some occasion. A worth that rests on a few loots or none stands behind too, and so does
+-- what hardly anybody buys.
+local SELLS = 20        -- sold a day in the whole region
 local function standing(row)
-    return row.event and 2 or row.reachable and not row.unsure and 0 or 1
+    return row.event and 2 or row.reachable and not row.unsure and not row.slow and 0 or 1
 end
+
+-- "Rising prices": how far above the usual price it is. Less than this is an ordinary day.
+local RISE = .1
 
 local function sorted(a, b)
     local s, t = standing(a), standing(b)
     if s ~= t then return s < t end
+    if a.rise ~= b.rise then return (a.rise or 0) > (b.rise or 0) end
     if a.worth ~= b.worth then return (a.worth or 0) > (b.worth or 0) end
     if a.yards ~= b.yards then return (a.yards or math.huge) < (b.yards or math.huge) end
     if a.e.name ~= b.e.name then return a.e.name < b.e.name end
@@ -162,7 +170,8 @@ local function sites(data, state, opt, quote)
     end
     local market = opt.mode == "sell"
     local distance = not market and opt.sort == "near" and distances() or nil
-    local money = not market and opt.sort == "money"
+    local rising = not market and opt.sort == "rise"
+    local money = rising or not market and opt.sort == "money"
     for _, e in ipairs(entries(data)) do
         local id, site = e.item, e.site
         local here = state.zone.map == site.map
@@ -184,8 +193,17 @@ local function sites(data, state, opt, quote)
                 row.yards = distance and (row.yards or math.huge) or nil
                 if money then
                     row.worth, row.paid = worthOf(data, id, site, q or nil)
-                    row.unsure = site.sample ~= nil and site.sample < 10 and (site.npc ~= nil or site.pct ~= 100)
-                    if row.worth and (not pick[id] or sorted(row, pick[id])) then pick[id] = row end
+                    -- too few loots in Forever itself, or none: the chance is from an old list
+                    row.unsure = (site.sample or 0) < 10 and (site.npc ~= nil or site.pct ~= 100)
+                    -- how it stands on the market; of no use when a vendor pays more
+                    local now = q and row.paid == q.price and ns.Prices.Market(id)
+                    if now then
+                        row.change, row.sold = now.change, now.sold
+                        row.slow = now.sold ~= nil and now.sold < SELLS
+                    end
+                    row.rise = rising and row.change or nil
+                    if row.worth and (not rising or (row.rise or 0) >= RISE)
+                        and (not pick[id] or sorted(row, pick[id])) then pick[id] = row end
                 elseif not market then
                     rows[#rows + 1] = row
                 elseif not pick[id] or better(row, pick[id]) then
@@ -231,13 +249,13 @@ local function opportunity(data, r, quote)
         local q = quote(id)
         if not q then return end
         oldest = math.max(oldest, q.age)
-        cost = cost + q.price * amount
+        cost = cost + q.ask * amount
         search[#search + 1] = material.name
         if ns.Counts.Have(id).bags < amount then canMake = false end
     end
     if gross <= cost then return end
     return { item = r.makes, spell = r.spell, gross = gross, cost = cost, value = gross - cost,
-        age = oldest, terms = search, ready = canMake, yield = r.makesCount or 1 }
+        age = oldest, tsm = sale.tsm, terms = search, ready = canMake, yield = r.makesCount or 1 }
 end
 
 local function crafts(data, state, opt, quote)
@@ -284,6 +302,42 @@ function Farms.Build(opt)
     if not ns.Data then return {} end
     local fn = opt.mode == "craft" and crafts or opt.mode == "runs" and runs or sites
     return fn(ns.Data, ns.State.Get(), opt, freshQuotes())
+end
+
+-- The tip of the day: three farms this character can do now, the best of each kind before a second
+-- one of a kind; then what rose most. One line of text for each; empty when there is nothing to say.
+local TIPS = 3
+function Farms.Tip()
+    if not ns.Data or not ns.Prices.HasMarket() then return {} end
+    local lines, told, kinds = {}, {}, {}
+    local function list(sort)
+        local good = {}
+        for _, row in ipairs(Farms.Build({ mode = "farm", sort = sort, mine = true })) do
+            if standing(row) == 0 and row.quote and row.paid == row.quote.price then good[#good + 1] = row end
+        end
+        return good
+    end
+    local function tell(row, start)
+        local percent = math.floor(100 * (row.change or 0) + .5)
+        local kind = row.e.site.kind
+        told[row.item], kinds[kind] = true, true
+        lines[#lines + 1] = ("%s%s: ~%s a %s (%s each%s), %s in %s"):format(start, row.e.name,
+            ns.Prices.Format(row.worth), Farms.one[kind], ns.Prices.Format(row.paid),
+            math.abs(percent) >= 100 * RISE and (", %+d%%"):format(percent) or "", row.e.source, row.e.zone)
+    end
+    local best = list("money")
+    for _, again in ipairs({ false, true }) do
+        for _, row in ipairs(best) do
+            if #lines < TIPS and not told[row.item] and (again or not kinds[row.e.site.kind]) then tell(row, "") end
+        end
+    end
+    for _, row in ipairs(list("rise")) do
+        if not told[row.item] then
+            tell(row, "Rising: ")
+            break
+        end
+    end
+    return lines
 end
 
 -- Track just this session's net bag change. No assumptions about loot messages,

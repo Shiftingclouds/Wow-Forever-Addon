@@ -75,6 +75,16 @@ Asked for on 2026-12-28. Built the same day (`updater/`), tried with the real Gi
 - [x] `Show on map` puts the map in front: the Compendium and the profession pop-up step behind it, and come back when the map closes, with a click on them, or with `/fc` (2026-12-28).
 - [ ] The owner sees that in the game.
 
+## 10. The best gold farms every day
+
+Asked for on 2026-12-28: "daily checks on best gold farms to stay ahead of the herd". Built the same day.
+
+- [x] Prices from TradeSkillMaster (its desktop app fetches them hourly), so no scan is needed.
+- [x] `Rising prices`; `/fc today`; how the price stands and how well it sells on every row.
+- [x] Farms of the day: a tip in chat once a day.
+- [ ] The owner looks at it in the game.
+- [ ] Not built: fetching new drop and place data (ForeverDB) every day. It changes slowly; the pack has 2026-12-22.
+
 ## Not doing
 
 - Craft requests from chat: the owner has another addon for that (2026-12-24).

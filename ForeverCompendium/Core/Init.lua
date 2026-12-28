@@ -101,7 +101,7 @@ local HELP = {
     "/fc  opens or closes the window",
     "/fc <text>  searches for text",
     "/fc farm [text]  find a material, zone or creature",
-    "/fc gold  compare fresh auction prices and crafting margins",
+    "/fc gold  compare fresh auction prices and crafting margins; /fc today: the best farms for you",
     "/fc settings  themes, size and options",
     "/fc theme <name>  changes the theme",
     "/fc helper  turns the profession helper off or on (/fc helper reset puts it back beside the profession window)",
@@ -182,6 +182,8 @@ SlashCmdList["FOREVERCOMPENDIUM"] = function(msg)
         ns.UI.DungeonGuide.Lost()
     elseif text:lower() == "farm" or text:lower():match("^farm%s") then
         ns.UI.Farms.Open("farm", text:sub(5):match("^%s*(.-)%s*$"))
+    elseif text:lower() == "today" then
+        ns.UI.Farms.Open("farm", "", nil, nil, "money", true)
     elseif text:lower() == "gold" then
         ns.UI.Farms.Open("sell")
     elseif text:lower() == "settings" or text:lower() == "theme" then

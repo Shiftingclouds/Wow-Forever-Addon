@@ -6,10 +6,35 @@ local pending
 
 UI.Farms = {}
 -- kind: only sites of this kind ("fish"), or nil for all.
-function UI.Farms.Open(mode, text, here, kind)
-    pending = { mode = mode, text = text or "", here = here, kind = kind }
+-- sort, mine: an order ("money") and "My level & skills" to start with.
+function UI.Farms.Open(mode, text, here, kind, sort, mine)
+    pending = { mode = mode, text = text or "", here = here, kind = kind, sort = sort, mine = mine }
     UI.Open("farms")
 end
+
+-- Once a day for each character, a moment after login: the best farms of today, in chat (owner's
+-- request, "daily checks on best gold farms"). It waits for a quiet moment, because the data is
+-- read for it, and says nothing without TSM's prices.
+local TIP_DELAY, TIP_AGAIN = 20, 60
+local function tip()
+    local mine, day = ns.State.Mine("dailyTip"), date and date("%Y-%m-%d")
+    if ns.DB().tipOff or not day or mine.day == day or not ns.Prices.HasMarket() then return end
+    local zone = ns.Game.Zone()
+    if (InCombatLockdown and InCombatLockdown()) or (zone and zone.inInstance) then
+        C_Timer.After(TIP_AGAIN, function() ns.Guarded("tip of the day", tip) end)
+        return
+    end
+    if not UI.EnsureData() then return end
+    local lines = Farms.Tip()
+    if #lines == 0 then return end
+    mine.day = day
+    ns.Print("Forever Compendium: best farms for you today. /fc today shows the list.")
+    for _, text in ipairs(lines) do ns.Print("  " .. text) end
+end
+UI.Farms.Tip = tip
+ns.On("PLAYER_LOGIN", function()
+    C_Timer.After(TIP_DELAY, function() ns.Guarded("tip of the day", tip) end)
+end)
 
 -- "1 loot", "4 loots"
 local function count(n, word)
@@ -18,6 +43,18 @@ end
 
 local function age(days)
     return days == 0 and "today" or (days == 1 and "1 day ago" or days .. " days ago")
+end
+
+-- "AH today", or whose price it is
+local function asked(q)
+    return q.tsm and "TSM price" or "AH " .. age(q.age)
+end
+
+-- "+137% over usual", "12% under usual"; nothing on an ordinary day
+local function trend(change)
+    local percent = change and math.floor(100 * change + .5) or 0
+    if percent >= 10 then return "+" .. percent .. "% over usual" end
+    if percent <= -10 then return -percent .. "% under usual" end
 end
 
 local function clock()
@@ -134,9 +171,6 @@ local function buildRow(list)
     return row
 end
 
--- What the price of "Most money now" is for.
-local ONE = { drop = "kill", skin = "skin", herb = "herb", ore = "vein", fish = "catch" }
-
 local function fillRow(row, r)
     local f = row:GetParent():GetParent()
     -- "Closest to me" starts at the nearest of the spots; another one stays while its row does
@@ -167,7 +201,7 @@ local function fillRow(row, r)
         local rate = run.rate and (DOT .. ("%.1f/hr"):format(run.rate)) or ""
         row.value:SetText(r.value and ("~" .. money(r.value) .. "/hr") or "")
         row.info:SetText(("%+d in bags over %d:%02d"):format(run.net, math.floor(run.seconds / 60),
-            run.seconds % 60) .. rate .. (r.quote and (DOT .. "AH " .. age(r.quote.age)) or ""))
+            run.seconds % 60) .. rate .. (r.quote and (DOT .. asked(r.quote)) or ""))
         return
     end
     if r.spell then
@@ -175,7 +209,7 @@ local function fillRow(row, r)
         row.value:SetText("+" .. money(r.value) .. " per craft")
         row.details:SetText("Sell " .. r.yield .. " for " .. money(r.gross) .. DOT
             .. "Materials " .. money(r.cost) .. DOT .. (r.ready and "Ready in bags" or "Missing materials"))
-        row.info:SetText("Oldest ask " .. age(r.age) .. DOT .. "Check AH searches the product and all materials")
+        row.info:SetText((r.tsm and "TSM prices" or "Oldest ask " .. age(r.age)) .. DOT .. "Check AH searches the product and all materials")
         return
     end
     local s, q = r.e.site, r.quote
@@ -183,17 +217,21 @@ local function fillRow(row, r)
     row.watch:MarkSelected(r.saved or false)
     displayPoint(row)
     local label = q and (money(r.value or q.price) .. (r.bags and (" for " .. r.bags) or " each")) or ""
-    row.value:SetText(r.far or r.worth and "~" .. money(r.worth) .. " a " .. ONE[s.kind] or label)
+    row.value:SetText(r.far or r.worth and "~" .. money(r.worth) .. " a " .. Farms.one[s.kind] or label)
     local facts = { Farms.names[s.kind] }
     if r.worth then facts[1] = money(r.paid) .. " each" .. (not (q and q.price >= r.paid) and " from a vendor" or "")
     elseif r.far and q then facts[#facts + 1] = label end
+    if r.worth then
+        facts[#facts + 1] = trend(r.change)
+        if r.sold then facts[#facts + 1] = r.slow and "Hardly sells" or ("%d sold a day"):format(r.sold) end
+    end
     if r.longShot then facts[#facts + 1] = (s.sample or 10) < 10 and "Small sample" or "Rare" end
     if r.need then table.insert(facts, 1, "Need " .. r.need .. " for pin") end
     if s.event then facts[#facts + 1] = "Only during " .. s.event end
     addChance(facts, s)
     facts[#facts + 1] = count(s.n, "mapped point")
-    if q then facts[#facts + 1] = "AH " .. age(q.age)
-    elseif ns.Prices.Available() then facts[#facts + 1] = "No fresh ask" end
+    if q then facts[#facts + 1] = asked(q)
+    elseif ns.Prices.Available() or ns.Prices.HasMarket() then facts[#facts + 1] = "No fresh ask" end
     row.info:SetText(table.concat(facts, DOT))
 end
 
@@ -216,7 +254,10 @@ local function hint(f, rows)
         return count(#rows, "site") .. DOT .. "Closest first, from where you stand" .. DOT .. "What is too hard for you is last"
     elseif opt.sort == "money" then
         return count(#rows, "material") .. DOT .. "Most money first: price times how often it drops" .. DOT
-            .. (ns.Prices.Available() and "AH up to 2 days old, or the vendor" or "Vendor prices: with Auctionator also the AH")
+            .. (ns.Prices.HasMarket() and "TSM or your scan of today" or ns.Prices.Available()
+                and "AH up to 2 days old, or the vendor" or "Vendor prices: with Auctionator or TSM also the AH")
+    elseif opt.sort == "rise" then
+        return count(#rows, "material") .. DOT .. "Furthest above the usual price first" .. DOT .. "TSM prices, sold in the whole region"
     elseif opt.mode == "saved" then
         return count(#rows, "site") .. DOT .. "Saved materials and bag shortages for your pinned craft" .. DOT .. "Sites " .. date
     end
@@ -224,10 +265,14 @@ local function hint(f, rows)
 end
 
 local function emptyText(f)
-    if f.opt.mode == "runs" then
+    if f.opt.sort == "rise" and not ns.Prices.HasMarket() then
+        return "Rising prices needs TradeSkillMaster and its desktop app: they know today's price and the usual one."
+    elseif f.opt.sort == "rise" then
+        return "Nothing here is well above its usual price. Clear filters, or type /reload to read the newest TSM prices."
+    elseif f.opt.mode == "runs" then
         return "At your farming spot, choose Start run beside a material. Finish saves your starting location and net bag change. Clear the filter to see all runs."
     elseif f.opt.mode == "sell" or f.opt.mode == "craft" then
-        if not ns.Prices.Available() then
+        if not ns.Prices.Available() and not ns.Prices.HasMarket() then
             return "Enable Auctionator and scan your auction house to compare prices. Farm sites work offline."
         end
         if f.opt.mode == "craft" then
@@ -295,7 +340,7 @@ local function buildPage(parent)
     end
     -- the order of the list; pressed again it is the usual one
     f.orders = {}
-    for _, spec in ipairs({ {"near", "Closest to me"}, {"money", "Most money now"} }) do
+    for _, spec in ipairs({ {"near", "Closest to me"}, {"money", "Most money now"}, {"rise", "Rising prices"} }) do
         local key = spec[1]
         f.orders[key] = W.Chip(f, spec[2], function()
             f.opt.sort = f.opt.sort ~= key and key or nil
@@ -353,7 +398,7 @@ local function buildPage(parent)
         self.filterBox.hint:SetText(opt.mode == "craft" and "Filter recipes" or "Filter name or zone")
         self.filters.bags:SetLabel(opt.mode == "craft" and "Ready in bags" or "In bags")
         local prev
-        for _, key in ipairs({ "near", "money", "here", "mine", "reports", "bags" }) do
+        for _, key in ipairs({ "near", "money", "rise", "here", "mine", "reports", "bags" }) do
             local order = self.orders[key]
             local b = order or self.filters[key]
             local show
@@ -422,7 +467,8 @@ UI.RegisterPage("farms", {
         elseif reset then
             local text = pending and pending.text or (id and ns.Recipes.ItemName(id)) or ""
             f.opt = { mode = pending and pending.mode or "farm", exact = id, text = text:lower(),
-                here = pending and pending.here, kind = pending and pending.kind }
+                here = pending and pending.here, kind = pending and pending.kind,
+                sort = pending and pending.sort, mine = pending and pending.mine }
             f.filterBox:SetText(text)
             pending = nil
         end

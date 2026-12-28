@@ -21,6 +21,8 @@ Try `/fc farm linen` for cloth or `/fc farm tirisfal` for local leads. An item p
 | View | How to use it |
 | --- | --- |
 | Farm sites | Choose **Drops**, **Herbs**, **Mining**, **Skinning** or **Fishing** directly. **This zone** limits the results to your current map. **My level & skills** checks the listed gathering skill and allows a creature up to two levels above you, or a gathering zone starting within that range. Skinning still depends on the beast's level. |
+| Farm sites → **Most money now** | One place for each material, the best paid first: today's price times how often it drops. Each row also says how the price stands against the usual one and how many are sold a day in the region. `/fc today` opens it with **My level & skills** on. A chance that no loot in Forever has confirmed, and a material that hardly sells, stand behind the rest. |
+| Farm sites → **Rising prices** | What is furthest above its usual price right now. Needs TradeSkillMaster. |
 | Sell materials | Run an Auctionator scan on your realm, then type `/fc gold`. Compare one suggested site per material by its asking price per unit. Choose **In bags** to sort by the value of the quantity you have. |
 | Craft margins | Compare the output of one known craft with the cost of all its materials at auction. **Ready in bags** requires enough for one craft. Open **Recipe** to plan a batch. |
 | My list | **Save** follows a material across zones. The list also includes the farmable materials missing from your bags for your pinned batch. |
@@ -34,7 +36,9 @@ A site row reads **25 from 170 loots (15%)** when Forever's own loots show the c
 
 **Recent loot (4 wk)** shows sources with player reports in the four weeks ending on the displayed ForeverDB date. The counts are items received and loots recorded for the creature or node across zones. A report about a copper vein applies to that node type. It cannot confirm a particular vein was active recently. The wider list also uses historical sources. Locations refresh with the data pack.
 
-**Prices** come from Auctionator. A scan or shopping search can refresh the list while it is open. **Refresh** rereads the local data. **Check AH** starts an exact search at the open auction house. For crafts, it searches the output and all materials. Only prices at most two calendar days old qualify. Craft margins count owned supplies at replacement cost and exclude missing quotes, bound products and nonpositive margins. Asking prices can differ from actual sale prices. The estimates exclude fees and deposits.
+**Farms of the day** are three or four lines in chat, once a day for each character, a moment after you log in: the best farms you can do now, and what has risen most. Turn them off in **Settings**.
+
+**Prices** come from your own Auctionator scan of today, or else from [TradeSkillMaster](https://tradeskillmaster.com). With TSM's desktop app running you do not need to scan: it fetches your realm's prices about once an hour, and the game reads them when you log in or type `/reload`. The addon only asks TSM through the functions it offers other addons; if the desktop app is not running, those prices are as old as its last download. An Auctionator scan or shopping search can refresh the list while it is open. **Refresh** rereads the local data. **Check AH** starts an exact search at the open auction house. For crafts, it searches the output and all materials. Auctionator prices qualify when they are at most two calendar days old. Craft margins count owned supplies at replacement cost and exclude missing quotes, bound products and nonpositive margins. Asking prices can differ from actual sale prices. The estimates exclude fees and deposits.
 
 After a minute, a positive bag change gives an hourly rate. The gold estimate uses a fresh asking price for that one material. Moving items to or from a bank, trading and crafting also affect your bag count. Compare runs with similar lengths and avoid transfers while timing.
 
@@ -77,6 +81,7 @@ The `/fc` commands:
 | `/fc` | Opens or closes the window. |
 | `/fc <words>` | Opens the search results for those words, for example `/fc linen`. You can also Shift-click an item in your bags after typing `/fc `. |
 | `/fc farm [words]` | Finds recorded farming locations by material, source or zone. |
+| `/fc today` | The best farms for you at today's prices. |
 | `/fc gold` | Opens the material market and craft margin views. |
 | `/fc minimap` | Hides or shows the minimap button. |
 | `/fc helper` | Turns the profession helper panel off or on. |
@@ -92,7 +97,7 @@ The `/fc` commands:
 
 Shift-click an item's name to put its link in the chat box you are typing in. This also works in search results, Recent and Favourites. Right-click any name for its Wowhead address.
 
-Three things appear by themselves: the minimap button, the helper when you open a profession window, and the dungeon guide inside a dungeon. Each can be turned off. The window opens only when you ask for it. Chat lines come only in reply to something you did: a `/fc` command, a click on `Show on map` that could not place or show a pin, **Finish** on a farm run, **Check AH** when it cannot search, **I'm lost** where the guide cannot help, or a Shift-click or address copy made on the profession helper while the window is closed. There are two exceptions: a report of an error in the addon itself, and one line the first time a new version runs.
+Three things appear by themselves: the minimap button, the helper when you open a profession window, and the dungeon guide inside a dungeon. Each can be turned off. The window opens only when you ask for it. Chat lines come only in reply to something you did: a `/fc` command, a click on `Show on map` that could not place or show a pin, **Finish** on a farm run, **Check AH** when it cannot search, **I'm lost** where the guide cannot help, or a Shift-click or address copy made on the profession helper while the window is closed. There are three exceptions: a report of an error in the addon itself, one line the first time a new version runs, and the farms of the day.
 
 To check that everything works in the game, follow the list in [docs/checklists/project-1-acceptance.md](docs/checklists/project-1-acceptance.md).
 

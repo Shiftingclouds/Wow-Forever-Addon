@@ -48,6 +48,12 @@ local OPTIONS = {
         end,
     },
     {
+        label = "Farms of the day",
+        note = "The best farms for you, in chat, once a day. Needs TradeSkillMaster and its desktop app.",
+        on = function(db) return not db.tipOff end,
+        toggle = function(db) db.tipOff = not db.tipOff end,
+    },
+    {
         label = "Minimap button",
         note = "The book on the edge of the minimap.",
         on = function(db) return not db.minimapHidden end,
