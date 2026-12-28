@@ -7350,7 +7350,7 @@ t[9457]={name="Royal Diplomatic Scepter",quality=3,req=30}
 t[9458]={name="Thermaplugg's Central Core",quality=3,req=31}
 t[9459]={name="Thermaplugg's Left Arm",quality=3,req=31}
 t[9460]={name="Grimtotem Horn",quality=1}
-t[9461]={name="Charged Gear of the Elder",quality=3,req=31}
+t[9461]={name="Charged Gear of the Bandit",quality=3,req=31}
 t[9462]={name="Crate of Grimtotem Horns",quality=1}
 t[9463]={name="Gordunni Cobalt",quality=1}
 t[9464]={hidden=true,name="Deprecated Orwin's Shovel",quality=1}
@@ -8558,7 +8558,7 @@ D.items = D.items or {}
 t[11114]={name="Dinosaur Bone",quality=1}
 t[11115]={name="Secret Safe Key",quality=1}
 t[11116]={name="A Mangled Journal",quality=2,req=48}
-t[11118]={name="Archaedic Stone of the Wolf",quality=3,req=42}
+t[11118]={name="Archaedic Stone of the Physician",quality=3,req=42}
 t[11119]={name="Milly's Harvest",quality=1}
 t[11120]={de=true,name="Belgrom's Hammer",quality=2,sell=30144}
 t[11121]={name="Darkwater Talwar",quality=3,req=22}
@@ -9023,7 +9023,7 @@ t[11930]={name="The Emperor's New Cape",quality=3,req=55}
 t[11931]={name="Dreadforge Retaliator",quality=3,req=54}
 t[11932]={name="Guiding Stave of Wisdom",quality=3,req=54}
 t[11933]={name="Imperial Jewel",quality=3,req=55}
-t[11934]={name="Emperor's Seal of Intellect",quality=3,req=55}
+t[11934]={name="Emperor's Seal of Nature Resistance",quality=3,req=55}
 t[11935]={name="Magmus Stone",quality=3,req=53}
 t[11936]={de=true,name="Relic Hunter Belt",quality=2,sell=284}
 t[11937]={name="Fat Sack of Coins",quality=1,sell=187}
@@ -9048,93 +9048,93 @@ t[11955]={name="Bag of Empty Ooze Containers",quality=1}
 t[11962]={name="Manacle Cuffs",quality=3}
 t[11963]={name="Penance Spaulders",quality=2}
 t[11964]={name="Swiftstrike Cudgel",quality=2}
-t[11965]={name="Quartz Ring of Fire Protection",quality=2,req=15}
+t[11965]={name="Quartz Ring of Spirit",quality=2,req=15}
 t[11966]={name="Small Sack of Coins",quality=1,sell=164}
-t[11967]={name="Zircon Band of the Falcon",quality=2,req=18}
-t[11968]={name="Amber Hoop of the Monkey",quality=2,req=21}
-t[11969]={name="Jacinth Circle of the Bear",quality=2,req=24}
-t[11970]={name="Spinel Ring of the Bandit",quality=2,req=29}
-t[11971]={name="Amethyst Band of Power",quality=2,req=32}
+t[11967]={name="Zircon Band of the Monkey",quality=2,req=18}
+t[11968]={name="Amber Hoop of the Beast",quality=2,req=21}
+t[11969]={name="Jacinth Circle of Agility",quality=2,req=24}
+t[11970]={name="Spinel Ring of Power",quality=2,req=29}
+t[11971]={name="Amethyst Band of the Tiger",quality=2,req=32}
 end)()
 D.items = D.items or {}
 ;(function() local t = D.items
-t[11972]={name="Carnelian Loop of the Beast",quality=2,req=35}
-t[11973]={name="Hematite Link of the Elder",quality=2,req=38}
-t[11974]={name="Aquamarine Ring of the Elder",quality=2,req=41}
-t[11975]={name="Topaz Ring of the Champion",quality=2,req=44}
-t[11976]={name="Sardonyx Knuckle of Stamina",quality=2,req=47}
-t[11977]={name="Serpentine Loop of the Gorilla",quality=2,req=50}
-t[11978]={name="Jasper Link of the Boar",quality=2,req=53}
-t[11979]={name="Peridot Circle of Spirit",quality=2,req=56}
-t[11980]={name="Opal Ring of the Bandit",quality=2,req=59}
-t[11981]={name="Lead Band of Power",quality=2,req=15}
-t[11982]={name="Viridian Band of the Boar",quality=2,req=18}
-t[11983]={name="Chrome Ring of the Owl",quality=2,req=21}
-t[11984]={name="Cobalt Ring of Strength",quality=2,req=24}
-t[11985]={name="Cerulean Ring of Stamina",quality=2,req=30}
-t[11986]={name="Thallium Hoop of the Hierophant",quality=2,req=34}
-t[11987]={name="Iridium Circle of the Whale",quality=2,req=38}
-t[11988]={name="Tellurium Band of the Bear",quality=2,req=42}
-t[11989]={name="Vanadium Loop of the Champion",quality=2,req=46}
-t[11990]={name="Selenium Loop of the Owl",quality=2,req=50}
-t[11991]={name="Quicksilver Ring of the Knight",quality=2,req=54}
-t[11992]={name="Vermilion Band of Strength",quality=2,req=58}
-t[11993]={name="Clay Ring of Shadow Protection",quality=2,req=17}
-t[11994]={name="Coral Band of the Owl",quality=2,req=20}
-t[11995]={name="Ivory Band of Arcane Protection",quality=2,req=23}
-t[11996]={name="Basalt Ring of the Bandit",quality=2,req=29}
-t[11997]={name="Greenstone Circle of the Gorilla",quality=2,req=33}
-t[11998]={name="Jet Loop of the Bear",quality=2,req=37}
-t[11999]={name="Lodestone Hoop of the Gorilla",quality=2,req=41}
+t[11972]={name="Carnelian Loop of Shadow Protection",quality=2,req=35}
+t[11973]={name="Hematite Link of the Falcon",quality=2,req=38}
+t[11974]={name="Aquamarine Ring of the Bandit",quality=2,req=41}
+t[11975]={name="Topaz Ring of Power",quality=2,req=44}
+t[11976]={name="Sardonyx Knuckle of the Prophet",quality=2,req=47}
+t[11977]={name="Serpentine Loop of the Bandit",quality=2,req=50}
+t[11978]={name="Jasper Link of the Bear",quality=2,req=53}
+t[11979]={name="Peridot Circle of the Knight",quality=2,req=56}
+t[11980]={name="Opal Ring of the Falcon",quality=2,req=59}
+t[11981]={name="Lead Band of the Whale",quality=2,req=15}
+t[11982]={name="Viridian Band of Fire Protection",quality=2,req=18}
+t[11983]={name="Chrome Ring of the Hierophant",quality=2,req=21}
+t[11984]={name="Cobalt Ring of Agility",quality=2,req=24}
+t[11985]={name="Cerulean Ring of the Knight",quality=2,req=30}
+t[11986]={name="Thallium Hoop of Intellect",quality=2,req=34}
+t[11987]={name="Iridium Circle of the Tiger",quality=2,req=38}
+t[11988]={name="Tellurium Band of the Monkey",quality=2,req=42}
+t[11989]={name="Vanadium Loop of Fire Protection",quality=2,req=46}
+t[11990]={name="Selenium Loop of the Gorilla",quality=2,req=50}
+t[11991]={name="Quicksilver Ring of Regeneration",quality=2,req=54}
+t[11992]={name="Vermilion Band of Power",quality=2,req=58}
+t[11993]={name="Clay Ring of the Whale",quality=2,req=17}
+t[11994]={name="Coral Band of the Tiger",quality=2,req=20}
+t[11995]={name="Ivory Band of the Boar",quality=2,req=23}
+t[11996]={name="Basalt Ring of the Bear",quality=2,req=29}
+t[11997]={name="Greenstone Circle of the Tiger",quality=2,req=33}
+t[11998]={name="Jet Loop of the Tiger",quality=2,req=37}
+t[11999]={name="Lodestone Hoop of the Beast",quality=2,req=41}
 t[12000]={name="Limb Cleaver",quality=2}
-t[12001]={name="Onyx Ring of the Bandit",quality=2,req=45}
-t[12002]={name="Marble Circle of Eluding",quality=2,req=49}
+t[12001]={name="Onyx Ring of the Owl",quality=2,req=45}
+t[12002]={name="Marble Circle of the Bear",quality=2,req=49}
 t[12003]={name="Dark Dwarven Lager",quality=1,sell=250}
-t[12004]={name="Obsidian Band of the Defender",quality=2,req=53}
-t[12005]={name="Granite Ring of Frost Protection",quality=2,req=57}
-t[12006]={name="Meadow Ring of Frost Protection",quality=2,req=17}
-t[12007]={name="Prairie Ring of Intellect",quality=2,req=20}
-t[12008]={name="Savannah Ring of the Boar",quality=2,req=23}
+t[12004]={name="Obsidian Band of the Owl",quality=2,req=53}
+t[12005]={name="Granite Ring of Stamina",quality=2,req=57}
+t[12006]={name="Meadow Ring of the Whale",quality=2,req=17}
+t[12007]={name="Prairie Ring of the Monkey",quality=2,req=20}
+t[12008]={name="Savannah Ring of the Defender",quality=2,req=23}
 t[12009]={name="Tundra Ring of the Owl",quality=2,req=28}
-t[12010]={name="Fen Ring of the Whale",quality=2,req=32}
-t[12011]={name="Forest Hoop of the Owl",quality=2,req=36}
-t[12012]={name="Marsh Ring of the Tiger",quality=2,req=40}
-t[12013]={name="Desert Ring of the Gorilla",quality=2,req=44}
-t[12014]={name="Arctic Ring of the Whale",quality=2,req=48}
+t[12010]={name="Fen Ring of the Champion",quality=2,req=32}
+t[12011]={name="Forest Hoop of Eluding",quality=2,req=36}
+t[12012]={name="Marsh Ring of Spirit",quality=2,req=40}
+t[12013]={name="Desert Ring of Strength",quality=2,req=44}
+t[12014]={name="Arctic Ring of Stamina",quality=2,req=48}
 t[12015]={name="Swamp Ring of the Beast",quality=2,req=52}
-t[12016]={name="Jungle Ring of the Tiger",quality=2,req=56}
-t[12017]={name="Prismatic Band of Agility",quality=2,req=60}
+t[12016]={name="Jungle Ring of Intellect",quality=2,req=56}
+t[12017]={name="Prismatic Band of the Hierophant",quality=2,req=60}
 t[12018]={de=true,name="Conservator Helm",quality=3,sell=13842}
-t[12019]={name="Cerulean Talisman of the Gorilla",quality=2,req=27}
-t[12020]={name="Thallium Choker of the Bandit",quality=2,req=31}
+t[12019]={name="Cerulean Talisman of the Boar",quality=2,req=27}
+t[12020]={name="Thallium Choker of the Tiger",quality=2,req=31}
 t[12021]={de=true,name="Shieldplate Sabatons",quality=3,sell=9327}
-t[12022]={name="Iridium Chain of Concentration",quality=2,req=36}
-t[12023]={name="Tellurium Necklace of Spirit",quality=2,req=40}
-t[12024]={name="Vanadium Talisman of the Hierophant",quality=2,req=45}
+t[12022]={name="Iridium Chain of the Monkey",quality=2,req=36}
+t[12023]={name="Tellurium Necklace of the Boar",quality=2,req=40}
+t[12024]={name="Vanadium Talisman of the Sorcerer",quality=2,req=45}
 t[12025]={name="Selenium Chain of Regeneration",quality=2,req=49}
-t[12026]={name="Quicksilver Pendant of the Channeler",quality=2,req=54}
-t[12027]={name="Vermilion Necklace of the Boar",quality=2,req=58}
-t[12028]={name="Basalt Necklace of the Owl",quality=2,req=27}
+t[12026]={name="Quicksilver Pendant of Power",quality=2,req=54}
+t[12027]={name="Vermilion Necklace of Arcane Protection",quality=2,req=58}
+t[12028]={name="Basalt Necklace of Power",quality=2,req=27}
 t[12029]={name="Greenstone Talisman of the Bandit",quality=2,req=30}
-t[12030]={name="Jet Chain of the Eagle",quality=2,req=34}
-t[12031]={name="Lodestone Necklace of the Owl",quality=2,req=39}
-t[12032]={name="Onyx Choker of the Wolf",quality=2,req=43}
+t[12030]={name="Jet Chain of the Boar",quality=2,req=34}
+t[12031]={name="Lodestone Necklace of the Monkey",quality=2,req=39}
+t[12032]={name="Onyx Choker of Agility",quality=2,req=43}
 t[12033]={name="Thaurissan Family Jewels",quality=1}
-t[12034]={name="Marble Necklace of the Bandit",quality=2,req=48}
-t[12035]={name="Obsidian Pendant of the Bandit",quality=2,req=52}
-t[12036]={name="Granite Necklace of the Elder",quality=2,req=57}
+t[12034]={name="Marble Necklace of the Elder",quality=2,req=48}
+t[12035]={name="Obsidian Pendant of the Elder",quality=2,req=52}
+t[12036]={name="Granite Necklace of Spirit",quality=2,req=57}
 t[12037]={name="Mystery Meat",quality=1,sell=87}
 t[12038]={name="Lagrave's Seal",quality=2}
 t[12039]={name="Tundra Necklace of the Bear",quality=2,req=28}
-t[12040]={name="Forest Pendant of Strength",quality=2,req=33}
+t[12040]={name="Forest Pendant of Regeneration",quality=2,req=33}
 t[12041]={de=true,name="Windshear Leggings",quality=3,sell=14446}
-t[12042]={name="Marsh Chain of Agility",quality=2,req=37}
-t[12043]={name="Desert Choker of Frost Protection",quality=2,req=42}
-t[12044]={name="Arctic Pendant of Eluding",quality=2,req=46}
-t[12045]={name="Swamp Pendant of Stamina",quality=2,req=51}
-t[12046]={name="Jungle Necklace of Spirit",quality=2,req=55}
-t[12047]={name="Spectral Necklace of the Defender",quality=2,req=25}
-t[12048]={name="Prismatic Pendant of the Prophet",quality=2,req=60}
+t[12042]={name="Marsh Chain of the Wolf",quality=2,req=37}
+t[12043]={name="Desert Choker of the Elder",quality=2,req=42}
+t[12044]={name="Arctic Pendant of the Bear",quality=2,req=46}
+t[12045]={name="Swamp Pendant of the Bandit",quality=2,req=51}
+t[12046]={name="Jungle Necklace of Agility",quality=2,req=55}
+t[12047]={name="Spectral Necklace of the Tiger",quality=2,req=25}
+t[12048]={name="Prismatic Pendant of the Owl",quality=2,req=60}
 t[12049]={name="Splintsteel Armor",quality=2}
 t[12050]={de=true,name="Hazecover Boots",quality=2,sell=8963}
 t[12051]={de=true,name="Brazen Gauntlets",quality=2,sell=8996}
@@ -9718,7 +9718,7 @@ t[12922]={name="Empty Canteen",quality=1}
 t[12923]={name="Awbee's Scale",quality=1}
 t[12924]={name="Ritual Candle",quality=1}
 t[12925]={name="Arikara Serpent Skin",quality=1}
-t[12926]={name="Flaming Band of the Eagle",quality=3,req=56}
+t[12926]={name="Flaming Band of the Owl",quality=3,req=56}
 t[12927]={name="Truestrike Shoulders",quality=3,req=56}
 t[12928]={name="Umi's Mechanical Yeti",quality=1}
 t[12929]={name="Emberfury Talisman",quality=3,req=56}
@@ -25565,6 +25565,7 @@ t[278300]={name="Astral Bindings",quality=4,req=60}
 t[278301]={name="Phasewalkers",quality=4,req=60}
 t[278302]={name="Crown of the Crescent Hunt",quality=4,req=60}
 t[278303]={name="Shattering Star Girdle",quality=4,req=60}
+t[278304]={name="Prism of Duality"}
 t[278305]={name="Wand of Pale Light",quality=4,req=60}
 t[278306]={name="Moonstep Slippers",quality=4,req=60}
 t[278307]={name="Starshaper Vestments",quality=4,req=60}
@@ -25589,6 +25590,7 @@ t[278390]={name="Godhunter Grips",quality=4,req=60}
 t[278392]={name="Grovemender's Cinch",quality=4,req=60}
 t[278393]={name="Primeval Beast Girdle",quality=4,req=60}
 t[278394]={name="Drake Root Pauldrons",quality=4,req=60}
+t[278395]={name="Band of the Bound Wyrm"}
 t[278398]={name="Excavation Tools",quality=1}
 t[278402]={name="Unstudied Artifact",quality=1}
 t[278403]={name="Explorers' League Mining Helmet",quality=1}
@@ -25645,26 +25647,31 @@ t[278456]={name="Rootbinder's Boots",quality=4,req=60}
 t[278457]={name="Starsong Circlet",quality=4,req=60}
 t[278458]={name="Bracers of Natural Order",quality=4,req=60}
 t[278459]={name="Direclaw Greaves",quality=4,req=60}
+t[278460]={name="Idol of the Wild Court"}
 t[278461]={name="Secare'alas, Edge of Shattering Skies",quality=4,req=60}
 t[278462]={name="Packaged Tonics",quality=1}
 t[278463]={name="Shriekstep Slippers",quality=4,req=60}
 t[278464]={name="Gloves of Bitter Service",quality=4,req=60}
 t[278468]={name="Premier Grand Marshal's Barricade",quality=4,req=60}
 t[278469]={name="Premier High Warlord's Barricade",quality=4,req=60}
-t[278473]={name="Sky-Shorn Bracers",quality=4,req=60}
-t[278474]={name="Legplates of Mourning",quality=4,req=60}
-t[278477]={name="Sorlandris, Branch of a Thousand Shapes",quality=4,req=60}
 end)()
 D.items = D.items or {}
 ;(function() local t = D.items
+t[278473]={name="Sky-Shorn Bracers",quality=4,req=60}
+t[278474]={name="Legplates of Mourning",quality=4,req=60}
+t[278475]={name="Gorget of Remorse"}
+t[278476]={name="Bark of the Scale"}
+t[278477]={name="Sorlandris, Branch of a Thousand Shapes",quality=4,req=60}
 t[278478]={name="Temerabor, Greatsword of Reckoning",quality=4,req=60}
 t[278480]={name="Foreststalker Treads",quality=4,req=60}
 t[278481]={name="Final Bloom Spaulders",quality=4,req=60}
 t[278486]={name="Mortal King Legguards",quality=4,req=60}
 t[278487]={name="Wild God's Favor"}
 t[278488]={name="Thaloruun, Crown of the Wild King",quality=4,req=60}
+t[278495]={name="King's Covenant"}
 t[278496]={name="Starbreaker Gauntlets",quality=4,req=60}
 t[278497]={name="Cord of Ancient Burden",quality=4,req=60}
+t[278498]={name="Astraea's Promise"}
 t[278499]={name="Kindred Bands",quality=4,req=60}
 t[278500]={name="Convergence Plate",quality=4,req=60}
 t[278501]={name="Blackthorne Boots",quality=4,req=60}
@@ -25732,6 +25739,7 @@ t[278669]={name="Blackmaw Chopper",quality=4,req=60}
 t[278670]={name="Edge of Obsession",quality=4,req=60}
 t[278671]={name="Parallax",quality=4,req=60}
 t[278678]={name="Drazhuul, Harvester of Empires",quality=4,req=60}
+t[278685]={name="Armplates of Dominion",quality=4,req=60}
 t[278744]={name="Mirage Mirror",quality=2,req=35}
 t[278796]={name="Condensed Elemental Fragment",quality=0,sell=3153}
 t[278797]={name="Crystallized Elemental Shard",quality=0,sell=4808}
@@ -25768,8 +25776,10 @@ t[278941]={name="Songwood Grasps",quality=4,req=60}
 t[278942]={name="Gravesilk Mantle",quality=4,req=60}
 t[278943]={name="Bracers of Elsewhere",quality=4,req=60}
 t[278944]={name="Waistguard of the Inexorable",quality=4,req=60}
+t[278945]={name="The Uncertain Circle"}
 t[278946]={name="Deepburn Mantle",quality=4,req=60}
 t[278947]={name="Hands of the Ancestors",quality=4,req=60}
+t[278948]={name="Destructive Bindings",quality=4,req=60}
 t[278951]={name="Darklash Girdle",quality=4,req=60}
 t[278956]={name="Doomseer Breastplate",quality=4,req=60}
 t[278957]={name="Buriza-Do Kyanon",quality=4,req=60}
@@ -25784,6 +25794,7 @@ t[278965]={name="Lover's Guile",quality=4,req=60}
 t[278966]={name="Footpads of Secret Trysts",quality=4,req=60}
 t[278967]={name="Kilt of Eternal Devotion",quality=4,req=60}
 t[278968]={name="Mantle of Desire",quality=4,req=60}
+t[278969]={name="Idol of Primal Attraction"}
 t[278970]={name="Legwraps of Gathering Flame",quality=4,req=60}
 t[278971]={name="Gloves of Distant Self",quality=4,req=60}
 t[278972]={name="Hood of Fractured Halls",quality=4,req=60}
@@ -25794,9 +25805,12 @@ t[278976]={name="Footpads of Final Judgment",quality=4,req=60}
 t[278977]={name="Nightwarden Bindings",quality=4,req=60}
 t[278978]={name="Bracers of Unending Watch",quality=4,req=60}
 t[278979]={name="Warden's Resolve",quality=4,req=60}
+t[278980]={name="Hunter's Trophy"}
 t[278985]={name="Felbrand",quality=4,req=60}
 t[278986]={name="Defiance Waistcord",quality=4,req=60}
+t[278987]={name="Doomwarden Spaulders",quality=4,req=60}
 t[278988]={name="Legionmaster's Handgrips",quality=4,req=60}
+t[278989]={name="Worldbreaker Belt",quality=4,req=60}
 t[278991]={name="Ancient Verdict",quality=4,req=60}
 t[278992]={name="Barrow Bastion",quality=4,req=60}
 t[279020]={name="Unstable Potion",quality=1}
@@ -25947,6 +25961,8 @@ t[279494]={name="Vambraces of Echoing Stone",quality=4,req=60}
 t[279495]={name="Leggings of Overwhelming Power",quality=4,req=60}
 t[279496]={name="Broodweaver's Sabatons",quality=4,req=60}
 t[279497]={name="Warbelt of the Wildlord",quality=4,req=60}
+t[279498]={name="Locket of Forbidden Love"}
+t[279499]={name="Paradox Band"}
 t[279503]={name="Talons of the Iron Raven",quality=4,req=60}
 t[279505]={name="Jagged Orcish Sword",quality=1,req=22}
 t[279507]={name="Curved Orcish Dagger",quality=1,req=22}
@@ -26141,6 +26157,9 @@ t[280077]={name="Fist of Revelation",quality=3,req=52}
 t[280078]={name="Apprentice's Protective Treads",quality=3,req=52}
 t[280079]={name="Lunarlight Robe",quality=3,req=52}
 t[280080]={name="Claymore of Two Moons",quality=3,req=52}
+end)()
+D.items = D.items or {}
+;(function() local t = D.items
 t[280081]={name="Sad-Sack Sandals",quality=3,req=52}
 t[280082]={name="Staff of Sorrow",quality=3,req=52}
 t[280083]={name="Truesight Rifle",quality=3,req=52}
@@ -26157,9 +26176,6 @@ t[280103]={name="Razormaw Incisor",quality=1,req=1}
 t[280132]={name="Perfect Razormaw Egg",quality=1,req=1}
 t[280179]={name="Shipping Label",quality=1,req=10}
 t[280180]={name="Shipping Label",quality=1,req=10}
-end)()
-D.items = D.items or {}
-;(function() local t = D.items
 t[280181]={name="Redstone Basilisk Scale",quality=1}
 t[280203]={name="Jameson's Training Sword",quality=1}
 t[280205]={name="Cloak of Wild Majesty",quality=4,req=60}
@@ -26169,6 +26185,8 @@ t[280208]={name="Bracers of the Unmade King",quality=4,req=60}
 t[280209]={name="Gloves of Stolen Divinity",quality=4,req=60}
 t[280210]={name="Ritualforged Breastplate",quality=4,req=60}
 t[280211]={name="Bracers of Borrowed Power",quality=4,req=60}
+t[280212]={name="Band of Fallen Ambition"}
+t[280213]={name="Darkened Apotheosis Signet"}
 t[280304]={name="Invisible Dagger",quality=4,req=1}
 t[280306]={bound=true,de=true,name="Whimsical Waistwrap",quality=2,req=30,sell=1710}
 t[280307]={bound=true,de=true,name="Gizmo Girdle",quality=2,req=30,sell=1716}
@@ -26225,7 +26243,7 @@ t[280504]={name="Mudsoaked Scrap",quality=1}
 t[280505]={name="Old Leather Jacket",quality=2}
 t[280544]={name="Cerulean Prideclaw",quality=4,req=60}
 t[280567]={name="Small Sack of Gems",quality=1,req=1}
-t[280579]={name="Gray Warden Saber Mount"}
+t[280579]={name="Shadowsong Prowler"}
 t[280604]={de=true,name="Rage of the Storm",quality=3,req=1}
 t[280605]={de=true,name="Tidebringer's Claw",quality=3,req=1}
 t[280607]={de=true,name="Lightning's Grasp",quality=3,req=1}
@@ -26642,6 +26660,9 @@ t[282555]={name="Shadowforge Shield",quality=2,req=37}
 t[282556]={name="Groundshaker's Bindings",quality=2,req=42}
 t[282557]={name="Broken Tooth's Flayed Hide",quality=2,req=34}
 t[282558]={name="Firebird's Cowl",quality=3,req=53}
+end)()
+D.items = D.items or {}
+;(function() local t = D.items
 t[282559]={name="Fallen Adventurer's Femur",quality=0,sell=604}
 t[282560]={name="Earth-Infused Rockguards",quality=3,req=42}
 t[282561]={name="Siegebreaker's Blaster",quality=3,req=37}
@@ -26660,9 +26681,6 @@ t[282655]={name="Bog Pickers",quality=2,req=22}
 t[282658]={name="Dragonmaw Battle Shroud",quality=2,req=27}
 t[282699]={name="Cleansed Water Globe",req=1}
 t[282700]={name="Shadow Scalper",quality=2,req=37}
-end)()
-D.items = D.items or {}
-;(function() local t = D.items
 t[282702]={name="Molok's Masher",quality=2,req=36}
 t[282703]={name="Needletooth's Needletooth",quality=2,req=32}
 t[282704]={name="Shadow Council Apprentice's Mantle",quality=3,req=36}
@@ -26932,6 +26950,7 @@ t[286176]={name="Executor's Motivator",quality=1}
 t[286200]={name="Dillinger's Report",quality=1,req=1}
 t[286201]={name="Kristof's Report",quality=1,req=1}
 t[286202]={name="Gordo's Report",quality=1,req=1}
+t[286203]={name="Geheimnisvolles Festtagsgeschenk"}
 t[286204]={name="Tomb Weed",quality=1}
 t[286205]={name="Half-Eaten Fish",quality=1,req=1}
 t[286209]={name="Shiny Junk",quality=1,req=1}
@@ -27144,6 +27163,9 @@ t[287062]={name="Darnassian Knife",quality=2,req=1}
 t[287063]={name="Serrated Knife",quality=2,req=12}
 t[287064]={name="Beastculler's Knife",quality=2,req=1}
 t[287066]={name="Wizlo's Tuning Wrench",quality=2,req=1}
+end)()
+D.items = D.items or {}
+;(function() local t = D.items
 t[287067]={name="Dragonmaw Skinflayer",quality=2,req=1}
 t[287068]={name="Excavated Dagger",quality=3,req=28}
 t[287069]={name="Yeti Skinner",quality=2,req=1}
@@ -27163,9 +27185,6 @@ t[287621]={name="Gilded Blademaster's Chestpiece",quality=3,req=1,sell=2}
 t[287622]={name="Gilded Blademaster's Belt",quality=3,req=1,sell=2}
 t[287623]={name="Gilded Blademaster's Legguards",quality=3,req=1,sell=2}
 t[287624]={name="Gilded Blademaster's Boots",quality=3,req=1,sell=2}
-end)()
-D.items = D.items or {}
-;(function() local t = D.items
 t[287625]={name="Gilded Blademaster's Gloves",quality=3,req=1,sell=2}
 t[287626]={name="Gilded Blademaster's Banner",quality=3,req=1,sell=2}
 t[287627]={name="Gilded Blademaster's Collar",quality=3,req=1,sell=2}
@@ -27333,6 +27352,7 @@ t[289559]={name="Enchant Boots - Speed",quality=1,req=1}
 t[289560]={name="Formula: Enchant Boots - Speed",quality=2,sell=1550}
 t[290333]={de=true,name="Berdun's Trusty Rifle",quality=2,sell=11026}
 t[291005]={name="Camper's Lure",quality=1}
+t[291869]={name="Wild God's Blessing"}
 t[291874]={name="Ruined Herb Seeds",quality=0,sell=1}
 t[293714]={name="Damaged Undermine Supply Crate",quality=2}
 t[294110]={name="Big Bauble Bag",quality=3}

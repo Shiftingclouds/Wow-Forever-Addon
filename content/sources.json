@@ -19,16 +19,16 @@
       "SpellFocusObject",
       "UiMapAssignment"
     ],
-    "fetched": "2026-12-21"
+    "fetched": "2026-12-28"
   },
   {
     "name": "ForeverDB",
     "address": "https://github.com/foreverfraddons/forever-db",
     "licence": "GPL-3.0; its data sources and their licences are listed in LICENSE-DATA.txt (shipped in ForeverCompendium_Data)",
     "feeds": "vendors and prices, drops, skinning, gathering nodes, world drops, quest rewards, containers, events, disenchanting, NPC and object names and places, profession trainers, maps and level ranges, item names and quality where the game tables lack them, farm sites and recent loot reports",
-    "version": "2026-12-22",
-    "hash": "c78b09753b8291d4",
-    "fetched": "2026-12-21"
+    "version": "2026-12-28",
+    "hash": "c90c34da3603c495",
+    "fetched": "2026-12-28"
   },
   {
     "name": "What's Training",
@@ -36,7 +36,7 @@
     "licence": "MIT (vendor/whats-training/LICENSE, shipped as LICENSE-WhatsTraining.txt)",
     "feeds": "skill needed to learn a recipe, how it is learned, trainer cost, specialisation, reputation, Merchant's Favor and side; from WhatsTraining_RecipeSources the trainers of each recipe and rank, and the chests and packages recipes come from",
     "version": "12.1.1",
-    "fetched": "2026-12-21"
+    "fetched": "2026-12-28"
   },
   {
     "name": "Levels of the zones Forever added",
