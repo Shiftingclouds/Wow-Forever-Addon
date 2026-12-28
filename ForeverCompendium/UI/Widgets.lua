@@ -10,7 +10,9 @@ ns.Widgets = Widgets
 -- A theme colour by its name. With `at` the name is one of Theme.rainbow and
 -- the colour is the one at that place in it: 0 to 1 is once round, and it goes
 -- on round for any other number. `strength` is then how strong it is (1).
+-- A colour no theme has (that of a class) is given as { r, g, b, a } in place of the name.
 function Widgets.Color(name, at, strength)
+    if type(name) == "table" then return name[1], name[2], name[3], name[4] or 1 end
     if at == nil then
         local c = ns.Theme.color[name]
         return c[1], c[2], c[3], c[4]

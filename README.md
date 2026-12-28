@@ -60,9 +60,13 @@ A site row reads **25 from 170 loots (15%)** when Forever's own loots show the c
 
 **Herbs and veins** are on the world map and round the minimap when your character gathers: every place on record that your skill allows, and brighter the ones where you gathered yourself, which are remembered for all your characters. A zone can have more than a thousand, so the map shows more of them the closer you zoom. **Settings → Herbs & veins** chooses which show, where and how large; `/fc nodes` takes them off both maps.
 
-**The Tracker page** has five tabs. **Cooldowns**: transmutes, Mooncloth and the like for all your characters, with a notice when one is ready. **Characters**: their professions and recipes; type a recipe to see who can make it. **Collecting**: `/fc track 20 copper ore`, or **Collect 20** on the page of an item, and a small card counts along, bags and bank together. **Herbs & veins** of the zone you are in, with a pin for the nearest. **Fishing log**: what you caught, by water. Log in once on each character to add it.
+**The Tracker page** has six tabs. **Cooldowns**: transmutes, Mooncloth and the like for all your characters, with a notice when one is ready. **Characters**: their professions and recipes; type a recipe to see who can make it. **Collecting**: `/fc track 20 copper ore`, or **Collect 20** on the page of an item, and a small card counts along, bags and bank together. **Herbs & veins** of the zone you are in, with a pin for the nearest. **Fishing log**: what you caught, by water. **Selling**: what you always or never sell. Log in once on each character to add it.
 
 **Cards beside the game's windows**: at the mailbox what your other characters could use from your bags (a click fills in the letter, you press Send); at the bank the materials there for your pinned batch and your profession guides (a click takes whole stacks); at a trainer the recipes your guide needs now.
+
+**Action bars** wear the look of the addon: diamond buttons (or round, hexagon, octagon, soft square) with a thin moving edge, and a cooldown shade that fits the shape. They are the game's own buttons, only their pictures change, so they work as before, in a fight too. **Settings → Bars & selling** has the shape, the edge, its colour and the switch.
+
+**At a vendor** grey junk is sold by itself, with one line in chat about what it brought. Hold Shift while you open the vendor to skip it. **Vendor: as usual** on the page of an item, or `/fc sell` and `/fc keep`, make it always or never go; a tool, a quest item, what is in an equipment set and epics never go by themselves. A small card offers what else is worth more to a vendor than to anyone: click to sell, right-click to never see it again. The last twelve things sold can be bought back at any vendor. **Repair** by itself is there too, off until you switch it on.
 
 **The fishing bar** comes when you take a fishing pole in hand, or with `/fc fish`. Its one button does what comes next: takes your best pole, puts on your best lure, casts. It can have a key of its own (the game's Options → Keybindings → AddOns). **Weapons back** puts back what the pole took the place of. The game does not allow such a button to change in a fight, so the bar is away until it ends. **Settings → Helpers** can also turn the music down while your line is out, so you hear the splash.
 
@@ -124,6 +128,7 @@ The `/fc` commands:
 | `/fc tracker` | Cooldowns, characters, what you collect, herbs and veins, the fishing log. |
 | `/fc track 20 copper ore` | Counts what you collect. |
 | `/fc nodes` | Takes the herbs and veins off both maps, or puts them back. |
+| `/fc sell <item>`, `/fc keep <item>` | Always, or never, sells it at a vendor; the same again takes it off the list. Without an item: your lists. |
 | `/fc fish` | Shows or hides the fishing bar. |
 | `/fc copy` | Makes a right-click on a name copy its Wowhead address at once, instead of showing it in a box. |
 | `/fc town` | The town checklist for the town you are in, also after you closed it. |
@@ -131,7 +136,7 @@ The `/fc` commands:
 | `/fc theme <name>` | Changes the theme: `night`, `glass`, `warcraft`, `slate`, `arcane` or `contrast`. |
 | `/fc help` or `/fc ?` | Lists these commands in chat. |
 
-`Settings`, at the bottom of the menu, has all of this as buttons, on ten tabs. Everything takes effect the moment you click it.
+`Settings`, at the bottom of the menu, has all of this as buttons, on eleven tabs. Everything takes effect the moment you click it.
 
 - **Look**: theme; a size each for the window, the pop-ups and helper, the dungeon guide and the town checklist; how see-through the background is; how bright and fast the rainbow edges are.
 - **Text**: size, four kinds of letters, brighter small text, with a sample.
@@ -140,13 +145,14 @@ The `/fc` commands:
 - **Addons**: which of your other addons the Compendium asks.
 - **Town**: what the town checklist names, and from when.
 - **Herbs & veins**: which show, on which map, how large.
+- **Bars & selling**: the look of the action bars, and what happens at a vendor.
 - **Helpers**: fishing, cooldowns, the cards at the mailbox, the bank and the trainer, collecting, tracking.
 - **Menu**: which pages are in the menu, and the page the window opens on.
 - **Behaviour**: Escape, locking everything in place, out of the way in a fight, the map in front, and the resets.
 
 Shift-click an item's name to put its link in the chat box you are typing in. This also works in search results, Recent and Favourites. Right-click any name for its Wowhead address.
 
-Three things appear by themselves: the minimap button, the helper when you open a profession window, and the dungeon guide inside a dungeon. The town checklist, the fishing bar, the cards at the mailbox, the bank and the trainer, and a notice at the top of the screen come when there is something to say. Each can be turned off. The window opens only when you ask for it. Chat lines come only in reply to something you did: a `/fc` command, a click on `Show on map` that could not place or show a pin, **Finish** on a farm run, **Check AH** when it cannot search, **I'm lost** where the guide cannot help, or a Shift-click or address copy made on the profession helper while the window is closed. There are five exceptions: a report of an error in the addon itself, one line the first time a new version runs, the farms of the day, a word when a quest giver offers a quest to skip or one not to miss (**Quest hints** in Settings), and the next step while **Guide me** is on.
+Three things appear by themselves: the minimap button, the helper when you open a profession window, and the dungeon guide inside a dungeon. The town checklist, the fishing bar, the cards at the mailbox, the bank, the trainer and the vendor, and a notice at the top of the screen come when there is something to say. Each can be turned off. The window opens only when you ask for it. Chat lines come only in reply to something you did: a `/fc` command, a click on `Show on map` that could not place or show a pin, **Finish** on a farm run, **Check AH** when it cannot search, **I'm lost** where the guide cannot help, or a Shift-click or address copy made on the profession helper while the window is closed. There are six exceptions: what was sold for you at a vendor, a report of an error in the addon itself, one line the first time a new version runs, the farms of the day, a word when a quest giver offers a quest to skip or one not to miss (**Quest hints** in Settings), and the next step while **Guide me** is on.
 
 To check that everything works in the game, follow the list in [docs/checklists/project-1-acceptance.md](docs/checklists/project-1-acceptance.md).
 

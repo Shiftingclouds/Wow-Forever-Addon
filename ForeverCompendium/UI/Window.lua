@@ -848,6 +848,7 @@ function UI.ApplyOptions()
     if UI.SideCards then UI.SideCards.Refresh() end
     if UI.NodePins then UI.NodePins.Refresh() end
     if UI.FishBar then UI.FishBar.Refresh() end
+    if UI.BarSkin then UI.BarSkin.Refresh() end
     UI.Rescale()
 end
 

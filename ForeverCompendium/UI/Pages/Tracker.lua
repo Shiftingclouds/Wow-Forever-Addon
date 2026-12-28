@@ -9,12 +9,14 @@ local Tracker = {}
 UI.Tracker = Tracker
 
 local MODES = { { "cooldowns", "Cooldowns", "recent" }, { "characters", "Characters", "npc" }, { "goals", "Collecting", "favourites" },
-    { "nodes", "Herbs & veins", "herbalism" }, { "fishing", "Fishing log", "fishing" } }
+    { "nodes", "Herbs & veins", "herbalism" }, { "fishing", "Fishing log", "fishing" },
+    { "selling", "Selling", "gold" } }
 local HINT = {
     cooldowns = "Transmutes, Mooncloth and the like, for all your characters. A notice tells you when one is ready.",
     characters = "Type a recipe in the filter to see who can make it. Log in once on each character to add it.",
     goals = "Bags and bank count together. Add more with /fc track 20 copper ore, or on the page of an item.",
     nodes = "The herbs and veins of the zone you are in. Pin shows the way to the nearest one.",
+    selling = "What you always or never sell, for all characters. Add more with /fc sell or /fc keep and a name.",
     fishing = "Everything you caught since this version, by water, at today's prices.",
 }
 local EMPTY = {
@@ -22,6 +24,7 @@ local EMPTY = {
     characters = "Log in once on each of your characters to see them here.",
     goals = "Nothing yet. Type /fc track 20 copper ore, or use Collect 20 on the page of an item.",
     nodes = "No herbs or veins on record here.",
+    selling = "Nothing on your lists. Grey junk is sold by itself. /fc sell or /fc keep and a name adds something.",
     fishing = "No catch yet. Take a fishing pole in hand, or type /fc fish.",
 }
 
@@ -161,6 +164,18 @@ function build.fishing()
     return rows
 end
 
+function build.selling()
+    local rows = {}
+    for _, s in ipairs(ns.Selling.List()) do
+        local always = s.mark == "sell"
+        rows[#rows + 1] = { item = s.item, name = s.name, details = always and "Sold at every vendor" or "Never sold by the Compendium",
+            right = always and "Always" or "Never", good = always,
+            one = { "Take off", function() ns.Selling.SetMark(s.item, nil) end },
+            two = { always and "Never" or "Always", function() ns.Selling.SetMark(s.item, always and "keep" or "sell") end } }
+    end
+    return rows
+end
+
 -- A row -------------------------------------------------------------------------------------------------
 
 local function buildRow(list)
@@ -234,6 +249,7 @@ local function status()
         local today = ns.Fishing.Session()
         return "Since you logged in: " .. count(today.n, "catch"):gsub("catchs$", "catches") .. (today.worth > 0 and ", worth ~" .. ns.Prices.Format(today.worth) or "")
     end
+    if mode == "selling" then return "Sold for you so far: " .. ns.Prices.Format(tonumber(ns.DB().sellTotal) or 0) end
     return ""
 end
 

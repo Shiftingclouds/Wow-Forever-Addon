@@ -93,6 +93,11 @@ UI.RegisterPage("item", {
             ns.UI.Refresh()
         end)
         f.collect:SetPoint("TOPRIGHT", f.header, "TOPRIGHT", -S.s, -L.cardPad)
+        f.sell = ns.Widgets.Chip(f.header, "Vendor: as usual", function()
+            ns.Selling.NextMark(f.shownID)
+            ns.UI.Refresh()
+        end)
+        f.sell:SetPoint("RIGHT", f.collect, "LEFT", -S.xs, 0)
         return f
     end,
     show = function(f, id)
@@ -100,6 +105,7 @@ UI.RegisterPage("item", {
         if not view.known then
             for _, c in ipairs(f.chips) do c:Hide() end
             f.collect:Hide()
+            f.sell:Hide()
             f:Fill(id, nil, NOT_RECORDED)
             return
         end
@@ -115,6 +121,10 @@ UI.RegisterPage("item", {
         f.collect:Show()
         f.collect:SetLabel(want and "Collecting " .. want or "Collect 20")
         f.collect:MarkSelected(want ~= nil)
+        local mark = ns.Selling.Mark(id)
+        f.sell:Show()
+        f.sell:SetLabel(mark == "sell" and "Vendor: always" or mark == "keep" and "Vendor: never" or "Vendor: as usual")
+        f.sell:MarkSelected(mark ~= nil)
         f.icon:SetItem(id)
         f.lines[1]:SetText(view.haveText)
         local facts = { view.price or "Price not recorded yet" }

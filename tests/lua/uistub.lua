@@ -267,6 +267,19 @@ end
 function Texture:SetSnapToPixelGrid(on) self.snap = on end
 function Texture:SetTexelSnappingBias(n) self.snapBias = n end
 
+-- Masks: a mask cuts the textures it was added to; a texture takes at most three.
+function Texture:AddMaskTexture(mask)
+    if type(mask) ~= "table" or mask.kind ~= "MaskTexture" then error("AddMaskTexture(mask)", 2) end
+    self.masks = self.masks or {}
+    if #self.masks >= 3 then error("too many masks", 2) end
+    self.masks[#self.masks + 1] = mask
+end
+function Texture:RemoveMaskTexture(mask)
+    for i, m in ipairs(self.masks or {}) do if m == mask then return table.remove(self.masks, i) end end
+end
+local Mask = merge(Layered)
+function Mask:SetTexture(t, wrapX, wrapY) self.texture, self.wrap = t, { wrapX, wrapY }; return true end
+
 -- Font instance: font strings and edit boxes
 local FontInstance = {}
 function FontInstance:SetFont(path, size, flags)
@@ -357,6 +370,7 @@ function Frame:CreateTexture(name, layer, template, sublevel)
     t.layer, t.sublevel = layer, sublevel or 0
     return t
 end
+function Frame:CreateMaskTexture(name, layer) return newWidget("MaskTexture", name, self) end
 function Frame:CreateFontString(name, layer)
     local t = newWidget("FontString", name, self)
     t.layer = layer
@@ -471,6 +485,7 @@ local TYPES = {
         "OnHorizontalScroll", "OnScrollRangeChanged")) },
     GameTooltip = { methods = GameTooltipType, scripts = merge(FRAME_SCRIPTS, set("OnTooltipCleared")) },
     Texture = { methods = Texture, scripts = REGION_SCRIPTS, region = true },
+    MaskTexture = { methods = Mask, scripts = REGION_SCRIPTS, region = true },
     Line = { methods = Line, scripts = REGION_SCRIPTS, region = true },
     UnitPositionFrame = { methods = UnitPosition, scripts = FRAME_SCRIPTS },
     FontString = { methods = FontString, scripts = REGION_SCRIPTS, region = true },

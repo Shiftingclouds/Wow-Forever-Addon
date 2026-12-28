@@ -138,6 +138,16 @@ Asked for on 2026-12-28: "can you see what mastercraft does that we are missing 
 - [ ] The owner restarts the game and tries it, with Mastercraft turned off but not deleted. Most uncertain without the game: the minimap positions, the fishing button, taking from the bank, filling in the letter, the look of the pins on OpenMap's map.
 - Left out: its trade board, crafters online and orders between players (they need others with the same addon), controller support, other languages, its Camping and Waylaid Supplies pages.
 
+## 17. In place of Exquisite's bars and NightVend
+
+Asked for on 2026-12-28: "could you take over the spell bar asthetic and auto sell functions that I have the addon Exquisite for?" Both addons are all rights reserved: their code and pictures were not opened. Ours is drawn and written from scratch.
+
+- [x] The game's action buttons in five shapes with the moving edge (`UI/BarSkin.lua`, pictures from `tools/fc_tools/bars.py`).
+- [x] Selling grey junk and an own list, a card with offers, repair (`Core/Selling.lua`, `UI/SideCards.lua`).
+- [x] A tab Bars & selling in Settings, a tab Selling on the Tracker page.
+- [ ] The owner restarts the game and looks. Most uncertain without the game: whether every part of a button takes the shape (the glow of a proc and of Glowing Bars stays square), and keys and counts outside the corners of a diamond.
+- Left out: Exquisite's Smart Bar itself (food, conjuring, mana gem), cast bar, pets, outfits, drop toasts; NightVend's destroying of items and its vendor window.
+
 ## Not doing
 
 - Craft requests from chat: the owner has another addon for that (2026-12-24).

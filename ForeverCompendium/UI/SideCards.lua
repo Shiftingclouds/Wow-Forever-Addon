@@ -81,6 +81,28 @@ local function drawTrainer()
     trainer:Draw("Learn this now", rows, others > 0 and others .. " more here can wait" or "A click selects it in the list", 6)
 end
 
+-- The vendor ------------------------------------------------------------------------------------------------
+
+local vendor = UI.Panel.New({ name = "ForeverCompendiumSellCard", pos = "sellPos", anchor = beside("MerchantFrame"),
+    onClose = function() open.vendor = nil end,
+    onClick = function(item, button)
+        if button == "RightButton" then
+            ns.Selling.SetMark(item.offer.item, "keep")
+            ns.Print(item.offer.name .. " is never sold from now on. /fc keep and its name undoes that.")
+        else ns.Selling.Sell(item.offer.stacks) end
+        Side.Refresh()
+    end })
+
+local function drawVendor()
+    if not open.vendor or not ns.Option("sellCard") or not UI.EnsureData() then return vendor:Hide() end
+    local rows = {}
+    for _, o in ipairs(ns.Selling.Offers()) do
+        rows[#rows + 1] = { offer = o, icon = o.item, text = (o.count > 1 and o.count .. " " or "") .. o.name, note = "Sell for " .. ns.Prices.Format(o.worth) }
+    end
+    if #rows == 0 then return vendor:Hide() end
+    vendor:Draw("You could sell these too", rows, "Click: sell. Right-click: never", 7)
+end
+
 -- What is being collected -----------------------------------------------------------------------------------
 
 local goalsHidden
@@ -137,6 +159,7 @@ function Side.Refresh()
     drawMail()
     drawBank()
     drawTrainer()
+    drawVendor()
     drawGoals()
 end
 
@@ -158,10 +181,11 @@ local function window(shows, hides, name)
 end
 window("MAIL_SHOW", "MAIL_CLOSED", "mail")
 window("BANKFRAME_OPENED", "BANKFRAME_CLOSED", "bank")
+window("MERCHANT_SHOW", "MERCHANT_CLOSED", "vendor")
 window("TRAINER_SHOW", "TRAINER_CLOSED", "trainer")
 for _, event in ipairs({ "BAG_UPDATE_DELAYED", "TRAINER_UPDATE", "NEW_RECIPE_LEARNED", "PLAYERBANKSLOTS_CHANGED" }) do
     ns.On(event, function()
-        if open.mail or open.bank or open.trainer or #ns.State.Mine("goals") > 0 then soon() end
+        if open.mail or open.bank or open.trainer or open.vendor or #ns.State.Mine("goals") > 0 then soon() end
     end)
 end
 ns.On("PLAYER_LOGIN", soon)

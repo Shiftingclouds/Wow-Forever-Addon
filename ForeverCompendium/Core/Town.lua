@@ -199,6 +199,14 @@ local TOOLS = {
     [202] = { "Arclight Spanner", 6219 },
     [356] = { "Fishing Pole", 6256, 3567, 4598, 6365, 6366, 6367, 12221, 12225, 19022, 19970, 276203, 285094 },
 }
+-- A tool of one of this character's professions?
+function Town.IsTool(item)
+    for _, p in ipairs(ns.State.Get().professions) do
+        for i = 2, #(TOOLS[p.skillLine] or {}) do if TOOLS[p.skillLine][i] == item then return true end end
+    end
+    return false
+end
+
 local function tools(state, here, add)
     for _, p in ipairs(state.professions) do
         local tool, has = TOOLS[p.skillLine], false

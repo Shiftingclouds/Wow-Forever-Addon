@@ -721,6 +721,11 @@ function Game.Caught()
     return out
 end
 
+local function inEquipmentSet(bag, slot)
+    local ok, there = call("C_Container.GetContainerItemEquipmentSetInfo", bag, slot)
+    return ok and there == true
+end
+
 local function stacksIn(bags)
     local out = {}
     for _, bag in ipairs(bags) do
@@ -730,7 +735,8 @@ local function stacksIn(bags)
             local item = ok2 and type(info) == "table" and Game.Plain(info.itemID)
             if type(item) == "number" then
                 out[#out + 1] = { bag = bag, slot = slot, item = item, count = tonumber(Game.Plain(info.stackCount)) or 1,
-                    bound = info.isBound and true or false, locked = info.isLocked and true or false, link = Game.Plain(info.hyperlink) }
+                    quality = tonumber(Game.Plain(info.quality)), noValue = info.hasNoValue and true or false,
+                    inSet = inEquipmentSet(bag, slot), bound = info.isBound and true or false, locked = info.isLocked and true or false, link = Game.Plain(info.hyperlink) }
             end
         end
     end
@@ -861,3 +867,31 @@ function Game.MinimapView()
     local ok2, facing = call("GetPlayerFacing")
     return radius, ok2 and tonumber(facing) or 0
 end
+
+-- At a vendor -----------------------------------------------------------------------------------------
+
+-- Is the vendor's window really there? (nil in a client without that frame: the events have to do)
+function Game.AtVendor()
+    local f = _G.MerchantFrame
+    if type(f) ~= "table" or type(f.IsShown) ~= "function" then return true end
+    return f:IsShown() and true or false
+end
+
+-- Hand one stack to the vendor, if it is still the one that was looked at.
+function Game.SellStack(stack)
+    if Game.InCombat() then return false end
+    local ok, info = call("C_Container.GetContainerItemInfo", stack.bag, stack.slot)
+    if not ok or type(info) ~= "table" or info.isLocked or Game.Plain(info.itemID) ~= stack.item then return false end
+    return (call("C_Container.UseContainerItem", stack.bag, stack.slot))
+end
+
+-- Repair everything with the player's own money. What it cost, or nil.
+function Game.Repair()
+    if not yes("CanMerchantRepair") then return nil end
+    local ok, cost, needed = call("GetRepairAllCost")
+    local ok2, money = call("GetMoney")
+    if not ok or not needed or type(cost) ~= "number" or cost <= 0 or not ok2 or type(money) ~= "number" or money < cost then return nil end
+    return call("RepairAllItems") and cost or nil
+end
+
+function Game.ShiftDown() return yes("IsShiftKeyDown") end

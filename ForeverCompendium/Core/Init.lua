@@ -99,7 +99,7 @@ end)
 -- /fc help
 local HELP = {
     "/fc  opens or closes the window",
-    "/fc <text>  searches for text; /fc track 20 copper ore: counts what you collect",
+    "/fc <text>  searches for text; /fc track 20 copper ore: counts what you collect; /fc sell or /fc keep <item>: always or never sell it",
     "/fc farm [text]  find a material, zone or creature; /fc level: the best quests for you",
     "/fc gold  compare fresh auction prices and crafting margins; /fc today: the best farms for you",
     "/fc settings  size, looks, text, and every feature on or off; /fc tracker: cooldowns, characters, herbs and fish",
@@ -199,6 +199,18 @@ SlashCmdList["FOREVERCOMPENDIUM"] = function(msg)
         if ns.UI.SideCards.Collect(item, want) then
             ns.Print("Collecting " .. want .. " " .. ns.Recipes.ItemName(item) .. ". Change it with /fc track.")
         end
+        redraw()
+    elseif text:lower():match("^sell%s") or text:lower():match("^keep%s") or text:lower() == "sell" or text:lower() == "keep" then
+        if not ns.UI.EnsureData() then return end
+        local verb, typed = text:lower():match("^(%a+)%s*(.-)%s*$")
+        if typed == "" then return ns.UI.Tracker.Open("selling") end
+        -- a linked item says exactly which one it is
+        local item, why = tonumber((msg or ""):match("|Hitem:(%d+)"))
+        if not item then item, why = ns.Goals.Read(typed) end
+        if not item then return ns.Print(why) end
+        local off = ns.Selling.Mark(item) == verb
+        ns.Selling.SetMark(item, not off and verb or nil)
+        ns.Print(ns.Recipes.ItemName(item) .. (off and " is off your list." or verb == "sell" and " is sold at every vendor from now on." or " is never sold from now on."))
         redraw()
     elseif text:lower() == "fish" then
         ns.UI.FishBar.Toggle()

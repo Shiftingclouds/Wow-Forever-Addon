@@ -13,6 +13,7 @@ local function redraw() UI.Refresh() end
 local function looks() ns.Widgets.Restyle() end
 local function town() UI.TownCard.Refresh() end
 local function pins() UI.NodePins.Refresh() end
+local function bars() UI.BarSkin.Refresh() end
 local function cards() UI.SideCards.Refresh() end
 
 -- One line of a tab: a switch, with what it does beside it ...
@@ -146,6 +147,21 @@ local TABS = {
         end, sure = true } } },
         { text = function() return "/fc nodes takes them off both maps, and puts them back." end },
     } },
+    { "bars", "Bars & selling", {
+        { heading = "Action bars" },
+        option("barLook", "Shaped buttons", "Off: /reload brings the game's own back.", bars),
+        choice("barShape", "Shape", bars),
+        choice("barEdge", "Edge", bars),
+        choice("barColour", "Its colour", bars),
+        option("barShine", "Shine", "A soft light on the upper half.", bars),
+        option("barSmall", "Stance and pet buttons too", "Off: they keep their look after a /reload.", bars),
+        { heading = "At a vendor" },
+        option("sellGrey", "Sell grey junk", "By itself, when you open a vendor. Hold Shift to skip it once."),
+        option("sellList", "Sell what I always sell", "Your own list: /fc sell and a name, or the page of an item."),
+        option("sellCard", "Offer the rest", "A card with what else could go. Nothing leaves without a click.", cards),
+        option("autoRepair", "Repair", "Everything, with your own money."),
+        option("sellLog", "Say what was sold", "One line in chat."),
+    } },
     { "helpers", "Helpers", {
         { heading = "Fishing" },
         option("fishBar", "Fishing bar", "Comes when you take a fishing pole in hand.", function() UI.FishBar.Refresh() end),
@@ -196,7 +212,7 @@ local TABS = {
                 if UI.Helper then UI.Helper.Refresh() end
             end },
             { "Reset the other panels", function()
-                for _, key in ipairs({ "guidePos", "townPos", "mailPos", "bankPos", "trainerPos", "goalPos", "toastPos", "fishPos" }) do ns.DB()[key] = nil end
+                for _, key in ipairs({ "guidePos", "townPos", "mailPos", "bankPos", "trainerPos", "goalPos", "toastPos", "fishPos", "sellPos" }) do ns.DB()[key] = nil end
                 cards()
                 UI.FishBar.Refresh()
                 UI.DungeonGuide.Refresh()
@@ -225,6 +241,8 @@ local ASKED = {
     { "from_tomtom", "TomTom", "TomTom", "the arrow to a pinned place" },
 }
 local SAME_JOB = {
+    { "Exquisite", "Exquisite: also restyles action bars. Use one of them: Bars & selling, or its own settings." },
+    { "NightVend", "NightVend: also sells and keeps items. Use one of them: Bars & selling, or its own settings." },
     { "Mastercraft", "Mastercraft: the Compendium now does its job too. You can turn it off in the game's AddOns list." },
     { "ProfessionShoppingList", "Profession Shopping List: also tracks materials for recipes, as a pinned batch does." },
     { "ForeverDungeonRoutes", "Forever Dungeon Routes: also shows a dungeon map. Keep one: Features > Dungeon guide, or its own settings." },

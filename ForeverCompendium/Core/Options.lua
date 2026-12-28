@@ -35,6 +35,12 @@ local KNOWN = {
     fishBar = { true }, fishLure = { true }, fishLoud = { false },
     cooldownAlert = { true }, mailCard = { true }, bankCard = { true }, trainerCard = { true }, trackHint = { true },
     goalCard = { true }, paid = { true }, dustAdvice = { true },
+    -- the action bars, and selling
+    barLook = { true }, barSmall = { true }, barShine = { true },
+    barShape = { "diamond", { { "diamond", "Diamond" }, { "round", "Round" }, { "hexagon", "Hexagon" }, { "octagon", "Octagon" }, { "soft", "Soft square" } } },
+    barEdge = { "thin", { { "thin", "Thin" }, { "bold", "Bold" } } },
+    barColour = { "rainbow", { { "rainbow", "Rainbow" }, { "class", "My class" }, { "silver", "Silver" } } },
+    sellGrey = { true }, sellList = { true }, sellCard = { true }, sellLog = { true }, autoRepair = { false },
     -- the other addons that are asked
     from_tsm = { true }, from_auctionator = { true }, from_bis = { true }, from_pawn = { true }, from_syndicator = { true },
     from_tomtom = { true },

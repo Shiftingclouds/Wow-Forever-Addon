@@ -107,6 +107,11 @@ function Verdict.For(item, link, bound)
     local quest = info.class == QUEST or info.bind == BOUND_QUEST
     if quest then decide("keep", "Keep: a quest item") end
 
+    -- the player's own word goes before all other advice
+    local mark = ns.Selling.Mark(item)
+    if mark == "keep" then decide("keep", "Keep: you never sell it")
+    elseif mark == "sell" then decide("vendor", "Vendor it: you always sell it") end
+
     -- is it better than what is worn?
     local gain, pawn = ns.Game.UpgradeGain(item, link), ns.Game.PawnUpgrade(item, link)
     if gain then
@@ -119,6 +124,8 @@ function Verdict.For(item, link, bound)
     elseif pawn then
         decide("wear", gain and "Maybe wear it: Pawn says yes, Leveling BiS no" or "Wear it: an upgrade")
     end
+
+    if ns.Town.IsTool(item) then decide("keep", "Keep: a tool of your profession") end
 
     -- a pattern: who can learn it?
     local pattern = ns.Crafters.Pattern(item)
