@@ -23,6 +23,7 @@ Core\Links.lua
 Core\EntityView.lua
 Core\RecipeView.lua
 Core\ProfessionView.lua
+Core\Related.lua
 Core\HelperView.lua
 Core\CraftList.lua
 Core\Farms.lua
@@ -70,6 +71,7 @@ UI\Plate.lua
 UI\Hud.lua
 UI\ChatLook.lua
 UI\FrameLook.lua
+UI\ButtonLook.lua
 UI\Pages\Home.lua
 UI\Pages\Item.lua
 UI\Pages\Npc.lua

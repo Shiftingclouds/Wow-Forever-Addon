@@ -22,6 +22,7 @@ local OPTIONS = {
     tip = { colour = "tipColour", ground = "tipGround", edge = "tipEdge" },
     track = { colour = "trackColour", ground = "trackGround", edge = "trackEdge" },
     bag = { colour = "bagColour", ground = "bagGround", edge = "bagEdge" },
+    btn = { colour = "btnColour", ground = "btnGround", edge = "btnEdge" },         -- ButtonLook.lua
 }
 local buffs, phase = {}, 0
 local flat = function() return nil end                      -- the colour behind a choice; Hud.lua has it
@@ -30,16 +31,18 @@ local function on(group) return ns.Option(OPTIONS[group].colour) ~= "game" end
 
 -- Theirs, made unseen as long as ours is on. When they set how strong it is, that is kept for later.
 local quiet = {}
-local function hush(t, group)
+local function hush(t, group, want)
     if type(t) ~= "table" or not t.SetAlpha then return end
+    if want == nil then want = on(group) end
     local q = quiet[t]
     if not q then
+        if not want then return end
         q = { was = t:GetAlpha() }
         quiet[t] = q
         hooksecurefunc(t, "SetAlpha", function(_, alpha)
             if q.mine then return end
             q.was = alpha
-            if on(group) then q.set(0) end
+            if q.off then q.set(0) end
         end)
         q.set = function(alpha)
             q.mine = true
@@ -47,8 +50,11 @@ local function hush(t, group)
             q.mine = nil
         end
     end
-    q.set(on(group) and 0 or q.was)
+    q.off = want
+    q.set(want and 0 or q.was)
 end
+
+Look.Hush, Look.On = hush, on
 
 local function paint(group, p, moving)
     local o = OPTIONS[group]
@@ -111,10 +117,14 @@ end
 
 -- The bag windows -----------------------------------------------------------------------------------------
 
-local windows = {}
-local function window(f)
+local windows = {}                      -- frame -> the words Baganator has for it ("bank", "backpack"), each true
+local function window(f, tags)
     if type(f) ~= "table" or not f.CreateTexture then return end
-    windows[f] = true
+    if not windows[f] then
+        windows[f] = {}
+        for _, script in ipairs({ "OnShow", "OnHide", "OnSizeChanged" }) do f:HookScript(script, function() UI.SideCards.Moved() end) end
+    end
+    for _, tag in ipairs(type(tags) == "table" and tags or {}) do windows[f][tag] = true end
     if not on("bag") and not panels.bag[f] then return end
     local p = panels.bag[f]
     if not p then
@@ -127,6 +137,8 @@ local function window(f)
     p:Show(on("bag"))
     if on("bag") then paint("bag", p) end
 end
+
+function Look.Windows() return windows end
 
 function Look.HasBags() return type(Baganator) == "table" and type(Baganator.API) == "table" and type(Baganator.API.Skins) == "table" end
 
@@ -207,13 +219,19 @@ local function hooks()
     if questie and type(questie.RegisterOnReady) == "function" then
         questie.RegisterOnReady(function() ns.Guarded("quest list", UI.Hud.Refresh) end)
     end
-    if Look.HasBags() then
-        Baganator.API.Skins.RegisterListener(function(details)
-            if details.regionType == "ButtonFrame" then ns.Guarded("bag windows", window, details.region) end
-        end)
-        for _, details in ipairs(Baganator.API.Skins.GetAllFrames()) do
-            if details.regionType == "ButtonFrame" then window(details.region) end
-        end
+end
+
+-- The windows of Baganator there are and those it makes later.
+local listening
+local function listen()
+    if listening or not Look.HasBags() then return end
+    listening = true
+    Baganator.API.Skins.RegisterListener(function(details)
+        if details.regionType == "Button" then ns.Guarded("buttons", UI.ButtonLook.Dress, details.region) end
+        if details.regionType == "ButtonFrame" then ns.Guarded("bag windows", window, details.region, details.tags) end
+    end)
+    for _, details in ipairs(Baganator.API.Skins.GetAllFrames()) do
+        if details.regionType == "ButtonFrame" then window(details.region, details.tags) end
     end
 end
 
@@ -225,6 +243,7 @@ function Look.Refresh()
     if on("track") or next(panels.track) then tracker() end
     for f in pairs(windows) do window(f) end
     hooks()
+    listen()
     local list = type(_G.BuffFrame) == "table" and _G.BuffFrame.auraFrames
     if type(list) == "table" then
         for i, button in ipairs(list) do buff(button, i) end

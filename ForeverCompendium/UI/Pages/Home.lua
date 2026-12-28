@@ -2,7 +2,7 @@ local ADDON, ns = ...
 
 -- The home page (navigation: Suggested), the Favourites and Recent lists,
 -- and the search results. Home shows, from top to bottom: one large card about
--- where you are or what you pinned, your professions with what to do next in
+-- what you had open last or what you pinned, your professions with what to do next in
 -- each, and tiles of the favourites and recents.
 local UI = ns.UI
 
@@ -186,8 +186,8 @@ end
 
 -- The card at the top -----------------------------------------------------------------------------
 
--- The bright sky with an edge that always runs. Three cards share the place: what
--- you pinned, the zone you are in, and inside a dungeon its map.
+-- The bright sky with an edge that always runs. The page you had open last is at the top (owner's wish,
+-- 2026-12-28: "farming spots should not be the main thing"), what you pinned under it, and inside a dungeon its map.
 local function topCard(parent)
     local W = ns.Widgets
     local p = CreateFrame("Frame", nil, parent)
@@ -443,81 +443,178 @@ local function showPlan(p, plan)
     p:SetHeight(math.max(L.plan, S.m + L.stepIcon + S.m + box + S.m))
 end
 
--- The zone you are in ---------------------------------------------------------------------------------
+-- Where you left off ---------------------------------------------------------------------------------
 
-local DETAIL_ROWS = 2
+-- What a page is, in a few words.
+local FACT = {}
+local function levels(low, high)
+    if not low then return nil end
+    return low == (high or low) and "level " .. low or "levels " .. low .. "-" .. high
+end
+function FACT.recipe(id)
+    local r = ns.Recipes.Get(id)
+    local prof = r and ns.Links.To("profession", r.skillLine)
+    return prof and prof.page and prof.text or nil
+end
+function FACT.item(id)
+    local have = ns.Counts.Have(id)
+    return have.bags + have.bank > 0 and have.bags .. " in your bags, " .. have.bank .. " in the bank" or nil
+end
+function FACT.profession(id)
+    local p = ns.State.Profession(id)
+    return p and p.max > 0 and p.skill .. " of " .. p.max or nil
+end
+function FACT.npc(id)
+    local r = ns.Data.npcs[id]
+    return levels(r.min, r.max)
+end
+function FACT.zone(id)
+    local r = ns.Data.maps[id]
+    return levels(r.low, r.high)
+end
+function FACT.dungeon(id)
+    local r = ns.Data.dungeons[id]
+    return r.levels and levels(r.levels[1], r.levels[2])
+end
 
-local function localPanel(parent)
+-- The last page that is still known; ours to show again.
+local function lastEntry()
+    for _, e in ipairs(ns.Nav.Recents()) do
+        if ns.Related.Known(e.page, e.id) then return e end
+    end
+end
+
+-- Names with a small picture each, on so many rows as asked for. Method: Set(entries, room, most) returns how
+-- high they are; what does not fit is left out.
+local ROW = 24
+local function relatedLine(parent)
+    local W, S, L = ns.Widgets, ns.Theme.space, ns.Theme.layout
+    local line = CreateFrame("Frame", nil, parent)
+    line.entries = {}
+    local lead = L.mini + S.xs + 1
+    function line:Set(entries, room, most)
+        local x, row, n = 0, 1, 0
+        for _, it in ipairs(entries) do
+            local e = self.entries[n + 1]
+            if not e then
+                e = CreateFrame("Frame", nil, self)
+                e.icon = W.GlowIcon(e, L.mini)
+                e.icon:SetPoint("TOPLEFT", e, "TOPLEFT", 0, 0)
+                e.icon:Follow(e)
+                e.text = W.Words(e, linkStyle())
+                e.text:SetPoint("TOPLEFT", e, "TOPLEFT", lead, 0)
+                self.entries[n + 1] = e
+            end
+            local high = e.text:Set({ { text = UI.EntryName(it.page, it.id), page = it.page, id = it.id } }, room - lead)
+            local wide = lead + e.text.wide
+            local nx, nrow = x, row
+            if x > 0 and x + wide > room then nx, nrow = 0, row + 1 end
+            if high <= LINKS.height and nrow <= most then
+                x, row, n = nx, nrow, n + 1
+                e.page, e.id = it.page, it.id
+                W.DressIcon(e.icon, it.page, it.id)
+                e:SetSize(wide, LINKS.height)
+                e:ClearAllPoints()
+                e:SetPoint("TOPLEFT", self, "TOPLEFT", x, -(row - 1) * ROW)
+                e:Show()
+                x = x + wide + S.m
+            end
+        end
+        for i = n + 1, #self.entries do self.entries[i]:Hide() end
+        self.count = n
+        local high = n > 0 and row * ROW or 0
+        self:SetSize(room, math.max(1, high))
+        return high
+    end
+    return line
+end
+
+-- The card with the painting: the page you had open last with what belongs to it, or, inside a dungeon
+-- without a map, the dungeon.
+local function leadPanel(parent)
     local W, S = ns.Widgets, ns.Theme.space
     local p = topCard(parent)
     p.scene = W.Scene(p)
     p.picture = p.scene.picture
+    p.caption = W.Label(p, "Where you left off", "calm", "popSmall", "textDim")
+    p.caption:SetPoint("TOPLEFT", p, "TOPLEFT", S.l + 2, -S.s)
     p.title = W.Label(p, "", "story", "heroTitle", "text")
     p.title:SetWordWrap(false)
-    p.title:SetPoint("LEFT", p, "TOPLEFT", S.l + 2, -(S.xl + S.s))
     p.detail = W.Words(p, linkStyle())
-    p.detail:SetPoint("TOPLEFT", p, "TOPLEFT", S.l + 2, -(2 * S.xl + S.xs))
-    p.main = W.MainButton(p, "Nearby farms", function()
+    p.related = relatedLine(p)
+    p.main = W.MainButton(p, "Open it again", function()
         if p.dungeon then UI.Open("dungeon", p.dungeon)
-        else UI.Farms.Open("farm", "", p.nearby) end
+        elseif p.entry then UI.Open(p.entry.page, p.entry.id)
+        else UI.Open("crafting") end
     end)
-    p.main:SetPoint("BOTTOMLEFT", p, "BOTTOMLEFT", S.l + 2, S.m)
-    p.more = W.PopButton(p, "Zone guide", "quiet", function()
+    p.more = W.PopButton(p, "Find farms", "quiet", function()
         if p.dungeon then UI.DungeonGuide.Lost()
-        elseif p.zone then UI.Open("zone", p.zone)
-        else UI.Farms.Open("sell") end
+        elseif p.entry then UI.Open("farms", p.entry.id)
+        else UI.Open("leveling") end
     end)
     p.more:SetPoint("LEFT", p.main, "RIGHT", S.s + 2, 0)
     return p
 end
 
--- "53 materials here, such as X, Y and Z.", with as many of the examples as asked for.
-local function materialsHere(nearby, most)
-    local examples = math.min(#nearby.examples, most)
-    local parts = { { text = nearby.count .. (nearby.count == 1 and " material here" or " materials here")
-        .. (examples == 0 and "." or examples == nearby.count and ": " or ", such as ") } }
-    for i = 1, examples do
-        if i > 1 then parts[#parts + 1] = { text = i == examples and " and " or ", " } end
-        parts[#parts + 1] = ns.Links.To("item", nearby.examples[i])
-    end
-    if examples > 0 then parts[#parts + 1] = { text = "." } end
-    return parts
-end
+local CAPTION = 14                              -- how much the name stands lower for the words over it
 
-local function showLocal(p, state)
+-- close: with a pinned recipe under it, so it has no painting and one row of related things.
+local function showLead(p, entry, close)
     local W, S, L = ns.Widgets, ns.Theme.space, ns.Theme.layout
-    local z = state.zone or {}
-    local map = ns.Data.maps and ns.Data.maps[z.map]
-    local nearby = not z.inInstance and ns.Farms.Nearby(z.map)
-    p.dungeon = z.inInstance and ns.Dungeon.Current() or nil
-    p.zone = map and z.map or nil
-    p.nearby = nearby and nearby.count > 0 or false
+    p.dungeon = ns.State.Get().zone and ns.State.Get().zone.inInstance and ns.Dungeon.Current() or nil
+    p.entry = not p.dungeon and entry or nil
+    p.close = close
     p.scene:SetScene(p.dungeon and "gate" or "valley")
     -- beside the painting; in a narrow page in its place
     local narrow = p:GetWidth() < ns.Fit.NARROW
-    p.scene:SetShown(not narrow and not p.low)
-    local room = p:GetWidth() - (narrow and 0 or 2 * L.scene) - 2 * S.l
-    local function detail(parts) return p.detail:Set(parts, room) end
+    p.scene:SetShown(not narrow and not p.low and not close)
+    local room = p:GetWidth() - (p.scene:IsShown() and 2 * L.scene or 0) - 2 * S.l
+    local down = p.entry and CAPTION or 0
+    p.caption:SetShown(p.entry ~= nil)
+    p.title:ClearAllPoints()
+    p.title:SetPoint("LEFT", p, "TOPLEFT", S.l + 2, -(S.xl + S.s + down))
+    local y = 2 * S.xl + S.xs + down
+    p.detail:ClearAllPoints()
+    p.detail:SetPoint("TOPLEFT", p, "TOPLEFT", S.l + 2, -y)
+    local related = {}
     if p.dungeon then
         local run = ns.Dungeon.View()
         p.title:SetText(run.title)
-        detail({ { text = run.step and ("Next: " .. run.step.name) or
-            (run.complete and "Dungeon complete" or "Explore the floor maps") } })
+        p.detail:Set({ { text = run.step and ("Next: " .. run.step.name) or
+            (run.complete and "Dungeon complete" or "Explore the floor maps") } }, room)
         p.main:SetLabel("Full guide")
         p.more:SetLabel("I'm lost")
+        p.more:Show()
+    elseif p.entry then
+        p.title:SetText(UI.EntryName(entry.page, entry.id))
+        local fact = FACT[entry.page] and FACT[entry.page](entry.id)
+        p.detail:Set({ { text = KIND_LABEL[entry.page] .. (fact and "  \194\183  " .. fact or "") } }, room)
+        p.main:SetLabel("Open it again")
+        p.more:SetLabel("Find farms")
+        p.more:SetShown(entry.page == "item" and ns.Data.farms ~= nil and ns.Data.farms[entry.id] ~= nil)
+        related = ns.Related.For(entry.page, entry.id, ns.State.Get())
     else
-        p.title:SetText(p.nearby and (map and map.name or z.name) or "Find a farming spot")
-        if p.nearby then
-            local most = 3
-            while detail(materialsHere(nearby, most)) > (narrow and DETAIL_ROWS + 1 or DETAIL_ROWS) * LINKS.height and most > 0 do most = most - 1 end
-        else
-            detail({ { text = "Search by material, creature or zone, then pin a spot on your map." } })
-        end
-        p.main:SetLabel(p.nearby and "Nearby farms" or "Browse farms")
-        p.more:SetLabel(p.zone and "Zone guide" or "Sell materials")
+        p.title:SetText("Welcome")
+        p.detail:Set({ { text = "What you open waits for you here, with what belongs to it." } }, room)
+        p.main:SetLabel("Browse recipes")
+        p.more:SetLabel("Leveling")
+        p.more:Show()
     end
-    W.FitText(p.title, "story", { "heroTitle", "pageTitle", "popHead" }, room)
-    p:SetHeight(math.max(L.plan, 2 * S.xl + S.xs + p.detail:GetHeight() + S.m + L.mainButton + S.m))
+    W.FitText(p.title, "story", { "heroTitle", "pageTitle", "popHead", "popButton" }, room - (close and not narrow and p.main:GetWidth() + S.l or 0))
+    y = y + p.detail:GetHeight() + S.xs
+    p.related:ClearAllPoints()
+    p.related:SetPoint("TOPLEFT", p, "TOPLEFT", S.l + 2, -y)
+    local high = p.related:Set(related, room, close and not narrow and 1 or 2)
+    p.related:SetShown(high > 0)
+    y = y + (high > 0 and high + S.xs or 0)
+    p.main:ClearAllPoints()
+    if close and not narrow then                -- the button beside the name
+        p.main:SetPoint("TOPRIGHT", p, "TOPRIGHT", -(p.more:IsShown() and p.more:GetWidth() + S.l + S.s + 2 or S.l), -S.m)
+        p:SetHeight(y + S.xs)
+    else
+        p.main:SetPoint("BOTTOMLEFT", p, "BOTTOMLEFT", S.l + 2, S.m)
+        p:SetHeight(math.max(L.plan, y + S.xs + L.mainButton + S.m))
+    end
 end
 
 -- The dungeon you are in ------------------------------------------------------------------------------------
@@ -621,8 +718,14 @@ local function layoutPage(f)
     local gap = L.gap
     local inDungeon = f.dungeonCard:IsShown()
     local folded = inDungeon and bigMap()
-    local head = f.plan:IsShown() and f.plan or f.localGuide
-    local top = inDungeon and f.dungeonCard:GetHeight() + HANDLE or head:GetHeight() + gap
+    local top = inDungeon and f.dungeonCard:GetHeight() + HANDLE or 0
+    for _, head in ipairs({ f.lead, f.plan }) do
+        if head:IsShown() then
+            head:SetPoint("TOPLEFT", f.body, "TOPLEFT", 0, -top)
+            head:SetPoint("TOPRIGHT", f.body, "TOPRIGHT", 0, -top)
+            top = top + head:GetHeight() + gap
+        end
+    end
     local count, rows = across(f)
     local width = math.max(1, (f.body:GetWidth() - (count - 1) * gap) / count)
     local high = folded and L.foldRow or L.card
@@ -633,7 +736,7 @@ local function layoutPage(f)
         c:SetPoint("TOPLEFT", f.body, "TOPLEFT", (i - 1) % count * (width + gap), -top - math.floor((i - 1) / count) * (high + gap))
     end
     top = top + rows * (high + gap)
-    f.hint:SetShown(f.localGuide:IsShown() and not f.localGuide.dungeon)
+    f.hint:SetShown(f.lead:IsShown() and not f.plan:IsShown() and not f.lead.dungeon)
     if f.hint:IsShown() then
         f.hint:ClearAllPoints()
         f.hint:SetPoint("TOPLEFT", f.body, "TOPLEFT", ns.Theme.space.xs, -top)
@@ -679,22 +782,24 @@ local function draw(f)
         end
     end
     for i = f.count + 1, #f.cards do f.cards[i]:Hide() end
-    -- where you are comes first inside a dungeon, then what you pinned, then the zone
+    -- inside a dungeon that comes first; else what you had open last, then what you pinned (once, if it is the same)
     local run = state.zone and state.zone.inInstance and ns.Dungeon.Current() and ns.Dungeon.View()
     if run then plan = nil end
     local mapped = run and #run.floors > 0 or false
     f.dungeonCard:SetShown(mapped)
-    f.localGuide:SetShown(not plan and not mapped)
+    local entry = lastEntry()
+    local same = plan and (not entry or entry.page == "recipe" and entry.id == plan.spell)
+    f.lead:SetShown(not mapped and not same)
     -- once with all the room, and where that is too high once more beside a scroll bar
     for _, low in ipairs({ false, true }) do
         f.body:SetWidth(f.area:Room(low))
-        f.localGuide.low = low
+        f.lead.low = low
         if mapped then
             f.dungeonCard.handle:SetLabel(bigMap() and "Show the sections below" or "Bigger map")
             showDungeon(f.dungeonCard, run, mapHeight(f))
         end
         showPlan(f.plan, plan)
-        if f.localGuide:IsShown() then showLocal(f.localGuide, state) end
+        if f.lead:IsShown() then showLead(f.lead, entry, plan ~= nil) end
         if not f.area:Fit(layoutPage(f)) then break end
     end
     fill(f.favourites, entryItems(ns.Nav.Favourites()))
@@ -709,7 +814,7 @@ UI.RegisterPage("home", {
         f.area = ns.Fit.Area(f, 40)                     -- the painting stands up out of its card
         f.body = f.area.body
         f.plan = planPanel(f.body)
-        f.localGuide = localPanel(f.body)
+        f.lead = leadPanel(f.body)
         f.dungeonCard = dungeonPanel(f.body, function()
             ns.DB().bigMap = not bigMap()
             draw(f)

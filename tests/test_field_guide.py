@@ -50,17 +50,21 @@ def test_original_symbols_match_the_pack():
 
 def test_zone_material_links_and_nearby_filters(guide):
     fc, ui = guide, guide.ui
-    p = fc.home.localGuide
+    ui.Open("farms")
+    f = ui.PageFrame("farms")
+    p = f.here
+    assert p.title.text == "Tirisfal Glades"
     pieces = [r.pieces[i] for r in p.detail.rows.values() for i in range(1, r.count + 1)]
     assert pieces[0].label.text.startswith("2 materials here")  # 3 sites, 2 different materials
     click(next(b for b in pieces if b.page == "item" and b.id == 2589))
     assert ui.Current() == ("item", 2589)
     ui.Back()
-    click(p.more)
+    click(p.guide)
     assert ui.Current() == ("zone", 1420)
     ui.Back()
-    click(p.main)
-    f = ui.PageFrame("farms")
+    assert p.only.label.text == "Only this zone"
+    click(p.only)
+    assert p.only.label.text == "Every zone"
     assert f.filters.here.selected and f.filters.mine.selected and len(f.list["items"]) == 2, "no Herbalism"
     click(f.filters.mine)
     assert len(f.list["items"]) == 3
@@ -81,9 +85,9 @@ def test_unknown_map_can_still_browse_and_does_not_filter_to_nowhere(guide):
     fc = guide
     fc.game(Zone=lambda: fc.lua.table(map=999999))
     fc.ns.State.Refresh()
-    p = fc.home.localGuide
-    assert p.main.label.text == "Browse farms"
-    click(p.main)
+    fc.ui.Open("farms")
+    here = fc.ui.PageFrame("farms").here
+    assert not here.IsShown(here)
     assert len(fc.ui.PageFrame("farms").list["items"]) == 3, "all but the herb, without Herbalism"
 
 
@@ -91,7 +95,7 @@ def test_pin_takes_priority_and_links_to_exact_material(guide):
     fc, h = guide, guide.home
     fc.ns.DB().pinnedRecipe = 2963
     fc.ns.State.Refresh()
-    assert not h.localGuide.IsShown(h.localGuide)
+    assert not h.lead.IsShown(h.lead)
     assert h.plan.action.label.text == "Find farms"
     click(h.plan.action)
     f = fc.ui.PageFrame("farms")
@@ -101,7 +105,7 @@ def test_pin_takes_priority_and_links_to_exact_material(guide):
     fc.ui.Back()
     fc.ns.DB().pinnedRecipe = None
     fc.ns.State.Refresh()
-    assert h.localGuide.IsVisible(h.localGuide)
+    assert h.lead.IsVisible(h.lead)
 
 
 def test_dungeon_opens_its_map_from_home(fc):

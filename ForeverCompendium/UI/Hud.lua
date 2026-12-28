@@ -174,6 +174,7 @@ function effect:Paint(moving)
     ringPaint()
     UI.ChatLook.Paint(self.phase, flat(ns.Option("chatColour")), moving)
     UI.FrameLook.Paint(self.phase, flat, moving)
+    UI.ButtonLook.Paint(self.phase, flat, moving)
 end
 
 function effect:Step(seconds)
@@ -186,7 +187,7 @@ local function running()
     for group, list in pairs(groups) do
         if #list > 0 and ns.Option(group) == "rainbow" then return true end
     end
-    return ring and ns.Option("hudMap") == "rainbow" or UI.ChatLook.Any() and ns.Option("chatColour") == "rainbow" or UI.FrameLook.Moves()
+    return ring and ns.Option("hudMap") == "rainbow" or UI.ChatLook.Any() and ns.Option("chatColour") == "rainbow" or UI.FrameLook.Moves() or UI.ButtonLook.Moves()
 end
 
 function effect:Update()
@@ -360,12 +361,16 @@ function Hud.Refresh()
     if ns.Option("trackColour") ~= "game" then UI.FrameLook.Headings(add) end
     UI.ChatLook.Refresh()
     UI.FrameLook.Refresh()
+    UI.ButtonLook.Refresh()
     map()
     hooks()
     shape()
     effect.broken = nil
     effect:Update()
 end
+
+-- Something whose colours move has come to be seen.
+function Hud.Wake() if hooked and running() then W.Clock.Start(effect) end end
 
 function Hud.Count(group) return #groups[group] end
 

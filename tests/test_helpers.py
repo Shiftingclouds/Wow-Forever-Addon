@@ -117,6 +117,7 @@ def test_the_bank_card_takes_what_the_batch_lacks(h):
     h.bags, h.bank = [(LINEN, 4)], [(LINEN, 50)]
     taken = []
     h.game(TakeFromBank=lambda i, n: taken.append((i, n)))
+    h.ns.DB().bankFolded = False
     h.fire("BANKFRAME_OPENED")
     assert h.rows("BankCard") == [("Take 6 Linen Cloth", "For your pinned batch")]
     row = h.card("BankCard").rows[1]
@@ -124,6 +125,93 @@ def test_the_bank_card_takes_what_the_batch_lacks(h):
     assert taken == [(LINEN, 6)]
     h.fire("BANKFRAME_CLOSED")
     assert not h.up("BankCard")
+
+
+@pytest.fixture
+def bank(h):
+    """A bank window of Baganator's with its tag; the game's own is there but never seen."""
+    h.ns.State.SetPin(70001, 5)
+    h.ns.State.Refresh()
+    h.bags, h.bank = [(LINEN, 4)], [(LINEN, 50)]
+    h.lua.execute("""
+        Frames, Listeners = {}, {}
+        Baganator = { API = { Skins = { RegisterListener = function(fn) Listeners[#Listeners + 1] = fn end, GetAllFrames = function() return Frames end } } }
+        function BagWindow(tag, l, t, w, h)
+            local f = CreateFrame("Frame", nil, UIParent)
+            f:SetSize(w, h)
+            f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", l, t)
+            Frames[#Frames + 1] = { regionType = "ButtonFrame", region = f, tags = { tag } }
+            return f
+        end""")
+    h.window = lambda *a: h.lua.globals().BagWindow(*a)
+
+    def enter():
+        h.ns.UI.Hud.Refresh()
+        h.fire("BANKFRAME_OPENED")
+    h.enter = enter
+    return h
+
+
+def box(f):
+    return f.GetLeft(f), f.GetRight(f), f.GetTop(f), f.GetBottom(f)
+
+
+def apart(a, b):
+    (al, ar, at, ab), (bl, br, bt, bb) = box(a), box(b)
+    return ar <= bl + .5 or br <= al + .5 or ab >= bt - .5 or bb >= at - .5
+
+
+def test_the_bank_tips_begin_as_a_square_at_the_windows_corner(bank):
+    w = bank.window("bank", 100, 700, 500, 400)
+    bank.enter()
+    square = bank.card("BankCardSquare")
+    assert square.IsVisible(square) and not bank.up("BankCard")
+    l, r, t, b = box(square)
+    assert r <= w.GetLeft(w) and b >= w.GetTop(w), "above the corner, left of the bag slots"
+    assert "1 thing" in square.words
+    square.Click(square)
+    assert bank.up("BankCard") and square.IsVisible(square)
+    bank.fire("BANKFRAME_CLOSED")
+    assert not bank.up("BankCard") and not square.IsShown(square)
+    bank.fire("BANKFRAME_OPENED")
+    assert bank.up("BankCard"), "as it was left"
+    square.Click(square)
+    assert not bank.up("BankCard")
+    bank.fire("BANKFRAME_CLOSED"), bank.fire("BANKFRAME_OPENED")
+    assert not bank.up("BankCard") and square.IsVisible(square)
+
+
+def test_the_cross_folds_the_bank_card(bank):
+    bank.window("bank", 100, 700, 500, 400)
+    bank.ns.DB().bankFolded = False
+    bank.enter()
+    card = bank.card("BankCard")
+    card.close.Click(card.close)
+    assert not bank.up("BankCard") and bank.up("BankCardSquare") and bank.ns.DB().bankFolded is True
+
+
+@pytest.mark.parametrize("left,top,bag", [(20, 740, (560, 500, 420, 460)), (500, 700, (20, 600, 420, 400)), (300, 760, (880, 420, 400, 400)), (0, 768, None)])
+def test_the_open_card_finds_room_in_front(bank, left, top, bag):
+    P = bank.lua.globals().UIParent
+    w = bank.window("bank", left, top, 440, 300)
+    others = [bank.window("backpack", *bag)] if bag else []
+    bank.ns.DB().bankFolded = False
+    bank.enter()
+    card, square = bank.card("BankCard"), bank.card("BankCardSquare")
+    l, r, t, b = box(card)
+    assert l >= -.5 and b >= -.5 and r <= P.GetWidth(P) + .5 and t <= P.GetHeight(P) + .5, "on the screen"
+    for other in [w, square] + others:
+        assert apart(card, other)
+    assert card.strata == "HIGH" and card.raised
+
+
+def test_a_full_screen_leaves_the_card_on_it_all_the_same(bank):
+    P = bank.lua.globals().UIParent
+    bank.window("bank", 0, P.GetHeight(P), P.GetWidth(P), P.GetHeight(P))
+    bank.ns.DB().bankFolded = False
+    bank.enter()
+    l, r, t, b = box(bank.card("BankCard"))
+    assert l >= -.5 and b >= -.5 and r <= P.GetWidth(P) + .5 and t <= P.GetHeight(P) + .5
 
 
 def test_whole_stacks_come_until_there_are_enough(ui):  # noqa: F811

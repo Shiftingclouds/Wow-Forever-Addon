@@ -229,6 +229,16 @@ local TABS = {
         { text = function() return "Debuffs keep the game's edge: its colour says what can take them off." end },
         { text = function() return "Size and place: the game's Edit Mode." end },
     } },
+    { "buttons", "Buttons", {
+        { heading = "The game's red and gold buttons" },
+        some("btnColour", "Edge", 1, 5, nil, hud),
+        some("btnColour", "", 6, 10, nil, hud),
+        choice("btnEdge", "Strength", hud),
+        choice("btnGround", "Ground", hud),
+        option("btnWords", "Light words", "Off: they stay gold.", hud),
+        option("btnCross", "The small ones too", "The red cross that closes a window, and those that make it larger or smaller.", hud),
+        { text = function() return "In the game's windows and in those of addons that use the game's buttons." end },
+    } },
     { "tips", "Tooltips", {
         { heading = "Tooltips" },
         some("tipColour", "Edge", 1, 5, nil, hud),

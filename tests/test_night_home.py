@@ -55,22 +55,71 @@ def words(widget):
 # The card at the top, in a zone ------------------------------------------------------------------------------
 
 def test_the_top_card_is_the_bright_sky_with_an_edge_that_always_runs(home):
-    p = home.home.localGuide
+    p = home.home.lead
     assert p.IsVisible(p) and p.GetHeight(p) == 160
     assert p.sky.picture.texture == NIGHT + "sky-lit.tga"
     assert p.trim.always and p.trim.frame.IsVisible(p.trim.frame)
 
 
-def test_it_names_the_zone_and_some_of_what_is_found_there(home):
-    p = home.home.localGuide
-    assert p.title.text == "Tirisfal Glades" and p.title.font[2] == 36
-    assert words(p.detail) == "2 materials here: Linen Cloth and Silverleaf."
-    assert (p.main.label.text, p.more.label.text) == ("Nearby farms", "Zone guide")
+def left_off(win, page, id):  # noqa: F811
+    win.UI.Open(page, id)
+    return show(win).lead
+
+
+def names(p):
+    return [(e.page, e.id) for e in p.related.entries.values() if e.IsShown(e)]
+
+
+def test_it_shows_what_you_had_open_last(home):
+    p = left_off(home, "recipe", 2387)
+    assert p.caption.text == "Where you left off" and p.caption.IsVisible(p.caption)
+    assert p.title.text == "Linen Cloak" and p.title.font[2] == 36
+    assert words(p.detail).startswith("Recipe  \u00b7  Tailoring")
     clean(home)
+    p.main.Click(p.main)
+    assert home.UI.Current() == ("recipe", 2387)
+    p = left_off(home, "zone", 1420)
+    assert p.title.text == "Tirisfal Glades"
+
+
+def test_a_recipe_has_what_it_makes_and_takes_beside_it(home):
+    p = left_off(home, "recipe", 2387)
+    assert names(p)[:3] == [("item", 2570), ("item", 2996), ("item", 2320)]
+    assert ("profession", 197) in names(p) and ("recipe", 2387) not in names(p)
+    e = p.related.entries[2]
+    e.text.rows[1].pieces[1].Click(e.text.rows[1].pieces[1])
+    assert home.UI.Current() == ("item", 2996)
+
+
+def test_the_related_things_of_every_kind_of_page(home):
+    related = lambda page, id: [(e.page, e.id) for e in home.ns.Related.For(page, id, home.ns.State.Get()).values()]  # noqa: E731
+    assert related("item", 2996) and {k for k, _ in related("item", 2996)} >= {"recipe"}
+    zone = related("zone", 1420)
+    assert ("item", 2589) in zone and ("item", 765) in zone
+    assert any(k == "recipe" for k, _ in related("profession", 197))
+    for page, id in (("recipe", 2387), ("item", 2996), ("zone", 1420), ("profession", 197)):
+        found = related(page, id)
+        assert len(found) == len(set(found)) <= 8 and (page, id) not in found
+    assert related("item", 99999999) == [] and related("nowhere", 1) == []
+
+
+def test_find_farms_is_there_for_a_material_that_can_be_farmed(home):
+    p = left_off(home, "item", 2589)
+    assert p.more.label.text == "Find farms" and p.more.IsVisible(p.more)
+    p.more.Click(p.more)
+    assert home.UI.Current() == ("farms", 2589)
+    p = left_off(home, "recipe", 2387)
+    assert not p.more.IsShown(p.more)
+
+
+def test_a_page_the_data_no_longer_knows_is_passed_over(home):
+    left_off(home, "recipe", 2387)
+    home.lua.execute("local ns = ...; table.insert(ns.DB().recents, 1, { page = 'item', id = 99999999 })", home.ns)
+    assert show(home).lead.title.text == "Linen Cloak"
 
 
 def test_the_painting_stands_above_its_card_but_inside_the_window(home):
-    p = home.home.localGuide
+    p = home.home.lead
     pic = p.scene.picture
     assert (pic.GetWidth(pic), pic.GetHeight(pic)) == (384, 192)
     assert pic.GetTop(pic) == p.GetTop(p) + 37 and pic.GetRight(pic) == p.GetRight(p)
@@ -80,7 +129,7 @@ def test_the_painting_stands_above_its_card_but_inside_the_window(home):
 
 
 def test_the_painting_pointed_at_has_a_light_behind_it_that_fades_through_the_colours(home):
-    scene = home.home.localGuide.scene
+    scene = home.home.lead.scene
     assert not scene.light.IsShown(scene.light)
     home.G.UIStub.mouseOver = scene
     enter(scene)
@@ -100,23 +149,33 @@ def test_the_painting_pointed_at_has_a_light_behind_it_that_fades_through_the_co
 def test_without_painted_artwork_the_outline_stays_inside_the_card(home):
     home.ns.DB().paintedArt = False
     home.W.Repaint()
-    p = home.home.localGuide
+    p = home.home.lead
     assert not p.scene.picture.illustrated and inside(p.scene.picture, p)
 
 
-def test_a_place_with_nothing_known_offers_the_farms(home):
-    home.where = {"map": 999999, "name": "Nowhere"}
-    p = show(home).localGuide
-    assert p.title.text == "Find a farming spot"
-    assert (p.main.label.text, p.more.label.text) == ("Browse farms", "Sell materials")
+def test_before_anything_was_opened_it_says_what_will_be_here(home):
+    p = show(home).lead
+    assert p.title.text == "Welcome" and not p.caption.IsShown(p.caption)
+    assert (p.main.label.text, p.more.label.text) == ("Browse recipes", "Leveling")
     clean(home)
 
 
 # A pinned recipe -------------------------------------------------------------------------------------------------
 
-def test_a_pinned_recipe_takes_the_place_of_the_zone(home):
+def test_a_pinned_recipe_stands_under_what_you_had_open(home):
+    left_off(home, "zone", 1420)
+    p, lead = pin(home), home.home.lead
+    assert p.IsVisible(p) and lead.IsVisible(lead) and lead.title.text == "Tirisfal Glades"
+    assert lead.GetBottom(lead) >= p.GetTop(p) + 8.9 and lead.GetHeight(lead) < 130, "small, for both to fit"
+    assert not lead.scene.IsShown(lead.scene)
+    clean(home)
+    left_off(home, "recipe", 2387)
+    assert p.IsVisible(p) and not lead.IsShown(lead), "the pinned one itself is not there twice"
+
+
+def test_a_pinned_recipe_is_alone_when_nothing_else_was_open(home):
     p = pin(home, crafts=4, bags={2996: 4})
-    assert p.IsVisible(p) and not home.home.localGuide.IsShown(home.home.localGuide)
+    assert p.IsVisible(p) and not home.home.lead.IsShown(home.home.lead)
     assert p.title.text == "Linen Cloak" and p.title.font[2] == 28
     assert p.caption.text == "Pinned: making 4" and p.summary.text == "1 of 2 materials ready"
     shown = sorted((s for s in p.stars.values() if s.IsVisible(s)), key=lambda s: s.GetLeft(s))
@@ -266,7 +325,7 @@ def test_nothing_saved_keeps_a_sentence_and_a_way_on(home):
 
 # The page as a whole ---------------------------------------------------------------------------------------------------------
 
-def test_the_hint_is_there_only_in_a_zone_with_nothing_pinned(home):
+def test_the_hint_is_there_only_with_nothing_pinned(home):
     h = home.home
     assert h.hint.IsVisible(h.hint)
     pin(home)
@@ -281,7 +340,7 @@ def test_the_sections_follow_each_other_without_touching(home, size, pinned):
         pin(home)
     home.UI.SetWindowSize(*size)
     h = home.home
-    order = [h.plan if pinned else h.localGuide, h.cards[1]] + ([] if pinned else [h.hint]) + [h.favourites.column]
+    order = [h.plan if pinned else h.lead, h.cards[1]] + ([] if pinned else [h.hint]) + [h.favourites.column]
     for a, b in zip(order, order[1:]):
         assert a.GetBottom(a) - b.GetTop(b) >= 8.9
     assert h.favourites.column.GetBottom(h.favourites.column) == pytest.approx(home.UI.content.GetBottom(home.UI.content))
@@ -293,7 +352,7 @@ def test_in_another_theme_the_page_has_its_colours_and_no_sky(home, theme_id):
     fill(home)
     home.W.SetTheme(theme_id)
     h = show(home)
-    p = h.localGuide
+    p = h.lead
     assert not p.sky.picture.IsShown(p.sky.picture) and not h.favourites.column.sky.picture.IsShown(h.favourites.column.sky.picture)
     assert colour(p.title.textColor) == theme(home, "text")
     clean(home)
@@ -340,16 +399,35 @@ def faults(fc, what, card):
 
 def test_every_real_zone_fits(real):
     seen, bad = 0, []
+    real.ns.UI.Open("farms")
+    farms = real.ns.UI.PageFrame("farms")
     for m, rec in list(real.ns.Data.maps.items()):
         nearby = real.ns.Farms.Nearby(m)
         if not nearby or nearby.count == 0:
             continue
         real.at.update(map=m, name=rec.name)
         real.ns.State.Refresh()
-        real.ns.UI.Refresh()
+        farms.Arrange(farms)
+        assert farms.here.IsVisible(farms.here) and farms.here.title.text == rec.name
         seen += 1
-        bad += faults(real, rec.name, real.page.localGuide)
+        bad += faults(real, rec.name, farms.here)
     assert seen > 25 and not bad, bad[:5]
+
+
+KINDS = {"recipe": "recipes", "item": "items", "npc": "npcs", "zone": "maps", "dungeon": "dungeons", "profession": "professions"}
+
+
+@pytest.mark.parametrize("page", KINDS)
+def test_every_kind_of_page_fits_where_you_left_off(real, page):
+    bad, ids = [], list(real.ns.Data[KINDS[page]].keys())
+    ids.sort(key=str)
+    for n, id in enumerate(ids[::max(1, len(ids) // 40)]):
+        real.ns.DB().recents = real.lua.table(real.lua.table(page=page, id=id))
+        real.ns.DB().pinnedRecipe = 2963 if n % 2 else None
+        real.ns.UI.Refresh()
+        assert real.page.lead.IsVisible(real.page.lead) or id == 2963, id
+        bad += faults(real, (page, id), real.page.lead)
+    assert not bad, bad[:5]
 
 
 @pytest.mark.parametrize("part", range(4))

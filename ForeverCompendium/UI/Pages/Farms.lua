@@ -363,6 +363,74 @@ local function emptyText(f)
     return "No recorded sites match. Clear filters or try a material, zone or creature name."
 end
 
+-- The zone you stand in, with some of what is found there (it was the top of Suggested until 2026-12-28).
+local HERE_LINKS = { font = "calm", size = "popBody", color = "text", link = "link", over = "white", underline = "btnBorderHover", height = 20 }
+local function hereCard(f)
+    local S = ns.Theme.space
+    local c = CreateFrame("Frame", nil, f)
+    c.sky = W.Sky(c, "lit", 60, 96)
+    W.Rim(c, 10)
+    c.title = W.Label(c, "", "story", "popHead", "text")
+    c.title:SetWordWrap(false)
+    c.title:SetPoint("TOPLEFT", c, "TOPLEFT", S.m, -S.s)
+    c.detail = W.Words(c, HERE_LINKS)
+    c.guide = W.PopButton(c, "Zone guide", "quiet", function() UI.Open("zone", c.zone) end)
+    c.only = W.PopButton(c, "Only this zone", "quiet", function()
+        f.opt.here = not f.opt.here
+        f:Apply(true)
+    end)
+    return c
+end
+
+-- "53 materials here, such as X, Y and Z.", with as many of the examples as asked for.
+local function materialsHere(nearby, most)
+    local examples = math.min(#nearby.examples, most)
+    local parts = { { text = count(nearby.count, "material") .. " here"
+        .. (examples == 0 and "." or examples == nearby.count and ": " or ", such as ") } }
+    for i = 1, examples do
+        if i > 1 then parts[#parts + 1] = { text = i == examples and " and " or ", " } end
+        parts[#parts + 1] = ns.Links.To("item", nearby.examples[i])
+    end
+    if examples > 0 then parts[#parts + 1] = { text = "." } end
+    return parts
+end
+
+-- Lays the card out in that width; returns how high it is, or 0 when there is nothing to say.
+local function placeHere(c, f, width)
+    local S = ns.Theme.space
+    local z = ns.State.Get().zone or {}
+    local map = ns.Data.maps and ns.Data.maps[z.map]
+    local nearby = map and not z.inInstance and Farms.Nearby(z.map)
+    local opt = f.opt
+    local on = opt.mode == "farm" and nearby and nearby.count > 0 and not opt.exact and (opt.text or "") == "" or false
+    c:SetShown(on)
+    if not on then return 0 end
+    c.zone = z.map
+    c.title:SetText(map.name)
+    c.only:SetLabel(opt.here and "Every zone" or "Only this zone")
+    c.guide:ClearAllPoints()
+    c.only:ClearAllPoints()
+    c.detail:ClearAllPoints()
+    local narrow = width < ns.Fit.NARROW
+    local buttons = c.guide:GetWidth() + c.only:GetWidth() + S.s
+    local room = width - 2 * S.m - (narrow and 0 or buttons + S.m)
+    W.FitText(c.title, "story", { "popHead", "popButton", "popBody" }, room)
+    c.detail:SetPoint("TOPLEFT", c, "TOPLEFT", S.m, -(S.s + 26))
+    local most = 3
+    while c.detail:Set(materialsHere(nearby, most), room) > 2 * HERE_LINKS.height and most > 0 do most = most - 1 end
+    local high = S.s + 26 + c.detail:GetHeight() + S.s
+    if narrow then
+        c.only:SetPoint("BOTTOMLEFT", c, "BOTTOMLEFT", S.m, S.s)
+        c.guide:SetPoint("LEFT", c.only, "RIGHT", S.s, 0)
+        high = high + c.only:GetHeight() + S.xs
+    else
+        c.guide:SetPoint("RIGHT", c, "RIGHT", -S.m, 0)
+        c.only:SetPoint("RIGHT", c.guide, "LEFT", -S.s, 0)
+    end
+    c:SetSize(width, high)
+    return high
+end
+
 local function buildPage(parent)
     local f = CreateFrame("Frame", nil, parent)
     f.opt = { mode = "farm" }
@@ -424,6 +492,7 @@ local function buildPage(parent)
     f.note = line(f, 90, true)
     W.Font(f.note, "body", "small")
     f.list = ns.List.Create(f, 68, buildRow, fillRow)
+    f.here = hereCard(f)
     f.empty = line(f.list, 8, true)
     f.empty:SetWordWrap(true)
     f.run = W.Panel(f, "panelAlt")
@@ -485,6 +554,15 @@ local function buildPage(parent)
         self.note:ClearAllPoints()
         self.note:SetPoint("TOPLEFT", self, "TOPLEFT", 2, -y)
         y = y + (low and 4 or math.max(20, Fit.Text(self.note, w - 4, 14, 3) + 6))
+        -- the zone you stand in, where there is room for it above the list
+        local high = not low and placeHere(self.here, self, w) or 0
+        if high > 0 and self:GetHeight() - y - high < 160 then high = 0 end
+        self.here:SetShown(high > 0)
+        if high > 0 then
+            self.here:ClearAllPoints()
+            self.here:SetPoint("TOPLEFT", self, "TOPLEFT", 0, -y)
+            y = y + high + 6
+        end
         self.list.narrow = w < Fit.NARROW
         self.list:Shape(self.list.narrow and 110 or 68)
         self.list:ClearAllPoints()

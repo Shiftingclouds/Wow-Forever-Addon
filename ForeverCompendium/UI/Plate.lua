@@ -56,7 +56,7 @@ function Plate:Paint(phase, one, ground, edge, moving)
     one = self.given or one                                 -- a colour that another addon gave this frame
     if moving and one then return end
     if self.ground and not moving then
-        W.VertexColor(self.ground, "bg")
+        W.VertexColor(self.ground, self.tone or "bg")
         self.ground:SetAlpha(ground)
     end
     for i, t in ipairs(self.lines) do

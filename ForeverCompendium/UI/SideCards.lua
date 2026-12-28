@@ -10,22 +10,24 @@ UI.SideCards = Side
 local FIND = { [2383] = true, [2580] = true }       -- Find Herbs, Find Minerals
 local LINES = { [182] = "Find Herbs", [186] = "Find Minerals" }
 
-local function beside(name, fallback)
-    return function(frame)
-        local other = _G[name]
-        if type(other) == "table" and other.IsShown and other:IsShown() then
-            frame:SetPoint("TOPLEFT", other, "TOPRIGHT", ns.Theme.space.m, 0)
-        else
-            frame:SetPoint("LEFT", UIParent, "LEFT", ns.Theme.space.xl, fallback or 60)
+-- The game's window, or Baganator's in its place (then the game's is there but never seen).
+local function window(name, tag)
+    return function()
+        for f, tags in pairs(tag and UI.FrameLook.Windows() or {}) do
+            if tags[tag] and f:IsVisible() then return f end
         end
+        local f = _G[name]
+        return type(f) == "table" and f.IsVisible and f:IsVisible() and f or nil
     end
 end
+-- Where a card is when another addon has a window of its own there that we do not know.
+local function aside(frame) frame:SetPoint("LEFT", UIParent, "LEFT", ns.Theme.space.xl, 60) end
 
 local open = {}             -- which of the game's windows is open
 
 -- The mailbox ------------------------------------------------------------------------------------------
 
-local mail = UI.Panel.New({ name = "ForeverCompendiumMailCard", pos = "mailPos", anchor = beside("MailFrame"),
+local mail = UI.Panel.New({ name = "ForeverCompendiumMailCard", pos = "mailPos", window = window("MailFrame"), anchor = aside,
     onClose = function() open.mail = nil end,
     onClick = function(item)
         local n = ns.Game.FillMail(item.to.name, "Materials", item.to.stacks)
@@ -45,8 +47,8 @@ end
 
 -- The bank -----------------------------------------------------------------------------------------------
 
-local bank = UI.Panel.New({ name = "ForeverCompendiumBankCard", pos = "bankPos", anchor = beside("BankFrame"),
-    onClose = function() open.bank = nil end,
+local bank = UI.Panel.New({ name = "ForeverCompendiumBankCard", pos = "bankPos", window = window("BankFrame", "bank"), anchor = aside,
+    fold = "bankFolded", art = "item", count = function(items) return items[1].all and #items - 1 or #items end,
     onClick = function(item)
         for _, row in ipairs(item.all or { item.row }) do ns.Game.TakeFromBank(row.item, row.count) end
     end })
@@ -64,7 +66,7 @@ end
 
 -- The trainer ---------------------------------------------------------------------------------------------
 
-local trainer = UI.Panel.New({ name = "ForeverCompendiumTrainerCard", pos = "trainerPos", anchor = beside("ClassTrainerFrame"),
+local trainer = UI.Panel.New({ name = "ForeverCompendiumTrainerCard", pos = "trainerPos", window = window("ClassTrainerFrame"), anchor = aside,
     onClose = function() open.trainer = nil end,
     onClick = function(item) ns.Game.SelectService(item.index) end })
 
@@ -83,7 +85,7 @@ end
 
 -- The vendor ------------------------------------------------------------------------------------------------
 
-local vendor = UI.Panel.New({ name = "ForeverCompendiumSellCard", pos = "sellPos", anchor = beside("MerchantFrame"),
+local vendor = UI.Panel.New({ name = "ForeverCompendiumSellCard", pos = "sellPos", window = window("MerchantFrame"), anchor = aside,
     onClose = function() open.vendor = nil end,
     onClick = function(item, button)
         if button == "RightButton" then
@@ -175,20 +177,22 @@ local function soon()
         end)
     end)
 end
-local function window(shows, hides, name)
+local function follow(shows, hides, name)
     ns.On(shows, function() open[name] = true; soon() end)
     ns.On(hides, function() open[name] = nil; Side.Refresh() end)
 end
-window("MAIL_SHOW", "MAIL_CLOSED", "mail")
-window("BANKFRAME_OPENED", "BANKFRAME_CLOSED", "bank")
-window("MERCHANT_SHOW", "MERCHANT_CLOSED", "vendor")
-window("TRAINER_SHOW", "TRAINER_CLOSED", "trainer")
+follow("MAIL_SHOW", "MAIL_CLOSED", "mail")
+follow("BANKFRAME_OPENED", "BANKFRAME_CLOSED", "bank")
+follow("MERCHANT_SHOW", "MERCHANT_CLOSED", "vendor")
+follow("TRAINER_SHOW", "TRAINER_CLOSED", "trainer")
 for _, event in ipairs({ "BAG_UPDATE_DELAYED", "TRAINER_UPDATE", "NEW_RECIPE_LEARNED", "PLAYERBANKSLOTS_CHANGED" }) do
     ns.On(event, function()
         if open.mail or open.bank or open.trainer or open.vendor or #ns.State.Mine("goals") > 0 then soon() end
     end)
 end
 ns.On("PLAYER_LOGIN", soon)
+-- a bag window opened, closed or changed its size: is there still room where the card is?
+function Side.Moved() if open.mail or open.bank or open.trainer or open.vendor then soon() end end
 for _, event in ipairs({ "ZONE_CHANGED_NEW_AREA", "PLAYER_UNGHOST", "PLAYER_CONTROL_GAINED", "PLAYER_UPDATE_RESTING" }) do
     ns.On(event, function()
         if event == "PLAYER_UNGHOST" then hinted = nil end      -- dying turns it off

@@ -10,7 +10,7 @@ The [winged sapphire book](design/mockups/FieldGuide.png) opens the Compendium f
 
 On the [Professions page](design/mockups/Professions.png), select any part of a card to open the profession. Learned skills come first and show progress towards their trained maximum. Counts on other crafting cards include all recipes for that profession in the installed pack.
 
-Open `/fc` and choose **Suggested**. When you have no pinned recipe, the top card shows up to three local materials. Click a name to see its item page, **Nearby farms** to see local sites, or **Zone guide** to explore the area. Inside a supported dungeon, this card offers **Dungeon map** and **I'm lost**. A pinned batch always takes the top spot. Each profession bar shows your current skill relative to its trained maximum.
+Open `/fc` and choose **Suggested**. The top card, **Where you left off**, shows the last page you had open and what belongs to it: for a recipe what it makes and takes, for a creature its zone and drops, for a dungeon its zone and bosses. Click any of the names, or **Open it again**. A pinned batch stands right under it. Inside a supported dungeon its map comes first, with **I'm lost**. What is found in the zone you are in stands on top of **Farms & gold**, with **Only this zone** and **Zone guide**. Each profession bar shows your current skill relative to its trained maximum.
 
 Type at least two letters in the search box. Apostrophes, colons and words in between do not matter: `dire maul east` finds Dire Maul: East, and `bolt linen` finds Bolt of Linen Cloth. Choose **Items** or **Recipes** to tell a finished item from the instructions for making it. You can also narrow the results to professions, creatures, zones or dungeons. A new search starts on **All**. Use the **×** to clear a search and return from the results. **Back** returns from a result to your selected category.
 
@@ -72,6 +72,8 @@ A site row reads **25 from 170 loots (15%)** when Forever's own loots show the c
 
 **The menu buttons, the bags, the metal round the bars and the minimap** take a colour each: the moving rainbow, one of seven colours, your class, or the game's own. The bags take the shape of your action buttons, and the minimap can be square. **Settings → Menu & bags** and **Minimap**.
 
+**The game's red and gold buttons** are dark violet with the thin moving edge and light words, in the game's windows and in those of addons that use the game's buttons. The red cross that closes a window goes with them. **Settings → Buttons** has the colour, strength and ground, and turns all of it off.
+
 **Buff icons, tooltips, the quest list and the bag window** get the thin edge and a dark ground too, each with its own colour, strength and off switch. Buffs take the shape of your action buttons; debuffs keep the game's edge, whose colour says what can take them off. The quest list is Questie's if you have it, and the bag window Baganator's, with stars on its ground. **Settings → Buffs**, **Tooltips**, **Quest list** and **Bag window**.
 
 **The chat box** gets a dark ground and the thin edge in place of the game's grey frame, and so does the line you type in; a line marks the tab you read. What is said, its colours and its size stay as you set them in the game. **Settings → Chat**.
@@ -106,7 +108,7 @@ In Shadowfang Keep, try this after Odo. The route to Fenrus passes through the V
 
 Open a recipe, use **−** and **+** to set how many times you want to craft it, then choose **Pin** and **View plan**. Shift-click changes the count by five. The ingredient totals, output and estimated cost cover the whole batch.
 
-The plan stays at the top of **Suggested**. Its bar counts how many material types you have enough of in your bags. It checks your bank and, when Syndicator has inventory data, other characters before suggesting a supplier. **How to make** opens a component recipe at the quantity needed. **Show on map** marks a recorded vendor. Click the pinned recipe title to return to the full list.
+The plan stays on **Suggested**, right under the page you had open last. Its bar counts how many material types you have enough of in your bags. It checks your bank and, when Syndicator has inventory data, other characters before suggesting a supplier. **How to make** opens a component recipe at the quantity needed. **Show on map** marks a recorded vendor. Click the pinned recipe title to return to the full list.
 
 The pin tracks supplies for a fixed batch. It stays in place until you unpin it or choose a different recipe. Spending materials changes the counts. Making items does not reduce the batch size automatically. Each character has its own pin, farm runs and learned flight points; a pin from an older version goes to the first character that logs in.
 
@@ -151,7 +153,7 @@ The `/fc` commands:
 
 **The window takes any shape** you drag its corner to, from 480 by 360 up to the whole screen. Rows of buttons go on in the next row, texts wrap, cards and columns stack, and what is too long scrolls with the wheel. Narrower than 800, the menu folds to its pictures; point at one for its name. **Settings → Menu → Only pictures** keeps it folded always or never. In a low window the farm filters are behind **Filters**.
 
-`Settings`, at the bottom of the menu, has all of this as buttons, on twenty-two tabs. Sizes, brightness and the like have a slider beside the buttons; the mouse wheel moves it one step. Everything takes effect the moment you click it.
+`Settings`, at the bottom of the menu, has all of this as buttons, on twenty-three tabs. Sizes, brightness and the like have a slider beside the buttons; the mouse wheel moves it one step. Everything takes effect the moment you click it.
 
 - **Look**: theme; a size each for the window, the pop-ups and helper, the dungeon guide and the town checklist; how see-through the background is; how bright and fast the rainbow edges are.
 - **Text**: size, four kinds of letters, brighter small text, with a sample.
@@ -163,7 +165,7 @@ The `/fc` commands:
 - **Bars**: the look of the action bars. Off, the game's own buttons are back at once.
 - **Experience bar**: its colours, speed, star, dust, rested part and words.
 - **Selling**: what happens at a vendor.
-- **Menu & bags**, **Bag window**, **Buffs**, **Tooltips**, **Quest list**, **Minimap**, **Chat**: the colours of the game's own frames.
+- **Menu & bags**, **Bag window**, **Buffs**, **Buttons**, **Tooltips**, **Quest list**, **Minimap**, **Chat**: the colours of the game's own frames.
 - **Mouse**: what follows the mouse, and the light under it.
 - **Cast bar**: size, colours, shooting stars, what is on it.
 - **Helpers**: fishing, cooldowns, the cards at the mailbox, the bank and the trainer, collecting, tracking.

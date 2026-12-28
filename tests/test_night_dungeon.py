@@ -48,7 +48,7 @@ def names(m):
 
 def test_the_map_is_the_card_at_the_top_and_starts_big(dun):
     p, m = dun.p, dun.p.map
-    assert p.IsVisible(p) and not dun.home.localGuide.IsShown(dun.home.localGuide)
+    assert p.IsVisible(p) and not dun.home.lead.IsShown(dun.home.lead)
     assert m.IsVisible(m) and m.floor == 291 and p.trim.always
     assert m.GetTop(m) == p.GetTop(p) - 72 and inside(m, p)
     assert p.GetHeight(p) > 380 and m.GetWidth(m) > 700, "as large as the page allows"
@@ -87,7 +87,7 @@ def test_a_dungeon_comes_before_a_pinned_recipe(dun):
 def test_a_dungeon_without_floor_maps_has_the_painting_of_the_gate(dun):
     dun.ns.Data.dungeons.deadmines.floors = dun.lua.table()
     dun.UI.Refresh()
-    p = dun.home.localGuide
+    p = dun.home.lead
     assert p.IsVisible(p) and not dun.p.IsShown(dun.p)
     assert p.title.text == "Deadmines" and p.scene.picture.texture.endswith("gate.tga")
 
@@ -141,7 +141,7 @@ def test_leaving_the_dungeon_brings_the_page_back(dun):
     dun.ns.State.Refresh()
     dun.UI.Refresh()
     h = dun.home
-    assert not dun.p.IsShown(dun.p) and h.localGuide.IsVisible(h.localGuide)
+    assert not dun.p.IsShown(dun.p) and h.lead.IsVisible(h.lead)
     assert all(c.GetHeight(c) == 80 for c in shown(h.cards)) and not h.favourites.folded
 
 

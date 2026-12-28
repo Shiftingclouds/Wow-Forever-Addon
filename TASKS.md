@@ -181,6 +181,15 @@ Asked for on 2026-12-28: "I can change the size but it limits me, it doesnt refo
 - [x] A mistake found on the way: half of the tabs in Settings stood beyond the right edge of the window. They wrap now, and a test looks at it.
 - [ ] The owner drags it in the game. Most uncertain without the game: how smooth it is while dragging.
 
+## 20. Suggested, the bank tips and the red buttons
+
+Asked for on 2026-12-28.
+
+- [x] Suggested begins with the page that was open last and what belongs to it (`Core/Related.lua`). The farming card of the zone went to the top of Farms & gold.
+- [x] The bank tips are a rainbow square left of the bag slots; a click opens and closes the card, and it stays as it was left. With Baganator the card stood behind the window, because the game's own bank window is never seen then. It finds free room in front now, and so do the mail, trainer and vendor cards.
+- [x] The game's red and gold buttons, and the red crosses, in our look (`UI/ButtonLook.lua`).
+- [ ] The owner looks at all three in the game. Most uncertain: whether every red button is found, and whether any window of another addon looks odd with them.
+
 ## Not doing
 
 - Craft requests from chat: the owner has another addon for that (2026-12-24).

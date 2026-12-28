@@ -40,6 +40,12 @@ C_Timer = { After = function(delay, fn)
 end }
 function WowStub.HoldTimers() held = true end
 function WowStub.PendingTimers() return #queue end
+-- one round, and what it starts waits for the next
+function WowStub.StepTimers()
+    local q = queue
+    held, queue = true, {}
+    for i = 1, #q do q[i]() end
+end
 function WowStub.RunTimers()
     held = false
     local q = queue

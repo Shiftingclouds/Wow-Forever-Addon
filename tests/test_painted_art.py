@@ -47,7 +47,7 @@ def test_book_and_artwork_switch_repaint_already_built_frames(opened):
     stamp = ui.minimapButton.emblem
     assert stamp.texture == ui.titleBar.emblem.picture.texture == fc.ns.Theme.texture.minimapIcon
     assert "## IconTexture: " + stamp.texture in (ADDON / "ForeverCompendium.toc").read_text(encoding="utf-8")
-    pic = ui.PageFrame("home").localGuide.picture
+    pic = ui.PageFrame("home").lead.picture
     assert pic.texture.endswith(r"Painted\valley.tga")
     assert pic.GetWidth(pic) == 2 * pic.GetHeight(pic)
     ui.Open("settings")
@@ -125,7 +125,7 @@ def test_dungeon_book_follows_instance_changes(fc):
     fc.ns.UI.EnsureData()
     fc.ns.Data.dungeons.deadmines.floors = fc.lua.table()      # one without a map has the painting
     fc.ns.UI.Toggle()
-    p = fc.ns.UI.PageFrame("home").localGuide.picture
+    p = fc.ns.UI.PageFrame("home").lead.picture
     assert p.texture.endswith(r"Painted\gate.tga")
     g.UIStub.instance = None
     g.WowStub.Fire("PLAYER_ENTERING_WORLD")

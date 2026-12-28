@@ -397,50 +397,10 @@ end
 -- The tiny square that opens the panel: the profession's picture and nothing else. What it
 -- is, and how far the skill is, it says when it is pointed at.
 local function buildSquare()
-    local W, L = ns.Widgets, ns.Theme.layout
-    local b = CreateFrame("Button", "ForeverCompendiumHelperSquare", UIParent)
-    b:SetSize(L.knob, L.knob)
-    b:SetFrameStrata("HIGH")
-    if UI.KeepInFront then UI.KeepInFront(b) end
-    b:SetClampedToScreen(true)
-    b:RegisterForClicks("LeftButtonUp")
-    b.shape = W.Rounded(b, "button", "bg", "btnBorderHover")
-    b.icon = W.GlowIcon(b, L.knobIcon)
-    b.icon:SetPoint("CENTER", b, "CENTER", 0, 0)
-    b.label = b.icon                            -- what goes down when it is pressed
-    W.Raise(b, 5)
-    local function paint(over, down)
-        b.shape:Color("bg", over and "accent" or "btnBorderHover")
-        b:Lift(over, down)
-    end
-    b:SetScript("OnEnter", function(self)
-        paint(true)
-        local tip = _G.GameTooltip
-        if not tip then return end
-        local r, g, c = W.Color("text")
-        tip:SetOwner(self, "ANCHOR_RIGHT")
-        tip:SetText(self.words, r, g, c)
-        tip:AddLine("Click to see what to make next.", W.Color("textDim"))
-        tip:Show()
-    end)
-    local function leave(self)
-        paint(false)
-        local tip = _G.GameTooltip
-        if tip and tip:IsOwned(self) then tip:Hide() end
-    end
-    b:SetScript("OnLeave", leave)
-    b:SetScript("OnHide", leave)
-    b:SetScript("OnMouseDown", function() paint(true, true) end)
-    b:SetScript("OnMouseUp", function(self) paint(self:IsMouseOver()) end)
-    b:SetScript("OnClick", function()
-        W.ReleaseKeyboard()
+    return UI.Panel.Square("ForeverCompendiumHelperSquare", "Click to see what to make next.", function()
         folded = false
         Helper.Refresh()
     end)
-    b.icon:Follow(b)
-    b:Hide()
-    if UI.ScaleWith then UI.ScaleWith(b) end
-    return b
 end
 
 -- The round button that folds the open panel to the square.

@@ -353,7 +353,7 @@ function FontString:IsTruncated() return self:GetStringWidth() < self:GetUnbound
 local REGION_SCRIPTS = set("OnShow", "OnHide", "OnEnter", "OnLeave", "OnMouseDown", "OnMouseUp", "OnUpdate")
 
 local FRAME_SCRIPTS = set("OnShow", "OnHide", "OnEvent", "OnUpdate", "OnEnter", "OnLeave",
-    "OnMouseDown", "OnMouseUp", "OnMouseWheel", "OnDragStart", "OnDragStop", "OnReceiveDrag",
+    "OnMouseDown", "OnMouseUp", "OnEnable", "OnDisable", "OnMouseWheel", "OnDragStart", "OnDragStop", "OnReceiveDrag",
     "OnSizeChanged", "OnLoad", "OnKeyDown", "OnKeyUp", "OnAttributeChanged")
 
 local Frame = merge(Region)
@@ -469,6 +469,17 @@ function Button:LockHighlight() end
 function Button:UnlockHighlight() end
 
 -- The game's red button (UIPanelButtonTemplate): its own text, set with SetText.
+local Font = {}
+Font.__index = Font
+function Font:CopyFontObject(other) self.copied, self.textColor = other, other.textColor end
+function Font:SetTextColor(r, g, b, a) self.textColor = { r, g, b, a } end
+function Font:GetTextColor() return unpack(self.textColor or { 1, 1, 1, 1 }) end
+function CreateFont(name)
+    if type(name) ~= "string" then error("CreateFont(name)", 2) end
+    _G[name] = _G[name] or setmetatable({ name = name }, Font)
+    return _G[name]
+end
+
 local PanelButton = {}
 function PanelButton:SetText(text)
     if not self.Text then

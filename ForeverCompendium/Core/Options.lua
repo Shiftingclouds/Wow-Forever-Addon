@@ -61,6 +61,8 @@ local KNOWN = {
     hudLift = { .85, { { .3, "Dim" }, { .6, "Soft" }, { .85, "Normal" }, { 1, "Bright" } } },
     hudRing = { .75, { { .4, "Faint" }, { .75, "Normal" }, { 1, "Bright" } } },
     barGlow = { 1, { { .35, "Faint" }, { .65, "Soft" }, { 1, "Bright" } } }, xpGlow = { 1, { { .35, "Faint" }, { .65, "Soft" }, { 1, "Bright" } } },
+    btnColour = hud("rainbow"), btnGround = { 1, { { .6, "Light" }, { .8, "Medium" }, { 1, "Solid" } } },
+    btnEdge = { .75, { { 0, "None" }, { .4, "Faint" }, { .75, "Normal" }, { 1, "Bright" } } }, btnWords = { true }, btnCross = { true },
     barLook = { true }, barSmall = { true }, barShine = { true },
     barShape = { "diamond", { { "diamond", "Diamond" }, { "round", "Round" }, { "hexagon", "Hexagon" }, { "octagon", "Octagon" }, { "soft", "Soft square" } } },
     barEdge = { "thin", { { "thin", "Thin" }, { "bold", "Bold" } } },
@@ -129,7 +131,7 @@ local SLIDE = {
     popScale = SCALE, guideScale = SCALE, townScale = SCALE, ground = { .2, 1, .05 }, edges = PART, speed = { .1, 3, .1 }, nodeSize = { 6, 36, 1 },
     cursorSize = { .3, 4, .1 }, cursorLong = { .3, 3, .1 }, cursorSoft = { .1, 1, .05 }, cursorMuch = { 0, 4, .1 },
     cursorSignSize = { .3, 4, .1 }, cursorSignSoft = { .05, 1, .05 }, cursorLightSize = { .3, 4, .1 }, cursorLightSoft = { .05, 1, .05 }, castWidth = { 160, 900, 10 }, castHeight = { 12, 80, 1 },
-    buffGlow = PART, tipGround = PART, tipEdge = PART, trackGround = PART, trackEdge = PART, bagGround = PART, bagEdge = PART, bagSky = PART,
+    buffGlow = PART, tipGround = PART, tipEdge = PART, btnGround = PART, btnEdge = PART, trackGround = PART, trackEdge = PART, bagGround = PART, bagEdge = PART, bagSky = PART,
     chatGround = PART, chatEdge = PART, hudDeep = PART, hudLift = PART, hudRing = PART, barGlow = PART, xpGlow = PART, xpSpeed = { 0, 4, .1 }, xpStarSize = { .3, 3, .1 }, townWorn = { .05, 1, .05 },
 }
 
