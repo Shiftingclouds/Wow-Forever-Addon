@@ -137,6 +137,44 @@ function UI.ScaleWith(other)
     other:SetScale(UI.Scale())
 end
 
+-- Show on map: the map comes to the front (owner's request). Our windows are in a layer above
+-- the game's own. The game's map must not be changed by an addon, so it is ours that step behind
+-- it. They come back when the map closes, or when the player clicks a part of them that shows.
+local FRONT, BEHIND = "HIGH", "LOW"
+local inFront = setmetatable({}, { __mode = "k" })
+local behind, watched = false, nil
+
+function UI.KeepInFront(other)
+    inFront[other] = true
+    other:SetFrameStrata(behind and BEHIND or FRONT)
+end
+
+local function step(back)
+    if behind == back then return end
+    behind = back
+    for other in pairs(inFront) do other:SetFrameStrata(back and BEHIND or FRONT) end
+end
+
+function UI.StepBehindMap()
+    local map = _G.WorldMapFrame
+    if not map then return end
+    if watched ~= map then
+        watched = map
+        map:HookScript("OnHide", function() step(false) end)
+    end
+    step(true)
+end
+
+ns.On("GLOBAL_MOUSE_DOWN", function()
+    if not behind or (watched and watched:IsShown() and watched:IsMouseOver()) then return end
+    for other in pairs(inFront) do
+        if other:IsShown() and other:IsMouseOver() then
+            step(false)
+            return
+        end
+    end
+end)
+
 -- Change the size; the window's top left corner stays where it is on screen.
 function UI.SetScale(scale)
     scale = math.min(math.max(tonumber(scale) or 1, MIN_SCALE), MAX_SCALE)
@@ -405,7 +443,7 @@ local function build()
     if frame.SetResizeBounds then
         frame:SetResizeBounds(T.window.width, T.window.height, UIParent:GetWidth(), UIParent:GetHeight())
     end
-    frame:SetFrameStrata("HIGH")
+    UI.KeepInFront(frame)
     frame:SetToplevel(true)
     frame:SetClampedToScreen(true)
     frame:SetMovable(true)
@@ -597,6 +635,7 @@ local function ensureWindow()
     if not frame then build() end
     loadData()
     local opening = not frame:IsShown()
+    if opening then step(false) end
     frame:Show()
     if opening then drawAwareness() end
 end
@@ -650,6 +689,10 @@ function UI.Open(page, id)
 end
 
 function UI.Toggle()
+    if behind and frame and frame:IsShown() then    -- behind the map it looks closed: bring it back
+        step(false)
+        return
+    end
     if frame and frame:IsShown() then
         frame:Hide()
         return

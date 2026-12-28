@@ -76,11 +76,12 @@ local function sayMapShut(label)
 end
 
 -- The game may refuse to open the map without an error. Look on the next
--- frame, when a map that did open is there.
+-- frame, when a map that did open is there; our windows make room for it.
 local function checkMap(label)
     C_Timer.After(0, function()
         local ok, shown = try(field(WorldMapFrame, "IsShown"), WorldMapFrame)
         if ok and not shown then sayMapShut(label) end
+        if ok and shown and ns.UI and ns.UI.StepBehindMap then ns.UI.StepBehindMap() end
     end)
 end
 

@@ -183,3 +183,64 @@ def test_tomtoms_arrow_follows_the_last_show_on_map(ui):
     ui.lua.execute("TomTom.SetCrazyArrow = function() error('changed') end")
     assert show(1429, 0.6, 0.7, "Vendor Two"), "the pin is there even when the arrow cannot be turned"
     assert printed(ui) == []
+
+
+# The map in front -----------------------------------------------------------------------------
+# Owner, 2026-12-28: "when I click on show on map the map opens but doesnt come to the forefront".
+
+@pytest.fixture
+def map_(ui):
+    ui.lua.execute("""
+        WorldMapFrame = CreateFrame("Frame", "WorldMapFrame", UIParent)
+        WorldMapFrame:SetSize(200, 200)
+        WorldMapFrame:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 0, 0)
+        WorldMapFrame:Hide()
+        C_Map.OpenWorldMap = function() WorldMapFrame:Show() end""")
+    ui.ns.UI.Open("settings")
+    return ui.lua.globals().WorldMapFrame
+
+
+def strata(ui):
+    return ui.ns.UI.frame.GetFrameStrata(ui.ns.UI.frame)
+
+
+def press(ui, over_window, over_map):
+    f, m = ui.ns.UI.frame, ui.lua.globals().WorldMapFrame
+    f.IsMouseOver, m.IsMouseOver = (lambda *_: over_window), (lambda *_: over_map)
+    ui.lua.globals().WowStub.Fire("GLOBAL_MOUSE_DOWN", "LeftButton")
+
+
+def test_show_on_map_puts_the_window_behind_the_map_until_the_map_closes(ui, map_):
+    assert strata(ui) == "HIGH"
+    ui.ns.Waypoint.Show(1429, 0.2, 0.3, "Vendor Two")
+    assert strata(ui) == "LOW" and ui.ns.UI.frame.IsShown(ui.ns.UI.frame), "behind, not closed"
+    assert map_.strata is None, "the game's own window is never changed"
+    map_.Hide(map_)
+    assert strata(ui) == "HIGH"
+    ui.ns.Waypoint.Show(1429, 0.2, 0.3, "Vendor Two")
+    assert strata(ui) == "LOW", "and every time after that"
+
+
+def test_a_click_on_the_window_brings_it_back_but_a_click_on_the_map_does_not(ui, map_):
+    ui.ns.Waypoint.Show(1429, 0.2, 0.3, "Vendor Two")
+    press(ui, True, True)
+    assert strata(ui) == "LOW", "the map covers that part of the window"
+    press(ui, False, False)
+    assert strata(ui) == "LOW"
+    press(ui, True, False)
+    assert strata(ui) == "HIGH"
+
+
+def test_fc_brings_it_to_the_front_instead_of_closing_it(ui, map_):
+    f = ui.ns.UI.frame
+    ui.ns.Waypoint.Show(1429, 0.2, 0.3, "Vendor Two")
+    ui.ns.UI.Toggle()
+    assert f.IsShown(f) and strata(ui) == "HIGH"
+    ui.ns.UI.Toggle()
+    assert not f.IsShown(f)
+
+
+def test_a_map_that_stays_shut_leaves_the_window_where_it_is(ui, map_):
+    ui.lua.execute("C_Map.OpenWorldMap = function() end")
+    ui.ns.Waypoint.Show(1429, 0.2, 0.3, "Vendor Two")
+    assert strata(ui) == "HIGH"

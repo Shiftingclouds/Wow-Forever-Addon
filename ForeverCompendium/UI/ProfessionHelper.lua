@@ -401,6 +401,7 @@ local function buildSquare()
     local b = CreateFrame("Button", "ForeverCompendiumHelperSquare", UIParent)
     b:SetSize(L.knob, L.knob)
     b:SetFrameStrata("HIGH")
+    if UI.KeepInFront then UI.KeepInFront(b) end
     b:SetClampedToScreen(true)
     b:RegisterForClicks("LeftButtonUp")
     b.shape = W.Rounded(b, "button", "bg", "btnBorderHover")
@@ -464,6 +465,7 @@ local function build()
     frame:SetWidth(L.helper)
     -- in front of the game's own windows: the profession window must never cover it
     frame:SetFrameStrata("HIGH")
+    if UI.KeepInFront then UI.KeepInFront(frame) end    -- but the map may, after Show on map
     frame:SetToplevel(true)
     frame:SetClampedToScreen(true)
     frame:SetMovable(true)
