@@ -307,6 +307,7 @@ end
 -- The tip of the day: three farms this character can do now, the best of each kind before a second
 -- one of a kind; then what rose most. One line of text for each; empty when there is nothing to say.
 local TIPS = 3
+local WORTH_IT = .1       -- what rose has to pay this much of the best farm
 function Farms.Tip()
     if not ns.Data or not ns.Prices.HasMarket() then return {} end
     local lines, told, kinds = {}, {}, {}
@@ -332,7 +333,7 @@ function Farms.Tip()
         end
     end
     for _, row in ipairs(list("rise")) do
-        if not told[row.item] then
+        if not told[row.item] and row.worth >= WORTH_IT * best[1].worth then
             tell(row, "Rising: ")
             break
         end

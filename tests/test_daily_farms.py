@@ -151,14 +151,16 @@ def test_the_tip_has_the_best_of_each_kind_before_a_second_one(day):
             tsm[id] = {DBMinBuyout=1000-i, DBMarket=1000-i, DBHistorical=i == 4 and 100 or 1000, DBRegionSoldPerDay=500}
         end
         d.farms = {[2589]={site{kind="drop",npc=110,pct=100}}, [2996]={site{kind="drop",npc=110,pct=50}},
-                   [2320]={site{kind="herb",node="Weed",skill=1,pct=10}}, [2963]={site{kind="drop",npc=110,pct=1}}}
+                   [2320]={site{kind="herb",node="Weed",skill=1,pct=10}}, [2963]={site{kind="drop",npc=110,pct=20}}}
     """, day.ns.Data)
     day.ns.State.Refresh()
     lines = list(day.ns.Farms.Tip().values())
     name = day.ns.Recipes.ItemName
     assert [line.split(":")[0] for line in lines] == [name(2589), name(2320), name(2996), "Rising"]
     assert lines[0] == f"{name(2589)}: ~9s 99c a kill (9s 99c each), Guardian in Tirisfal Glades"
-    assert "a herb" in lines[1] and lines[3].startswith(f"Rising: {name(2963)}: ~10c a kill (9s 96c each, +896%)")
+    assert "a herb" in lines[1] and lines[3].startswith(f"Rising: {name(2963)}: ~1s 99c a kill (9s 96c each, +896%)")
+    day.ns.Data.farms[2963][1].pct = 2
+    assert len(day.ns.Farms.Tip()) == 3, "however much it rose, 20 copper a kill is not worth the trip"
 
 
 def test_the_tip_waits_for_a_quiet_moment(day):
