@@ -12,6 +12,11 @@ local function sizes(first)
     return list
 end
 
+local function hud(default)
+    return { default, { { "game", "The game's own" }, { "rainbow", "Rainbow" }, { "purple", "Purple" }, { "pink", "Pink" }, { "blue", "Blue" },
+        { "ice", "Ice" }, { "green", "Green" }, { "gold", "Gold" }, { "silver", "Silver" }, { "class", "My class" } } }
+end
+
 -- key -> its default, and the values there are with what to call them; true and false have no list
 local KNOWN = {
     -- looks
@@ -36,6 +41,16 @@ local KNOWN = {
     cooldownAlert = { true }, mailCard = { true }, bankCard = { true }, trainerCard = { true }, trackHint = { true },
     goalCard = { true }, paid = { true }, dustAdvice = { true },
     -- the action bars, and selling
+    -- the game's menu buttons, bags, bar trim and minimap
+    hudMenu = hud("rainbow"), hudBags = hud("rainbow"), hudTrim = hud("purple"), hudMap = hud("rainbow"),
+    mapShape = { "round", { { "round", "Round" }, { "square", "Square" } } }, mapButtons = { true }, barBags = { true },
+    chatColour = hud("rainbow"), chatType = { true }, chatTabs = { true },
+    chatGround = { .55, { { 0, "None" }, { .3, "Light" }, { .55, "Normal" }, { .8, "Dark" } } },
+    chatEdge = { .7, { { 0, "None" }, { .4, "Faint" }, { .7, "Normal" }, { 1, "Bright" } } },
+    hudDeep = { 1, { { .5, "Light" }, { .75, "Medium" }, { 1, "Full" } } },
+    hudLift = { .85, { { .3, "Dim" }, { .6, "Soft" }, { .85, "Normal" }, { 1, "Bright" } } },
+    hudRing = { .75, { { .4, "Faint" }, { .75, "Normal" }, { 1, "Bright" } } },
+    barGlow = { 1, { { .35, "Faint" }, { .65, "Soft" }, { 1, "Bright" } } }, xpGlow = { 1, { { .35, "Faint" }, { .65, "Soft" }, { 1, "Bright" } } },
     barLook = { true }, barSmall = { true }, barShine = { true },
     barShape = { "diamond", { { "diamond", "Diamond" }, { "round", "Round" }, { "hexagon", "Hexagon" }, { "octagon", "Octagon" }, { "soft", "Soft square" } } },
     barEdge = { "thin", { { "thin", "Thin" }, { "bold", "Bold" } } },
@@ -50,8 +65,16 @@ local KNOWN = {
     cursorLong = { 1, { { .6, "Short" }, { 1, "Normal" }, { 1.7, "Long" } } },
     cursorSoft = { .75, { { .4, "Faint" }, { .75, "Soft" }, { 1, "Bright" } } },
     cursorMuch = { .5, { { 0, "None" }, { .5, "A few" }, { 1, "Some" }, { 2, "Lots" } } },
-    cursorWhen = { "always", { { "always", "Always" }, { "calm", "Not in a fight" } } },
-    cursorGlow = { false }, cursorClick = { false },
+    cursorCalm = { false }, cursorClick = { false },
+    -- the light under the mouse
+    cursorLight = { "off", { { "off", "Off" }, { "soft", "Glow" }, { "ring", "Ring" }, { "rings", "Two rings" }, { "sparkle", "Star" },
+        { "rune", "Rune circle" }, { "flower", "Flower" }, { "heart", "Heart" }, { "moon", "Moon" } } },
+    cursorTint = { "ribbon", { { "ribbon", "As the ribbon" }, { "rainbow", "Rainbow" }, { "purple", "Purple" }, { "pink", "Pink" }, { "red", "Red" },
+        { "blue", "Blue" }, { "ice", "Ice" }, { "green", "Green" }, { "gold", "Gold" }, { "white", "White" } } },
+    cursorLightSize = { 1, { { .6, "Small" }, { 1, "Normal" }, { 1.5, "Large" }, { 2.2, "Largest" } } },
+    cursorLightSoft = { .5, { { .25, "Faint" }, { .5, "Soft" }, { .85, "Bright" } } },
+    cursorWhen = { "always", { { "always", "Always" }, { "move", "While it moves" } } },
+    cursorTurn = { true },
     -- the cast bar
     castBar = { true }, castIcon = { true }, castName = { true }, castTime = { true }, castStars = { true },
     castWidth = { 400, { { 240, "Narrow" }, { 320, "Slim" }, { 400, "Normal" }, { 480, "Wide" }, { 600, "Widest" } } },
@@ -80,6 +103,15 @@ local KNOWN = {
     locked = { false }, escape = { true }, fightHide = { false }, mapFront = { true }, helperOpen = { false },
 }
 
+-- Those with a slider beside their buttons (owner's wish, 2026-12-28): the least, the most, one step.
+local SCALE, PART = { .6, 1.8, .05 }, { 0, 1, .05 }
+local SLIDE = {
+    popScale = SCALE, guideScale = SCALE, townScale = SCALE, ground = { .2, 1, .05 }, edges = PART, speed = { .1, 3, .1 }, nodeSize = { 6, 36, 1 },
+    cursorSize = { .3, 4, .1 }, cursorLong = { .3, 3, .1 }, cursorSoft = { .1, 1, .05 }, cursorMuch = { 0, 4, .1 },
+    cursorLightSize = { .3, 4, .1 }, cursorLightSoft = { .05, 1, .05 }, castWidth = { 160, 900, 10 }, castHeight = { 12, 80, 1 },
+    chatGround = PART, chatEdge = PART, hudDeep = PART, hudLift = PART, hudRing = PART, barGlow = PART, xpGlow = PART, townWorn = { .05, 1, .05 },
+}
+
 local function saved()
     local db = ns.DB()
     if type(db.options) ~= "table" then db.options = {} end
@@ -87,10 +119,13 @@ local function saved()
 end
 
 function Options.Choices(key) return KNOWN[key][2] end
+function Options.Range(key) return SLIDE[key] end
 function Options.Default(key) return KNOWN[key][1] end
 
 function Options.Get(key)
     local known, value = KNOWN[key], saved()[key]
+    local range = SLIDE[key]
+    if range and type(value) == "number" and value >= range[1] and value <= range[2] then return value end
     if known[2] then
         for _, choice in ipairs(known[2]) do if choice[1] == value then return value end end
     elseif type(value) == "boolean" then

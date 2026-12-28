@@ -13,6 +13,8 @@ local CLAMP = "CLAMPTOBLACKADDITIVE"
 local BARS = { "ActionButton", "MultiBarBottomLeftButton", "MultiBarBottomRightButton", "MultiBarRightButton", "MultiBarLeftButton",
     "MultiBar5Button", "MultiBar6Button", "MultiBar7Button" }
 local SMALL = { "StanceButton", "PetActionButton" }
+local BAGS = { "KeyRingButton", "CharacterReagentBag0Slot", "CharacterBag3Slot", "CharacterBag2Slot", "CharacterBag1Slot", "CharacterBag0Slot",
+    "MainMenuBarBackpackButton" }
 local ALONG = .09           -- how much further on in the rainbow the next button is
 local WIDE = .28            -- how much of the rainbow one edge shows
 local FAINT = .35           -- the edge of an empty place
@@ -63,15 +65,17 @@ local function dress(button)
         own.shine:AddMaskTexture(own.mask)
         own.edge = button:CreateTexture(nil, "OVERLAY", nil, 1)
         own.edge:SetAllPoints(button)
-        local icon, theirs = part(button, "icon"), button.IconMask        -- the game's own, a square with round corners
+        local icon, theirs = part(button, "icon"), button.IconMask or button.SquareMask        -- the game's own, a square with round corners
         if icon and theirs and icon.RemoveMaskTexture then pcall(icon.RemoveMaskTexture, icon, theirs) end
         for _, name in ipairs({ "icon", "Flash" }) do
             local t = part(button, name)
             if t and t.AddMaskTexture then t:AddMaskTexture(own.mask) end
         end
         -- the game puts its own pictures back when a bar changes its look
-        if type(hooksecurefunc) == "function" and type(button.UpdateButtonArt) == "function" then
-            hooksecurefunc(button, "UpdateButtonArt", function() ns.Guarded("action bars", Skin.Again, button) end)
+        for _, method in ipairs({ "UpdateButtonArt", "UpdateTextures" }) do
+            if type(hooksecurefunc) == "function" and type(button[method]) == "function" then
+                hooksecurefunc(button, method, function() ns.Guarded("action bars", Skin.Again, button) end)
+            end
         end
     end
     local shape = ns.Option("barShape")
@@ -81,12 +85,15 @@ local function dress(button)
     W.VertexColor(own.ground, GROUND)
     own.edge:SetTexture(line)
     own.shine:SetShown(ns.Option("barShine"))
+    own.edge:SetAlpha(ns.Option("barGlow"))
     away(called(button, "GetNormalTexture"))
     away(part(button, "SlotArt"))
     away(part(button, "SlotBackground"))
     reshape(called(button, "GetHighlightTexture"), fill, "ADD", OVER)
     reshape(called(button, "GetPushedTexture"), fill, "BLEND", DOWN)
     reshape(called(button, "GetCheckedTexture"), ART .. shape .. "-bold.tga", "ADD", ACTIVE)
+    reshape(part(button, "SlotHighlightTexture"), ART .. shape .. "-bold.tga", "ADD", ACTIVE)       -- a bag that is open
+    away(part(button, "IconBorder"))
     -- the mark of something worn: the game shows, hides and colours it
     local worn = part(button, "Border")
     if worn and worn.SetTexture then
@@ -176,9 +183,17 @@ function Skin.Refresh()
             end
         end
     end
+    if ns.Option("barBags") then
+        for _, name in ipairs(BAGS) do
+            local button = _G[name]
+            if type(button) == "table" and button.CreateMaskTexture then dress(button) end
+        end
+    end
     effect.broken = nil
     effect:Update()
 end
+
+function Skin.Mask(button) return Skin.on and dressed[button] and dressed[button].mask or nil end
 
 function Skin.Count() return #order end
 

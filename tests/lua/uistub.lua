@@ -253,10 +253,13 @@ function Texture:SetTextureSliceMode(mode) self.sliceMode = mode end
 function Texture:ClearTextureSlice() self.slice = nil end
 UIStub.TextureMethods = Texture
 function Texture:GetTexture() return self.texture end
+function Texture:GetAtlas() return self.atlas end
+function Texture:GetVertexColor() local c = self.color or {}; return c[1] or 1, c[2] or 1, c[3] or 1, c[4] or 1 end
 function Texture:SetColorTexture(r, g, b, a) self.texture = "color"; self.color = { r, g, b, a } end
 function Texture:SetTexCoord(...) self.texCoord = { ... } end
 function Texture:SetAtlas(a) self.atlas = a end
-function Texture:SetDesaturated(on) self.desaturated = on end
+function Texture:SetDesaturated(on) self.desaturated = on and true or false end
+function Texture:SetDesaturation(k) if type(k) ~= "number" then error("SetDesaturation(desaturation)", 2) end; self.desaturated, self.desaturation = k > 0, k end
 function Texture:SetBlendMode(m) self.blend = m end
 -- The modern form: a direction and two colours made by CreateColor.
 function Texture:SetGradient(orientation, from, to)
@@ -619,6 +622,7 @@ UIParent = newWidget("Frame", "UIParent")
 UIParent:SetSize(1920, 1080)
 Minimap = newWidget("Frame", "Minimap", UIParent)
 Minimap:SetSize(140, 140)
+function Minimap:SetMaskTexture(t) self.maskTexture = t end
 GameTooltip = newWidget("GameTooltip", "GameTooltip", UIParent)
 GameTooltip.shown = false
 function GameTooltip_Hide() GameTooltip:Hide() end

@@ -202,3 +202,52 @@ def test_the_town_checklist_costs_nothing_when_it_is_off(ui):
     before = len(watching())
     ui.ns.UI.TownCard.Toggle()
     assert len(watching()) == before - 1
+
+
+def test_a_slider_beside_the_presets(ui):
+    """'maybe having both options, presets and sliders is better' (owner, 2026-12-28)"""
+    page = (settings(ui), tab(ui, "mouse"))[1]
+    shown = next(p for p in page.pages.values() if p.IsShown(p))
+    line = next(m for m in shown.lines.values() if m.line.name == "Width")
+    s = line.slider
+    g(ui).UIStub.cursor[1] = s.GetLeft(s) + s.GetWidth(s) / 2
+    s.GetScript(s, "OnMouseDown")(s, "LeftButton")
+    half = ui.ns.Option("cursorSize")
+    assert 1.9 < half < 2.4 and s.words.text == f"{round(half * 100)}%", "halfway, at once"
+    g(ui).UIStub.cursor[1] = s.GetLeft(s) + 5000
+    s.GetScript(s, "OnUpdate")(s, .1)
+    assert ui.ns.Option("cursorSize") == 4, "never past the end"
+    s.GetScript(s, "OnMouseUp")(s, "LeftButton")
+    assert s.GetScript(s, "OnUpdate") is None
+    s.GetScript(s, "OnMouseWheel")(s, -1)
+    assert abs(ui.ns.Option("cursorSize") - 3.9) < 1e-6
+    preset = next(b for b in line["values"].values() if b.value == 1)
+    assert not preset.selected
+    preset.Click(preset)
+    assert preset.selected and s.words.text == "100%"
+
+
+def test_the_size_of_the_window_waits_until_the_slider_is_let_go(ui):
+    page = (settings(ui), tab(ui, "look"))[1]
+    shown = next(p for p in page.pages.values() if p.IsShown(p))
+    s = next(m for m in shown.lines.values() if m.line.name == "The window").slider
+    was = ui.ns.UI.Scale()
+    g(ui).UIStub.cursor[1] = s.GetLeft(s)
+    s.GetScript(s, "OnMouseDown")(s, "LeftButton")
+    assert ui.ns.UI.Scale() == was
+    s.GetScript(s, "OnMouseUp")(s, "LeftButton")
+    assert ui.ns.UI.Scale() < was
+
+
+def test_every_slider_reaches_its_presets_and_refuses_nonsense(ui):
+    O = ui.ns.Options
+    for key in O.Keys().values():
+        r = O.Range(key)
+        if r is None:
+            continue
+        values = [c[1] for c in O.Choices(key).values()]
+        assert all(r[1] <= v <= r[2] for v in values if v or key != "popScale"), key
+        for bad in (r[2] + 1, -5, "much"):
+            O.Set(key, bad)
+            assert O.Get(key) == O.Default(key), key
+        O.Set(key, None)

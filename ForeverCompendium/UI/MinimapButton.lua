@@ -12,8 +12,13 @@ local button
 local function place()
     local angle = math.rad(tonumber(ns.DB().minimapAngle) or DEFAULT_ANGLE)
     local radius = Minimap:GetWidth() / 2 + ns.Theme.layout.minimapOutside
+    local x, y = math.cos(angle), math.sin(angle)
+    if ns.UI.Hud and ns.UI.Hud.Square() then               -- along the sides of a square map
+        local far = math.max(math.abs(x), math.abs(y))
+        x, y = x / far, y / far
+    end
     button:ClearAllPoints()
-    button:SetPoint("CENTER", Minimap, "CENTER", math.cos(angle) * radius, math.sin(angle) * radius)
+    button:SetPoint("CENTER", Minimap, "CENTER", x * radius, y * radius)
 end
 
 local function followCursor()
@@ -55,6 +60,7 @@ local function build()
     ring:SetTexture(tex.minimapRing)
     ring:SetSize(L.minimapRing, L.minimapRing)
     ring:SetPoint("TOPLEFT", button, "TOPLEFT", 0, 0)
+    button.ring = ring
     button:SetScript("OnClick", function() ns.UI.Toggle() end)
     button:SetScript("OnDragStart", function(self)
         GameTooltip:Hide()
@@ -84,7 +90,9 @@ function ns.UI.ToggleMinimapButton()
 end
 
 function ns.UI.ShowMinimapButton()
-    if button then button:SetShown(not ns.DB().minimapHidden) end
+    if not button then return end
+    place()
+    button:SetShown(not ns.DB().minimapHidden)
 end
 
 -- The AddOns compartment (## AddonCompartmentFunc in the .toc) calls this.

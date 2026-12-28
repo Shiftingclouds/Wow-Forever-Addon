@@ -640,6 +640,66 @@ function Widgets.NavButton(parent, text, onClick)
     return makeButton(parent, text, onClick, "nav")
 end
 
+-- A slider: a line, the part up to the knob in the accent colour, and the value in words behind it.
+-- onSet(value, done) hears every step while it is dragged, and once more with done when it is let go.
+-- Methods: SetValue(value). The mouse wheel goes one step.
+function Widgets.Slider(parent, width, from, to, step, onSet)
+    local s = CreateFrame("Frame", nil, parent)
+    s:SetSize(width, 22)
+    s:EnableMouse(true)
+    s:EnableMouseWheel(true)
+    local line = Widgets.Fill(s, "btnBorder", "BACKGROUND")
+    line:SetHeight(3)
+    line:SetPoint("LEFT", s, "LEFT", 0, 0)
+    line:SetPoint("RIGHT", s, "RIGHT", 0, 0)
+    local done = Widgets.Fill(s, "accent", "ARTWORK")
+    done:SetHeight(3)
+    done:SetPoint("LEFT", s, "LEFT", 0, 0)
+    s.knob = Widgets.Fill(s, "text", "OVERLAY")
+    s.knob:SetSize(7, 15)
+    s.words = Widgets.Text(s, "", true)
+    s.words:SetPoint("LEFT", s, "RIGHT", ns.Theme.space.s, 0)
+
+    local function show(value)
+        s.value = value
+        local at = math.max(0, math.min(1, (value - from) / (to - from)))
+        done:SetWidth(math.max(1, at * (width - 7)))
+        s.knob:SetPoint("LEFT", s, "LEFT", at * (width - 7), 0)
+        if value < from then return s.words:SetText("") end      -- "as the window" and the like
+        s.words:SetText(to > 5 and ("%d"):format(value) or ("%d%%"):format(value * 100 + .5))
+    end
+    local function snap(value) return math.max(from, math.min(to, math.floor((value - from) / step + .5) * step + from)) end
+    local function follow()
+        local x = GetCursorPosition() / s:GetEffectiveScale() - (s:GetLeft() or 0) - 3.5
+        local value = snap(from + x / (width - 7) * (to - from))
+        if math.abs(value - s.value) < step / 2 then return end
+        show(value)
+        onSet(value, false)
+    end
+    local function stop()
+        if not s.dragging then return end
+        s.dragging = nil
+        s:SetScript("OnUpdate", nil)
+        onSet(s.value, true)
+    end
+    s:SetScript("OnMouseDown", function(_, mouse)
+        if mouse ~= "LeftButton" then return end
+        Widgets.ReleaseKeyboard()
+        s.dragging = true
+        follow()
+        s:SetScript("OnUpdate", follow)
+    end)
+    s:SetScript("OnMouseUp", stop)
+    s:SetScript("OnHide", stop)
+    s:SetScript("OnMouseWheel", function(_, way)
+        show(snap(s.value + way * step))
+        onSet(s.value, true)
+    end)
+    function s:SetValue(value) if not self.dragging then show(value) end end
+    show(from)
+    return s
+end
+
 -- kind: "quiet", "round", "handle", "close" or "pill", see STYLE.
 function Widgets.PopButton(parent, text, kind, onClick)
     return makeButton(parent, text, onClick, kind)

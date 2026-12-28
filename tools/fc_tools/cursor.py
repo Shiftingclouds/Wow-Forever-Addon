@@ -112,7 +112,34 @@ def rune(x, y):
     return line + .12 * exp(-(r / .5) ** 2)
 
 
-PICTURES = {"soft": soft, "sparkle": sparkle, "star": star, "heart": _heart_up, "bubble": bubble, "flake": flake, 
+def ring(x, y):
+    d = abs(hypot(x, y) - .74)
+    return exp(-(d / .045) ** 2) + .3 * exp(-(d / .15) ** 2)
+
+
+def rings(x, y):
+    """Two rings; the outer one is in three pieces, so that it can be seen to turn."""
+    r, a = hypot(x, y), math.atan2(y, x)
+    gap = min(1, max(0, (math.cos(3 * a) + .82) * 4))
+    outer, inner = abs(r - .82), abs(r - .56)
+    return (exp(-(outer / .035) ** 2) + .25 * exp(-(outer / .1) ** 2)) * gap + .8 * exp(-(inner / .03) ** 2) + .15 * exp(-(inner / .1) ** 2)
+
+
+def flower(x, y):
+    """Six petals, light at their edge."""
+    r, a = hypot(x, y), math.atan2(y, x)
+    edge = .5 + .32 * abs(math.cos(3 * a))
+    d = r - edge
+    return exp(-(d / .05) ** 2) + (.28 * (r / edge) ** 2 if d < 0 else .3 * exp(-(d / .12) ** 2)) + .6 * exp(-(r / .12) ** 2)
+
+
+def moon(x, y):
+    x, y = x * 1.1, y * 1.1
+    return _glowing(max(hypot(x, y) - .72, .62 - hypot(x - .34, y - .14)))
+
+
+PICTURES = {"ring": ring, "rings": rings, "flower": flower, "moon": moon,
+            "soft": soft, "sparkle": sparkle, "star": star, "heart": _heart_up, "bubble": bubble, "flake": flake, 
             "petal": petal, "leaf": leaf, "rune": rune}
 
 
@@ -133,7 +160,7 @@ def _ribbon(width=8, height=32):
 
 
 def images():
-    drawn = {name: _image(shape, 128 if name == "rune" else SIZE) for name, shape in PICTURES.items()}
+    drawn = {name: _image(shape, 128 if name in ("rune", "ring", "rings", "flower") else SIZE) for name, shape in PICTURES.items()}
     return {**drawn, "ribbon": _ribbon()}
 
 

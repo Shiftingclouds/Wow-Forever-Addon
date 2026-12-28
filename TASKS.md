@@ -160,6 +160,11 @@ Asked for on 2026-12-28: "i want a shooting star nebula purple rainbow vibe for 
 - [x] "an assortment of cute glowing effects with the mouse cursor, with lots of different options": 18 kinds (`UI/CursorFx.lua`, pictures from `tools/fc_tools/cursor.py`), a tab Mouse in Settings.
 - [x] The same day, in the game: "the light of the xp bar works great", "the mouse glow is definitely too much, the flicker is annoying and the stream isn't consistent", "thinner and more ribbon like": the puffs are one thin unbroken line now. The town button stood behind the painting on Suggested; it is beside the title now.
 - Not in the game yet when the owner wrote that: the last start was before the cast bar was installed.
+- [x] "Not in a fight" is a switch of its own; the light under the mouse has shapes, colours and a tab of its own.
+- [x] "can you change the colors of the buttons for character and stuff and the bag symbols? and the mini map?": `UI/Hud.lua`, pictures from `tools/fc_tools/hud.py`, after Blizzard's own interface code for this game.
+- [x] "maybe having both options, presets and sliders is better": a slider beside the buttons of every size, brightness and strength (`Widgets.Slider`).
+- [x] "also dont know if you can change the chat box look too": `UI/ChatLook.lua`, a tab Chat.
+- [ ] The owner restarts the game and looks at all of it.
 
 ## Not doing
 

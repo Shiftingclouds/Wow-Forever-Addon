@@ -23,8 +23,8 @@ local GREY, PLUM, BLUSH, FERN = c(.75, .8, .9), c(.3, .12, .5), c(1, .75, .86), 
 
 -- A kind: strands, each { colours, width, strength, wave (how far it swings out), turn (where in the swing
 -- it begins), long (the way of one swing) }; fade: the colours go from the mouse to the end, instead of
--- staying where they were laid; jag: it jumps from side to side. light: the colour of the light under the
--- mouse. small: what drifts off it now and then, each pic, tints, every (pixels of way for one), life and
+-- staying where they were laid; jag: it jumps from side to side. light: the colour that a light under the
+-- mouse takes from it. small: what drifts off it now and then, each pic, tints, every (pixels of way for one), life and
 -- size (from, to), out, up, fall, sway, spin, flat (drawn over, not lit).
 local KINDS = {
     rainbow = { light = LILAC, { RAINBOW, 3.6, 1 }, small = { { pic = "sparkle", tints = { WHITE }, every = 90, life = { .4, .8 }, size = { 7, 12 }, out = 14 } } },
@@ -40,7 +40,7 @@ local KINDS = {
     fire = { light = AMBER, { { CREAM, GOLD, AMBER, RED, RED }, 3.4, 1, fade = true }, { { GOLD, AMBER, RED }, 1.8, .7, 4, 1, 90, fade = true },
         small = { { pic = "soft", tints = { GOLD, AMBER }, every = 32, life = { .5, .9 }, size = { 3, 5 }, up = 45, out = 14, sway = 6 } } },
     frost = { light = SKY, { { ICE, SKY, WHITE }, 2.2, .9 }, { { SKY, BLUE, ICE }, 1.5, .6, 4, 0, 150 }, small = { { pic = "flake", tints = { WHITE, ICE, SKY }, every = 48, life = { .8, 1.4 }, size = { 8, 14 }, out = 8, up = -20, sway = 8, spin = .12 } } },
-    arcane = { light = VIOLET, rune = LILAC, { { VIOLET, BLUE }, 2, .9, 5, 0, 110 }, { { PINK, LILAC }, 2, .8, 5, 2.09, 110 }, { { BLUE, SKY }, 1.6, .75, 5, 4.19, 110 } },
+    arcane = { light = VIOLET, { { VIOLET, BLUE }, 2, .9, 5, 0, 110 }, { { PINK, LILAC }, 2, .8, 5, 2.09, 110 }, { { BLUE, SKY }, 1.6, .75, 5, 4.19, 110 } },
     storm = { light = SKY, { { WHITE, SKY, LILAC }, 1.8, 1, 5, jag = true }, { { SKY, BLUE }, 1.4, .6, 8, jag = true } },
     shadow = { light = PLUM, { { PLUM }, 9, .4 }, { { VIOLET, PLUM, PINK }, 1.8, .85, 3, 0, 170 } },
     hearts = { light = PINK, { { PINK, ROSE, LILAC }, 1.8, .75 }, small = { { pic = "heart", tints = { ROSE, PINK, LILAC }, every = 48, life = { .8, 1.3 }, size = { 8, 14 }, out = 8, up = 28, sway = 6, flat = true } } },
@@ -49,8 +49,15 @@ local KINDS = {
     nature = { light = MINT, { { MINT, LIME, FERN }, 1.8, .8, 3, 0, 160 }, { { FERN, MINT }, 1.4, .7, 3, 3.14, 160 }, small = { { pic = "leaf", tints = { MINT, LIME, FERN }, every = 52, life = { .9, 1.5 }, size = { 8, 14 }, out = 12, up = -18, sway = 13, spin = .25, flat = true } } },
 }
 Fx.KINDS = KINDS
+local NONE = { light = LILAC }
 
-local frame, light, rune
+-- The light under the mouse: its size, how much stronger than the soft one, and whether it turns
+local SHAPES = { soft = { 46, .7 }, ring = { 40, 1 }, rings = { 48, 1, turn = true }, sparkle = { 54, .9, turn = true }, rune = { 52, 1, turn = true },
+    flower = { 50, .8, turn = true }, heart = { 50, .7 }, moon = { 46, .9 } }
+local TINTS = { purple = VIOLET, pink = PINK, red = c(1, .25, .3), blue = BLUE, ice = ICE, green = MINT, gold = GOLD, white = WHITE }
+local LAP, REST, SOFTLY = 14, .5, 3     -- seconds for all the rainbow; at rest until it goes; how fast it comes and goes
+
+local frame, light
 local lines = {}                        -- strand -> its pieces
 local pool, live = {}, {}               -- small things at rest; those in the air
 local kind, chance                      -- the kind now; the one drawn by lot for this login
@@ -272,11 +279,27 @@ local function build()
     frame:SetAllPoints(UIParent)
     frame:SetFrameStrata("TOOLTIP")
     light = frame:CreateTexture(nil, "BACKGROUND")
-    light:SetTexture(ART .. "soft.tga")
     light:SetBlendMode("ADD")
-    rune = frame:CreateTexture(nil, "BORDER")
-    rune:SetTexture(ART .. "rune.tga")
-    rune:SetBlendMode("ADD")
+end
+
+-- The light: steady, and never on or off at once.
+local lit, still, tint = 0, 0, { 1, 1, 1 }
+local function shine(seconds, x, y, way, away)
+    local name = ns.Option("cursorLight")
+    still = way > 0 and 0 or still + seconds
+    local want = name ~= "off" and not away and not (ns.Option("cursorWhen") == "move" and still > REST)
+    lit = math.max(0, math.min(1, lit + (want and seconds or -seconds) * SOFTLY))
+    if name == "off" or away then lit = 0 end               -- the mouse itself is gone then
+    light:SetShown(lit > 0)
+    if lit <= 0 then return end
+    local shape = SHAPES[name]
+    light:SetPoint("CENTER", frame, "BOTTOMLEFT", x, y)
+    light:SetAlpha(lit * shape[2] * ns.Option("cursorLightSoft"))
+    if ns.Option("cursorTint") == "rainbow" then
+        blend(tint, RAINBOW, clock / LAP, true)
+        W.VertexColor(light, tint)
+    end
+    light:SetRotation(shape.turn and ns.Option("cursorTurn") and clock * .35 or 0)
 end
 
 local function step(_, seconds)
@@ -286,19 +309,14 @@ local function step(_, seconds)
     local scale = frame:GetEffectiveScale()
     x, y = x / scale, y / scale
     -- turning the camera hides the mouse, and there is nothing to follow then
-    local away = IsMouselooking and IsMouselooking() or ns.Option("cursorWhen") == "calm" and ns.Game.InCombat()
+    local away = IsMouselooking and IsMouselooking() or ns.Option("cursorCalm") and ns.Game.InCombat()
+    local way = 0
     if away then forget() else
-        feed(record(x, y))
+        way = record(x, y)
+        feed(way)
         if ns.Option("cursorClick") then click(x, y) end
     end
-    local lit = not away and ns.Option("cursorGlow")
-    light:SetShown(lit)
-    rune:SetShown(lit and kind.rune ~= nil)
-    if lit then
-        light:SetPoint("CENTER", frame, "BOTTOMLEFT", x, y)
-        rune:SetPoint("CENTER", frame, "BOTTOMLEFT", x, y)
-        rune:SetRotation(clock * .4)
-    end
+    shine(seconds, x, y, way, away)
     draw(seconds)
     move(seconds)
 end
@@ -319,7 +337,8 @@ end
 -- A setting changed.
 function Fx.Refresh()
     local name = ns.Option("cursorFx")
-    if name == "off" or not GetCursorPosition then return stop() end
+    local shape = SHAPES[ns.Option("cursorLight")]
+    if name == "off" and not shape or not GetCursorPosition then return stop() end
     if name == "lot" then
         if not chance then
             local names = {}
@@ -330,14 +349,13 @@ function Fx.Refresh()
         name = chance
     end
     if not frame then build() end
-    kind = KINDS[name]
-    local size, strong = math.sqrt(ns.Option("cursorSize")), ns.Option("cursorSoft")
-    light:SetSize(46 * size, 46 * size)
-    W.VertexColor(light, kind.light)
-    light:SetAlpha(.3 * strong)
-    rune:SetSize(48 * size, 48 * size)
-    W.VertexColor(rune, kind.rune or kind.light)
-    rune:SetAlpha(.6 * strong)
+    kind = KINDS[name] or NONE              -- the light may be on without a ribbon
+    if shape then
+        local size = shape[1] * ns.Option("cursorLightSize")
+        light:SetTexture(ART .. ns.Option("cursorLight") .. ".tga")
+        light:SetSize(size, size)
+        W.VertexColor(light, TINTS[ns.Option("cursorTint")] or kind.light)
+    end
     frame:Show()
     frame:SetScript("OnUpdate", function(f, seconds)
         local ok, err = pcall(step, f, seconds)

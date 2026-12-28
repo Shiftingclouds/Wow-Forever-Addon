@@ -7,6 +7,7 @@ local UI = ns.UI
 
 local PITCH = 31            -- from one line to the next
 local NAME = 190            -- where the buttons of a line with a name begin
+local SLIDER = 110          -- how long a slider is
 local SURE = 5              -- seconds in which a second click means yes
 
 local function redraw() UI.Refresh() end
@@ -14,6 +15,7 @@ local function looks() ns.Widgets.Restyle() end
 local function town() UI.TownCard.Refresh() end
 local function pins() UI.NodePins.Refresh() end
 local function mouse() UI.CursorFx.Refresh() end
+local function hud() UI.Hud.Refresh() end
 local function castBar() UI.CastBar.Refresh() end
 local function bars()
     UI.BarSkin.Refresh()
@@ -31,21 +33,23 @@ local function option(key, label, note, after)
     end)
 end
 -- ... and a name with a button for each value.
-local function choice(key, name, after, note)
-    return { name = name, note = note, values = ns.Options.Choices(key), get = function() return ns.Option(key) end,
+-- late: a slider takes effect when it is let go, for what would move under the mouse.
+local function choice(key, name, after, note, late)
+    return { name = name, note = note, slide = ns.Options.Range(key), late = late, values = ns.Options.Choices(key), get = function() return ns.Option(key) end,
         set = function(value)
             ns.Options.Set(key, value)
             if after then after() end
         end }
 end
 
--- Some of the many kinds of glow, in a row with a name.
-local function kinds(name, first, last, note)
-    local line, some = choice("cursorFx", name, mouse), {}
+-- Some of many choices, in a row with a name.
+local function some(key, name, first, last, note, after)
+    local line, some = choice(key, name, after or mouse), {}
     for i = first, last do some[#some + 1] = line.values[i] end
     line.values, line.note = some, note
     return line
 end
+local function kinds(...) return some("cursorFx", ...) end
 local themes = {}
 for i, id in ipairs(ns.Themes.order) do themes[i] = { id, ns.Themes[id].name } end
 
@@ -56,12 +60,12 @@ local TABS = {
         { text = function() return ns.Themes[ns.Theme.current].note end },
         { heading = "Size" },
         { name = "The window", values = ns.Options.Choices("guideScale"), get = function() return UI.Scale() end,
-            set = function(scale) UI.SetScale(scale) end, note = "Or drag its corner" },
-        choice("popScale", "Pop-ups and helper", function() UI.Rescale() end),
-        choice("guideScale", "Dungeon guide", function() UI.Rescale() end),
-        choice("townScale", "Town checklist", function() UI.Rescale() end),
+            set = function(scale) UI.SetScale(scale) end, slide = { .7, 1.5, .05 }, late = true },
+        choice("popScale", "Pop-ups and helper", function() UI.Rescale() end, nil, true),
+        choice("guideScale", "Dungeon guide", function() UI.Rescale() end, nil, true),
+        choice("townScale", "Town checklist", function() UI.Rescale() end, nil, true),
         { heading = "Drawing" },
-        choice("ground", "Background", looks, "Less lets the game show through"),
+        choice("ground", "Background", looks),
         choice("edges", "Rainbow edges", looks),
         choice("speed", "Their speed", looks),
         switch("Moving colours", "The running edges and rolling rainbows of Night Sky. Off leaves the colours still.",
@@ -159,21 +163,56 @@ local TABS = {
         end, sure = true } } },
         { text = function() return "/fc nodes takes them off both maps, and puts them back." end },
     } },
-    { "bars", "Bars & selling", {
+    { "bars", "Bars", {
         { heading = "Action bars" },
         option("barLook", "Shaped buttons", "Off: /reload brings the game's own back.", bars),
         choice("barShape", "Shape", bars),
         choice("barEdge", "Edge", bars),
         choice("barColour", "Its colour", bars),
+        choice("barGlow", "Its brightness", bars),
         option("barShine", "Shine", "A soft light on the upper half.", bars),
         option("barSmall", "Stance and pet buttons too", "Off: they keep their look after a /reload.", bars),
         choice("xpLook", "Experience bar", function() UI.XpBar.Refresh() end),
+        choice("xpGlow", "Its brightness", function() UI.XpBar.Refresh() end),
+    } },
+    { "sell", "Selling", {
         { heading = "At a vendor" },
         option("sellGrey", "Sell grey junk", "By itself, when you open a vendor. Hold Shift to skip it once."),
         option("sellList", "Sell what I always sell", "Your own list: /fc sell and a name, or the page of an item."),
         option("sellCard", "Offer the rest", "A card with what else could go. Nothing leaves without a click.", cards),
         option("autoRepair", "Repair", "Everything, with your own money."),
         option("sellLog", "Say what was sold", "One line in chat."),
+    } },
+    { "hud", "Menu & bags", {
+        { heading = "Colours of the game's own frames" },
+        some("hudMenu", "Menu buttons", 1, 5, nil, hud),
+        some("hudMenu", "", 6, 10, nil, hud),
+        some("hudBags", "Bags", 1, 5, nil, hud),
+        some("hudBags", "", 6, 10, nil, hud),
+        some("hudTrim", "Metal of the bars", 1, 5, nil, hud),
+        some("hudTrim", "", 6, 10, nil, hud),
+        choice("hudDeep", "Intensity", hud),
+        choice("hudLift", "Brightness", hud),
+        option("barBags", "Bags like my action buttons", "In the same shape. Off: /reload brings the game's own back.", bars),
+    } },
+    { "map", "Minimap", {
+        { heading = "The ring round it" },
+        some("hudMap", "Colour", 1, 5, nil, hud),
+        some("hudMap", "", 6, 10, nil, hud),
+        choice("hudRing", "Brightness", hud),
+        { heading = "The map" },
+        choice("mapShape", "Shape", hud),
+        option("mapButtons", "Addon buttons round it", "Their rings take the colour of the metal, see Menu & bags. Off: after a /reload.", hud),
+    } },
+    { "chat", "Chat", {
+        { heading = "The chat box" },
+        some("chatColour", "Edge and buttons", 1, 5, nil, hud),
+        some("chatColour", "", 6, 10, nil, hud),
+        choice("chatGround", "Dark behind it", hud),
+        choice("chatEdge", "Edge", hud),
+        option("chatType", "The line you type in", "The same dark ground and edge.", hud),
+        option("chatTabs", "Tabs", "Without their frames, and a line under the one you read.", hud),
+        { text = function() return "Text size and window colours: right-click a chat tab, as always." end },
     } },
     { "cast", "Cast bar", {
         option("castBar", "Nebula cast bar", "In place of the game's own, which comes back when this is off.", castBar),
@@ -203,9 +242,20 @@ local TABS = {
         choice("cursorLong", "Length", mouse),
         choice("cursorSoft", "Colours", mouse),
         choice("cursorMuch", "Stars and such", mouse),
-        choice("cursorWhen", "When", mouse),
-        option("cursorGlow", "Light under the mouse", "A small, steady one.", mouse),
+        option("cursorCalm", "Not in a fight", "The ribbon and the light both wait until it is over.", mouse),
         option("cursorClick", "Burst on a click", "A few fly out.", mouse),
+    } },
+    { "light", "Mouse light", {
+        { heading = "A light under the mouse" },
+        some("cursorLight", "Shape", 1, 5),
+        some("cursorLight", "", 6, 9),
+        some("cursorTint", "Colour", 1, 5),
+        some("cursorTint", "", 6, 10),
+        choice("cursorLightSize", "Size", mouse),
+        choice("cursorLightSoft", "Strength", mouse),
+        choice("cursorWhen", "When", mouse, "It comes and goes softly."),
+        option("cursorTurn", "Turns slowly", "The star, the rings, the rune circle and the flower.", mouse),
+        option("cursorCalm", "Not in a fight", "The same switch as for the ribbon.", mouse),
     } },
     { "helpers", "Helpers", {
         { heading = "Fishing" },
@@ -288,7 +338,7 @@ local ASKED = {
 }
 local SAME_JOB = {
     { "Exquisite", "Exquisite: also restyles action bars and the cast bar. Use one of them: here, or in its own settings." },
-    { "NightVend", "NightVend: also sells and keeps items. Use one of them: Bars & selling, or its own settings." },
+    { "NightVend", "NightVend: also sells and keeps items. Use one of them: Selling, or its own settings." },
     { "Mastercraft", "Mastercraft: the Compendium now does its job too. You can turn it off in the game's AddOns list." },
     { "ProfessionShoppingList", "Profession Shopping List: also tracks materials for recipes, as a pinned batch does." },
     { "ForeverDungeonRoutes", "Forever Dungeon Routes: also shows a dungeon map. Keep one: Features > Dungeon guide, or its own settings." },
@@ -386,7 +436,18 @@ local function buildTab(f, lines)
                 made.values[n] = b
             end
             chain(made.values, tab, line.name and NAME or 0, y)
-            if line.note then beside(tab, made, made.values[#made.values]) end
+            local last = made.values[#made.values]
+            if line.slide then
+                local range = line.slide
+                made.slider = W.Slider(tab, SLIDER, range[1], range[2], range[3], function(value, done)
+                    if line.late and not done then return end
+                    line.set(value)
+                    redraw()
+                end)
+                made.slider:SetPoint("LEFT", last, "RIGHT", S.m, 0)
+                last = made.slider.words
+            end
+            if line.note then beside(tab, made, last) end
             y = y - PITCH
         else
             made.switch = W.Chip(tab, line.label, function()
@@ -414,6 +475,7 @@ local function fill(tab)
         local line = made.line
         if made.text then made.text:SetText(line.text()) end
         for _, b in ipairs(made.values or {}) do b:MarkSelected(same(b.value, line.get())) end
+        if made.slider then made.slider:SetValue(line.get()) end
         for _, b in ipairs(made.buttons or {}) do
             if b.asked and GetTime() - b.asked >= SURE then
                 b.asked = nil

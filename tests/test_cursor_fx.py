@@ -104,18 +104,83 @@ def test_the_comet_is_pink_and_violet(m):
     assert all(b > g for _, _, (r, g, b, a) in m.pieces())
 
 
+def light(m):
+    return next(t for t in m.frame.stubChildren.values() if t.kind == "Texture" and t.layer == "BACKGROUND")
+
+
 def test_no_light_under_the_mouse_until_asked(m):
-    lights = lambda: [t for t in m.frame.stubChildren.values() if t.kind == "Texture" and t.shown and t.layer in ("BACKGROUND", "BORDER")]
-    m.move(100, 100)
-    assert not lights()
-    m.set("cursorGlow", True)
-    m.move(100, 100)
-    was = lights()[0].alpha, lights()[0].width, list(lights()[0].color.values())
-    m.move(130, 100, 40)
-    assert (lights()[0].alpha, lights()[0].width, list(lights()[0].color.values())) == was, "steady"
-    m.set("cursorFx", "arcane")
-    m.move(130, 100)
-    assert len(lights()) == 2, "with its circle of signs"
+    m.move(100, 100, 60)
+    assert not light(m).shown
+
+
+SHAPES = ("soft", "ring", "rings", "sparkle", "rune", "flower", "heart", "moon")
+
+
+@pytest.mark.parametrize("shape", SHAPES)
+def test_the_light_has_many_shapes(m, shape):
+    m.set("cursorLight", shape)
+    m.move(300, 200, 60)
+    l = light(m)
+    assert l.shown and l.texture.endswith(f"{shape}.tga") and (cursor.OUT / f"{shape}.tga").is_file()
+    was = l.alpha, l.width, list(l.color.values())
+    m.move(300, 200, 60)
+    assert (l.alpha, l.width, list(l.color.values())) == was, "steady"
+    turns = l.rotation != 0
+    m.set("cursorTurn", False)
+    m.move(300, 200)
+    assert l.rotation == 0 and turns == (shape not in ("soft", "ring", "heart", "moon"))
+
+
+def test_the_light_has_colours_of_its_own(m):
+    m.set("cursorLight", "ring")
+    seen = set()
+    for tint in ("ribbon", "purple", "pink", "red", "blue", "ice", "green", "gold", "white"):
+        m.set("cursorTint", tint)
+        m.move(300, 200)
+        seen.add(tuple(light(m).color.values()))
+    assert len(seen) == 9
+    m.set("cursorTint", "rainbow")
+    colours = []
+    for _ in range(900):
+        m.move(300, 200)
+        colours.append(list(light(m).color.values())[:3])
+    assert max(abs(a - b) for p, q in zip(colours, colours[1:]) for a, b in zip(p, q)) < .02, "no jumps"
+    assert max(c[0] for c in colours) - min(c[0] for c in colours) > .4, "but it goes all the way round"
+
+
+def test_the_light_while_the_mouse_moves_comes_and_goes_softly(m):
+    m.set("cursorLight", "soft")
+    m.set("cursorWhen", "move")
+    seen = []
+    for i in range(100):
+        m.move(100 + min(i, 30) * 5, 100)
+        seen.append(light(m).alpha if light(m).shown else 0)
+    assert seen[30] > .3 and seen[-1] == 0
+    assert max(abs(a - b) for a, b in zip(seen, seen[1:])) < .05
+
+
+@pytest.mark.parametrize("when", ("always", "move"))
+def test_not_in_a_fight_goes_with_either(m, when):
+    m.set("cursorLight", "soft")
+    m.set("cursorWhen", when)
+    m.move(100, 100, 5)
+    m.move(120, 100, 5)
+    assert light(m).shown
+    m.set("cursorCalm", True)
+    m.game(InCombat=lambda: True)
+    for i in range(40):
+        m.move(120 + i * 20, 100)
+    assert not m.shown() and not light(m).shown
+
+
+def test_the_light_without_a_ribbon(m):
+    m.set("cursorLight", "moon")
+    m.set("cursorFx", "off")
+    for i in range(30):
+        m.move(100 + i * 10, 100)
+    assert light(m).shown and not m.shown() and not printed(m)
+    m.set("cursorLight", "off")
+    assert m.frame.GetScript(m.frame, "OnUpdate") is None
 
 
 def test_the_page_offers_each_of_them(m):
@@ -162,14 +227,6 @@ def test_nothing_while_the_camera_turns_and_no_streak_after(m):
     m.lua.execute("turning = false")
     m.move(900, 700)
     assert not m.pieces(), "not a line across the screen"
-
-
-def test_out_of_the_way_in_a_fight_when_asked(m):
-    m.set("cursorWhen", "calm")
-    m.game(InCombat=lambda: True)
-    for i in range(20):
-        m.move(i * 20, 100)
-    assert not m.shown()
 
 
 @pytest.mark.parametrize("how", ("nil", "function() error('no such thing') end"))

@@ -64,11 +64,15 @@ A site row reads **25 from 170 loots (15%)** when Forever's own loots show the c
 
 **Cards beside the game's windows**: at the mailbox what your other characters could use from your bags (a click fills in the letter, you press Send); at the bank the materials there for your pinned batch and your profession guides (a click takes whole stacks); at a trainer the recipes your guide needs now.
 
-**Action bars** wear the look of the addon: diamond buttons (or round, hexagon, octagon, soft square) with a thin moving edge, and a cooldown shade that fits the shape. They are the game's own buttons, only their pictures change, so they work as before, in a fight too. **Settings → Bars & selling** has the shape, the edge, its colour and the switch.
+**Action bars** wear the look of the addon: diamond buttons (or round, hexagon, octagon, soft square) with a thin moving edge, and a cooldown shade that fits the shape. They are the game's own buttons, only their pictures change, so they work as before, in a fight too. **Settings → Bars** has the shape, the edge, its colour and the switch.
 
-**The mouse** draws a thin ribbon behind it: rainbow, aurora, galaxy, comet, stars, sparkles, gold dust, purple, mist, fire, frost, arcane, storm, shadow, hearts, bubbles, blossom or leaves. **Settings → Mouse** has them all, their width, length and strength, how many small stars drift off, a light under the mouse, a burst on a click, one that picks a kind for you at each login, and off.
+**The mouse** draws a thin ribbon behind it: rainbow, aurora, galaxy, comet, stars, sparkles, gold dust, purple, mist, fire, frost, arcane, storm, shadow, hearts, bubbles, blossom or leaves. **Settings → Mouse** has them all, their width, length and strength, how many small stars drift off, a burst on a click, one that picks a kind for you at each login, and off. **Settings → Mouse light** puts a light under it as well: a glow, one ring or two, a star, a rune circle, a flower, a heart or a moon, in ten colours.
 
-**The experience bar** runs in a rainbow, or in the nebula of the cast bar: **Settings → Bars & selling**. The bar itself is the game's own.
+**The experience bar** runs in a rainbow, or in the nebula of the cast bar: **Settings → Bars**. The bar itself is the game's own.
+
+**The menu buttons, the bags, the metal round the bars and the minimap** take a colour each: the moving rainbow, one of seven colours, your class, or the game's own. The bags take the shape of your action buttons, and the minimap can be square. **Settings → Menu & bags** and **Minimap**.
+
+**The chat box** gets a dark ground and the thin edge in place of the game's grey frame, and so does the line you type in; a line marks the tab you read. What is said, its colours and its size stay as you set them in the game. **Settings → Chat**.
 
 **The cast bar** is a rectangle of violet nebula that a burning comet flies through, with shooting stars that chase it and burst into it, stardust and a rainbow running round it. A channel runs back, and the comet with it. It takes the place of the game's own bar. `/fc cast` shows it over and over, so you can drag it where you want it; right-click it when it is there. **Settings → Cast bar** has its size, colours, what is on it and the switch.
 
@@ -143,7 +147,7 @@ The `/fc` commands:
 | `/fc theme <name>` | Changes the theme: `night`, `glass`, `warcraft`, `slate`, `arcane` or `contrast`. |
 | `/fc help` or `/fc ?` | Lists these commands in chat. |
 
-`Settings`, at the bottom of the menu, has all of this as buttons, on thirteen tabs. Everything takes effect the moment you click it.
+`Settings`, at the bottom of the menu, has all of this as buttons, on eighteen tabs. Sizes, brightness and the like have a slider beside the buttons; the mouse wheel moves it one step. Everything takes effect the moment you click it.
 
 - **Look**: theme; a size each for the window, the pop-ups and helper, the dungeon guide and the town checklist; how see-through the background is; how bright and fast the rainbow edges are.
 - **Text**: size, four kinds of letters, brighter small text, with a sample.
@@ -152,8 +156,10 @@ The `/fc` commands:
 - **Addons**: which of your other addons the Compendium asks.
 - **Town**: what the town checklist names, and from when.
 - **Herbs & veins**: which show, on which map, how large.
-- **Bars & selling**: the look of the action bars, and what happens at a vendor.
-- **Mouse**: the ribbon behind the mouse.
+- **Bars**: the look of the action bars and the experience bar.
+- **Selling**: what happens at a vendor.
+- **Menu & bags**, **Minimap**, **Chat**: the colours of the game's own frames.
+- **Mouse**, **Mouse light**: the ribbon behind the mouse, and the light under it.
 - **Cast bar**: size, colours, shooting stars, what is on it.
 - **Helpers**: fishing, cooldowns, the cards at the mailbox, the bank and the trainer, collecting, tracking.
 - **Menu**: which pages are in the menu, and the page the window opens on.

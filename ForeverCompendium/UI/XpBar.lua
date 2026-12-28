@@ -81,6 +81,10 @@ function Xp.Refresh()
     local file = ns.Option("xpLook") == "nebula" and "Cast\\nebula.tga" or "Night\\rainbow.tga"
     for _, own in pairs(dressed) do
         own.colours:SetTexture(ART .. file, "REPEAT", "CLAMP")
+        local glow = ns.Option("xpGlow")
+        own.colours:SetAlpha(glow)
+        own.dust:SetAlpha(.55 * glow)
+        own.star:SetAlpha(glow)
         for _, t in pairs(own) do t:SetShown(on) end
     end
     if on and next(dressed) then
