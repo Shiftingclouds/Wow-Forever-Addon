@@ -15,7 +15,7 @@ from collections import Counter
 from pathlib import Path
 
 from fc_tools import areas, dungeons, farms, foreverdb, itemsources, luaout, measure, quests, travel, wago, whatstraining, zones
-from fc_tools.nodes import Nodes
+from fc_tools.nodes import Nodes, world_map
 from fc_tools.recipes import PROFESSIONS, Recipe, build_ranks, build_recipes, build_trainers
 from fc_tools.sources import MAX_BEST, Places, _npc_entry, build_sources, self_check, unlisted_nodes
 
@@ -43,6 +43,7 @@ FILES = {
     "Dungeons.lua": ("dungeons", "dungeonByInstance"),
     "Travel.lua": ("taxi", "taxiPaths", "travelLinks"),
     "Farms.lua": ("farms",),
+    "Nodes.lua": ("nodeKinds", "nodes"),
     "Quests.lua": ("quests", "questHubs", "questGear", "questPar"),
 }
 
@@ -319,7 +320,8 @@ def assemble(inputs: dict, records: dict[int, Recipe], full: bool = True) -> dic
                            facts=inputs.get("facts"))
     places["trainers"] = trainers
     nodes = _node_names(inputs["gathering"])
-    gather, _ = _gather(inputs["gathering"], db, Nodes(db, Places(db), nodes))
+    growing = Nodes(db, Places(db), nodes)
+    gather, _ = _gather(inputs["gathering"], db, growing)
     overrides = {int(k): v for k, v in inputs["path_overrides"].items()}
     meta = {"build": inputs["build"], "built": datetime.date.today().isoformat(),
             "foreverdb": db.get("meta", {}).get("hash"),
@@ -342,6 +344,7 @@ def assemble(inputs: dict, records: dict[int, Recipe], full: bool = True) -> dic
             "byProfession": by_profession, "byProduct": by_product, "usedIn": used_in,
             "items": items, "gather": gather, "pathOverrides": overrides, **places,
             "farms": farms.build(db, places, {i for i in mats if i in items and not items[i].get("bound")}, nodes),
+            **(world_map(growing) if full else {}),
             **_quests(inputs, sparse, full),
             **guide,
             **_travel(inputs["build"], db),

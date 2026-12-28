@@ -36,6 +36,12 @@ Core\Nav.lua
 Core\Waypoint.lua
 Core\Town.lua
 Core\Verdict.lua
+Core\Nodes.lua
+Core\Cooldowns.lua
+Core\Crafters.lua
+Core\Fishing.lua
+Core\Paid.lua
+Core\Goals.lua
 UI\Theme.lua
 UI\Widgets.lua
 UI\Night.lua
@@ -49,7 +55,11 @@ UI\MinimapButton.lua
 UI\ProfessionHelper.lua
 UI\DungeonMap.lua
 UI\DungeonGuide.lua
+UI\Panel.lua
 UI\TownCard.lua
+UI\SideCards.lua
+UI\NodePins.lua
+UI\FishBar.lua
 UI\Pages\Home.lua
 UI\Pages\Item.lua
 UI\Pages\Npc.lua
@@ -58,6 +68,7 @@ UI\Pages\Recipe.lua
 UI\Pages\Crafting.lua
 UI\Pages\Farms.lua
 UI\Pages\Leveling.lua
+UI\Pages\Tracker.lua
 UI\Pages\Profession.lua
 UI\Pages\Dungeon.lua
 UI\Pages\Settings.lua

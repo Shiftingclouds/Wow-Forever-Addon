@@ -167,3 +167,23 @@ def by_zone(nodes: Nodes, given: dict[int, list[dict]]) -> dict[int, list[int]]:
         if rows:
             out[m] = [v for _, n, item in rows for v in (item, -n)]
     return out
+
+
+def world_map(nodes: Nodes) -> dict:
+    """Every place of every herb and vein, for the map in the game. `nodeKinds`: {name: {kind, skill,
+    item (what it is named after)}}. `nodes`: {uiMap: {name: places}}, each place six digits, its x and
+    y in thousandths of the map, so a zone is a few short strings and not thousands of tables."""
+    kinds, places = {}, {}
+    for name, skill in sorted(nodes.skill.items()):
+        objects = [o for o in nodes.objects.get(name, ()) if o in nodes.db.get("gnode", {})]
+        kind = next((nodes.db["gnode"][o].get("k") for o in objects), None)
+        if kind not in ("h", "m"):
+            continue
+        row = {"kind": {"h": "herb", "m": "ore"}[kind], "skill": skill, "item": nodes.main(name)}
+        kinds[name] = {k: v for k, v in row.items() if v}
+        for ui_map, points in nodes.spots(name).items():
+            inside = sorted({(round(1000 * x), round(1000 * y)) for x, y in points if 0 < x < 1 and 0 < y < 1})
+            text = "".join(f"{x:03d}{y:03d}" for x, y in inside if 0 < x < 1000 and 0 < y < 1000)
+            if ui_map in nodes.places.zones and text:
+                places.setdefault(ui_map, {})[name] = text
+    return {"nodeKinds": kinds, "nodes": places}

@@ -27,19 +27,28 @@ local KNOWN = {
     brightText = { false },
     -- features
     tipAdvice = { true }, cardAdvice = { true },
+    -- herbs and veins on the maps
+    nodesMap = { true }, nodesMini = { true }, nodesKnown = { true }, nodesEasy = { true }, nodesLearn = { true },
+    nodesFor = { "mine", { { "mine", "My professions" }, { "all", "All herbs and veins" } } },
+    nodeSize = { 14, { { 10, "Small" }, { 14, "Normal" }, { 18, "Large" }, { 24, "Largest" } } },
+    -- the small helpers
+    fishBar = { true }, fishLure = { true }, fishLoud = { false },
+    cooldownAlert = { true }, mailCard = { true }, bankCard = { true }, trainerCard = { true }, trackHint = { true },
+    goalCard = { true }, paid = { true }, dustAdvice = { true },
     -- the other addons that are asked
     from_tsm = { true }, from_auctionator = { true }, from_bis = { true }, from_pawn = { true }, from_syndicator = { true },
     from_tomtom = { true },
     itemCard = { true }, gameTip = { true }, strip = { true }, wowhead = { true }, newsLine = { true },
     -- the menu
     startPage = { "last", { { "last", "Where you left" }, { "home", "Suggested" }, { "leveling", "Leveling" }, { "crafting", "Crafting" },
-        { "professions", "Professions" }, { "dungeons", "Dungeons" }, { "farms", "Farms & gold" } } },
+        { "professions", "Professions" }, { "dungeons", "Dungeons" }, { "farms", "Farms & gold" },
+        { "tracker", "Tracker" } } },
     menu_home = { true }, menu_leveling = { true }, menu_crafting = { true }, menu_professions = { true },
-    menu_dungeons = { true }, menu_farms = { true }, menu_favourites = { true }, menu_recent = { true },
+    menu_dungeons = { true }, menu_farms = { true }, menu_favourites = { true }, menu_recent = { true }, menu_tracker = { true },
     -- the town checklist
     town_handin = { false },     -- the map shows those well enough (owner, 2026-12-28)
     town_take = { true }, town_train = { true }, town_recipe = { true }, town_batch = { true },
-    town_repair = { true }, town_sell = { true },
+    town_repair = { true }, town_sell = { true }, town_tool = { true },
     townRows = { 7, { { 3, "3" }, { 5, "5" }, { 7, "7" }, { 10, "10" } } },
     townWorn = { .5, { { .25, "25%" }, { .5, "50%" }, { .75, "75%" }, { .9, "90%" } } },
     townFree = { 3, { { 1, "1" }, { 3, "3" }, { 6, "6" }, { 10, "10" } } },

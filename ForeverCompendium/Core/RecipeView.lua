@@ -329,6 +329,8 @@ function RecipeView.Build(spellID, state, crafts)
   local total, complete = ns.Prices.RecipeCost(r, state and state.faction)
   if total then
     view.cost = ns.Prices.Format(total * crafts)
+    local paid = ns.Paid.Recipe(r, state and state.faction)
+    if paid then view.paid = ns.Prices.Format(paid * crafts) end
     view.costNote = complete and "Vendor and Auctionator prices" or "Some materials have no price"
   end
   return view

@@ -476,16 +476,26 @@ local TYPES = {
     FontString = { methods = FontString, scripts = REGION_SCRIPTS, region = true },
 }
 
+-- SecureActionButtonTemplate: what a click does is set with attributes.
+local Secure = {}
+function Secure:SetAttribute(name, value)
+    self.attributes = self.attributes or {}
+    self.attributes[name] = value
+end
+function Secure:GetAttribute(name) return self.attributes and self.attributes[name] end
+
 local metatables = {}
 local function metatableFor(kind, template)
     local backdrop = template ~= nil and tostring(template):find("BackdropTemplate") ~= nil
     local panel = template ~= nil and tostring(template):find("UIPanelButtonTemplate") ~= nil
     if panel and kind ~= "Button" then error("UIPanelButtonTemplate is a Button template", 3) end
-    local key = kind .. (backdrop and "+Backdrop" or "") .. (panel and "+Panel" or "")
+    local secure = template ~= nil and tostring(template):find("SecureActionButtonTemplate") ~= nil
+    local key = kind .. (backdrop and "+Backdrop" or "") .. (panel and "+Panel" or "") .. (secure and "+Secure" or "")
     if not metatables[key] then
         local methods = TYPES[kind].methods
         if backdrop then methods = merge(methods, Backdrop) end
         if panel then methods = merge(methods, PanelButton) end
+        if secure then methods = merge(methods, Secure) end
         metatables[key] = { __index = methods }
     end
     return metatables[key]

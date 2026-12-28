@@ -12,6 +12,7 @@ local WORTH_IT = 1.1        -- an auction has to bring this much more than a ven
 local AHEAD = 25            -- a recipe this far above the skill is still worth keeping things for
 local QUEST = 12            -- the game's class of quest items
 local BOUND, BOUND_QUEST = 1, 4
+local ENCHANTING = 333
 
 -- What a character can use an item for: { { skillLine, skill, n } }, the most recipes first. profs:
 -- { [skill line] = skill }. Cloth is worked into bolts and ore into bars, so what such a recipe makes
@@ -66,6 +67,34 @@ local function altFor(item, state)
     return best
 end
 
+-- What an enchanter gets out of a piece of gear, by its quality and item level, from what the pack says
+-- each dust, essence and shard comes from. How often each comes and how many at a time is the old game's
+-- rule of thumb: armour is mostly dust, weapons mostly essence, rare gear a shard.
+local parts, partsFor
+local OFTEN = { armor = { Dust = { .75, 2 }, Essence = { .2, 1.5 }, Shard = { .05, 1 } }, weapon = { Dust = { .2, 2 }, Essence = { .75, 1.5 }, Shard = { .05, 1 } } }
+local function disenchant(facts)
+    if partsFor ~= ns.Data then
+        partsFor, parts = ns.Data, {}
+        for id, src in pairs(ns.Data.sources) do
+            local de = src.disenchant
+            if de and de.low then parts[#parts + 1] = { item = id, quality = de.quality, low = de.low, high = de.high or 999, name = ns.Recipes.ItemName(id) } end
+        end
+    end
+    local level, quality = facts.level, facts.quality
+    if not level or (quality ~= 2 and quality ~= 3) or (facts.class ~= 2 and facts.class ~= 4) then return nil end
+    local sum, main, mostly = 0, nil, 0        -- mainly: what comes most often
+    for _, p in ipairs(parts) do
+        local kind = p.name:match("Dust") or p.name:match("Essence") or p.name:match("Shard")
+        local rare = p.quality == 3
+        if kind and level >= p.low and level <= p.high and (rare and kind == "Shard" or not rare and quality == 2) then
+            local often = quality == 3 and { 1, 1 } or OFTEN[facts.class == 2 and "weapon" or "armor"][kind]
+            sum = sum + often[1] * often[2] * (ns.Prices.Quote(p.item) or 0)
+            if often[1] > mostly then main, mostly = p.name, often[1] end
+        end
+    end
+    return sum > 0 and sum or nil, main
+end
+
 -- item: its number; link: the exact one, when it is at hand; bound: it can no longer be traded.
 -- Returns { kind, text, value, lines = { { from, text } } }; nil when nothing is known.
 function Verdict.For(item, link, bound)
@@ -91,7 +120,31 @@ function Verdict.For(item, link, bound)
         decide("wear", gain and "Maybe wear it: Pawn says yes, Leveling BiS no" or "Wear it: an upgrade")
     end
 
+    -- a pattern: who can learn it?
+    local pattern = ns.Crafters.Pattern(item)
+    if pattern then
+        local first_could = pattern.could[1]
+        if pattern.mine == "now" then decide("keep", "Learn it: new for you")
+        elseif pattern.mine == "later" then decide("keep", "Keep it to learn at skill " .. (pattern.recipe.learn or 1)) end
+        if pattern.mine == "know" then say("Compendium", "you know this one already") end
+        if #pattern.know > 0 then say("Compendium", table.concat(pattern.know, ", ") .. (#pattern.know == 1 and " knows it" or " know it")) end
+        if first_could then
+            local when = first_could.now and "can learn it now" or "can learn it later"
+            say("Compendium", first_could.name .. " " .. when)
+            if not (bound or info.bind == BOUND) and not first then
+                first = { kind = "send", text = "Send to " .. first_could.name .. ": " .. when, to = first_could.name }
+            end
+        end
+    end
+
     -- does the player need it?
+    local want = ns.Goals.Want(item)
+    if want then
+        local have = ns.Counts.Have(item)
+        local text = ("you collect %d and have %d"):format(want, have.bags + have.bank)
+        say("Compendium", text)
+        decide("keep", "Keep: " .. text)
+    end
     for _, m in ipairs(ns.Counts.Missing(ns.Recipes.Get(state.pinned), state.pinnedCrafts)) do
         if m.item == item then
             local text = m.short > 0 and ("your pinned batch needs %d more"):format(m.short) or "your pinned batch needs it"
@@ -109,8 +162,11 @@ function Verdict.For(item, link, bound)
     local alt = not bound and altFor(item, state)
     if alt then
         say("Compendium", ("%s can use it: %s %d, %s"):format(alt.name, professionName(alt.skillLine), alt.skill, recipes(alt.n)))
-        decide("send", ("Send to %s: %s, %s"):format(alt.name, professionName(alt.skillLine), recipes(alt.n)))
+        first = first or { kind = "send", to = alt.name,
+            text = ("Send to %s: %s, %s"):format(alt.name, professionName(alt.skillLine), recipes(alt.n)) }
     end
+    local makers = ns.Crafters.Who(ns.Recipes.Making(item))
+    if #makers > 0 then say("Compendium", table.concat(makers, ", ") .. " can make it") end
     for i, c in ipairs(ns.Game.AltCounts(item)) do
         if i <= 3 then say("Syndicator", ("%s has %d"):format(c.name, c.count)) end
     end
@@ -119,6 +175,14 @@ function Verdict.For(item, link, bound)
     local money, sell = ns.Prices.Format, ns.Game.SellPrice(item)
     if sell and sell <= 0 then sell = nil end
     local price, value
+    -- what an enchanter would get out of it, against what it sells for
+    local dust, mainly
+    if ns.Option("dustAdvice") and not quest and ns.State.Profession(ENCHANTING) and (ns.Data.items[item] or {}).de then
+        dust, mainly = disenchant(info)
+        if dust then say("Compendium", ("disenchanted it brings ~%s, mostly %s"):format(money(dust), mainly)) end
+    end
+    local paid = ns.Paid.Each(item)
+    if paid then say("You", "you paid " .. money(paid) .. " each lately") end
     if not bound and not quest then
         local market, scan, quote = ns.Prices.Market(item), ns.Prices.Auction(item), ns.Prices.Quote(item)
         if market then
@@ -130,10 +194,16 @@ function Verdict.For(item, link, bound)
         end
         if scan then say("Auctionator", money(scan) .. " each") end
         price = quote
+        if dust and dust * CUT > math.max((price or 0) * CUT, sell or 0) * WORTH_IT then
+            decide("dust", "Disenchant it: ~" .. money(dust) .. ", mostly " .. mainly)
+        end
         if price and info.quality ~= 0 and price * CUT > (sell or 0) * WORTH_IT then
             value = "~" .. money(price) .. " at auction" .. (sell and ", " .. money(sell) .. " at a vendor" or "")
             decide("sell", "Auction it: ~" .. money(price) .. " each" .. (market and market.sold and market.sold < 1 and ", but it rarely sells" or ""))
         end
+    end
+    if dust and bound and dust * CUT > (sell or 0) * WORTH_IT then
+        decide("dust", "Disenchant it: ~" .. money(dust) .. ", mostly " .. mainly)
     end
     if sell then
         say("Vendor", money(sell) .. " each")
@@ -142,7 +212,7 @@ function Verdict.For(item, link, bound)
     end
     if not first then return nil end
     if first.kind == "vendor" or first.kind == "sell" and not sell then value = nil end
-    return { kind = first.kind, text = first.text, value = value, lines = lines }
+    return { kind = first.kind, text = first.text, to = first.to, value = value, lines = lines }
 end
 
 -- The line under the game's own tooltips, for whatever the mouse is on.

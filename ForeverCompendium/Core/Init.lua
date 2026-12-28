@@ -99,14 +99,14 @@ end)
 -- /fc help
 local HELP = {
     "/fc  opens or closes the window",
-    "/fc <text>  searches for text",
+    "/fc <text>  searches for text; /fc track 20 copper ore: counts what you collect",
     "/fc farm [text]  find a material, zone or creature; /fc level: the best quests for you",
     "/fc gold  compare fresh auction prices and crafting margins; /fc today: the best farms for you",
-    "/fc settings  size, looks, text, and every feature on or off",
+    "/fc settings  size, looks, text, and every feature on or off; /fc tracker: cooldowns, characters, herbs and fish",
     "/fc theme <name>  changes the theme",
     "/fc helper  turns the profession helper off or on (/fc helper reset puts it back beside the profession window)",
     "/fc dungeon  toggles the guide. Use /fc lost to find a landmark. /fc town: what to do in this town",
-    "/fc minimap  hides or shows the minimap button",
+    "/fc minimap  hides or shows the minimap button; /fc nodes: the herbs and veins on your maps; /fc fish: the fishing bar",
     "/fc copy  makes a right-click copy a Wowhead address at once",
     "/fc help  shows this list",
 }
@@ -188,6 +188,22 @@ SlashCmdList["FOREVERCOMPENDIUM"] = function(msg)
         ns.UI.Open("leveling")
     elseif text:lower() == "town" then
         ns.UI.TownCard.Show()
+    elseif text:lower() == "tracker" or text:lower() == "cooldowns" then
+        ns.UI.Tracker.Open(text:lower() == "cooldowns" and "cooldowns" or nil)
+    elseif text:lower() == "track" or text:lower():match("^track%s") then
+        if not ns.UI.EnsureData() then return end
+        local typed = text:sub(6):match("^%s*(.-)%s*$")
+        if typed == "" then return ns.UI.Tracker.Open("goals") end
+        local item, want = ns.Goals.Read(typed)
+        if not item then return ns.Print(want) end
+        if ns.UI.SideCards.Collect(item, want) then
+            ns.Print("Collecting " .. want .. " " .. ns.Recipes.ItemName(item) .. ". Change it with /fc track.")
+        end
+        redraw()
+    elseif text:lower() == "fish" then
+        ns.UI.FishBar.Toggle()
+    elseif text:lower() == "nodes" then
+        ns.Print(ns.UI.NodePins.Toggle() and "Herbs and veins are on the maps." or "Herbs and veins are off the maps until you log in again.")
     elseif text:lower() == "gold" then
         ns.UI.Farms.Open("sell")
     elseif text:lower() == "settings" or text:lower() == "theme" then

@@ -2,4 +2,6 @@
 	<Binding name="FOREVERCOMPENDIUM_TOGGLE" header="FOREVERCOMPENDIUM" category="ADDONS">
 		ForeverCompendium_Toggle()
 	</Binding>
+	<Binding name="CLICK ForeverCompendiumFishButton:LeftButton" category="ADDONS">
+	</Binding>
 </Bindings>

@@ -564,7 +564,7 @@ end
 function Game.ItemFacts(item)
     local res = { pcall(function() return _G.C_Item.GetItemInfo(item) end) }
     if not res[1] then return {} end
-    return { quality = tonumber(Game.Plain(res[4])), class = tonumber(Game.Plain(res[13])), bind = tonumber(Game.Plain(res[15])) }
+    return { quality = tonumber(Game.Plain(res[4])), level = tonumber(Game.Plain(res[5])), class = tonumber(Game.Plain(res[13])), bind = tonumber(Game.Plain(res[15])) }
 end
 
 function Game.AddonLoaded(name)
@@ -677,4 +677,187 @@ function Game.TrackedQuestTitle()
     local ok2, title = call("C_QuestLog.GetTitleForQuestID", id)
     if ok2 and type(title) == "string" and title ~= "" then return title end
     return nil
+end
+
+-- For what took Mastercraft's place (2026-12-28) -------------------------------------------------------
+
+-- Seconds until a recipe can be used again: 0 when it can, nil when the game does not say.
+function Game.RecipeCooldown(spell)
+    local ok, left = call("C_TradeSkillUI.GetRecipeCooldown", spell)
+    if ok and type(left) == "number" and left > 0 then return left end
+    local ok2, info = call("C_Spell.GetSpellCooldown", spell)
+    local start = ok2 and type(info) == "table" and Game.Plain(info.startTime)
+    local lasts = start and Game.Plain(info.duration)
+    if type(start) == "number" and type(lasts) == "number" and lasts > 0 and GetTime then
+        -- a cooldown from before the computer was started has a start that wrapped round
+        if start > GetTime() then start = start - 2 ^ 32 / 1000 end
+        return math.max(0, start + lasts - GetTime())
+    end
+    return (ok or type(start) == "number") and 0 or nil
+end
+
+-- The number of the herb or vein whose loot is open, or nil.
+function Game.LootedObject()
+    if yes("IsFishingLoot") then return nil end
+    local ok, count = call("GetNumLootItems")
+    for slot = 1, ok and tonumber(count) or 0 do
+        local _, guid = call("GetLootSourceInfo", slot)
+        local id = type(guid) == "string" and guid:match("^GameObject%-%d+%-%d+%-%d+%-%d+%-(%d+)")
+        if id then return tonumber(id) end
+    end
+    return nil
+end
+
+-- What is on the line: { { item, count } }, or nil when the open loot is no catch.
+function Game.Caught()
+    if not yes("IsFishingLoot") then return nil end
+    local out, ok, count = {}, call("GetNumLootItems")
+    for slot = 1, ok and tonumber(count) or 0 do
+        local _, link = call("GetLootSlotLink", slot)
+        local _, _, _, n = call("GetLootSlotInfo", slot)
+        local item = type(link) == "string" and tonumber(link:match("item:(%d+)"))
+        if item then out[#out + 1] = { item = item, count = tonumber(n) or 1 } end
+    end
+    return out
+end
+
+local function stacksIn(bags)
+    local out = {}
+    for _, bag in ipairs(bags) do
+        local ok, slots = call("C_Container.GetContainerNumSlots", bag)
+        for slot = 1, ok and tonumber(slots) or 0 do
+            local ok2, info = call("C_Container.GetContainerItemInfo", bag, slot)
+            local item = ok2 and type(info) == "table" and Game.Plain(info.itemID)
+            if type(item) == "number" then
+                out[#out + 1] = { bag = bag, slot = slot, item = item, count = tonumber(Game.Plain(info.stackCount)) or 1,
+                    bound = info.isBound and true or false, locked = info.isLocked and true or false, link = Game.Plain(info.hyperlink) }
+            end
+        end
+    end
+    return out
+end
+
+-- Every stack in the bags: { { bag, slot, item, count, bound, locked, link } }
+function Game.BagStacks() return stacksIn({ 0, 1, 2, 3, 4, 5 }) end
+
+local function bankBags()
+    local index, bags = type(Enum) == "table" and Enum.BagIndex or {}, {}
+    for i = 1, 9 do bags[#bags + 1] = index["CharacterBankTab_" .. i] end
+    if #bags == 0 then bags = { -1, 5, 6, 7, 8, 9, 10, 11 } end
+    return bags
+end
+
+-- At the bank: whole stacks of an item into the bags until there are `count`. How many came.
+function Game.TakeFromBank(item, count)
+    local taken = 0
+    if Game.InCombat() then return taken end
+    for _, stack in ipairs(stacksIn(bankBags())) do
+        if taken >= count then break end
+        if stack.item == item and not stack.locked and call("C_Container.UseContainerItem", stack.bag, stack.slot) then
+            taken = taken + stack.count
+        end
+    end
+    return taken
+end
+
+-- Write a letter as far as the Send button: to whom, about what, and the stacks. How many went in.
+function Game.FillMail(name, subject, stacks)
+    if Game.InCombat() or not _G.SendMailNameEditBox or type(_G.ClickSendMailItemButton) ~= "function" then return 0 end
+    if type(_G.MailFrameTab_OnClick) == "function" then call("MailFrameTab_OnClick", nil, 2) end
+    pcall(_G.SendMailNameEditBox.SetText, _G.SendMailNameEditBox, name)
+    if _G.SendMailSubjectEditBox then pcall(_G.SendMailSubjectEditBox.SetText, _G.SendMailSubjectEditBox, subject) end
+    local most, place, sent = tonumber(_G.ATTACHMENTS_MAX_SEND) or 12, 1, 0
+    for _, stack in ipairs(stacks) do
+        while place <= most and select(2, call("GetSendMailItem", place)) do place = place + 1 end
+        if place > most then break end
+        call("ClearCursor")
+        call("C_Container.PickupContainerItem", stack.bag, stack.slot)
+        if call("ClickSendMailItemButton", place) then sent = sent + 1 end
+        call("ClearCursor")
+        place = place + 1
+    end
+    return sent
+end
+
+local POLE = { class = 2, sub = 20 }
+function Game.IsPole(item)
+    local res = { call("C_Item.GetItemInfoInstant", item) }
+    return res[1] and res[7] == POLE.class and res[8] == POLE.sub or false
+end
+
+-- The item in an equipment slot, or nil.
+function Game.Worn(slot)
+    local ok, item = call("GetInventoryItemID", "player", slot)
+    return ok and tonumber(item) or nil
+end
+
+function Game.PoleWorn()
+    local item = Game.Worn(16)
+    return item ~= nil and Game.IsPole(item)
+end
+
+-- Seconds a lure on the pole still holds, or nil.
+function Game.LureLeft()
+    local ok, has, left = call("GetWeaponEnchantInfo")
+    return ok and has and (tonumber(left) or 0) / 1000 or nil
+end
+
+function Game.Equip(item, slot)
+    if Game.InCombat() then return false end
+    return (call("C_Item.EquipItemByName", item, slot)) or (call("EquipItemByName", item, slot))
+end
+
+function Game.CVar(name)
+    local ok, value = call("C_CVar.GetCVar", name)
+    return ok and value ~= nil and tostring(value) or nil
+end
+function Game.SetCVar(name, value) return (call("C_CVar.SetCVar", name, value)) end
+
+-- Is one of these tracking spells on? nil when the game does not say, or another one is on by choice.
+function Game.Tracking(spells)
+    local ok, count = call("C_Minimap.GetNumTrackingTypes")
+    if not ok or type(count) ~= "number" or count == 0 then return nil end
+    for i = 1, count do
+        local ok2, info = call("C_Minimap.GetTrackingInfo", i)
+        if ok2 and type(info) == "table" and info.active then
+            if spells[Game.Plain(info.spellID) or 0] then return true end
+            if info.type == "spell" then return nil end
+        end
+    end
+    return false
+end
+
+-- What the open trainer can teach now: { { index, name, cost } }
+function Game.TrainerServices()
+    local out, ok, count = {}, call("GetNumTrainerServices")
+    for i = 1, ok and tonumber(count) or 0 do
+        local res = { call("GetTrainerServiceInfo", i) }
+        -- the order of the answers differs between clients: the state is the word among them
+        local free = res[1] and (res[3] == "available" or res[4] == "available")
+        if free and type(res[2]) == "string" then
+            local ok2, cost = call("GetTrainerServiceCost", i)
+            out[#out + 1] = { index = i, name = res[2], cost = ok2 and tonumber(cost) or 0 }
+        end
+    end
+    return out
+end
+function Game.SelectService(index) return (call("SelectTrainerService", index)) end
+
+-- Where the character is in the world, in yards north and west; nil where the game hides it.
+function Game.Position()
+    local ok, north, west = call("UnitPosition", "player")
+    if ok and type(north) == "number" and type(west) == "number" then return north, west end
+    local zone = Game.Zone()
+    if not zone.map or zone.inInstance or not zone.x then return nil end
+    local _, n, w = ns.Travel.World(zone.map, zone.x, zone.y)
+    return n, w
+end
+
+-- The minimap: yards from its middle to its edge, and which way is up (0 is north, else in radians).
+function Game.MinimapView()
+    local ok, radius = call("C_Minimap.GetViewRadius")
+    if not ok or type(radius) ~= "number" or radius <= 0 then return nil end
+    if Game.CVar("rotateMinimap") ~= "1" then return radius, 0 end
+    local ok2, facing = call("GetPlayerFacing")
+    return radius, ok2 and tonumber(facing) or 0
 end

@@ -207,3 +207,18 @@ def test_a_locked_card_and_its_size(card):
     card.ns.Options.Set("locked", True)
     frame.scripts.OnDragStart(frame)
     assert not frame.dragging
+
+
+def test_a_missing_tool_is_on_the_list(town):
+    town.lua.execute("local d = ... d.sources[2901] = {vendors={{npc=905, price=80}}, vendorPrice=80} d.items[2901] = {name='Mining Pick'}", town.ns.Data)
+    town.have = {}
+    town.game(Professions=lambda: town.lua.table(town.lua.table(skillLine=186, skill=60, max=75, name="Mining")),
+              TotalCount=lambda i: town.have.get(i, 0))
+    town.ns.State.Refresh()
+    found = lambda: [text for kind, text in listed(town) if kind == "buy"]
+    assert "Buy a Mining Pick" in found()
+    town.have = {778: 1}        # a Kobold Excavation Pick does it too
+    assert "Buy a Mining Pick" not in found()
+    town.have = {}
+    town.ns.Options.Set("town_tool", False)
+    assert "Buy a Mining Pick" not in found()

@@ -24,6 +24,7 @@ local NAV = {
     { label = "Professions", page = "professions", x = 150, y = 60 },
     { label = "Dungeons", page = "dungeons", x = 210, y = 170 },
     { label = "Farms & gold", page = "farms", x = 20, y = 140 },
+    { label = "Tracker", page = "tracker", art = "pin", x = 260, y = 40 },
     { label = "Favourites", page = "favourites", x = 340, y = 20, group = "Library" },
     { label = "Recent", page = "recent", x = 90, y = 210 },
     { label = "Settings", page = "settings", x = 390, y = 190, apart = true },
@@ -139,6 +140,8 @@ local function sizeOf(key)
     return own > 0 and own or UI.Scale()
 end
 
+UI.SizeOf = sizeOf
+
 function UI.ScaleWith(other, key)
     scaled[other] = key or "popScale"
     other:SetScale(sizeOf(scaled[other]))
@@ -149,6 +152,7 @@ function UI.Rescale()
     if UI.Helper then UI.Helper.Refresh() end    -- it finds its place beside the game's window again
     if UI.DungeonGuide then UI.DungeonGuide.Refresh() end
     if UI.TownCard then UI.TownCard.Refresh() end
+    if UI.FishBar then UI.FishBar.Refresh() end
 end
 
 -- Show on map: the map comes to the front (owner's request). Our windows are in a layer above
@@ -841,6 +845,9 @@ function UI.ApplyOptions()
     if UI.ShowMinimapButton then UI.ShowMinimapButton() end
     if UI.DungeonGuide then UI.DungeonGuide.Check() end
     if UI.TownCard then UI.TownCard.Watch() end
+    if UI.SideCards then UI.SideCards.Refresh() end
+    if UI.NodePins then UI.NodePins.Refresh() end
+    if UI.FishBar then UI.FishBar.Refresh() end
     UI.Rescale()
 end
 

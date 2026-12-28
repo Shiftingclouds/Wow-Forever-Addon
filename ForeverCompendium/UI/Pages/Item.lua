@@ -87,12 +87,19 @@ UI.RegisterPage("item", {
             ns.UI.Refresh()
         end)
         f.chips[1]:SetPoint("RIGHT", f.chips[2], "LEFT", -S.xs, 0)
+        f.collect = ns.Widgets.Chip(f.header, "Collect 20", function()
+            local id = f.shownID
+            UI.SideCards.Collect(id, ns.Goals.Want(id) and 0 or 20)
+            ns.UI.Refresh()
+        end)
+        f.collect:SetPoint("TOPRIGHT", f.header, "TOPRIGHT", -S.s, -L.cardPad)
         return f
     end,
     show = function(f, id)
         local view = ns.EntityView.Item(id, ns.State.Get())
         if not view.known then
             for _, c in ipairs(f.chips) do c:Hide() end
+            f.collect:Hide()
             f:Fill(id, nil, NOT_RECORDED)
             return
         end
@@ -104,6 +111,10 @@ UI.RegisterPage("item", {
             c:SetShown(canNarrow)
             c:MarkSelected((i == 1) == onlyMine)
         end
+        local want = ns.Goals.Want(id)
+        f.collect:Show()
+        f.collect:SetLabel(want and "Collecting " .. want or "Collect 20")
+        f.collect:MarkSelected(want ~= nil)
         f.icon:SetItem(id)
         f.lines[1]:SetText(view.haveText)
         local facts = { view.price or "Price not recorded yet" }

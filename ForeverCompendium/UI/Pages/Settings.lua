@@ -12,6 +12,8 @@ local SURE = 5              -- seconds in which a second click means yes
 local function redraw() UI.Refresh() end
 local function looks() ns.Widgets.Restyle() end
 local function town() UI.TownCard.Refresh() end
+local function pins() UI.NodePins.Refresh() end
+local function cards() UI.SideCards.Refresh() end
 
 -- One line of a tab: a switch, with what it does beside it ...
 local function switch(label, note, on, toggle) return { label = label, note = note, on = on, toggle = toggle } end
@@ -107,6 +109,8 @@ local TABS = {
         option("cardAdvice", "Advice on the card", "What to do with an item you have: wear, keep, send or sell it."),
         option("tipAdvice", "Advice on every tooltip", "The same line wherever you point at an item: bags, loot, vendors, chat."),
         option("gameTip", "The game's tooltip", "The item's own stats, under the card."),
+        option("dustAdvice", "Disenchanting in the advice", "For an enchanter: when dust and essence bring more than selling."),
+        option("paid", "What you paid", "Remembers your auction house purchases, for the advice and recipe costs."),
         option("wowhead", "Wowhead links", "The button at the top of a page, and a right-click on any name.", function() UI.ShowHint() end),
         switch("Copy Wowhead addresses straight to the clipboard", "Turn it off again if nothing gets copied.",
             function(db) return db.copyDirect == true end, function(db) db.copyDirect = not db.copyDirect end),
@@ -118,12 +122,46 @@ local TABS = {
         option("town_train", "Trainers", "New recipes and the next rank of your professions.", town),
         option("town_recipe", "Recipes for sale", "Patterns and plans a vendor here has that you do not know yet.", town),
         option("town_batch", "Pinned batch", "What it lacks and the bank or a vendor here has.", town),
+        option("town_tool", "Missing tools", "A mining pick, skinning knife, hammer, spanner or pole you lack.", town),
         option("town_repair", "Repairs", "When a piece of your gear is worn.", town),
         option("town_sell", "Full bags", "When hardly any place is left.", town),
         { heading = "How much" },
         choice("townRows", "Lines at most", town),
         choice("townWorn", "Repair below", town, "Of the most worn piece"),
         choice("townFree", "Bags are full at", town, "Free places or fewer"),
+    } },
+    { "nodes", "Herbs & veins", {
+        { heading = "Where they show" },
+        option("nodesMap", "On the world map", "A small picture at every place.", pins),
+        option("nodesMini", "On the minimap", "The ones around you.", pins),
+        choice("nodeSize", "Size", pins),
+        { heading = "Which ones" },
+        choice("nodesFor", "Show", pins),
+        option("nodesEasy", "Only what my skill allows", "Leaves out what you cannot gather yet.", pins),
+        option("nodesKnown", "Places on record", "Off: only where you gathered yourself.", pins),
+        option("nodesLearn", "Remember where I gather", "Adds your own finds, for all your characters."),
+        { buttons = { { "Forget my own finds", function()
+            ns.Nodes.Forget()
+            pins()
+        end, sure = true } } },
+        { text = function() return "/fc nodes takes them off both maps, and puts them back." end },
+    } },
+    { "helpers", "Helpers", {
+        { heading = "Fishing" },
+        option("fishBar", "Fishing bar", "Comes when you take a fishing pole in hand.", function() UI.FishBar.Refresh() end),
+        option("fishLure", "Lures", "The button puts on the best lure you have before it casts.", function() UI.FishBar.Refresh() end),
+        option("fishLoud", "Louder splash", "Music and wind are off while your line is out, then come back."),
+        { heading = "Cards and notices" },
+        option("cooldownAlert", "Cooldowns", "A notice when a transmute or the like is ready again."),
+        option("mailCard", "At the mailbox", "What your other characters could use from your bags.", cards),
+        option("bankCard", "At the bank", "Materials there for your pinned batch and your guides.", cards),
+        option("trainerCard", "At a trainer", "Which recipes your guide needs now.", cards),
+        option("goalCard", "Collecting", "The card with what you collect and how far you are.", cards),
+        option("trackHint", "Tracking is off", "A notice when Find Herbs or Find Minerals is not on."),
+        { buttons = {
+            { "Forget the fishing log", function() ns.Fishing.Forget() end, sure = true },
+            { "Forget what I paid", function() ns.Paid.Forget() end, sure = true },
+        } },
     } },
     { "menu", "Menu", {
         { heading = "Open on" },
@@ -135,6 +173,7 @@ local TABS = {
         option("menu_professions", "Professions", "The way from 1 to the top.", function() UI.LayoutMenu() end),
         option("menu_dungeons", "Dungeons", "Maps, bosses and loot.", function() UI.LayoutMenu() end),
         option("menu_farms", "Farms & gold", "Where to farm and what sells.", function() UI.LayoutMenu() end),
+        option("menu_tracker", "Tracker", "Cooldowns, characters, collecting, herbs and fish.", function() UI.LayoutMenu() end),
         option("menu_favourites", "Favourites", "The pages you marked.", function() UI.LayoutMenu() end),
         option("menu_recent", "Recent", "The pages you had open.", function() UI.LayoutMenu() end),
         { text = function() return "A page that is off is only gone from the menu: search and /fc still find it." end },
@@ -157,7 +196,9 @@ local TABS = {
                 if UI.Helper then UI.Helper.Refresh() end
             end },
             { "Reset the other panels", function()
-                ns.DB().guidePos, ns.DB().townPos = nil, nil
+                for _, key in ipairs({ "guidePos", "townPos", "mailPos", "bankPos", "trainerPos", "goalPos", "toastPos", "fishPos" }) do ns.DB()[key] = nil end
+                cards()
+                UI.FishBar.Refresh()
                 UI.DungeonGuide.Refresh()
                 town()
             end },
@@ -184,7 +225,7 @@ local ASKED = {
     { "from_tomtom", "TomTom", "TomTom", "the arrow to a pinned place" },
 }
 local SAME_JOB = {
-    { "Mastercraft", "Mastercraft: also helps at the profession window. Keep one: Features > Profession helper, or its own settings." },
+    { "Mastercraft", "Mastercraft: the Compendium now does its job too. You can turn it off in the game's AddOns list." },
     { "ProfessionShoppingList", "Profession Shopping List: also tracks materials for recipes, as a pinned batch does." },
     { "ForeverDungeonRoutes", "Forever Dungeon Routes: also shows a dungeon map. Keep one: Features > Dungeon guide, or its own settings." },
 }

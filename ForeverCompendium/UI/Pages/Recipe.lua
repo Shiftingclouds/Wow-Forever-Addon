@@ -68,6 +68,7 @@ end
 local function costRows(view)
     local text = "Cost of materials: " .. (view.cost or "not recorded yet")
     if view.costNote then text = text .. DOT .. view.costNote end
+    if view.paid then text = text .. DOT .. view.paid .. " at what you paid" end
     return { { kind = "text", text = text } }
 end
 

@@ -125,6 +125,19 @@ Asked for on 2026-12-28: "i have so many addons like mastercraft or BiS that alr
 - [ ] The owner sees it in the game. Other characters have to log in once before things are sent to them.
 - Could follow: Shortest Path Forever (it offers functions for the fastest way).
 
+## 16. In place of Mastercraft
+
+Asked for on 2026-12-28: "can you see what mastercraft does that we are missing so that i can just remove mastercraft without losing any benefits", then all five groups. Compared with its public page only; its code was not read.
+
+- [x] Herbs and veins on the world map and the minimap (`Core/Nodes.lua`, `UI/NodePins.lua`, about 28,000 places in the pack's `Nodes.lua`), own finds remembered.
+- [x] Cooldowns of all characters, with a notice (`Core/Cooldowns.lua`).
+- [x] Fishing bar and log (`Core/Fishing.lua`, `UI/FishBar.lua`).
+- [x] Who can make it, mail to other characters (`Core/Crafters.lua`, `UI/SideCards.lua`).
+- [x] Trainer and bank cards, tracking reminder, missing tools, what was paid, disenchanting, collecting.
+- [x] The Tracker page and two more tabs in Settings.
+- [ ] The owner restarts the game and tries it, with Mastercraft turned off but not deleted. Most uncertain without the game: the minimap positions, the fishing button, taking from the bank, filling in the letter, the look of the pins on OpenMap's map.
+- Left out: its trade board, crafters online and orders between players (they need others with the same addon), controller support, other languages, its Camping and Waylaid Supplies pages.
+
 ## Not doing
 
 - Craft requests from chat: the owner has another addon for that (2026-12-24).

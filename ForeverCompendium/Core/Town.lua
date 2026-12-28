@@ -191,6 +191,23 @@ local function pinned(state, here, add)
     end
 end
 
+-- What a profession cannot do without: any one of these will do (what is worn counts too).
+local TOOLS = {
+    [186] = { "Mining Pick", 2901, 756, 778, 1819, 1893, 1959, 9465, 20723 },
+    [393] = { "Skinning Knife", 7005, 12709, 19901, 269716 },
+    [164] = { "Blacksmith Hammer", 5956, 285279, 285280, 285281 },
+    [202] = { "Arclight Spanner", 6219 },
+    [356] = { "Fishing Pole", 6256, 3567, 4598, 6365, 6366, 6367, 12221, 12225, 19022, 19970, 276203, 285094 },
+}
+local function tools(state, here, add)
+    for _, p in ipairs(state.professions) do
+        local tool, has = TOOLS[p.skillLine], false
+        for i = 2, #(tool or {}) do has = has or ns.Game.TotalCount(tool[i]) > 0 end
+        local shop = tool and not has and seller(tool[2], here)
+        if shop then add("tool", "Buy a " .. tool[1], shop.who .. ", you have none for your " .. ns.Data.professions[p.skillLine].name, shop, "item", tool[2]) end
+    end
+end
+
 local function upkeep(here, add)
     local whole = ns.Game.Durability()
     if whole and whole < ns.Option("townWorn") then
@@ -218,14 +235,16 @@ function Town.List(town)
     end
     -- each kind can be switched off in Settings
     local WANTED = { handin = "town_handin", take = "town_take", train = "town_train", recipe = "town_recipe", batch = "town_batch",
-        bank = "town_batch", repair = "town_repair", sell = "town_sell" }
+        bank = "town_batch", repair = "town_repair", sell = "town_sell",
+        tool = "town_tool" }
     local plain = add
     add = function(kind, ...)
-        if ns.Option(WANTED[kind]) then plain(kind == "recipe" and "buy" or kind == "batch" and "buy" or kind, ...) end
+        if ns.Option(WANTED[kind]) then plain((kind == "recipe" or kind == "batch" or kind == "tool") and "buy" or kind, ...) end
     end
     quests(town, ns.Leveling.Who(), add)
     professions(state, here, add)
     pinned(state, here, add)
+    tools(state, here, add)
     upkeep(here, add)
     return rows
 end
