@@ -217,6 +217,8 @@ def refresh() -> str:
     deploy.install(ROOT, [(PACK, new)])
     shutil.copy2(copy / "content" / "sources.json", ROOT / "content" / "sources.json")
     shutil.copytree(copy / ".cache" / "foreverdb", ROOT / ".cache" / "foreverdb", dirs_exist_ok=True)
+    if (copy / ".cache" / "foreverdb_full.json").exists():
+        shutil.copy2(copy / ".cache" / "foreverdb_full.json", ROOT / ".cache" / "foreverdb_full.json")
     shutil.copy2(copy / "build" / "report.md", ROOT / "build" / "report.md")
     write_state(written=fingerprint(ROOT / PACK))
     shutil.rmtree(copy, ignore_errors=True)

@@ -154,14 +154,14 @@ def test_the_search_box_and_close_are_round_and_as_high_as_each_other(win):
 
 def test_the_menu_is_bars_of_starry_sky_each_with_another_part_of_it(win):
     bars = list(win.UI.navButtons.values())
-    assert [b.label.text for b in bars] == ["Suggested", "Crafting", "Professions", "Dungeons", "Farms & gold",
+    assert [b.label.text for b in bars] == ["Suggested", "Leveling", "Crafting", "Professions", "Dungeons", "Farms & gold",
                                             "Favourites", "Recent", "Settings"]
     places = set()
     for b in bars[1:]:
         assert b.GetHeight(b) == 41 and b.GetWidth(b) == 164
         assert b.sky.picture.IsVisible(b.sky.picture) and b.sky.picture.texture == NIGHT + "sky-dim.tga"
         places.add(tuple(round(v, 3) for v in b.sky.picture.texCoord.values()))
-    assert len(places) == 7
+    assert len(places) == 8
     assert all(a.GetBottom(a) - b.GetTop(b) >= 4 for a, b in zip(bars, bars[1:]))
     hint = win.UI.wowheadHint
     assert bars[-1].GetBottom(bars[-1]) > hint.GetTop(hint)

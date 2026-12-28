@@ -100,7 +100,7 @@ end)
 local HELP = {
     "/fc  opens or closes the window",
     "/fc <text>  searches for text",
-    "/fc farm [text]  find a material, zone or creature",
+    "/fc farm [text]  find a material, zone or creature; /fc level: the best quests for you",
     "/fc gold  compare fresh auction prices and crafting margins; /fc today: the best farms for you",
     "/fc settings  themes, size and options",
     "/fc theme <name>  changes the theme",
@@ -184,6 +184,8 @@ SlashCmdList["FOREVERCOMPENDIUM"] = function(msg)
         ns.UI.Farms.Open("farm", text:sub(5):match("^%s*(.-)%s*$"))
     elseif text:lower() == "today" then
         ns.UI.Farms.Open("farm", "", nil, nil, "money", true)
+    elseif text:lower() == "level" or text:lower() == "leveling" or text:lower() == "quests" then
+        ns.UI.Open("leveling")
     elseif text:lower() == "gold" then
         ns.UI.Farms.Open("sell")
     elseif text:lower() == "settings" or text:lower() == "theme" then

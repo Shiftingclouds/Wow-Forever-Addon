@@ -14,6 +14,24 @@ Open `/fc` and choose **Suggested**. When you have no pinned recipe, the top car
 
 Type at least two letters in the search box. Apostrophes, colons and words in between do not matter: `dire maul east` finds Dire Maul: East, and `bolt linen` finds Bolt of Linen Cloth. Choose **Items** or **Recipes** to tell a finished item from the instructions for making it. You can also narrow the results to professions, creatures, zones or dungeons. A new search starts on **All**. Use the **×** to clear a search and return from the results. **Back** returns from a result to your selected category.
 
+## Leveling
+
+`/fc level`, or **Leveling** in the menu: which quests are worth your time, for the character you are on. It goes by your level, side, race, class, professions, the quests you have done and those in your log.
+
+| Tab | What it shows |
+| --- | --- |
+| Route | Your quest log first, what is ready to hand in on top. Then up to six stops: where to go next, which quests to take there, the XP, about how long, and the level you leave with. Quests that open on the way are counted in. |
+| Don't miss | Rewards better than what you wear, bags of 10 slots and more, and the quests of your class, up to 4 levels ahead. |
+| Skip | What you could take now and is not worth it, each with the reason: a long way for little XP, slow drops, too low for you. A quest that leads to a good reward is never on it. |
+| Dungeon quests | By dungeon, so you have them all before the run. |
+| My characters | Each character that logged in with the addon: level, zone, professions, next stop, and about how rested it is by now. The most rested first. |
+
+**Skip it** and **Do it anyway** overrule the page for this character; **Reset skips** forgets that. The button on a row pins what comes next: who gives the quest, where to do it, or where to hand it in. **Guide me** does that by itself: the pin moves on as you take, finish and hand in quests, with TomTom's arrow when you have it. It never opens the map.
+
+The line on top gives the XP to go, your rested XP, XP an hour since you logged in and how long the level still takes at that pace.
+
+The minutes are estimates, worked out from what a quest asks for, drop chances and distances. They are good for telling fast quests from slow ones, and tend to run long. Whether an item is an upgrade comes from the addon Forever Leveling BiS when you have it; without it, from the item level of what you wear and what your class can use.
+
 ## Farms & gold
 
 Try `/fc farm linen` for cloth or `/fc farm tirisfal` for local leads. An item page also has **Compare farming spots** when the material has mapped sources.
@@ -81,6 +99,7 @@ The `/fc` commands:
 | `/fc` | Opens or closes the window. |
 | `/fc <words>` | Opens the search results for those words, for example `/fc linen`. You can also Shift-click an item in your bags after typing `/fc `. |
 | `/fc farm [words]` | Finds recorded farming locations by material, source or zone. |
+| `/fc level` | The best quests for you, and which to skip. |
 | `/fc today` | The best farms for you at today's prices. |
 | `/fc gold` | Opens the material market and craft margin views. |
 | `/fc minimap` | Hides or shows the minimap button. |
@@ -97,7 +116,7 @@ The `/fc` commands:
 
 Shift-click an item's name to put its link in the chat box you are typing in. This also works in search results, Recent and Favourites. Right-click any name for its Wowhead address.
 
-Three things appear by themselves: the minimap button, the helper when you open a profession window, and the dungeon guide inside a dungeon. Each can be turned off. The window opens only when you ask for it. Chat lines come only in reply to something you did: a `/fc` command, a click on `Show on map` that could not place or show a pin, **Finish** on a farm run, **Check AH** when it cannot search, **I'm lost** where the guide cannot help, or a Shift-click or address copy made on the profession helper while the window is closed. There are three exceptions: a report of an error in the addon itself, one line the first time a new version runs, and the farms of the day.
+Three things appear by themselves: the minimap button, the helper when you open a profession window, and the dungeon guide inside a dungeon. Each can be turned off. The window opens only when you ask for it. Chat lines come only in reply to something you did: a `/fc` command, a click on `Show on map` that could not place or show a pin, **Finish** on a farm run, **Check AH** when it cannot search, **I'm lost** where the guide cannot help, or a Shift-click or address copy made on the profession helper while the window is closed. There are five exceptions: a report of an error in the addon itself, one line the first time a new version runs, the farms of the day, a word when a quest giver offers a quest to skip or one not to miss (**Quest hints** in Settings), and the next step while **Guide me** is on.
 
 To check that everything works in the game, follow the list in [docs/checklists/project-1-acceptance.md](docs/checklists/project-1-acceptance.md).
 
@@ -226,7 +245,7 @@ The title in the title bar is one picture, `ForeverCompendium/Art/Title/title.tg
 Wowhead is linked to from pages, never copied.
 
 - **The game's own tables**, read through [wago.tools](https://wago.tools/db2): Blizzard Entertainment game data for recipes, skill levels, materials, products and item names, where a recipe is made and its cooldown, the levels the Group Finder suggests for dungeons, and the place of the zones Forever added.
-- **ForeverDB** ([forever-db](https://github.com/foreverfraddons/forever-db)), GPL-3.0: vendors, drops, skinning, gathering nodes, creature and zone places and outlines, trainers, maps, quest rewards, containers, events and disenchanting. A drop chance is followed by the loots counted in Forever; below 20 loots only the count is shown. It merges several open databases; their licences are listed in `ForeverCompendium_Data/LICENSE-DATA.txt`, with the licence texts shipped alongside it.
+- **ForeverDB** ([forever-db](https://github.com/foreverfraddons/forever-db)), GPL-3.0: vendors, drops, skinning, gathering nodes, creature and zone places and outlines, trainers, maps, quests and their rewards, containers, events and disenchanting. A drop chance is followed by the loots counted in Forever; below 20 loots only the count is shown. It merges several open databases; their licences are listed in `ForeverCompendium_Data/LICENSE-DATA.txt`, with the licence texts shipped alongside it.
 - **What's Training** and its companion addon **What's Training: Recipe Sources** (MIT licence): which skill is needed to learn a recipe, how it is learned, who teaches it, and what else it asks for (specialisation, reputation, Merchant's Favor, side). The version copied is in `vendor/whats-training/VERSION`; write the new number there when newer files are copied. The licence is in `ForeverCompendium_Data/LICENSE-WhatsTraining.txt`.
 
 Every data file is stamped with the game build it was checked against (shown at the foot of Settings). The full record of sources is `content/sources.json`.

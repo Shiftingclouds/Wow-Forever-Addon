@@ -14,7 +14,7 @@ import time
 from collections import Counter
 from pathlib import Path
 
-from fc_tools import areas, dungeons, farms, foreverdb, itemsources, luaout, measure, travel, wago, whatstraining, zones
+from fc_tools import areas, dungeons, farms, foreverdb, itemsources, luaout, measure, quests, travel, wago, whatstraining, zones
 from fc_tools.nodes import Nodes
 from fc_tools.recipes import PROFESSIONS, Recipe, build_ranks, build_recipes, build_trainers
 from fc_tools.sources import MAX_BEST, Places, _npc_entry, build_sources, self_check, unlisted_nodes
@@ -24,6 +24,7 @@ DEFAULT_BUILD = "1.60.1.71542"
 INTERFACE = "16001"
 WAGO_CACHE = ROOT / ".cache" / "wago"
 FDB_CACHE = ROOT / ".cache" / "foreverdb"
+EXTRA_CACHE = ROOT / ".cache" / "foreverdb_full.json"
 OUT_DIR = ROOT / "ForeverCompendium_Data"
 CONTENT = ROOT / "content"
 WT_LICENSE = ROOT / "vendor" / "whats-training" / "LICENSE"
@@ -42,6 +43,7 @@ FILES = {
     "Dungeons.lua": ("dungeons", "dungeonByInstance"),
     "Travel.lua": ("taxi", "taxiPaths", "travelLinks"),
     "Farms.lua": ("farms",),
+    "Quests.lua": ("quests", "questHubs", "questGear", "questPar"),
 }
 
 
@@ -72,9 +74,12 @@ def load_inputs(build: str, offline: bool) -> dict:
     fixes = {int(k): int(v) for k, v in _json(CONTENT / "learn_ranks.json").items()}
     taught, people = whatstraining.load_sources()
     db = foreverdb.load(fdb_dir)
+    if offline and not EXTRA_CACHE.exists():
+        raise SystemExit(f"--offline: the quest texts are not cached in {EXTRA_CACHE}")
+    extra = foreverdb.fetch_extra(EXTRA_CACHE)
     zones.add_missing(db, tables["UiMapAssignment"], _json(CONTENT / "zone_levels.json"))
     return {"build": build, "tables": tables, "db": db, "fdb_dir": fdb_dir,
-            "wt": whatstraining.load(), "taught": taught, "people": people, "fixes": fixes,
+            "extra": extra, "wt": whatstraining.load(), "taught": taught, "people": people, "fixes": fixes,
             "trainers": _json(CONTENT / "trainers.json"),
             "gathering": _json(CONTENT / "gathering.json"),
             "facts": load_facts(),
@@ -337,9 +342,24 @@ def assemble(inputs: dict, records: dict[int, Recipe], full: bool = True) -> dic
             "byProfession": by_profession, "byProduct": by_product, "usedIn": used_in,
             "items": items, "gather": gather, "pathOverrides": overrides, **places,
             "farms": farms.build(db, places, {i for i in mats if i in items and not items[i].get("bound")}, nodes),
+            **_quests(inputs, sparse, full),
             **guide,
             **_travel(inputs["build"], db),
             "_nameless_items": skipped}
+
+
+def _quests(inputs: dict, sparse: dict, full: bool) -> dict:
+    """The Leveling page's tables. The game table Item (what kind of thing a reward is) is read from the
+    download cache, fetched like AreaTable:
+        curl -L -o .cache/wago/<build>/Item.csv "https://wago.tools/db2/Item/csv?version=<build>"
+    Without it the page names rewards but cannot tell who can wear them."""
+    if not full:
+        return {"quests": {}, "questHubs": {}, "questGear": {}, "questPar": {}}
+    table = WAGO_CACHE / inputs["build"] / "Item.csv"
+    if not table.exists():
+        print(f"No Item.csv in {table.parent}: quest rewards get no kind.")
+    kinds = {int(r["ID"]): r for r in wago.read_table(table)} if table.exists() else {}
+    return quests.build(inputs["db"], Places(inputs["db"]), inputs["extra"], sparse, kinds)
 
 
 def _areas(build: str, maps: dict, dungeon_records: dict) -> None:
@@ -432,7 +452,7 @@ def write_sources_json(inputs: dict, path: Path = CONTENT / "sources.json") -> N
         {"name": "ForeverDB", "address": "https://github.com/foreverfraddons/forever-db",
          "licence": "GPL-3.0; its data sources and their licences are listed in "
                     "LICENSE-DATA.txt (shipped in ForeverCompendium_Data)",
-         "feeds": "vendors and prices, drops, skinning, gathering nodes, world drops, quest "
+         "feeds": "vendors and prices, drops, skinning, gathering nodes, world drops, quests and their "
                   "rewards, containers, events, disenchanting, NPC and "
                   "object names and places, profession trainers, maps and level ranges, item "
                   "names and quality where the game tables lack them, farm sites and recent loot reports",
@@ -609,6 +629,7 @@ def main(argv=None) -> int:
         if args.offline:
             ap.error("--refresh-foreverdb needs network access")
         foreverdb.fetch(FDB_CACHE, refresh=True)
+        foreverdb.fetch_extra(EXTRA_CACHE, refresh=True)
     inputs = load_inputs(args.build, args.offline)
     records, recipe_report = build_recipes(inputs["tables"], inputs["wt"], inputs["fixes"],
                                            {i for i, r in inputs["db"].get("item", {}).items()

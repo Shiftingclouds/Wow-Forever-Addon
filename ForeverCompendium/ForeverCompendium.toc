@@ -4,7 +4,7 @@
 ## Notes: Crafting, farming, auction prices and dungeon guides for WoW: Forever. /fc
 ## Version: 0.2.0
 ## SavedVariables: ForeverCompendiumDB
-## OptionalDeps: Auctionator, TomTom
+## OptionalDeps: Auctionator, TomTom, ForeverLevelingBiS
 ## X-License: GPL-3.0
 ## AddonCompartmentFunc: ForeverCompendium_OnCompartmentClick
 
@@ -25,6 +25,7 @@ Core\ProfessionView.lua
 Core\HelperView.lua
 Core\CraftList.lua
 Core\Farms.lua
+Core\Leveling.lua
 Core\Dungeon.lua
 Core\Landmarks.lua
 Core\Travel.lua
@@ -51,6 +52,7 @@ UI\Pages\Zone.lua
 UI\Pages\Recipe.lua
 UI\Pages\Crafting.lua
 UI\Pages\Farms.lua
+UI\Pages\Leveling.lua
 UI\Pages\Profession.lua
 UI\Pages\Dungeon.lua
 UI\Pages\Settings.lua

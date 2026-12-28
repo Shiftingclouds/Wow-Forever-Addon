@@ -48,7 +48,7 @@ local function pinTomTom(map, x, y, label)
     if ok and type(uid) == "table" then
         try(TomTom.SetCrazyArrow, TomTom, uid, uid.arrivaldistance or 15, label)
     end
-    return ok
+    return ok, uid
 end
 
 local function pinBlizzard(map, x, y)
@@ -89,6 +89,19 @@ end
 local function gamePin(map, x, y)
     if Waypoint.Plan(false, canUserWaypoint(map)) ~= "blizzard" then return false end
     return pinBlizzard(map, x, y)
+end
+
+-- A pin without opening the map, for the leveling guide: it moves on by itself.
+-- TomTom keeps every waypoint, so the guide's last one goes first.
+local placed
+function Waypoint.Place(map, x, y, label)
+    if Waypoint.Plan(hasTomTom(), false) == "tomtom" then
+        if type(placed) == "table" then try(TomTom.RemoveWaypoint, TomTom, placed) end
+        local ok, uid = pinTomTom(map, x, y, label)
+        placed = ok and uid or nil
+        if ok then return true end
+    end
+    return gamePin(map, x, y)
 end
 
 -- A click on a Show on map button. TomTom's waypoint when TomTom is there,

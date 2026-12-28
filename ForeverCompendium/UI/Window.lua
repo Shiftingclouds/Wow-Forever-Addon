@@ -19,6 +19,7 @@ local MIN_SCALE, MAX_SCALE = 0.5, 2
 -- x, y: the part of the night sky behind the entry
 local NAV = {
     { label = "Suggested", page = "home", x = 0, y = 0, group = "Explore" },
+    { label = "Leveling", page = "leveling", art = "zone", x = 60, y = 100 },
     { label = "Crafting", page = "crafting", x = 300, y = 120 },
     { label = "Professions", page = "professions", x = 150, y = 60 },
     { label = "Dungeons", page = "dungeons", x = 210, y = 170 },
@@ -506,7 +507,7 @@ local function build()
             UI.navHeads[#UI.navHeads + 1] = head
             navY = navY + L.navButton + S.xs
         end
-        local b = W.MenuBar(nav, entry.label, entry.page, entry.x, entry.y, function() UI.Open(entry.page) end)
+        local b = W.MenuBar(nav, entry.label, entry.art or entry.page, entry.x, entry.y, function() UI.Open(entry.page) end)
         b.page = entry.page
         b:SetWidth(L.nav - 2 * S.m)
         b:SetPoint("TOPLEFT", nav, "TOPLEFT", S.m, -navY)

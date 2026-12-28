@@ -453,6 +453,81 @@ function Game.ProfessionFrame()
     return best
 end
 
+-- For the Leveling page ------------------------------------------------------------------------
+
+-- XP into this level, what the level takes, and the rested XP waiting; zeros at the top level.
+function Game.Experience()
+    local ok, xp = call("UnitXP", "player")
+    local ok2, most = call("UnitXPMax", "player")
+    local ok3, rested = call("GetXPExhaustion")
+    return ok and tonumber(xp) or 0, ok2 and tonumber(most) or 0, ok3 and tonumber(rested) or 0
+end
+
+function Game.Resting()
+    local ok, resting = call("IsResting")
+    return ok and resting and true or false
+end
+
+-- The game's number of the character's race and class (1 Human ... 11 Draenei; 1 Warrior ... 11 Druid).
+function Game.RaceID()
+    local ok, _, _, id = call("UnitRace", "player")
+    return ok and type(id) == "number" and id or nil
+end
+
+function Game.ClassID()
+    local ok, _, _, id = call("UnitClass", "player")
+    return ok and type(id) == "number" and id or nil
+end
+
+-- Every quest the character has ever finished, as a set.
+function Game.QuestsDone()
+    local set = {}
+    local ok, list = call("C_QuestLog.GetAllCompletedQuestIDs")
+    if ok and type(list) == "table" then
+        for _, id in ipairs(list) do set[id] = true end
+    end
+    return set
+end
+
+-- The quest log: { [quest] = "ready" to hand in, or "active" }.
+function Game.QuestLog()
+    local log = {}
+    local ok, count = call("C_QuestLog.GetNumQuestLogEntries")
+    for i = 1, ok and tonumber(count) or 0 do
+        local ok2, info = call("C_QuestLog.GetInfo", i)
+        local id = ok2 and type(info) == "table" and not info.isHeader and Game.Plain(info.questID)
+        if id then
+            local ok3, done = call("C_QuestLog.IsComplete", id)
+            log[id] = ok3 and done and "ready" or "active"
+        end
+    end
+    return log
+end
+
+-- The item level worn in an equipment slot; 0 for an empty one, nil when the game does not say.
+function Game.WornLevel(slot)
+    local ok, link = call("GetInventoryItemLink", "player", slot)
+    if not ok then return nil end
+    if not link then return 0 end
+    for _, name in ipairs({ "C_Item.GetDetailedItemLevelInfo", "GetDetailedItemLevelInfo" }) do
+        local ok2, level = call(name, link)
+        if ok2 and type(level) == "number" then return level end
+    end
+    return nil
+end
+
+-- How much better an item is for this character by Forever Leveling BiS, through the table that
+-- addon offers to others (its API.md): .12 is 12% better. Nil without it, or while the item loads.
+function Game.UpgradeGain(itemID)
+    local api = _G.ForeverLevelingBiS_API
+    if type(api) ~= "table" or type(api.GetGain) ~= "function" then return nil end
+    local link = Game.ItemLink(itemID)
+    if not link then return nil end
+    local ok, gain, loading = plain(pcall(api.GetGain, link))
+    if ok and not loading and type(gain) == "number" then return gain end
+    return nil
+end
+
 function Game.TrackedQuestTitle()
     local ok, id = call("C_SuperTrack.GetSuperTrackedQuestID")
     if not ok or not id or id == 0 then return nil end

@@ -168,7 +168,7 @@ def test_toc_names_the_data_files_in_order():
     import re
     base = [re.sub(r"_\d+$", "", f[:-4]) for f in _toc_files()]
     collapsed = [b for i, b in enumerate(base) if i == 0 or b != base[i - 1]]
-    assert collapsed == ["Meta", "Recipes", "Items", "Sources", "Places", "Dungeons", "Travel", "Farms"]
+    assert collapsed == ["Meta", "Recipes", "Items", "Sources", "Places", "Dungeons", "Travel", "Farms", "Quests"]
 
 
 @pytest.mark.skipif(not PACK.is_dir(), reason="ForeverCompendium_Data has not been built")

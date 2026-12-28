@@ -54,6 +54,12 @@ local OPTIONS = {
         toggle = function(db) db.tipOff = not db.tipOff end,
     },
     {
+        label = "Quest hints",
+        note = "A word in chat when a quest giver offers one to skip, or one you should not miss.",
+        on = function(db) return not db.questHintOff end,
+        toggle = function(db) db.questHintOff = not db.questHintOff end,
+    },
+    {
         label = "Minimap button",
         note = "The book on the edge of the minimap.",
         on = function(db) return not db.minimapHidden end,

@@ -85,6 +85,15 @@ Asked for on 2026-12-28: "daily checks on best gold farms to stay ahead of the h
 - [ ] The owner looks at it in the game.
 - [x] New drops and farm spots (ForeverDB) by themselves: every week, or every day (`tools\Farm Data Every Week.cmd`, `... Every Day.cmd`). On since 2026-12-28, weekly.
 
+## 11. Leveling alts
+
+Asked for on 2026-12-28: "a tab that shows fastest leveling through questing, which ones to skip that waste time, which ones offer the best xp and gear that you dont wanna miss", and what other addons for this have. Built the same day.
+
+- [x] `Leveling` in the menu, `/fc level`: Route, Don't miss, Skip, Dungeon quests, My characters.
+- [x] From other addons: a guide that pins the next step, XP an hour and time to level, XP waiting in the log, rested XP of every character, a hint when a quest giver offers a quest.
+- [ ] The owner restarts the game and looks at it: does the route make sense, do the skips?
+- Left to other addons: accepting quests by itself (Questie, DialogueUI), reminders to train (WhatsTraining).
+
 ## Not doing
 
 - Craft requests from chat: the owner has another addon for that (2026-12-24).

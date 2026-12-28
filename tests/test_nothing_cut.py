@@ -127,7 +127,7 @@ def pages(request):
                 found[i] = list(out.values())
         assert lines > len(ids), "the pages are drawn at all"
         return found
-    cut.data, cut.half = data, 0 if side == "A" else 1
+    cut.data, cut.half, cut.fc = data, 0 if side == "A" else 1, fc
     return cut
 
 
@@ -143,3 +143,51 @@ def test_zone_pages(pages):
 def test_a_sample_of_the_other_pages(pages, page, table, step):
     ids = sorted(i for i in pages.data[table].keys() if page != "item" or pages.data["items"][i])
     assert pages(page, ids[pages.half * step // 2::step]) == {}
+
+
+# The Leveling page: the last line of a row ends in dots when there is much to say, the rest never does.
+LEVELING = r"""
+return function(page, mode)
+    page.mode = mode
+    page:Apply(true)
+    local out, list = {}, page.list
+    local function look(fs)
+        if fs:IsShown() and (fs.text or "") ~= "" and fs:GetUnboundedStringWidth() - fs:GetWidth() > .5 then
+            out[#out + 1] = fs.text
+        end
+    end
+    look(page.status) look(page.note)
+    local row = list.rows[1]
+    for i, item in ipairs(list.items) do
+        list.fillRow(row, item, i)
+        look(row.name) look(row.details)
+        -- the words left of the XP and the verdict end before those begin
+        local left = row.xp:GetUnboundedStringWidth()
+        if left > 108 then out[#out + 1] = "XP too wide: " .. row.xp.text end
+    end
+    return out, #list.items
+end
+"""
+
+
+@pytest.mark.parametrize("level", [5, 20, 38, 55])
+def test_the_leveling_page(pages, level):
+    fc = pages.fc
+    before = fc.ns.Game.Level
+    fc.game(Level=lambda: level, ClassID=lambda: 1, RaceID=lambda: 1 if not pages.half else 2, WornLevel=lambda s: level,
+            Experience=lambda: (12345, 98765, 45678), QuestLog=lambda: fc.lua.table(), QuestsDone=lambda: fc.lua.table())
+    try:
+        fc.ns.State.Refresh()
+        fc.ns.UI.Leveling.Forget()
+        fc.ns.UI.Open("leveling")
+        look, found, lines = fc.lua.execute(LEVELING), {}, 0
+        for mode in ("route", "prizes", "skips", "dungeons", "characters"):
+            out, count = look(fc.ns.UI.PageFrame("leveling"), mode)
+            lines += count
+            if len(out):
+                found[mode] = list(out.values())
+        assert lines > 15
+        assert found == {}
+    finally:
+        fc.game(Level=before)
+        fc.ns.State.Refresh()
